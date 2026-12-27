@@ -378,7 +378,7 @@
   for (const [k] of DIMS) $('g-' + k).addEventListener('input', e => { st.garage[k] = +e.target.value; park(); save(); });
   $('both').addEventListener('input', e => { st.both = e.target.checked; park(true); save(); });
   addEventListener('keydown', e => { if (e.key === 'Escape' && !document.querySelector('dialog[open]')) ex?.leave(); });
-  addEventListener('hashchange', () => { const [h, p, x] = location.hash.slice(1).split('/'), l = clean(h.split('--')); const go = () => { asked(l[0], p, x); if (p && !toSection(p) && p !== ex.part) explore(p); }; l.length && l.join() !== st.cars.join() ? change(l, 0).then(go) : go(); });
+  addEventListener('hashchange', () => { const [h, p, x, y] = location.hash.slice(1).split('/'), l = clean(h.split('--')); const go = () => { asked(l[0], p, x); if (p === 'features' && y) gets.show(y); if (p && !toSection(p) && p !== ex.part) explore(p); }; l.length && l.join() !== st.cars.join() ? change(l, 0).then(go) : go(); });
 
   const quiet = () => { document.documentElement.classList.toggle('still', calm.matches); if (calm.matches) $('track').classList.remove('long'); }; quiet(); calm.addEventListener('change', quiet);
 
@@ -388,7 +388,12 @@
 
   // `#toyota-rav4/garage` opens that part of the page.
   // `#toyota-rav4/which/awd.warm` also ticks those wishes and puts on the version that has them.
-  function asked(id, part, words, first) { const d = part === 'which' && words && deep(id); if (!d) return; const t = Versions.told(d, words); st.want = t.want; if (first) version(id, t.id || st.version[id]); else wear(id, t.id || byId(id).version); }
+  // `#toyota-rav4/features/us-xse` puts that trim on, and one more word shows a single feature on it.
+  function asked(id, part, words, first) {
+    const d = ['which', 'features'].includes(part) && words && deep(id); if (!d) return; let t;
+    if (part === 'which') { t = Versions.told(d, words); st.want = t.want; } else t = Versions.sale(d).find(o => o.id === words);
+    if (first) version(id, t?.id || st.version[id]); else wear(id, t?.id || byId(id).version);
+  }
   const toSection = id => { if (!['features', 'which', 'compare', 'garage', 'money'].includes(id)) return false; const el = $(id); el.scrollIntoView({ behavior: 'instant' }); return true; };
 
   // Exploring needs one car in the hall, so the others step out.
@@ -399,7 +404,7 @@
     try { [CARS, MEDIA] = await Promise.all([get('data/cars.json'), get('data/media.json').catch(() => ({}))]); [RECALLS, OWN, PAIRS] = await Promise.all([get('data/recalls.json').catch(() => null), get('data/ownership.json').catch(() => null), get('data/pairs.json').catch(() => [])]); for (const c of CARS) c.own = OWN?.cars?.[c.id]; deepIds = await get('data/deep/index.json').catch(() => []); } catch { $('card').innerHTML = '<h2>The cars could not be loaded</h2><p>Check your connection and reload the page.</p>'; return; }
     let old = saved; if (!old?.cars) try { old = JSON.parse(localStorage.getItem(KEY)); } catch {}
     if (old?.cars) { st = { ...st, ...old }; if (!F.KEEP.includes(st.years)) st.years = 5; for (const k of FIELDS) if (old.f?.[k] != null) $(k).value = old.f[k]; st.garage = { ...F.GARAGES[1][1], ...Object.fromEntries(DIMS.map(([k, , lo, hi]) => [k, Math.min(hi, Math.max(lo, +st.garage?.[k] || F.GARAGES[1][1][k]))])) }; }
-    const [hc, hp, hw] = location.hash.slice(1).split('/'), h = clean(hc.split('--')); if (h.length) { st.cars = h; st.slot = 0; }
+    const [hc, hp, hw, hx] = location.hash.slice(1).split('/'), h = clean(hc.split('--')); if (h.length) { st.cars = h; st.slot = 0; }
     st.cars = clean(st.cars); if (!st.cars.length) st.cars = [byId('toyota-rav4')?.id || CARS[0].id];
     await Promise.all(st.cars.map(load)); asked(st.cars[0], hp, hw, true);
     $('src').innerHTML = CARS.map(c => `<li>${esc(name(c))}: ${c.src.filter(u => /^https:\/\//.test(u)).map(u => `<a href="${esc(u)}">${esc(new URL(u).hostname.replace('www.', ''))}</a>`).join(', ')}</li>`).join('');
@@ -411,7 +416,7 @@
     trip = Trip.open({ $, esc, calm, hall: () => hall, car: () => byId(st.cars[0]), solo: () => st.cars.length === 1 && !photo, away: () => !!ex.part, facts: id => ex.brief(id), photos: c => MEDIA[c.id]?.ride, aids: () => ex.aids(), paints: paintChips });
     which = Versions.open({ $, esc, deep, car: () => st.cars.map(byId).find(c => deep(c.id)), units: () => U, want: () => st.want, wish(l) { st.want = l; }, pay: c => F.cost(c, money()).pay, money, use: wear });
     gets = Gets.open({ $, esc, calm, deep, car: () => st.cars.map(byId).find(c => deep(c.id)), units: () => U, use: wear, top });
-    all(true);
+    all(true); if (hp === 'features' && hx) gets.show(hx);
     try { await Promise.race([document.fonts.load('600 100px "Mona Sans"'), new Promise(r => setTimeout(r, 1500))]); } catch {}
     const shown = display(true); hall?.start(true); shown.then(() => { if (hp && !toSection(hp)) explore(hp); }); ex.draw();
     // The line that says how to move goes away once you have.

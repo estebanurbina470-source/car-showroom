@@ -1,11 +1,11 @@
 // Shared by every page in the new look: the header's color over dark and light parts, and headings that rise line by line.
 {
-  const head = document.querySelector('.site-head'), foot = document.querySelector('.site-foot'), bar = document.querySelector('.jump'), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
-  // The header is white over a part marked .night and ink over the rest. It gets a background once something scrolls under it, and leaves the footer, and a page's own bar, alone.
+  const head = document.querySelector('.site-head'), foot = document.querySelector('.site-foot'), bar = document.querySelector('.jump,.e-bar'), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  // The header is white over a part marked .night and ink over the rest. It gets a background once something scrolls under it, and leaves the footer, a page's own bar and the head of a long table alone.
   // Over a picture that stays in place while the page scrolls (data-clear="all") it needs none, until that picture starts to leave.
   const nights = [...document.querySelectorAll('.night')]; let was = '';
   function look() {
-    const y = 36, over = nights.find(n => { const r = n.getBoundingClientRect(); return r.top <= y && r.bottom > y; }), now = [over && !over.classList.contains('dawn') ? '' : 'day', (over ? over.dataset.clear === 'all' ? over.getBoundingClientRect().bottom < innerHeight - 24 : over.dataset.clear == null || over.getBoundingClientRect().top < -24 : scrollY > 8) ? 'solid' : '', [foot, bar].some(e => e && e.getBoundingClientRect().top < 72) ? 'away' : ''].join(' ');
+    const y = 36, over = nights.find(n => { const r = n.getBoundingClientRect(); return r.top <= y && r.bottom > y; }), now = [over && !over.classList.contains('dawn') ? '' : 'day', (over ? over.dataset.clear === 'all' ? over.getBoundingClientRect().bottom < innerHeight - 24 : over.dataset.clear == null || over.getBoundingClientRect().top < -24 : scrollY > 8) ? 'solid' : '', [foot, bar, document.querySelector('.tt-stuck.on')].some(e => e && e.getBoundingClientRect().top < 72) ? 'away' : ''].join(' ');
     if (now !== was) { was = now; for (const c of ['day', 'solid', 'away']) head.classList.toggle(c, now.includes(c)); }
   }
   addEventListener('scroll', look, { passive: true }); addEventListener('resize', look); document.addEventListener('look', look); look();

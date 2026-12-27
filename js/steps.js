@@ -10,7 +10,8 @@ globalThis.Steps = (() => {
   function pack(d, f, t) { const w = words(f.name); return (d.packages || []).find(p => p.trims.includes(t.id) && p.includes.some(i => { const l = words(i); return w.every(q => l.includes(q)) || (l.length > 1 && l.every(q => w.includes(q))); })); }
   // A trim by its own name. The way it is driven is left out, because it hardly ever changes what comes with it.
   const called = (d, t) => V.line(t) + (/plug/i.test(t.powertrain) && V.sale(d).some(o => o !== t && V.line(o) === V.line(t) && !/plug/i.test(o.powertrain)) ? ' plug-in' : '');
-  const cost = p => p.addsMax && p.addsMax !== p.adds ? `${usd(p.adds)} to ${usd(p.addsMax)}` : usd(p.adds);
+  // How much a package adds: "for $375", a range, or nothing where the price is not a plain amount.
+  const priced = p => p.adds ? ` for ${cost(p)}` : '', cost = p => p.addsMax && p.addsMax !== p.adds ? `${usd(p.adds)} to ${usd(p.addsMax)}` : usd(p.adds);
   // The trim a step up is measured from: the next cheaper one that is driven the same way (a pickup: with the same cab), or else the next cheaper one of the same name. `above` is the other way round: the next one to look at.
   const cab = t => /cab|crew/i.test(t.body || '') ? t.body : '', cells = T => T.rows.flatMap((r, i) => r.cells.map((c, k) => c && { c, i, k })).filter(Boolean), dearer = (a, b) => a.c.price - b.c.price;
   function below(T, t) { const all = cells(T), me = all.find(o => o.c === t), less = l => l.filter(o => o.c.price < t.price).sort(dearer).at(-1)?.c; const same = all.filter(o => o.k === me.k); return less(same.filter(o => cab(o.c) === cab(t))) || less(same.filter(o => o.c.name === t.name)) || less(same) || less(all.filter(o => o.i === me.i)) || less(all) || null; }
@@ -24,5 +25,7 @@ globalThis.Steps = (() => {
     const names = new Set(fs.map(f => f.name)), g = V.gains(d, t, from, U), more = g.get.filter(s => !names.has(s.replace(/, with a paid plan$/, '')) && worth(s)).map(s => { const m = MORE.find(m => m[0].test(s)); return m && { key: m[1], icon: m[1], text: s.replace(/, not (?=\S+$)/, ', not\u00a0').replace(/^About (.*) on electricity alone$/, '$1 on electricity').replace(/^On electricity alone: /, 'Electric: ').replace(/^Gas mileage: /, ''), feat: m[2] ? s : '', more: m[2], rank: { drive: 0, volt: 0, display: 7.5, tow: 9.5 }[m[1]] ?? 18 }; }).filter(Boolean);
     return { add: [...fs.filter(f => is(f, t) === 'standard' && ['none', 'option'].includes(is(f, from))).map(feat), ...more], lose: fs.filter(f => is(f, from) === 'standard' && ['none', 'option'].includes(is(f, t))) };
   }
-  return { MORE, plain, kind, low, and, sorted, pack, called, cost, cab, below, above, drives, step };
+  // The short name of a feature in a link, such as showroom.html#toyota-rav4/features/us-xse/heated-front-seats.
+  const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), tail = o => o.more ? o.key : o.feat ? slug(o.feat) : '';
+  return { MORE, plain, kind, low, and, sorted, pack, called, cost, priced, cab, below, above, drives, step, slug, tail };
 })();

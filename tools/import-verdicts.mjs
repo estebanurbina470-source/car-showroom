@@ -1,4 +1,4 @@
-// Copies our verdict on each car, and the trim we would buy, into data/verdicts.json. The prices are checked against the trims, because the words quote them.
+// Copies our verdict on each car, and the trim we would buy, into data/verdicts.json and data/picks.json. The prices are checked against the trims, because the words quote them.
 // Usage: node tools/import-verdicts.mjs path/to/verdicts
 import { readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs';
 const from = process.argv[2], top = new URL('..', import.meta.url), cars = JSON.parse(readFileSync(new URL('data/cars.json', top))), all = {}, odd = [];
@@ -9,5 +9,5 @@ for (const f of readdirSync(from).filter(f => /-\d{4}\.json$/.test(f)).sort()) {
   for (const s of v.stepUps || []) if (price(s.trim) == null) odd.push(`${id}: a step up, ${s.trim}, is not one of its trims`);
   all[id] = { checked: v.checked, basis: v.basis, ...v.verdict, pick: v.pick, stepUps: v.stepUps || [] };
 }
-writeFileSync(new URL('data/verdicts.json', top), JSON.stringify(all) + '\n'); console.log(`${Object.keys(all).length} verdicts${odd.length ? '\n- ' + odd.join('\n- ') : ''}`);
+writeFileSync(new URL('data/verdicts.json', top), JSON.stringify(all) + '\n'); writeFileSync(new URL('data/picks.json', top), JSON.stringify(Object.fromEntries(Object.entries(all).filter(([, v]) => v.pick.US).map(([id, v]) => [id, v.pick.US.trim]))) + '\n'); // the showroom only needs to know which trim it is console.log(`${Object.keys(all).length} verdicts${odd.length ? '\n- ' + odd.join('\n- ') : ''}`);
 const none = cars.filter(c => !all[c.id]).map(c => c.id); if (none.length) console.log('No verdict yet: ' + none.join(', '));
