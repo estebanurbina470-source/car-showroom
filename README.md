@@ -77,7 +77,7 @@ Add an entry to `data/media.json` under the car's id, which is its make and mode
     }
 
 - `spin`: photos taken all the way around, in order, starting from the driver side. Dragging turns the car. Shown when one car is on display.
-- `solid`: a folder with `car.json` and its textures, for a car built from licensed photos: a closed shape the car's size, colored from the photos with the studio light taken out, so it can be lit and repainted live. It stands in the studio instead of the hall. `paint` names the color it wears first and `credit` is the line shown with it.
+- `solid`: a folder with `car.json` (sizes, paints, points), `mesh.json` (the shape, base64) and its textures, for a car built from licensed photos: a closed shape the car's size, colored from the photos with the studio light taken out, so it can be lit and repainted live. It stands in the studio instead of the hall. `paint` names the color it wears first and `credit` is the line shown with it.
 - `model`: a 3D model that replaces the generic one, including in comparisons.
 
 Only use pictures and models licensed for a public commercial website. Manufacturer press photos are usually for editorial use only.

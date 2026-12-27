@@ -54,7 +54,7 @@ const Solid = (() => {
 
   async function load(base, { out = 'screen' } = {}) {
     const image = (u, data) => new Promise((ok, no) => new T.TextureLoader().load(base + u, t => { t.minFilter = T.LinearMipmapLinearFilter; t.anisotropy = 8; t.encoding = T.LinearEncoding; ok(t); }, undefined, no));
-    const [info, buf, col, msk, face] = await Promise.all([fetch(base + 'car.json').then(r => r.json()), fetch(base + 'car.bin').then(r => r.arrayBuffer()), image('col.webp'), image('msk.webp'), image('wheel.webp')]);
+    const [info, buf, col, msk, face] = await Promise.all([fetch(base + 'car.json').then(r => r.json()), fetch(base + 'mesh.json').then(r => r.json()).then(t => Uint8Array.from(atob(t), c => c.charCodeAt(0)).buffer), image('col.webp'), image('msk.webp'), image('wheel.webp')]);
     const [nv, nt, wv, wt] = new Uint32Array(buf, 0, 4); let o = 16; const take = (A, n) => { const a = new A(buf, o, n); o += Math.ceil(a.byteLength / 4) * 4; return a; };
     const P = take(Int16Array, nv * 3), N = take(Int16Array, nv * 4), W = take(Uint8Array, nv * 4), Li = take(Uint8Array, nv * 2), I = nv > 65535 ? take(Uint32Array, nt * 3) : take(Uint16Array, nt * 3);
     // Plates, emblems and badges only read the right way around in the photo itself, so its mirror image stays off the middle of the nose and the tail.
