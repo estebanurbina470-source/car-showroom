@@ -36,7 +36,7 @@
   // While exploring a car that has photos, the photo of the open part stands in for the drawn car.
   function partPhoto() {
     const box = $('partPhoto'), r = ex?.part && st.cars.length === 1 && MEDIA[st.cars[0]]?.ride, p = r && (r.parts?.[ex.part] || r[{ ownership: 'end', versions: 'end', outside: 'start' }[ex.part] || ex.part]), root = hall?.model()?.root;
-    $('hall').classList.toggle('pictured', !!p); box.hidden = !p; if (root && (p || box.dataset.on)) root.visible = !p; box.dataset.on = p ? 1 : ''; if (!p) { part3 = null; return; } const src = p.colors && trip?.paint ? trip.paint : p.src;
+    $('hall').classList.toggle('pictured', !!p); box.hidden = !p; if (part3?.cam && !(p?.cam && p.depth)) { hall?.guests([]); if (!trip?.on) hall?.ride(null); } if (root && (p || box.dataset.on)) root.visible = !p; box.dataset.on = p ? 1 : ''; if (!p) { part3 = null; return; } const src = p.colors && trip?.paint ? trip.paint : p.src;
     part3d(p.depth ? { ...p, src, shade: 0 } : null); box.className = p.cut ? 'cut' : 'full'; box.innerHTML = `<img src="${esc(src)}" alt="${esc(p.alt || '')}"${p.cut ? '' : ` style="object-position:${p.x ?? 50}% ${p.y ?? 50}%"`}><a target="_blank" rel="noopener" href="${esc(p.link || '#')}">${esc(p.credit || `Photo: ${p.by}, ${p.license}`)}</a>`; hall?.refresh?.();
   }
   // The same photo in 3D, when it has a depth picture: it turns with the finger and sways a little.
@@ -44,9 +44,18 @@
   function part3d(p) { part3 = calm.matches ? null : p; to = [0, 0]; if (!part3) return; if (!relief) try { const c = document.createElement('canvas'); relief = Relief.open(c, () => {}); relief.canvas = c; } catch (e) { console.warn(e); return; } relief.load(p); relief.keep([p.src]); requestAnimationFrame(sway); }
   function sway(t) {
     const box = $('partPhoto'), p = part3; if (!p || box.hidden) { part3 = null; return; } if (relief.canvas.parentNode !== box) box.append(relief.canvas); for (const i of [0, 1]) turn[i] += (to[i] - turn[i]) * .12;
+    if (p.cam) { stood(p, box); if (!sway.next || sway.next < t) { sway.next = t; requestAnimationFrame(sway); } return; } relief.canvas.style.cssText = '';
     const s = relief.size(p), W = box.clientWidth, H = box.clientHeight; box.classList.toggle('deep', !!s); if (s) { const wide = innerWidth >= 760, k = p.cut ? Math.min(W * .9 / s.w, H * (wide ? .7 : .84) / s.h) : Math.max(W / s.w, H / s.h) * 1.16, w = s.w * k, h = s.h * k; relief.draw([{ p, box: p.cut ? [W / 2, H * (wide ? .54 : .49), w, h] : [W / 2 + (w - W) * (.5 - (p.x ?? 50) / 100), H / 2 + (h - H) * (.5 - (p.y ?? 50) / 100), w, h], turn: [turn[0] * (p.cut ? 1 : .4) + Math.sin(t * .0007) * .04, turn[1] * .5 + Math.cos(t * .0005) * .01], dolly: 0, alpha: 1 }]); }
     if (!sway.next || sway.next < t) { sway.next = t; requestAnimationFrame(sway); }
   }
+  // A photo that knows where its camera stood takes the hall's camera there, so the car stands on the floor here too.
+  function stood(p, box) {
+    const s = relief.size(p), W = $('stage').clientWidth, H = $('stage').clientHeight, w0 = box.clientWidth, h0 = box.clientHeight, wide = innerWidth >= 760, w = Math.min(w0 * .9, h0 * (wide ? .7 : .84) * p.cam.w / p.cam.h), h = w * p.cam.h / p.cam.w, a = box.getBoundingClientRect(), b = $('stage').getBoundingClientRect(), x = a.left - b.left, y = a.top - b.top, now = [p.src, W, H, x, y, w].join();
+    box.classList.toggle('deep', !!s); relief.canvas.style.cssText = `inset:auto;left:${-x}px;top:${-y}px;width:${W}px;height:${H}px`;
+    if (stood.last !== now || !hall.riding) { stood.last = now; hall.ride({ ...Trip.stand(p.cam, [x + w0 / 2, y + h0 * (wide ? .56 : .5), w, h], W, H), sun: 1, lamps: 0, ghost: 0, open: 0, aid: '', inside: 0, works: false, photo: true, hello: 0, follow: 0, rush: 0 }); }
+    if (s && !hall.drawing) drawStood();
+  }
+  function drawStood() { const p = part3; if (!p?.cam || !relief.has(p) || $('partPhoto').hidden || !hall.riding) return; const g = Trip.guest(p, hall); relief.draw([g]); hall.guests([{ ...g, mesh: relief.size(p).twin }]); }
   $('stage').addEventListener('pointerdown', e => { held = part3 && [e.clientX, e.clientY]; }); addEventListener('pointerup', () => { held = null; }); addEventListener('pointercancel', () => { held = null; });
   $('stage').addEventListener('pointermove', e => { if (!held || !part3) return; to = [Math.max(-.42, Math.min(.42, to[0] + (e.clientX - held[0]) * .0035)), Math.max(-.2, Math.min(.2, to[1] + (e.clientY - held[1]) * .002))]; held = [e.clientX, e.clientY]; });
   function setHash() { const h = '#' + st.cars.join('--') + (ex?.part ? '/' + ex.part : ''); if (location.hash !== h) location.replace(h); }
@@ -147,10 +156,12 @@
   function safety() {
     const cs = st.cars.map(byId);
     $('safe').innerHTML = cs.map((c, i) => {
-      const l = RECALLS?.cars?.[c.id], urgent = l?.some(r => r.doNotDrive || r.parkOutside);
+      const l = RECALLS?.cars?.[c.id], urgent = l?.some(r => r.doNotDrive || r.parkOutside), crash = !c.stars && [['Front crash', c.crash?.frontal], ['Side crash', c.crash?.side], ['Rollover', c.crash?.rollover]].filter(t => t[1]), tests = c.version && deep(c.id)?.safety?.find(s => s.source === 'IIHS' && s.trims.includes(c.version));
       return `<article><h3>${esc(name(c))}</h3>
-      <p class="stars">${c.stars ? `<span aria-hidden="true">${'★'.repeat(c.stars)}<i>${'★'.repeat(5 - c.stars)}</i></span>${proof('s-' + i, `data-safe="stars" data-car="${c.id}"`, `${c.stars} of 5 stars`, 'Government crash rating, ' + name(c))}` : `<b class="none">No overall government rating for the ${c.year}${c.type === 'Truck' ? ' in this cab' : ''} yet</b>`}</p>
-      <p class="iihs">${c.iihs ? `${proof('i-' + i, `data-safe="iihs" data-car="${c.id}"`, esc(c.iihs), 'Insurance institute award, ' + name(c))}<small>Insurance Institute for Highway Safety</small>` : '<span>No Insurance Institute award found</span>'}</p>
+      <p class="stars">${c.stars ? `<span aria-hidden="true">${'★'.repeat(c.stars)}<i>${'★'.repeat(5 - c.stars)}</i></span>${proof('s-' + i, `data-safe="stars" data-car="${c.id}"`, `${c.stars} of 5 stars`, 'Government crash rating, ' + name(c))}` : crash?.length ? `<b class="none">Government crash tests. No overall score yet</b>` : `<b class="none">No overall government rating for the ${c.year}${c.type === 'Truck' ? ' in this cab' : ''} yet</b>`}</p>
+      ${crash?.length ? `<dl class="tests">${crash.map(([t, n]) => `<div><dt>${t}</dt><dd><span class="stars" aria-hidden="true">${'★'.repeat(n)}<i>${'★'.repeat(5 - n)}</i></span>${proof(`c-${t[0]}-${i}`, `data-safe="crash" data-car="${c.id}"`, `${n} of 5`, `${t}, ${name(c)}`)}</dd></div>`).join('')}</dl>` : ''}
+      <p class="iihs">${tests && !c.iihs ? `<b>${esc(tests.award || 'No award for ' + (/\d{4}/.exec(tests.year)?.[0] || c.year))}</b><small>Insurance Institute for Highway Safety. ${esc(tests.plain)}</small>` : c.iihs ? `${proof('i-' + i, `data-safe="iihs" data-car="${c.id}"`, esc(c.iihs), 'Insurance institute award, ' + name(c))}<small>Insurance Institute for Highway Safety</small>` : '<span>No Insurance Institute award found</span>'}</p>
+      ${tests ? `<dl class="tests">${Object.entries(tests.ratings).map(([t, v], j) => `<div><dt>${esc(t)}</dt><dd>${proof(`t-${j}-${i}`, `data-safe="tests" data-car="${c.id}"`, esc(v), `${t}, ${name(c)}`)}</dd></div>`).join('')}</dl>` : ''}
       <p class="rec"><b>${esc(F.recallLine(c, RECALLS))}</b>${urgent ? ' <strong>Includes a warning not to drive or to park outside.</strong>' : ''}</p>
       ${l?.length ? l.map(r => `<details><summary>${esc(sentence(String(r.part || 'Recall').split(':').slice(0, 2).join(', ')))}<small>${esc(F.day(r.date))}</small></summary><p>${esc(r.summary)}</p><p>${esc(r.risk)}</p><p>${esc(r.fix)}</p><p>Recall number ${esc(r.id)}</p></details>`).join('') : ''}</article>`;
     }).join('');
@@ -167,9 +178,10 @@
     if (field === 'warrantyBasic') { from = [c.warrantySrc]; how = c.warrantyPower ? `Engine and transmission: ${c.warrantyPower}.` : ''; }
     if (field === 'stars') { from = ['https://www.nhtsa.gov/ratings']; how = 'The US government’s overall rating for this model year and body.'; }
     if (field === 'iihs') { from = ['https://www.iihs.org/ratings']; how = 'Award from the insurance industry’s own crash tests.'; }
+    if (field === 'crash' || field === 'tests') { const s = field === 'crash' ? c.crash : deep(c.id).safety.find(s => s.source === 'IIHS' && s.trims.includes(c.version)); from = s.src.map(k => deep(c.id).sources.find(o => o.id === k)?.url); how = s.plain; }
     if (r && !field) from = [...c.src, c.destSrc];
     const links = [...new Set(from.filter(Boolean))].map(link).join('');
-    $('rcp').innerHTML = `<p class="rt">${esc(r ? r.t : { price: 'Price before delivery', dest: 'Delivery charge', stars: 'Government crash rating', iihs: 'Insurance Institute award' }[field])}</p><p class="rv">${esc(b.textContent)}</p><p>${esc(`${c.year} ${name(c)} ${c.trim}`)}</p>${how ? `<p>${esc(how)}</p>` : ''}<h3>${r?.calc ? 'Figures from' : 'Source'}</h3>${links ? `<ul>${links}</ul>` : '<p>Source page not recorded yet.</p>'}<p>Checked ${esc(F.day(c.checked) || 'December 2026')}.</p>${c.note && !['dest', 'priceCA', 'warrantyBasic', 'stars', 'iihs'].includes(field) ? `<p>Note: ${esc(c.note)}.</p>` : ''}`;
+    $('rcp').innerHTML = `<p class="rt">${esc(r ? r.t : { price: 'Price before delivery', dest: 'Delivery charge', stars: 'Government crash rating', iihs: 'Insurance Institute award', crash: `Government test, ${(b.closest('div')?.querySelector('dt')?.textContent || '').toLowerCase()}`, tests: `Insurance Institute, ${(b.closest('div')?.querySelector('dt')?.textContent || '').toLowerCase()}` }[field])}</p><p class="rv">${esc(b.textContent)}</p><p>${esc(`${c.year} ${name(c)} ${c.trim}`)}</p>${how ? `<p>${esc(how)}</p>` : ''}<h3>${r?.calc ? 'Figures from' : 'Source'}</h3>${links ? `<ul>${links}</ul>` : '<p>Source page not recorded yet.</p>'}<p>Checked ${esc(F.day(c.checked) || 'December 2026')}.</p>${c.note && !['dest', 'priceCA', 'warrantyBasic', 'stars', 'iihs', 'crash', 'tests'].includes(field) ? `<p>Note: ${esc(c.note)}.</p>` : ''}`;
     $('receipt').showModal();
   }
 
@@ -179,15 +191,15 @@
     const pool = CARS.filter(c => c.price <= +$('max').value && (!$('type').value || c.type === $('type').value) && POWER[$('fuel').value](c) && c.seats >= +$('seats').value && (!st.fits || F.fit([c], st.garage).level > 0));
     // Share of the other cars this one beats, with ties counting half.
     const rank = (c, get) => { const v = get(c), others = pool.filter(o => o !== c && get(o) != null); if (!others.length) return 1; let k = 0; for (const o of others) { const w = get(o); k += v > w ? 1 : v === w ? .5 : 0; } return k / others.length; };
-    // A figure nobody lists is left out of the score, and the card says so. A car with none of the chosen figures goes last.
-    return pool.map(c => { let sum = 0, all = 0; st.wants.forEach((w, i) => { if (WANTS[w][1](c) == null) return; all += 3 - i; sum += (3 - i) * rank(c, WANTS[w][1]); }); return { c, score: all ? sum / all : -1 }; }).sort((a, b) => b.score - a.score || a.c.price - b.c.price);
+    // Without a figure for every wish there is no score, because it would look better than it is. Those cars go last, and the card says what is missing.
+    return pool.map(c => { let sum = 0, all = 0, gone = false; st.wants.forEach((w, i) => { if (WANTS[w][1](c) == null) { gone = true; return; } all += 3 - i; sum += (3 - i) * rank(c, WANTS[w][1]); }); return { c, score: all && !gone ? sum / all : -1 }; }).sort((a, b) => b.score - a.score || a.c.price - b.c.price);
   }
   function lineup() {
     $('maxOut').textContent = usd($('max').value);
     $('wants').innerHTML = Object.entries(WANTS).map(([k, w]) => { const i = st.wants.indexOf(k); return `<button type="button" id="want-${k}" data-want="${k}" aria-pressed="${i >= 0}">${i >= 0 ? `<i>${i + 1}</i>` : ''}${w[0]}</button>`; }).join('');
     $('fits').checked = st.fits; const out = match(), ranked = st.wants.length > 0 && out.length > 0; $('count').textContent = `${out.length} of ${CARS.length} cars fit`;
     const top = ranked ? out.slice(0, 3) : [];
-    $('top3').innerHTML = top.length ? `<div class="podium">${top.map(({ c, score }, i) => `<article class="${i ? '' : 'first'}"><p class="pct"><b>${score < 0 ? '–' : Math.round(score * 100)}</b> match</p><h3>${esc(name(c))}</h3><p>${esc(`${c.year} ${c.trim}`)}</p><ul>${st.wants.map(w => `<li>${WANTS[w][1](c) == null ? WANTS[w][0] + ' not listed, left out' : WANTS[w][2](c)}</li>`).join('')}</ul><button type="button" id="see-${c.id}" data-see="${c.id}">View in showroom</button></article>`).join('')}</div>${top.length > 1 ? `<button type="button" id="trio" class="play">Compare these ${top.length === 3 ? 'three' : 'two'}</button>` : ''}` : '';
+    $('top3').innerHTML = top.length ? `<div class="podium">${top.map(({ c, score }, i) => `<article class="${i ? '' : 'first'}"><p class="pct"><b>${score < 0 ? '–' : Math.round(score * 100)}</b> match</p><h3>${esc(name(c))}</h3><p>${esc(`${c.year} ${c.trim}`)}</p><ul>${st.wants.map(w => `<li>${WANTS[w][1](c) == null ? WANTS[w][0] + ' not listed, so no score' : WANTS[w][2](c)}</li>`).join('')}</ul><button type="button" id="see-${c.id}" data-see="${c.id}">View in showroom</button></article>`).join('')}</div>${top.length > 1 ? `<button type="button" id="trio" class="play">Compare these ${top.length === 3 ? 'three' : 'two'}</button>` : ''}` : '';
     $('list').innerHTML = out.slice(top.length).map(({ c, score }) => { const f = fuelCost(c), on = st.cars.includes(c.id); return `<li><div><strong>${esc(name(c))}</strong><small>${esc(`${c.year} ${c.trim}`)}</small></div><span>${ranked && score >= 0 ? Math.round(score * 100) : '–'}<small>match</small></span><span>${usd(c.price)}<small>price</small></span><span>${f == null ? '–' : usd(f)}<small>fuel a year</small></span><span>${c.hp} hp<small>power</small></span><div class="go"><button type="button" id="see-${c.id}" data-see="${c.id}" aria-label="View ${esc(name(c))}">View</button><button type="button" id="cmp-${c.id}" data-cmp="${c.id}" aria-pressed="${on}" aria-label="Compare ${esc(name(c))}">${on ? 'On display' : 'Compare'}</button></div></li>`; }).join('') || (out.length ? '' : '<li><div><strong>No cars match</strong><small>Raise the price or loosen a filter.</small></div></li>');
   }
   function units() {
@@ -251,7 +263,7 @@
     tags.forEach((t, i) => { t.hidden = !want[i]; if (!want[i]) return; const [[x0, y0], text, dy, tone = ''] = want[i]; t.dataset.tone = tone; if (t.textContent !== text) { t.textContent = text; t.w = 0; } const w = t.w ||= t.offsetWidth, x = Math.min(Wd - w - 6, Math.max(6, x0 - w / 2)); let y = Math.min(Hd - 32, Math.max(4, y0 + dy)); for (let k = 0; k < 6; k++) { const hit = used.find(u => x < u[0] + u[2] + 6 && u[0] < x + w + 6 && Math.abs(y - u[1]) < 32); if (!hit) break; y = hit[1] + (dy < 0 && hit[1] > 40 ? -33 : 33); } used.push([x, y, w]); t.style.transform = `translate(${x}px,${y}px)`; });
   }
   function labels(project, items, { yaw, eye }) {
-    const out = trip?.on, at = $('path').querySelector('[aria-current]')?.dataset.stop, want = [], sizes = ex?.part ? hall.options.measure : out && $('hall').classList.contains('riding') ? at === '1' && !trip.photo && Math.abs(trip.at - 1) < .15 : st.on.measure; trip?.mark(project); ex?.place(project, items[0], eye, items.length === 1 && !film && !photo);
+    const out = trip?.on, at = $('path').querySelector('[aria-current]')?.dataset.stop, want = [], sizes = ex?.part ? hall.options.measure : out && $('hall').classList.contains('riding') ? at === '1' && !trip.photo && Math.abs(trip.at - 1) < .15 : st.on.measure; trip?.mark(project); if (part3?.cam) drawStood(); ex?.place(project, items[0], eye, items.length === 1 && !film && !photo);
     for (const it of items) {
       const c = byId(it.id), p = it.car.root.position, { L, W, H } = it.car; if (!c) continue;
       if (items.length > 1) want.push([project(p.x, H + it.open * (it.car.lift || 0), p.z), name(c), -30]);

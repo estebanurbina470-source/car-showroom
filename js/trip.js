@@ -21,9 +21,18 @@ const Trip = (() => {
   ];
   const mix = (a, b, t) => a + (b - a) * t, clamp = (v, a, b) => Math.min(b, Math.max(a, v)), ease = t => t * t * t * (t * (6 * t - 15) + 10);
 
+  // Where the hall's camera has to be for a photo to stand on the floor: `box` is the photo on the screen, W by H the hall.
+  function stand(c, [X, Y, w, h], W, H) {
+    const k = w / c.w; return { pos: Relief.spot(c).eye.toArray(), aim: [0, .7, 0], orbit: [c.yaw, c.pitch, Math.log(c.away), Math.log(c.f * k)], fov: 2 * Math.atan(H / 2 / (c.f * k)) * 180 / Math.PI, off: [.5 - (X - w / 2 + c.cx * k) / W, .5 - (Y - h / 2 + c.cy * k) / H], stand: 1 };
+  }
+  // The photo as the hall's camera sees it now. It knows one side of the car, so it turns along once the camera has gone far around.
+  function guest(p, hall, alpha = 1, level = 1) {
+    const d = hall.turn - p.cam.yaw, rel = Math.atan2(Math.sin(d), Math.cos(d)), c = hall.camera; return { p, view: new THREE.Matrix4().multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse), spin: .62 * Math.tanh(rel / .62) - rel, alpha, level };
+  }
+
   function open(x) {
     const { $, esc, calm } = x, track = $('track'), hallBox = $('hall'), cards = $('stops'), line = $('path'), figure = $('figure'), plates = $('plates');
-    let keys = [], stops = [], at = 0, now = -1, raf = 0, car = null, info = [], cabin = 0, size = '', on = false, last = 0, shots = [], hue = 0, relief = null, drift = 0, flow = 0, hover = [0, 0], point = [0, 0], near = '', began = false;
+    let keys = [], stops = [], at = 0, now = -1, raf = 0, car = null, info = [], cabin = 0, size = '', on = false, last = 0, shots = [], hue = 0, relief = null, drift = 0, flow = 0, hover = [0, 0], point = [0, 0], near = '', began = false, walk = 1, tick = 0;
     const live = () => x.solo() && !calm.matches && !!x.hall();
     // Places inside the car, from its seats and dashboard.
     function spots(b) {
@@ -36,6 +45,8 @@ const Trip = (() => {
       car = b; cabin = keys.findIndex(k => k.in); if (cabin < 0) cabin = keys.length; stops = keys.map((k, i) => k.id ? i : -1).filter(i => i >= 0); info = stops.map(i => keys[i].part ? x.facts(keys[i].part) : null); size = innerWidth + 'x' + innerHeight + c.id + c.version;
       // Real photos, when the car has them (data/media.json, `ride`): one per stop, either a car cut out of its background or a picture that fills the screen.
       const ride = x.photos?.(c) || {}, paints = live() && ride.colors || []; hue = clamp(hue, 0, Math.max(0, paints.length - 1)); shots = stops.map(i => { const p = ride[keys[i].id]; return p ? { ...p, ...(innerWidth < 760 && p.phone), ...(p.colors && paints[hue] && { src: paints[hue].src }) } : null; }); track.classList.toggle('photo', shots.some(Boolean));
+      // A photo that knows where its camera stood is shown from exactly there, so it stands on the hall's own floor.
+      stops.forEach((i, n) => { const p = shots[n], c = p?.cam; if (!c || !live()) return; Object.assign(keys[i], stand(c, frame(p, c.w, c.h), hallBox.clientWidth, hallBox.clientHeight), { ...(p.sun != null && { sun: p.sun }) }); });
       cards.innerHTML = stops.map((i, n) => { const s = info[n]; return s ? `<article data-n="${n}"${keys[i].last ? ' class="last"' : ''}><h2>${esc(s.name)}</h2><p class="fig${keys[i].spot || keys[i].last ? ' hid' : ''}">${esc(s.big[0])} <span>${esc(s.big[1])}</span></p><p>${esc(live() && shots[n]?.say || s.plain)}</p>${keys[i].last && paints.length ? `<div class="paints" role="group" aria-label="Color in the photo">${paints.map((p, j) => `<button type="button" data-hue="${j}" aria-pressed="${j === hue}" style="--c:${esc(p.hex)}" title="${esc(p.name)}" aria-label="${esc(p.name)}"></button>`).join('')}<span>${esc(paints[hue].name)}</span></div>` : ''}<dl>${s.rows.map(r => `<div><dt>${esc(r.name)}</dt><dd>${esc(r.value)}</dd></div>`).join('')}</dl>${keys[i].last ? '<div class="acts"><button type="button" class="play go" data-part="versions">Versions and colors</button><button type="button" data-open="add">Compare</button><button type="button" data-go="money">Your numbers</button></div>' : `<button type="button" class="play" data-part="${s.id}">Every spec here</button>`}</article>` : ''; }).join('');
       plates.innerHTML = shots.map((p, n) => p ? `<div data-n="${n}" class="${p.cut ? 'cut' : 'full'}" style="--x:${p.x ?? 50}%;--y:${p.y ?? 50}%;--zx:${p.zx ?? p.x ?? 50}%;--zy:${p.zy ?? p.y ?? 50}%;--z:${p.zoom ?? 1};--w:${p.w ?? 1}"><img src="${esc(p.src)}" alt="${esc(p.alt || '')}"${n > 1 ? ' loading="lazy"' : ''}>${p.cut ? `<img class="mirror" src="${esc(p.src)}" alt="">` : ''}</div>` : '').join('') + (shots.some(p => p?.credit || p?.by) ? '<a class="credit" target="_blank" rel="noopener"></a>' : '');
       if (shots.some(p => p?.depth) && !relief) try { const c = document.createElement('canvas'); relief = Relief.open(c, afloat); relief.canvas = c; } catch (e) { console.warn(e); }
@@ -46,38 +57,50 @@ const Trip = (() => {
       return true;
     }
     const shift = k => k.side ?? (k.part ? k.in ? .1 : .15 : 0);
+    const offset = k => k.off || (innerWidth < 760 ? [0, k.in ? 0 : .1] : [-shift(k), 0]);
     // Scroll position in stops. Each stop holds still for a while, then the camera moves on.
     const run = () => track.offsetHeight - hallBox.offsetHeight, goal = () => clamp(-track.getBoundingClientRect().top / Math.max(1, run()), 0, 1) * (stops.length - 1);
     const held = g => { const i = Math.floor(g), t = g - i; return i + clamp((t - .16) / .68, 0, 1); };
     // Position on the path at a distance measured in stops, smooth through the keys that are only passed.
     function pose(g) {
       const n = Math.min(stops.length - 2, Math.floor(g)), a = stops[n], b = stops[n + 1], s = a + ease(g - n) * (b - a), i = Math.min(b - 1, Math.floor(s)), t = s - i, k = j => keys[clamp(j, a, b)], flow = (p, q) => { const p0 = k(i - 1)[p][q], p1 = k(i)[p][q], p2 = k(i + 1)[p][q], p3 = k(i + 2)[p][q]; return .5 * (2 * p1 + (p2 - p0) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (3 * p1 - p0 - 3 * p2 + p3) * t ** 3); }, u = k(i), w = k(i + 1), one = p => mix(u[p], w[p], t);
-      const near = t < .5 ? u : w; return { pos: [0, 1, 2].map(q => flow('pos', q)), aim: [0, 1, 2].map(q => flow('aim', q)), fov: one('fov'), sun: one('sun'), lamps: one('lamps'), ghost: one('ghost'), open: one('open'), aid: near.aid === 'safety' ? x.aids() : near.aid, inside: near.in ? 1 : 0, works: i < cabin, side: mix(shift(u), shift(w), t) };
+      const near = t < .5 ? u : w;
+      // Between two photos standing in the hall the camera walks around the car at an even distance, so the car keeps its size.
+      let pos = [0, 1, 2].map(q => flow('pos', q)), fov = one('fov'); if (u.orbit && w.orbit) { const [y, p, d, f] = u.orbit.map((v, j) => mix(v, w.orbit[j], t)), D = Math.exp(d); pos = [-Math.sin(y) * Math.cos(p) * D, .7 + Math.sin(p) * D, Math.cos(y) * Math.cos(p) * D]; fov = 2 * Math.atan(hallBox.clientHeight / 2 / Math.exp(f)) * 180 / Math.PI; }
+      return { pos, aim: [0, 1, 2].map(q => flow('aim', q)), fov, sun: one('sun'), lamps: one('lamps'), ghost: one('ghost'), open: one('open'), aid: near.aid === 'safety' ? x.aids() : near.aid, inside: near.in ? 1 : 0, works: i < cabin, stand: mix(u.stand || 0, w.stand || 0, t), off: [0, 1].map(q => mix(offset(u)[q], offset(w)[q], t)) };
     }
     function step(t) {
       raf = 0; if (!on || document.hidden) return; const dt = Math.min(.05, (t - last) / 1000 || .016); last = t; if (size !== innerWidth + 'x' + innerHeight + x.car().id + x.car().version || x.hall().model() !== car) if (!plan()) { wake(); return; }
       const g = held(goal()), gap = g - at, was = at; at = Math.abs(gap) < .0008 ? g : at + clamp(gap * (1 - Math.exp(-dt * 6)), -dt * 2.2, dt * 2.2); const n = Math.round(goal()), end = at > stops.length - 1.004;
-      const seen = shots[clamp(Math.round(at), 0, stops.length - 1)]; if (shots.some(Boolean)) develop(seen); if (end && !seen) x.hall().ride(null); else x.hall().ride({ ...pose(Math.min(at, stops.length - 1)), photo: !!seen, follow: clamp(at, 0, 1), rush: clamp(Math.abs(at - was) / dt * .9, 0, 1) });
+      const seen = shots[clamp(Math.round(at), 0, stops.length - 1)]; if (shots.some(Boolean)) develop(seen); if (end && !seen) x.hall().ride(null); else x.hall().ride({ ...pose(Math.min(at, stops.length - 1)), photo: !!seen, hello: shots[0]?.cam ? 1 - ease(clamp(at * 2.4, 0, 1)) : 0, follow: clamp(at, 0, 1), rush: clamp(Math.abs(at - was) / dt * .9, 0, 1) });
       if (n !== now) { now = n; cards.querySelectorAll('article').forEach(a => { const hit = +a.dataset.n === n; a.classList.toggle('on', hit); a.inert = !hit; }); line.querySelectorAll('button').forEach((b, i) => { b.classList.toggle('done', i <= n); i === n ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'); }); }
       hallBox.classList.toggle('opening', n === 0); hallBox.classList.toggle('moving', Math.abs(at - n) > .06); hallBox.classList.toggle('riding', n < stops.length - 1 || !!shots[n]); line.style.setProperty('--k', at / (stops.length - 1));
       if (at !== g || !end) if (at !== g || at !== was) wake();
     }
     // Photos with depth are drawn in 3D: the camera turns around the car and moves into the cabin as you scroll, drag or point.
+    const frame = (p, w0, h0) => { const W = hallBox.clientWidth, w = (innerWidth < 760 ? W * .96 : Math.min(W * .66, 1150)) * (p.w ?? 1), h = w * h0 / w0; return [W * (p.x ?? 50) / 100, hallBox.clientHeight * (p.y ?? 50) / 100 - h / 2, w, h]; };
     function place(p) {
-      const s = relief.size(p), W = hallBox.clientWidth, H = hallBox.clientHeight, phone = innerWidth < 760, X = (p.x ?? 50) / 100, Y = (p.y ?? 50) / 100;
-      if (p.cut) { const w = (phone ? W * .96 : Math.min(W * .66, 1150)) * (p.w ?? 1), h = w * s.h / s.w; return [X * W, Y * H - h / 2, w, h]; }
+      const s = relief.size(p), W = hallBox.clientWidth, H = hallBox.clientHeight, X = (p.x ?? 50) / 100, Y = (p.y ?? 50) / 100; if (p.cut) return frame(p, s.w, s.h);
       const k = Math.max(W / s.w, H / s.h) * (p.zoom ?? 1) * 1.16, w = s.w * k, h = s.h * k; return [W / 2 + (w - W) * (.5 - X), H / 2 + (h - H) * (.5 - Y), w, h];
     }
     function floating(t) {
       drift = 0; if (!on || !relief || document.hidden || hallBox.getBoundingClientRect().bottom < 0) return; const here = clamp(Math.round(at), 0, stops.length - 1), key = here + shots.map(p => p?.src).join();
       if (near !== key) { near = key; const want = [here, here + 1, here - 1].map(n => shots[n]).filter(p => p?.depth); want.forEach(relief.load); relief.keep(shots.filter((p, n) => p && Math.abs(n - here) < 3).map(p => p.src)); }
-      flow += (goal() - flow) * .12; for (const i of [0, 1]) hover[i] += (point[i] - hover[i]) * .06; const list = [], look = x.hall().look;
+      flow += (goal() - flow) * .12; if (walk) { walk = Math.max(0, walk - Math.min(.05, (t - tick) / 1000) / 3.4); } tick = t; const hall = x.hall(), stood = shots[here]?.cam, sag = 1 - Math.min(1, Math.abs(at - here) * 2.4); if (stood) hall.lean([(clamp(flow - here, -.5, .5) * .42 - hover[0] * .14) * sag, hover[1] * .025 * sag, here ? 0 : ease(walk) * .5]); for (const i of [0, 1]) hover[i] += (point[i] - hover[i]) * .06; if (shots.some((p, n) => p?.cam && Math.abs(at - n) < .72) && hall.drawing) { drift = requestAnimationFrame(floating); return; } paint(t); drift = requestAnimationFrame(floating);
+    }
+    // Photos standing in the hall use its camera, so they are drawn right after each of its frames. The others only need this.
+    function paint(t) {
+      const list = [], guests = [], hall = x.hall(), look = hall.look, level = .12 + .88 * clamp(hall.power * 1.5 - .5, 0, 1);
       shots.forEach((p, n) => {
         const k = at - n, d = plates.querySelector(`[data-n="${n}"]`), deep = !!p && relief.has(p); d?.classList.toggle('deep', deep); if (!deep || Math.abs(k) > .72) return;
+        if (p.cam) {
+          const far = Math.abs(k), next = shots[n + 1], prev = shots[n - 1], join = k > 0 ? next : prev, alpha = k > 0 && join ? join.cam ? 1 - ease(clamp((far - .5) / .07, 0, 1)) : join.cut ? ease(clamp((.6 - far) / .3, 0, 1)) : 1 : join?.cam ? ease(clamp((.57 - far) / .1, 0, 1)) : ease(clamp((.66 - far) / .3, 0, 1));
+          const g = guest(p, hall, alpha, level); list.push(g); guests.push({ ...g, mesh: relief.size(p).twin }); return;
+        }
         const f = clamp(flow - n, -.6, .6), next = shots[n + 1], over = k > 0 && next && !next.cut, spin = p.spin ?? (p.cut ? -.5 : .14), calmer = 1 - Math.min(1, Math.abs(k) * 1.6);
         list.push({ p, box: place(p), alpha: over ? 1 : ease(clamp((.66 - Math.abs(k)) / .3, 0, 1)), turn: [k * spin + f * spin * .6 + ((keys[stops[n]].in ? .5 : -.5) * look - hover[0] * .16) * calmer + Math.sin(t * .00055) * .02, (hover[1] * .06) * calmer + Math.cos(t * .0004) * .008], dolly: k > 0 && !(p.cut && next?.cut) ? k * (p.cut ? .75 : .8) : p.cut ? -Math.abs(k) * .12 : Math.max(0, f + .3) * .06 });
       });
-      relief.draw(list); drift = requestAnimationFrame(floating);
+      relief.draw(list); hall.guests(guests);
     }
     const afloat = () => { if (!drift && on && relief) drift = requestAnimationFrame(floating); };
     // Moves the photos: the one behind you swells past the camera while the next one comes up out of the dark.
@@ -93,20 +116,21 @@ const Trip = (() => {
     const wake = () => { afloat(); if (!raf && on) raf = requestAnimationFrame(step); };
     // The headline figure sits on the car itself, at the part it belongs to.
     function mark(project) {
+      if (on && relief && shots.some((p, n) => p?.cam && Math.abs(at - n) < .72)) paint(performance.now());
       if (on && shots.some(p => p?.frames)) develop(shots[clamp(Math.round(at), 0, stops.length - 1)]); // a 360 set follows the finger
       const i = stops[now], k = keys[i], s = info[now], spot = k?.last ? (innerWidth < 760 || shots[now]) && [0, 1.1, 0] : k?.spot, show = on && !x.away() && spot && s && Math.abs(at - now) < .2; figure.classList.toggle('on', !!show); if (!show) return;
       const pic = shots[now]; const p = pic ? [0, 0, 0] : typeof spot === 'string' ? car.points[spot]?.[0] : [spot[0], car.H * spot[1], spot[2]]; if (!p) { figure.classList.remove('on'); return; } const [a, b] = pic ? [hallBox.clientWidth * (pic.tx ?? 50) / 100, hallBox.clientHeight * (pic.ty ?? 26) / 100] : project(...p), text = `${esc(s.big[0])}<small>${esc(s.big[1].split('. ')[0])}</small>`; if (figure.said !== text) { figure.said = text; figure.innerHTML = text; } const W = hallBox.clientWidth, half = figure.offsetWidth / 2 + 12;
       figure.style.transform = `translate(${clamp(a, half, W - half).toFixed(1)}px,${Math.max(110, b).toFixed(1)}px) translate(-50%,${k.below ? '35%' : '-130%'})`;
     }
     function set() {
-      const was = on, within = track.getBoundingClientRect().bottom > 80; on = live() && !x.away(); track.classList.toggle('long', live() && !x.away()); (live() ? hallBox.insertBefore(cards, figure) : track.after(cards)); if (!on) { hallBox.classList.remove('riding', 'opening', 'moving'); figure.classList.remove('on'); if (was) { x.hall()?.ride(null); if (within) track.scrollIntoView({ behavior: 'instant' }); } if (!live()) plan(); return; } if (!was) { size = ''; at = NaN; if (began && scrollY < track.offsetTop + 80) scrollTo({ top: track.offsetTop + run(), behavior: 'instant' }); began = true; } if (Number.isNaN(at)) at = plan() ? held(goal()) : 0; last = 0; wake();
+      const was = on, within = track.getBoundingClientRect().bottom > 80; on = live() && !x.away(); track.classList.toggle('long', live() && !x.away()); (live() ? hallBox.insertBefore(cards, figure) : track.after(cards)); if (!on) { hallBox.classList.remove('riding', 'opening', 'moving'); figure.classList.remove('on'); if (was) { x.hall()?.guests([]); x.hall()?.ride(null); if (within) track.scrollIntoView({ behavior: 'instant' }); } if (!live()) plan(); return; } if (!was) { size = ''; at = NaN; if (began && scrollY < track.offsetTop + 80) scrollTo({ top: track.offsetTop + run(), behavior: 'instant' }); began = true; } if (Number.isNaN(at)) at = plan() ? held(goal()) : 0; last = 0; wake();
     }
     const jump = n => scrollTo({ top: scrollY + track.getBoundingClientRect().top + run() * n / (stops.length - 1), behavior: calm.matches ? 'auto' : 'smooth' });
     line.addEventListener('click', e => { const b = e.target.closest('[data-stop]'); if (b) jump(+b.dataset.stop); });
     cards.addEventListener('click', e => { const b = e.target.closest('[data-hue]'); if (!b) return; hue = +b.dataset.hue; const p = x.photos(x.car()), src = p.colors[hue].src; stops.forEach((i, n) => { if (!p[keys[i].id]?.colors) return; shots[n].src = src; plates.querySelectorAll(`[data-n="${n}"] img`).forEach(m => { m.src = src; }); }); cards.querySelectorAll('[data-hue]').forEach(o => o.setAttribute('aria-pressed', o === b)); cards.querySelector('.paints span').textContent = p.colors[hue].name; });
     hallBox.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') point = [e.clientX / hallBox.clientWidth - .5, e.clientY / hallBox.clientHeight - .5]; });
     addEventListener('scroll', wake, { passive: true }); addEventListener('resize', () => { size = ''; set(); }); document.addEventListener('visibilitychange', wake); calm.addEventListener('change', set);
-    return { set, mark, jump, snap() { at = held(goal()); wake(); }, run, end: () => { if (on) jump(stops.length - 1); }, refresh() { size = ''; set(); }, get on() { return on; }, get at() { return at; }, get paint() { const p = live() && x.photos?.(x.car())?.colors; return p?.[hue]?.src || ''; }, get photo() { return !!shots[now]; } };
+    return { set, mark, jump, snap() { at = held(goal()); flow = goal(); walk = 0; wake(); }, run, end: () => { if (on) jump(stops.length - 1); }, refresh() { size = ''; set(); }, get on() { return on; }, get at() { return at; }, get paint() { const p = live() && x.photos?.(x.car())?.colors; return p?.[hue]?.src || ''; }, get photo() { return !!shots[now]; } };
   }
-  return { open };
+  return { open, stand, guest };
 })();

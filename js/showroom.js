@@ -63,8 +63,8 @@ const Showroom = (() => {
       uniforms: { ...T.UniformsUtils.clone(base.uniforms), dim: { value: 1 }, eye: { value: cam.position } },
       vertexShader: 'uniform mat4 textureMatrix; varying vec4 vUv; varying vec2 at; void main(){ vUv = textureMatrix * vec4(position, 1.); at = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
       fragmentShader: `uniform sampler2D tDiffuse; uniform float dim; uniform vec3 eye; varying vec4 vUv; varying vec2 at;
-        void main(){ vec2 uv = vUv.xy / vUv.w; vec3 c = vec3(0.); float r = length(at), s = .0016 + .0002 * r, w = 0.;
-          for (int i = -2; i <= 2; i++) for (int j = -2; j <= 2; j++) { float k = 1. / (1. + float(i * i + j * j)); c += min(texture2D(tDiffuse, uv + vec2(float(i), float(j) * 1.8) * s).rgb, vec3(6.)) * k; w += k; }
+        void main(){ vec2 uv = vUv.xy / vUv.w; vec3 c = vec3(0.); float r = length(at), grain = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))) - .5, s = .0016 + .0002 * r, w = 0.;
+          for (int i = -2; i <= 2; i++) for (int j = -2; j <= 2; j++) { float k = 1. / (1. + float(i * i + j * j)); c += min(texture2D(tDiffuse, uv + vec2(float(i) + grain, (float(j) + grain) * 1.8) * s).rgb, vec3(6.)) * k; w += k; }
           // Large polished slabs: thin joints, slight differences in tone, more mirror at low angles.
           vec2 slab = at / 2.4, cell = floor(slab), f = abs(fract(slab) - .5); float px = fwidth(slab.x) + fwidth(slab.y), joint = smoothstep(.4965 - px * .5, .4965 + px * .5, max(f.x, f.y)) * (1. - smoothstep(.02, .16, px));
           float tone = fract(sin(dot(cell, vec2(12.9898, 78.233))) * 43758.5453), low = pow(1. - clamp(normalize(eye - vec3(at.x, 0., -at.y)).y, 0., 1.), 3.);
@@ -73,6 +73,26 @@ const Showroom = (() => {
         }` } });
     floor.rotation.x = -Math.PI / 2; scene.add(floor);
     const shade = new T.Mesh(new T.CircleGeometry(12, 48), new T.ShadowMaterial({ opacity: .55 })); shade.rotation.x = -Math.PI / 2; shade.position.y = .002; shade.receiveShadow = true; scene.add(shade);
+
+    // A photo of the car stands in the hall: the floor mirrors it, and a soft shadow holds it down. The photo itself is drawn on top by trip.js, so its colors stay true.
+    const guests = new T.Group(); guests.visible = false; scene.add(guests); { const look = floor.onBeforeRender; floor.onBeforeRender = (...a) => { guests.visible = true; const w = wallM.uniforms.k, k = w.value; w.value *= .7; tube.color.multiplyScalar(.28); look(...a); tube.color.multiplyScalar(1 / .28); w.value = k; guests.visible = false; }; }
+    const stain = (() => {
+      const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = 640; c.height = 320; const box = (l, w, blur, a) => { x.filter = `blur(${blur}px)`; x.fillStyle = `rgba(0,0,0,${a})`; x.beginPath(); x.roundRect(320 - l * 50, 160 - w * 50, l * 100, w * 100, 40); x.fill(); };
+      box(4.7, 2.0, 30, .75); box(4.3, 1.72, 13, .8); x.filter = 'blur(5px)'; x.fillStyle = '#000'; for (const a of [-1.345, 1.345]) for (const b of [-.8, .8]) { x.beginPath(); x.ellipse(320 + a * 100, 160 + b * 100, 26, 15, 0, 0, 7); x.fill(); }
+      const m = new T.Mesh(new T.PlaneGeometry(6.4, 3.2).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ map: new T.CanvasTexture(c), transparent: true, depthWrite: false, color: 0 })); m.position.y = .008; m.visible = false; scene.add(m); return m;
+    })();
+
+    // The room around a photo: a ribbed wall washed with light, a green line at its foot, and a light frame hanging over the car.
+    const rig = new T.Group(), ROOM = 11.5; rig.visible = false; scene.add(rig);
+    const wallM = new T.ShaderMaterial({ side: T.BackSide, uniforms: { k: { value: 1 } }, vertexShader: 'varying vec2 at; void main(){ at = vec2(uv.x * 72.24, position.y + 2.8); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: `uniform float k; varying vec2 at;
+      void main(){ float px = fwidth(at.x), rib = fract(at.x / .24), edge = px / .24, round = mix(.5 + .5 * sin(rib * 6.2832), .5, smoothstep(.15, .6, edge)), panel = abs(fract(at.x / 3.01) - .5) * 3.01;
+        float foot = exp(-at.y * 1.05), head = exp(-(5.6 - at.y) * .8), pool = .55 + .45 * cos(at.x / 3.01 * 6.2832);
+        vec3 c = vec3(.012, .013, .0135) + (vec3(.62, .69, .67) * foot * .34 + vec3(1., .86, .7) * head * pool * .42) * (.3 + .7 * round);
+        float slot = 1. - smoothstep(.022, .022 + px, abs(panel - 1.505)); c = mix(c, vec3(1.5, 1.42, 1.3), slot * step(.35, at.y) * step(at.y, 5.1));
+        c += vec3(.03, .62, .36) * (1. - smoothstep(.03, .05, abs(at.y - .07))) * 1.1; gl_FragColor = vec4(c * k, 1.); }` });
+    { const w = new T.Mesh(new T.CylinderGeometry(ROOM, ROOM, ROOF, 160, 1, true), wallM); w.position.y = ROOF / 2; rig.add(w); }
+    const tube = new T.MeshBasicMaterial(), wire = new T.MeshBasicMaterial({ color: 0x050606 }), halo = new T.Group(); halo.position.y = 2.95; rig.add(halo);
+    { const HL = 5.3, HW = 3.1, bar = (x, z, y, m, a, b, c) => { const o = new T.Mesh(new T.BoxGeometry(x, y, z), m); o.position.set(a, b, c); halo.add(o); }; for (const s of [-1, 1]) { bar(HL, .07, .05, tube, 0, 0, s * HW / 2); bar(.07, HW, .05, tube, s * HL / 2, 0, 0); bar(HL + .09, .09, .05, wire, 0, .05, s * HW / 2); bar(.09, HW + .09, .05, wire, s * HL / 2, .05, 0); for (const q of [-1, 1]) bar(.014, .014, ROOF, wire, s * HL * .4, ROOF / 2, q * HW / 2); } }
 
     // The building: round ceiling light, light lines, dark ceiling, slim posts and beams holding the glass.
     const lit = [], light1 = k => { const m = new T.MeshBasicMaterial({ side: T.DoubleSide }); lit.push([m.color, k]); return m; }, frameM = new T.MeshStandardMaterial({ color: 0x0b0c0d, roughness: .45, metalness: .6 });
@@ -138,7 +158,7 @@ const Showroom = (() => {
     }
     const fittings = (camera = cam) => { roof.visible = camera.position.y < ROOF - .3; posts.forEach(c => { c.visible = -c.position.x * Math.sin(yaw) + c.position.z * Math.cos(yaw) < 6; }); }; // Keep the camera's side of the hall clear
 
-    const LENS = 28; let trip = null, from = null, look = 0;
+    const LENS = 28; let trip = null, from = null, look = 0, lean = [0, 0, 0];
     let items = [], opt = { overlay: false, open: false, lights: false, measure: false, spin: true, row: false, xray: false, aid: '', side: 0, seat: '' };
     let yaw = -.9, pitch = .06, zoom = 1, goal = { yaw: .72, pitch: .085 }, power = calm.matches ? 1 : 0, sun0 = 1, signal = null, shift = 0, wide = 3.2, far = 14, lift = 0, target = new T.Vector3(0, .7, 0), closeUp = 1, focus = new T.Vector3(), aim = new T.Vector3();
     let turned = 0, raf = 0, last = 0, visible = true, dirty = true, rest = 0, slow = 0, tweens = [], label = '', drag = null;
@@ -202,13 +222,14 @@ const Showroom = (() => {
     }
     const p3 = new T.Vector3(), a3 = new T.Vector3();
     function riding() {
-      if (!trip || items.length !== 1) return false; const W = host.clientWidth, H = host.clientHeight, it = items[0], phone = W < 760, k = from ? ease(clamp(from.k, 0, 1)) : 0; p3.set(...trip.pos); if (trip.rush > .02 && !drag) look *= .95; a3.set(...trip.aim); const lag = it.car.root.position.x * trip.follow; p3.x += lag; a3.x += lag;
-      if (look) { const o = trip.inside ? a3.clone().sub(p3) : p3.clone().sub(a3); o.applyAxisAngle(cam.up, trip.inside ? look : look); if (trip.inside) a3.copy(p3).add(o); else p3.copy(a3).add(o); }
+      if (!trip || items.length !== 1) return false; const W = host.clientWidth, H = host.clientHeight, it = items[0], phone = W < 760, k = from ? ease(clamp(from.k, 0, 1)) : 0; p3.set(...trip.pos); if (trip.rush > .02 && !drag) look *= .95; a3.set(...trip.aim); const lag = it.car.root.position.x * trip.follow * (1 - (trip.stand || 0)); p3.x += lag; a3.x += lag;
+      if (trip.stand) { const o = p3.clone().sub(a3), t = trip.stand; o.applyAxisAngle(cam.up, t * (.36 * Math.tanh(look / .36) + lean[0])); o.y += t * lean[1] * o.length(); o.multiplyScalar(1 + t * lean[2]); p3.copy(a3).add(o); if (p3.y < .25) p3.y = .25; }
+      if (look && !(trip.stand > .5)) { const o = trip.inside ? a3.clone().sub(p3) : p3.clone().sub(a3); o.applyAxisAngle(cam.up, trip.inside ? look : look); if (trip.inside) a3.copy(p3).add(o); else p3.copy(a3).add(o); }
       if (k) { p3.lerp(from.pos, k); a3.lerp(from.aim, k); } p3.y = Math.max(.12, p3.y); cam.position.copy(p3); cam.lookAt(a3); const wideIn = trip.fov > 40 && phone ? 1.18 : 1, fov = mix(trip.fov * wideIn, from?.fov ?? 0, k); if (Math.abs(cam.fov - fov) > .01) { cam.fov = fov; } cam.near = trip.fov > 30 ? .03 : .1; cam.updateProjectionMatrix();
-      cam.setViewOffset(W, H, phone ? 0 : -W * trip.side, phone ? H * .1 * (1 - trip.inside) : 0, W, H); yaw = Math.atan2(-(p3.x - a3.x), p3.z - a3.z); it.car.sit?.(trip.inside > .5); it.car.root.visible = !trip.photo; if (moon) moon.visible = !phone; deck.visible = !trip.inside; screen.visible = sign.visible = false; roof.visible = true; fittings(); if (trip.inside) { posts.forEach(p => { p.visible = true; }); roof.visible = true; } return true;
+      cam.setViewOffset(W, H, W * trip.off[0], H * trip.off[1], W, H); yaw = Math.atan2(-(p3.x - a3.x), p3.z - a3.z); it.car.sit?.(trip.inside > .5); it.car.root.visible = !trip.photo; deck.visible = !trip.inside; rig.visible = trip.photo && trip.stand > .01; if (moon) moon.visible = !phone && !rig.visible; sign.visible = false; screen.visible = rig.visible && trip.hello > .01 && !!label; if (screen.visible) { const s = phone ? 3.7 : 5.8; screen.material.opacity = trip.hello * .62; screen.rotation.y = -yaw; screen.scale.setScalar(s / 4); screen.position.set(Math.sin(yaw) * 8, phone ? 2.78 : 2.5, -Math.cos(yaw) * 8); } halo.position.y = phone ? 3.75 : 2.95; roof.visible = true; fittings(); if (trip.inside) { posts.forEach(p => { p.visible = true; }); roof.visible = true; } return true;
     }
     function frame() {
-      if (riding()) return; if (moon) moon.visible = host.clientWidth >= 760; if (inside()) return; deck.visible = true;
+      if (riding()) return; rig.visible = false; if (moon) moon.visible = host.clientWidth >= 760; if (inside()) return; deck.visible = true;
       const W = host.clientWidth, H = host.clientHeight, phone = W < 760, n = need(yaw, pitch, W / H, phone ? .92 : .66, opt.open ? .72 : phone ? .74 : .62);
       const s = calm.matches ? 1 : .12; far = mix(far, n.d, s); target.lerp(n.c, s); if (Math.abs(far - n.d) > .004 || target.distanceTo(n.c) > .002) dirty = true;
       const d = far / closeUp, eye = v.copy(target).add(focus).clone(); cam.position.copy(eye).addScaledVector(n.dir, d); cam.position.y = Math.max(.12, cam.position.y); cam.lookAt(eye);
@@ -222,7 +243,7 @@ const Showroom = (() => {
     // Power runs 0 to 1 while the hall switches on.
     function light() {
       const p = power, day = (sun0 - .22) / .78, dim = mix(.2, 1, day) * clamp((p - .25) * 1.8, 0, 1), tint = PLACES[place0]?.tint || [1, 1, 1]; for (const [c, k] of lit) c.setRGB(k * dim * tint[0], k * dim * tint[1], k * dim * tint[2]);
-      exposure = clamp(p * 1.3 - .3, .02, 1) * mix(.45, 1.02, day); floor.material.uniforms.dim.value = p * mix(.4, 1, day); outside.color.setScalar(.62 * clamp(p * 1.6 - .3, 0, 1) * mix(.75, 1, day)); sun.intensity = .9 * p * dim;
+      exposure = clamp(p * 1.3 - .3, .02, 1) * mix(.45, 1.02, day); floor.material.uniforms.dim.value = p * mix(.4, 1, day); wallM.uniforms.k.value = dim; tube.color.setScalar(3.4 * dim); outside.color.setScalar(.62 * clamp(p * 1.6 - .3, 0, 1) * mix(.75, 1, day)); sun.intensity = .9 * p * dim;
       edgeM.opacity = .9 * clamp(p * 2 - .6, 0, 1); ticks.material.opacity = .3 * clamp(p * 2 - .8, 0, 1);
     }
     const project = (x, y, z) => { v.set(x, y, z).project(cam); return [(v.x + 1) / 2 * host.clientWidth, (1 - v.y) / 2 * host.clientHeight, v.z < 1]; };
@@ -259,9 +280,13 @@ const Showroom = (() => {
       name(text) { if (text === label) return; label = text; const m = screen.material; tween(.2, k => { m.opacity = Math.min(m.opacity, .34 * (1 - k)); }).then(() => { write(text); tween(.7, k => { m.opacity = .34 * k; }); }); },
       // The ride owns the camera while it runs; null hands it back at the same spot.
       get look() { return trip ? look : 0; },
+      get camera() { return cam; }, get turn() { return yaw; }, get power() { return power; }, get drawing() { return !!raf; }, get riding() { return !!trip; },
+      // Photos standing in the hall: { mesh, spin, alpha }. `lean` adds a small turn, tilt and distance to the camera.
+      guests(list) { let a = 0; for (const c of [...guests.children]) if (!list.some(g => g.mesh === c)) guests.remove(c); for (const g of list) { if (g.mesh.parent !== guests) guests.add(g.mesh); const u = g.mesh.material.uniforms; u.spin.value = g.spin; u.alpha.value = g.alpha; u.level.value = g.level; if (g.alpha >= a) { a = g.alpha; stain.rotation.y = g.spin; } } stain.visible = a > .01; stain.material.opacity = a; },
+      lean(l) { if (l.every((v, i) => Math.abs(v - lean[i]) < .0002)) return; lean = l; wake(); },
       ride(s) {
         if (s && !trip) { const d = new T.Vector3(); cam.getWorldDirection(d); from = { k: calm.matches || !turned && !opt.side ? 0 : 1, pos: cam.position.clone(), aim: cam.position.clone().addScaledVector(d, Math.max(2, cam.position.distanceTo(target))), fov: cam.fov }; if (!from.k) from = null; look = 0; }
-        if (!s && trip) { from = null; items.forEach(i => { i.car.root.visible = true; }); cam.fov = LENS; cam.near = .1; items.forEach(i => { i.car.sit?.(false); i.stale = true; }); cam.updateProjectionMatrix(); if (!opt.side) { this.view(.72, .085); yaw = goal.yaw; pitch = goal.pitch; closeUp = 1; focus.set(0, 0, 0); shift = 0; const n = need(yaw, pitch, host.clientWidth / host.clientHeight, host.clientWidth < 760 ? .92 : .66, host.clientWidth < 760 ? .74 : .62); far = n.d; target.copy(n.c); rest = 3; } }
+        if (!s && trip) { from = null; screen.material.opacity = .34; items.forEach(i => { i.car.root.visible = true; }); cam.fov = LENS; cam.near = .1; items.forEach(i => { i.car.sit?.(false); i.stale = true; }); cam.updateProjectionMatrix(); if (!opt.side) { this.view(.72, .085); yaw = goal.yaw; pitch = goal.pitch; closeUp = 1; focus.set(0, 0, 0); shift = 0; const n = need(yaw, pitch, host.clientWidth / host.clientHeight, host.clientWidth < 760 ? .92 : .66, host.clientWidth < 760 ? .74 : .62); far = n.d; target.copy(n.c); rest = 3; } }
         trip = s; if (s) wake(); else wake();
       },
       // Finishes anything still moving, for pictures and tests.
@@ -282,27 +307,27 @@ const Showroom = (() => {
       get options() { return opt; },
       // Small still of one car from one angle, drawn off screen.
       still(id, y, p, canvas, scale = 1) {
-        const it = items.find(i => i.id === id); if (!it) return; const w = canvas.width, h = canvas.height, keep = items, o = it.goal.clone(), was = it.car.root.position.clone(), state = [opt, power, sun0];
+        const it = items.find(i => i.id === id); if (!it) return; const seen = it.car.root.visible, stained = stain.visible; it.car.root.visible = true; stain.visible = false; const w = canvas.width, h = canvas.height, keep = items, o = it.goal.clone(), was = it.car.root.position.clone(), state = [opt, power, sun0];
         const rt = this.rt ??= new T.WebGLRenderTarget(w, h); if (rt.width !== w) rt.setSize(w, h);
-        const hide = [...keep.filter(i => i !== it).map(i => i.car.root), screen, deck, sign, ...(p > 1 ? [roof] : [])], c2 = cam.clone(); hide.forEach(x => { x.visible = false; });
+        const rigged = rig.visible; rig.visible = false; const hide = [...keep.filter(i => i !== it).map(i => i.car.root), screen, streak, deck, sign, ...(p > 1 ? [roof] : [])], c2 = cam.clone(); hide.forEach(x => { x.visible = false; });
         it.goal.set(0, 0, 0); it.car.root.position.set(0, 0, 0); items = [it]; opt = { ...opt, open: false }; it.car.look({ open: 0, ghost: 0, lamps: 0 }); power = 1; sun0 = 1; light(); gl.shadowMap.needsUpdate = true;
-        const n = need(y, p, w / h, .9, .8); c2.clearViewOffset(); c2.aspect = w / h; c2.updateProjectionMatrix(); c2.position.copy(n.c).addScaledVector(n.dir, n.d / scale); c2.lookAt(n.c);
+        const n = need(y, p, w / h, .9, .8); c2.clearViewOffset(); c2.fov = LENS; c2.near = .1; c2.aspect = w / h; c2.updateProjectionMatrix(); c2.position.copy(n.c).addScaledVector(n.dir, n.d / scale); c2.lookAt(n.c);
         const y1 = yaw; yaw = y; fittings(c2); draw(c2, w, h, rt); yaw = y1; const px = new Uint8Array(w * h * 4); gl.readRenderTargetPixels(rt, 0, 0, w, h, px); gl.setRenderTarget(null);
         const x = canvas.getContext('2d'), im = x.createImageData(w, h); for (let r = 0; r < h; r++) im.data.set(px.subarray((h - 1 - r) * w * 4, (h - r) * w * 4), r * w * 4); x.putImageData(im, 0, 0);
-        hide.forEach(e => { e.visible = true; }); items = keep; it.goal.copy(o); it.car.root.position.copy(was); [opt, power, sun0] = state; it.car.look({ open: it.open, ghost: it.ghost, lamps: it.lamps }); light(); gl.shadowMap.needsUpdate = true; wake();
+        hide.forEach(e => { e.visible = true; }); streak.visible = rush > 0; it.car.root.visible = seen; stain.visible = stained; rig.visible = rigged; items = keep; it.goal.copy(o); it.car.root.position.copy(was); [opt, power, sun0] = state; it.car.look({ open: it.open, ghost: it.ghost, lamps: it.lamps }); light(); gl.shadowMap.needsUpdate = true; wake();
       },
       // Draws cars on display into another canvas inside a scene of its own (the garage). Returns a projector, or null while a car is loading.
       stage(canvas, { extra, spots, yaw: y, pitch: p, size: [sx, sz, sy] }) {
         const use = spots.map(s => [items.find(i => i.id === s.id), s]); if (use.some(u => !u[0])) return null;
         const cw = canvas.clientWidth, ch = canvas.clientHeight, k = Math.min(1, host.clientWidth / cw, host.clientHeight / ch), w = Math.floor(cw * k), h = Math.floor(ch * k); if (w < 2 || h < 2) return null;
-        const state = [opt, power, sun0], was = use.map(([i]) => i.car.root.position.clone()), hide = [floor, screen, around, deck, sign, roof, ...posts, ...items.filter(i => !use.some(u => u[0] === i)).map(i => i.car.root)], shown = hide.map(x => x.visible); hide.forEach(x => { x.visible = false; });
+        const state = [opt, power, sun0], was = use.map(([i]) => i.car.root.position.clone()), there = use.map(([i]) => i.car.root.visible), hide = [floor, stain, rig, streak, screen, around, deck, sign, roof, ...posts, ...items.filter(i => !use.some(u => u[0] === i)).map(i => i.car.root)], shown = hide.map(x => x.visible); hide.forEach(x => { x.visible = false; }); use.forEach(([i]) => { i.car.root.visible = true; });
         use.forEach(([i, s]) => { const x0 = i.at ?? s.x; i.car.roll?.(s.x - x0); i.at = s.x; i.car.root.position.set(s.x, 0, s.z); i.car.look({ open: 0, ghost: 0, lamps: 0 }); }); scene.add(extra); opt = { ...opt, open: false }; power = 1; sun0 = 1; light(); gl.shadowMap.needsUpdate = true;
         const c2 = new T.PerspectiveCamera(28, w / h, .1, 120), dir = new T.Vector3(-Math.sin(y) * Math.cos(p), Math.sin(p), Math.cos(y) * Math.cos(p)), f = dir.clone().negate(), right = new T.Vector3(-f.z, 0, f.x).normalize(), up = new T.Vector3().crossVectors(right, f), th = Math.tan(14 * Math.PI / 180), mid = new T.Vector3(0, sy * .42, 0); let d = 4;
         for (const a of [-1, 1]) for (const b of [0, 1]) for (const c of [-1, 1]) { v.set(a * sx / 2, b * sy, c * sz / 2).sub(mid); const z = v.dot(f); d = Math.max(d, Math.abs(v.dot(right)) / th / (w / h) / .9 - z, Math.abs(v.dot(up)) / th / .88 - z); }
         c2.position.copy(mid).addScaledVector(dir, d); c2.lookAt(mid); c2.updateMatrixWorld();
         draw(c2, w * ratio, h * ratio);
         const pw = Math.floor(w * ratio), ph = Math.floor(h * ratio); if (canvas.width !== pw || canvas.height !== ph) { canvas.width = pw; canvas.height = ph; } canvas.getContext('2d').drawImage(gl.domElement, 0, gl.domElement.height - ph, pw, ph, 0, 0, pw, ph);
-        scene.remove(extra); hide.forEach((x, i) => { x.visible = shown[i]; }); [opt, power, sun0] = state; use.forEach(([i], n) => { i.car.root.position.copy(was[n]); i.car.look({ open: i.open, ghost: i.ghost, lamps: i.lamps }); }); light(); gl.shadowMap.needsUpdate = true;
+        scene.remove(extra); hide.forEach((x, i) => { x.visible = shown[i]; }); [opt, power, sun0] = state; use.forEach(([i], n) => { i.car.root.position.copy(was[n]); i.car.root.visible = there[n]; i.car.look({ open: i.open, ghost: i.ghost, lamps: i.lamps }); }); light(); gl.shadowMap.needsUpdate = true;
         if (visible) { draw(cam, gl.domElement.width, gl.domElement.height); wake(); }
         return (x, yy, z) => { v.set(x, yy, z).project(c2); return [(v.x + 1) / 2 * cw, (1 - v.y) / 2 * ch]; };
       },
