@@ -58,7 +58,7 @@ const Trip = (() => {
       const was = run(), y = -track.getBoundingClientRect().top; track.style.setProperty('--stops', stops.length); const len = run(); if (on && was > 0 && len !== was && y > 0 && y <= was + 2) scrollTo({ top: scrollY - y + y / was * len, behavior: 'instant' });
       return true;
     }
-    const shift = k => k.side ?? (k.part ? k.in ? .1 : .15 : 0);
+    const shift = k => (k.side ?? (k.part ? k.in ? .1 : .15 : 0)) * clamp((innerWidth / innerHeight - .6) * 1.7, .25, 1); // On an upright tablet the car stays nearer the middle
     const offset = k => k.off || (innerWidth < 760 ? [0, k.in ? 0 : k.last ? .17 : .1] : [-shift(k), 0]);
     // Scroll position in stops. Each stop holds still for a while, then the camera moves on.
     const run = () => track.offsetHeight - hallBox.offsetHeight, goal = () => clamp(-track.getBoundingClientRect().top / Math.max(1, run()), 0, 1) * (stops.length - 1);
@@ -80,7 +80,7 @@ const Trip = (() => {
       if (at !== g || !end) if (at !== g || at !== was) wake();
     }
     // Photos with depth are drawn in 3D: the camera turns around the car and moves into the cabin as you scroll, drag or point.
-    const frame = (p, w0, h0) => { const W = hallBox.clientWidth, w = (innerWidth < 760 ? W * .96 : Math.min(W * .66, 1150)) * (p.w ?? 1), h = w * h0 / w0; return [W * (p.x ?? 50) / 100, hallBox.clientHeight * (p.y ?? 50) / 100 - h / 2, w, h]; };
+    const frame = (p, w0, h0) => { const W = hallBox.clientWidth, w = (innerWidth < 760 ? W * .96 : Math.min(W * .66, 1150, hallBox.clientHeight * 1.18)) * (p.w ?? 1), h = w * h0 / w0; return [W * (p.x ?? 50) / 100, hallBox.clientHeight * (p.y ?? 50) / 100 - h / 2, w, h]; };
     function place(p) {
       const s = relief.size(p), W = hallBox.clientWidth, H = hallBox.clientHeight, X = (p.x ?? 50) / 100, Y = (p.y ?? 50) / 100; if (p.cut) return frame(p, s.w, s.h);
       const k = Math.max(W / s.w, H / s.h) * (p.zoom ?? 1) * 1.16, w = s.w * k, h = s.h * k; return [W / 2 + (w - W) * (.5 - X), H / 2 + (h - H) * (.5 - Y), w, h];

@@ -135,8 +135,8 @@ globalThis.Explore = (() => {
       }
       // Names go to the right of their point, else to the left, and stay away when neither side is free.
       for (const [d, px, py] of shown) {
-        const w = d.w ||= d.lastElementChild.offsetWidth, box = left => left ? [px - 20 - w, px - 20] : [px + 20, px + 20 + w], free = ([l, r]) => l > 6 && r < W - 6 && !names.some(([a, b, y]) => l < b + 6 && a < r + 6 && Math.abs(y - py) < 32) && !shown.some(([o, x, y]) => o !== d && x > l - 15 && x < r + 15 && Math.abs(y - py) < 30), was = d.classList.contains('left'), side = [was, !was].find(q => free(box(q)));
-        d.classList.toggle('mute', side == null); if (side != null) { d.classList.toggle('left', side); names.push([...box(side), py]); }
+        const w = d.w ||= d.lastElementChild.offsetWidth, box = left => left ? [px - 20 - w, px - 20] : [px + 20, px + 20 + w], free = ([l, r]) => l > 6 && r < W - 6 && !names.some(([a, b, y]) => l < b + 6 && a < r + 6 && Math.abs(y - py) < 32) && !shown.some(([o, x, y]) => o !== d && x > l - 15 && x < r + 15 && Math.abs(y - py) < 30), was = d.classList.contains('onleft'), side = [was, !was].find(q => free(box(q)));
+        d.classList.toggle('mute', side == null); if (side != null) { d.classList.toggle('onleft', side); names.push([...box(side), py]); }
       }
     }
     const extra = (key, car) => key === 'fuel' ? [[car.L * .3, car.H * .52, car.W * .49], [.1, .1, 1]] : key === 'towing' ? [[car.L / 2, car.H * .27, 0], [1, .1, 0]] : null;
