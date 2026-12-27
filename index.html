@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Car showroom</title>
+<meta name="claude:search" content="A futuristic virtual car showroom. Pick a car and it is scanned into a dark hall with a ring light and mirror floor; turn it, repaint it, lift the body off, switch on the headlights, see its measurements, and view it from eight angles. Add a second or third car to compare price, fuel cost, power, space and towing. Also a vehicle configurator, car comparison and car finder.">
+<meta name="description" content="Walk around new cars in 3D and compare them side by side.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#06080b">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:wdth,wght@75..125,400..700&display=swap">
+<link rel="stylesheet" href="css/site.css">
+</head><body>
+<header class="hall" id="hall">
+ <div id="stage" tabindex="0" role="application" aria-label="3D view of the car on display. Drag or use the arrow keys to turn it."></div>
+ <div class="bar"><h1>Car showroom</h1><div id="slots" role="group" aria-label="Cars on display"></div></div>
+ <section class="card" id="card" aria-live="polite"></section>
+ <div class="tools" id="tools" role="group" aria-label="View options">
+  <button type="button" id="open" aria-pressed="false">Lift body</button><button type="button" id="lights" aria-pressed="false">Headlights</button><button type="button" id="measure" aria-pressed="false">Measure</button><button type="button" id="spin" aria-pressed="true">Auto turn</button><button type="button" id="line" aria-pressed="false">Nose to tail</button><button type="button" id="overlay" aria-pressed="false">Overlay sizes</button>
+ </div>
+ <div class="dock"><button type="button" id="prev" aria-label="Previous car">‹</button><div id="dock" role="group" aria-label="Choose a car"></div><button type="button" id="next" aria-label="Next car">›</button></div>
+</header>
+<main>
+<section class="wrap" id="angles"><div class="top"><h2>Every angle</h2><p id="angleNote"></p></div><div id="shots"></div></section>
+<section class="wrap" id="compare"><div class="top"><h2 id="cmpTitle">The numbers</h2>
+ <div class="cost"><label>Miles per year<input type="number" id="miles" min="0" max="100000" step="1000" value="12000" inputmode="numeric"></label><label>Gas, $ per gallon<input type="number" id="gas" min="0" max="20" step="0.01" value="3.52" inputmode="decimal"></label><label>Power, ¢ per kWh<input type="number" id="power" min="0" max="200" step="1" value="19" inputmode="decimal"></label></div></div>
+ <div class="names" id="names"></div><div id="rows"></div></section>
+<section class="wrap" id="lineup"><div class="top"><h2>The full line-up</h2><p id="count"></p></div>
+ <div class="filt"><label><span>Price up to <b id="maxOut"></b></span><input type="range" id="max" min="20000" max="60000" step="1000" value="60000"></label>
+ <label>Body<select id="type"><option value="">Any body</option><option>SUV</option><option>Sedan</option><option>Truck</option></select></label>
+ <label>Power source<select id="fuel"><option value="">Any</option><option value="Gas">Gas</option><option value="ybrid">Hybrid</option><option>Electric</option></select></label>
+ <label>Seats<select id="seats"><option value="0">Any</option><option value="6">6 or more</option><option value="8">8</option></select></label>
+ <label>Sort by<select id="sort"><option value="price">Lowest price</option><option value="fuelCost">Lowest fuel cost</option><option value="hp">Most power</option><option value="len">Shortest</option></select></label></div>
+ <ul id="list"></ul></section>
+<footer class="wrap"><details><summary>About the cars and the numbers</summary>
+ <p>The 3D cars are generic mockups. Length, width, height and, where listed, wheelbase match the real car; the styling does not. Each entry is one version of a model, usually the least expensive. Prices are US prices before destination charges, tax and options, collected in December 2026.</p>
+ <p>Gas and electricity prices start at the <a href="https://www.eia.gov/outlooks/steo/">U.S. Energy Information Administration's</a> 2027 forecast averages. Cargo is measured differently for a trunk, an SUV and a truck bed, so no best is marked when the types differ. The Model Y's electricity use is an estimate from a third-party page, and its range is the 2026 figure for 18-inch wheels. Towing depends on equipment. Crash ratings are the US government's overall score.</p>
+ <ul id="src"></ul></details></footer>
+</main>
+<script src="vendor/three.min.js"></script><script src="vendor/Reflector.js"></script><script src="vendor/GLTFLoader.js"></script>
+<script src="js/body.js"></script><script src="js/showroom.js"></script><script src="js/app.js"></script>
+</body></html>

@@ -1,0 +1,7 @@
+make|model|year|trim|type|fuel|drive|price|engine|hp|torque|trans|city|hwy|mpg|len|wid|hgt|wb|legR|cargo|cargoMax|tow|seats|range|kwh|note|src
+Ford|F-150|2026|XL SuperCrew 4WD|Truck|Gas|Four|47820|2.7L twin-turbo V6|325|||18|23|20|232|79.9|77.1|145.4|43.6|52.8||8200|6||||https://www.cars.com/research/ford-f_150-2026/ https://www.fromtheroad.ford.com/content/dam/fordmediasite/us/en/library/2026/specs/2026_Ford_F150_Specs.pdf
+Tesla|Model Y|||||||||||||||||||||||321|24.3||https://www.edmunds.com/car-news/2026-tesla-model-y-pricing-guide.html https://zev.com/makes/tesla/model-y/2026-model-y-standard-awd/
+Kia|Telluride|2027|LX FWD|SUV|Gas|Front|39190|2.5L turbo 4-cylinder|274|||20|26|22|199.2|78|69.5||43|22|89|5000|8|||Cargo is behind the third row|https://www.cars.com/research/kia-telluride-2027/specs https://www.kbb.com/kia/telluride/2027/specs
+Hyundai|Tucson|2026|SE FWD|SUV|Gas|Front|29700||187|||25|33|28|182.7|73|66||41|39|80|2750|5||||https://www.cars.com/research/hyundai-tucson-2026/specs/
+Hyundai|Ioniq 5|2026|SE Standard Range|SUV|Electric|Rear|35000|Electric motor|168||||||183.3|74.4|63||39|26|59||5|245|29.3||https://www.hyundaiusa.com/us/en/vehicles/2026-ioniq-5/se-standard-range https://www.kbb.com/hyundai/ioniq-5/2026/specs/
+Honda|Accord|2026|LX|Sedan|Gas|Front|28395||192||CVT|29|37|32|195.7|73|57||41|17|||5||||https://www.cars.com/research/honda-accord-2026/specs/
