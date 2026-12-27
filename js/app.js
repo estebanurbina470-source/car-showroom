@@ -4,10 +4,10 @@
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const PAINTS = [['Glacier white', '#eef1f2'], ['Liquid silver', '#8d979e'], ['Deep black', '#0c0e11'], ['Signal red', '#c20d18'], ['Electric blue', '#0b4fd0'], ['Copper', '#b3541e']];
   const VIEWS = [['Front quarter', .72, .085], ['Front', Math.PI / 2, .06], ['Driver side', 0, .04], ['Rear quarter', -.75, .12], ['Rear', -Math.PI / 2, .08], ['Passenger side', Math.PI, .04], ['Low front', 1.02, .012], ['Overhead', .001, 1.42]];
-  const FIELDS = ['miles', 'gas', 'power', 'down', 'apr', 'months', 'tax', 'max', 'type', 'fuel', 'seats'], TOOLS = ['open', 'lights', 'measure', 'spin', 'line', 'overlay'];
+  const FIELDS = ['miles', 'gas', 'power', 'down', 'apr', 'months', 'tax', 'insurance', 'max', 'type', 'fuel', 'seats'], TOOLS = ['open', 'lights', 'measure', 'spin', 'line', 'overlay'];
   let film = 0, before = null; // Tour in progress, and the tools to restore after it
-  let CARS = [], MEDIA = {}, RECALLS = null, PAIRS = [], hall = null, bay = null, trip = null, tags = [], shotJob = 0, photo = null;
-  let st = { cars: [], slot: 0, paint: {}, version: {}, seat: {}, on: { spin: true }, f: {}, view: 0, wants: ['mile', 'price'], years: 6, metric: false, garage: { ...F.GARAGES[1][1] }, both: false, fits: false };
+  let CARS = [], MEDIA = {}, RECALLS = null, OWN = null, PAIRS = [], hall = null, bay = null, trip = null, tags = [], shotJob = 0, photo = null;
+  let st = { cars: [], slot: 0, paint: {}, version: {}, seat: {}, on: { spin: true }, f: {}, view: 0, wants: ['mile', 'price'], years: 5, metric: false, garage: { ...F.GARAGES[1][1] }, both: false, fits: false };
 
   // Deep files hold every version, color and spec of a car. The version on display takes the car's place in CARS, so every sum follows it.
   const DEEP = {}; let deepIds = [], ex = null, back = 0;
@@ -26,7 +26,7 @@
   const num = id => Math.max(0, parseFloat($(id).value) || 0);
   let U = F.units(false);
   const miles = () => st.metric ? num('miles') / 1.609 : num('miles'), gallon = () => st.metric ? num('gas') * 3.785 : num('gas');
-  const money = () => ({ miles: miles(), gas: gallon(), power: num('power'), down: num('down'), apr: num('apr'), months: Math.max(1, num('months')), tax: $('tax').value.trim() === '' ? null : num('tax') });
+  const money = () => ({ miles: miles(), gas: gallon(), power: num('power'), down: num('down'), apr: num('apr'), months: Math.max(1, num('months')), tax: $('tax').value.trim() === '' ? null : num('tax'), insurance: $('insurance').value.trim() === '' ? null : num('insurance') });
   const cost = c => { const i = st.cars.indexOf(c.id); return i < 0 ? F.cost(c, money()) : F.costs(st.cars.map(byId), money())[i]; }, fuelCost = c => F.fuelCost(c, money());
   const clean = l => [...new Set(l)].filter(byId).slice(0, 3);
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -82,10 +82,10 @@
   function road() {
     const c = byId(st.cars[st.slot]), k = perMile(c), n = short(c), unit = st.metric ? 'a km' : 'a mile', say = k && (st.metric ? F.cents(k.all / k.driven / 1.609) : k.text), dist = st.metric ? Math.round(miles() * 1.609) : miles(), span = st.metric ? 'kilometers' : 'miles';
     hall?.sign(k ? { name: name(c), value: say, unit, side: 1 } : null); $('perMile').textContent = k ? `${name(c)}: ${say} ${unit}` : `No cost per mile for the ${n} yet`;
-    for (const y of [6, 8, 10]) $('y' + y).setAttribute('aria-pressed', st.years === y); $('rideMiles').value = miles(); $('rideText').textContent = `${whole(dist)} ${span} a year`;
+    for (const y of F.KEEP) $('y' + y).setAttribute('aria-pressed', st.years === y); $('rideMiles').value = miles(); $('rideText').textContent = `${whole(dist)} ${span} a year`;
     const why = c.dest == null ? 'its delivery charge' : 'its fuel use';
-    $('road').innerHTML = k ? `<div class="lane" aria-hidden="true">${[['price', c.price], ['dest', k.dest], ['tax', k.tax], ['interest', k.interest], ['fuel', k.fuel]].filter(p => p[1]).map(([p, v]) => `<i class="p-${p}" style="flex:${v.toFixed(0)}"></i>`).join('')}</div><div class="parts"><div class="lead"><b>${say} ${unit}</b><span>${esc(n)}, ${c.year} ${esc(c.trim)}</span></div>${[['price', c.price, 'car price'], ['dest', k.dest, 'delivery charge'], ['tax', k.tax, 'sales tax'], ['interest', k.interest, 'loan interest'], ['fuel', k.fuel, c.kwh ? 'charging' : 'gas']].filter(p => p[1] != null).map(([p, v, t]) => `<div><i class="p-${p}"></i><b>${usd(v)}</b><span>${t}</span></div>`).join('')}</div>
-      <p>${usd(k.all)} over ${whole(dist * st.years)} ${span}. Assumes ${usd(num('down'))} down and ${num('apr')}% for ${k.months} months. ${c.evOnly ? 'Counts gas alone, so charging at home would lower it. ' : ''}Not counted yet: ${k.tax == null ? 'tax, ' : ''}insurance, upkeep, and what the car is worth when you sell it. <button type="button" class="num" data-go="money">Use your own numbers</button></p>`
+    $('road').innerHTML = k ? `<div class="lane" aria-hidden="true">${k.parts.filter(p => p[2]).map(([p, , v]) => `<i class="p-${p}" style="flex:${v.toFixed(0)}"></i>`).join('')}</div><div class="parts"><div class="lead"><b>${say} ${unit}</b><span>${esc(n)}, ${c.year} ${esc(c.trim)}</span></div>${k.parts.map(([p, t, v]) => `<div><i class="p-${p}"></i>${proof('o-' + p, `data-own="${p}" data-car="${c.id}"`, usd(v), t[0].toUpperCase() + t.slice(1))}<span>${t}${F.GUESSED.includes(p) && !(p === 'insurance' && money().insurance != null) ? '<small>Estimate</small>' : ''}</span></div>`).join('')}</div>
+      <p>${usd(k.all)} to have it for ${st.years} years and ${whole(dist * st.years)} ${span}, after selling it for about ${usd(k.worth)}. Tap any part to see how we got it. Not counted: ${k.tax == null ? 'sales tax, ' : ''}registration, parking and dealer fees. <button type="button" class="num" data-go="money">Use your own numbers</button></p>`
       : `<div class="lane none" aria-hidden="true"><i></i></div><p>No cost per mile for the ${esc(n)} yet, because ${why} isn’t listed. We leave the number out rather than guess.</p>`;
   }
   function card(fresh) {
@@ -97,7 +97,7 @@
 
   // One line of the comparison. `field` finds the source; `calc` explains a sum.
   const ROWS = [
-    { t: 'Cost per mile', get: c => perMile(c)?.cents, f: n => n < 100 ? n + '¢' : '$' + (n / 100).toFixed(2), best: 'low', none: c => c.dest == null ? 'No delivery charge found yet' : 'Fuel use not listed yet', calc: c => { const k = perMile(c); return `${usd(k.all)} for the price, delivery, ${k.tax != null ? 'sales tax, ' : ''}loan interest and ${F.hasFuel(c)}, over ${st.years} years and ${Math.round(k.driven).toLocaleString('en-US')} miles.`; } },
+    { t: 'Cost per mile', get: c => perMile(c)?.cents, f: n => n < 100 ? n + '¢' : '$' + (n / 100).toFixed(2), best: 'low', none: c => c.dest == null ? 'No delivery charge found yet' : 'Fuel use not listed yet', calc: c => { const k = perMile(c); return `${usd(k.all)} over ${st.years} years and ${Math.round(k.driven).toLocaleString('en-US')} miles: ${k.parts.map(p => `${p[1]} ${usd(p[2])}`).join(', ')}. Lost value, insurance and upkeep are estimates.`; }, from: c => [c.own?.leftSrc, c.own?.insuranceSrc || OWN?.insuranceSrc, OWN?.upkeepSrc] },
     { t: 'Price before delivery', get: c => c.price, f: usd, best: 'low', field: 'price' },
     { t: 'Loan payment per month', get: c => cost(c).pay, f: usd, best: 'low', calc: c => { const k = cost(c); return `${usd(k.drive)} (${['price', k.dest != null && 'delivery', k.tax != null && 'sales tax'].filter(Boolean).join(' + ')}) minus ${usd(num('down'))} down, over ${k.months} months at ${num('apr')}%.`; } },
     { t: 'Fuel or charging per year', get: fuelCost, f: usd, best: 'low', sub: c => c.kwh ? U.kwh(c.kwh) : U.mpg(c.mpg) + ' combined', field: 'mpg', calc: c => c.kwh ? `${Math.round(miles()).toLocaleString('en-US')} miles a year at ${c.kwh} kWh per 100 miles and ${num('power')}¢ per kWh.` : `${Math.round(miles()).toLocaleString('en-US')} miles a year at ${c.mpg} mpg and ${'$' + gallon().toFixed(2)} a gallon.` },
@@ -148,7 +148,7 @@
       <div class="stack" style="width:${(k.total / most * 100).toFixed(1)}%" aria-hidden="true">${PARTS.map(([key]) => k[key] ? `<i class="p-${key}" style="flex:${k[key].toFixed(0)}"></i>` : '').join('')}</div>
       <dl>${PARTS.map(([key, label]) => `<div><dt><i class="p-${key}"></i>${key === 'fuel' && c.kwh ? 'Charging' : label}</dt><dd>${k[key] == null ? `<span>${key === 'tax' ? 'Add your rate' : F.absent(c, k, key)}</span>` : val(key, k[key])}</dd></div>`).join('')}</dl></article>`;
     }).join('');
-    const gaps = [...new Set(ks.flatMap(k => k.missing))].filter((g, _, l) => g !== 'charging' || !l.includes('fuel')); $('costLeft').textContent = `Not included: ${[...gaps, 'insurance', 'registration', 'dealer fees', 'repairs'].join(', ').replace(/, ([^,]*)$/, ' and $1')}. The car’s value at the end isn’t counted either.`;
+    const gaps = [...new Set(ks.flatMap(k => k.missing))].filter((g, _, l) => g !== 'charging' || !l.includes('fuel')); $('costLeft').textContent = `Not included: ${[...gaps, 'insurance', 'registration', 'dealer fees', 'repairs'].join(', ').replace(/, ([^,]*)$/, ' and $1')}. The cost per mile above adds insurance, upkeep and the value the car loses.`;
   }
 
   // Safety: official ratings and recalls, in plain words and never as a ranking.
@@ -179,9 +179,10 @@
     if (field === 'stars') { from = ['https://www.nhtsa.gov/ratings']; how = 'The US government’s overall rating for this model year and body.'; }
     if (field === 'iihs') { from = ['https://www.iihs.org/ratings']; how = 'Award from the insurance industry’s own crash tests.'; }
     if (field === 'crash' || field === 'tests') { const s = field === 'crash' ? c.crash : deep(c.id).safety.find(s => s.source === 'IIHS' && s.trims.includes(c.version)); from = s.src.map(k => deep(c.id).sources.find(o => o.id === k)?.url); how = s.plain; }
-    if (r && !field) from = [...c.src, c.destSrc];
+    if (r && !field) from = [...c.src, c.destSrc, ...(r.from?.(c) || [])];
+    if (d.own) { const [text, url] = F.why(c, perMile(c), d.own, OWN, money()); how = text; from = [url]; }
     const links = [...new Set(from.filter(Boolean))].map(link).join('');
-    $('rcp').innerHTML = `<p class="rt">${esc(r ? r.t : { price: 'Price before delivery', dest: 'Delivery charge', stars: 'Government crash rating', iihs: 'Insurance Institute award', crash: `Government test, ${(b.closest('div')?.querySelector('dt')?.textContent || '').toLowerCase()}`, tests: `Insurance Institute, ${(b.closest('div')?.querySelector('dt')?.textContent || '').toLowerCase()}` }[field])}</p><p class="rv">${esc(b.textContent)}</p><p>${esc(`${c.year} ${name(c)} ${c.trim}`)}</p>${how ? `<p>${esc(how)}</p>` : ''}<h3>${r?.calc ? 'Figures from' : 'Source'}</h3>${links ? `<ul>${links}</ul>` : '<p>Source page not recorded yet.</p>'}<p>Checked ${esc(F.day(c.checked) || 'December 2026')}.</p>${c.note && !['dest', 'priceCA', 'warrantyBasic', 'stars', 'iihs', 'crash', 'tests'].includes(field) ? `<p>Note: ${esc(c.note)}.</p>` : ''}`;
+    $('rcp').innerHTML = `<p class="rt">${esc(d.own ? b.getAttribute('aria-label').split(':')[0] : r ? r.t : { price: 'Price before delivery', dest: 'Delivery charge', stars: 'Government crash rating', iihs: 'Insurance Institute award', crash: `Government test, ${(b.closest('div')?.querySelector('dt')?.textContent || '').toLowerCase()}`, tests: `Insurance Institute, ${(b.closest('div')?.querySelector('dt')?.textContent || '').toLowerCase()}` }[field])}</p><p class="rv">${esc(b.textContent)}</p><p>${esc(`${c.year} ${name(c)} ${c.trim}`)}</p>${how ? `<p>${esc(how)}</p>` : ''}<h3>${r?.calc ? 'Figures from' : 'Source'}</h3>${links ? `<ul>${links}</ul>` : d.own ? '<p>Worked out from your numbers.</p>' : '<p>Source page not recorded yet.</p>'}<p>Checked ${esc(F.day(c.checked) || 'December 2026')}.</p>${c.note && !['dest', 'priceCA', 'warrantyBasic', 'stars', 'iihs', 'crash', 'tests'].includes(field) ? `<p>Note: ${esc(c.note)}.</p>` : ''}`;
     $('receipt').showModal();
   }
 
@@ -329,7 +330,7 @@
   document.addEventListener('click', e => {
     const dlg = e.target.closest('dialog'); if (dlg && (e.target === dlg || e.target.closest('[data-close]'))) { dlg.close(); return; }
     const b = e.target.closest('button'); if (film && b?.id !== 'tour') endTour(); if (!b) return; const d = b.dataset, id = b.id, smooth = calm.matches ? 'auto' : 'smooth';
-    if (d.row != null || d.bill || d.safe) { receipt(b); return; }
+    if (d.row != null || d.bill || d.safe || d.own) { receipt(b); return; }
     if (d.part) { explore(d.part, !!d.keep); return; }
     if (d.open === 'add') { chooser(); return; }
     if (d.leave != null) { ex.leave(); $('explore').focus({ preventScroll: true }); return; }
@@ -373,9 +374,9 @@
 
   async function start(saved) {
     $('miles').value = 12000; $('gas').value = 3.52;
-    try { [CARS, MEDIA] = await Promise.all([get('data/cars.json'), get('data/media.json').catch(() => ({}))]); [RECALLS, PAIRS] = await Promise.all([get('data/recalls.json').catch(() => null), get('data/pairs.json').catch(() => [])]); deepIds = await get('data/deep/index.json').catch(() => []); } catch { $('card').innerHTML = '<h2>The cars could not be loaded</h2><p>Check your connection and reload the page.</p>'; return; }
+    try { [CARS, MEDIA] = await Promise.all([get('data/cars.json'), get('data/media.json').catch(() => ({}))]); [RECALLS, OWN, PAIRS] = await Promise.all([get('data/recalls.json').catch(() => null), get('data/ownership.json').catch(() => null), get('data/pairs.json').catch(() => [])]); for (const c of CARS) c.own = OWN?.cars?.[c.id]; deepIds = await get('data/deep/index.json').catch(() => []); } catch { $('card').innerHTML = '<h2>The cars could not be loaded</h2><p>Check your connection and reload the page.</p>'; return; }
     let old = saved; if (!old?.cars) try { old = JSON.parse(localStorage.getItem(KEY)); } catch {}
-    if (old?.cars) { st = { ...st, ...old }; if (![6, 8, 10].includes(st.years)) st.years = 6; for (const k of FIELDS) if (old.f?.[k] != null) $(k).value = old.f[k]; st.wants = (Array.isArray(st.wants) ? st.wants : []).filter(w => WANTS[w]).slice(0, 3); st.garage = { ...F.GARAGES[1][1], ...Object.fromEntries(DIMS.map(([k, , lo, hi]) => [k, Math.min(hi, Math.max(lo, +st.garage?.[k] || F.GARAGES[1][1][k]))])) }; }
+    if (old?.cars) { st = { ...st, ...old }; if (!F.KEEP.includes(st.years)) st.years = 5; for (const k of FIELDS) if (old.f?.[k] != null) $(k).value = old.f[k]; st.wants = (Array.isArray(st.wants) ? st.wants : []).filter(w => WANTS[w]).slice(0, 3); st.garage = { ...F.GARAGES[1][1], ...Object.fromEntries(DIMS.map(([k, , lo, hi]) => [k, Math.min(hi, Math.max(lo, +st.garage?.[k] || F.GARAGES[1][1][k]))])) }; }
     const [hc, hp] = location.hash.slice(1).split('/'), h = clean(hc.split('--')); if (h.length) { st.cars = h; st.slot = 0; }
     st.cars = clean(st.cars); if (!st.cars.length) st.cars = [byId('toyota-rav4')?.id || CARS[0].id];
     await Promise.all(st.cars.map(load));

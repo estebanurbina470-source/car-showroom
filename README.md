@@ -76,3 +76,7 @@ Only use pictures and models licensed for a public commercial website. Manufactu
 Every spec sits on the part of the car it describes (`js/explore.js`). It works for all cars from `data/cars.json`. A car with a file in `data/deep/` also gets every version, real paint and seat colors, features by version and a source for each fact.
 
 To add one: `node tools/import-deep.mjs path/to/car.json`. The script checks sources, versions and part names, then writes `data/deep/<id>.json` and the index. No code changes are needed. `data/deep/toyota-rav4.json` is the example to follow. A version missing from a spec shows as "Not confirmed", never as "no". Parts, camera views and wording are in `PARTS` at the top of `js/explore.js`.
+
+## Cost per mile
+
+`Facts.perMile` in `js/facts.js` adds lost value, delivery, sales tax (when the visitor gives a rate), loan interest, fuel, insurance and upkeep, and divides by the miles driven. Lost value, insurance and upkeep come from `data/ownership.json`, where each car has `left` (percent of its new price it is still worth after 5, 7 and 10 years), `insurance` (dollars a year), `upkeep` (cents a mile for its type of car) and their sources. They are US averages and are always labelled as estimates. `leftGuess` lists the years worked out from similar cars. Visitors can enter their own insurance price. A car without a delivery charge, fuel use or value figure shows no cost per mile.

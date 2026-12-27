@@ -4,7 +4,7 @@ globalThis.Facts = (() => {
   const DRIVE = { Front: 'front-wheel drive', Rear: 'rear-wheel drive', All: 'all-wheel drive', Four: 'four-wheel drive' };
   const KINDS = { SUV: 'SUVs', Sedan: 'sedans', Truck: 'pickups' };
   // Starting assumptions; the visitor can change them in the showroom.
-  const BASE = { miles: 12000, gas: 3.52, power: 19, down: 5000, apr: 6.36, months: 72, tax: null };
+  const BASE = { miles: 12000, gas: 3.52, power: 19, down: 5000, apr: 6.36, months: 72, tax: null, insurance: null };
 
   // Sizes are stored in US units and shown in whichever the visitor picked.
   const units = metric => ({
@@ -28,12 +28,28 @@ globalThis.Facts = (() => {
   }
 
   const cents1 = v => { const c = Math.round(v * 100); return c < 100 ? c + '¢' : '$' + (c / 100).toFixed(2); };
-  // The number on the road sign: price, delivery, tax if given, loan interest and fuel, shared over every mile driven.
-  // Null when the car has no delivery charge or fuel figure, because the answer would look better than it is.
-  function perMile(c, a = BASE, years = 6) {
-    const k = cost(c, a), year = fuelCost(c, a), driven = a.miles * years; if (k.dest == null || year == null || !driven) return null;
-    const fuel = year * years, all = k.drive + k.interest + fuel, cents = Math.round(all / driven * 100); return { ...k, fuel, all, driven, years, cents, text: cents1(all / driven) };
+  // The number on the road sign: everything the car costs while you keep it, minus what it is still worth, shared over every mile driven.
+  // `c.own` comes from data/ownership.json. Null when a part has no figure, because the answer would look better than it is.
+  const KEEP = [5, 7, 10];
+  function perMile(c, a = BASE, years = 5) {
+    const k = cost(c, a), year = fuelCost(c, a), driven = a.miles * years, left = c.own?.left?.[years]; if (k.dest == null || year == null || left == null || !driven) return null;
+    // Only the interest paid by then counts: selling pays off the rest of the loan.
+    const i = a.apr / 1200, m = Math.min(k.months, years * 12), owed = Math.max(0, k.drive - a.down), rest = i ? owed * (1 + i) ** m - k.pay * ((1 + i) ** m - 1) / i : owed - k.pay * m, interest = Math.max(0, k.pay * m - (owed - rest));
+    const worth = c.price * left / 100, lost = c.price - worth, fuel = year * years, insurance = (a.insurance ?? c.own.insurance) * years, upkeep = driven * c.own.upkeep / 100, all = lost + k.dest + (k.tax || 0) + interest + fuel + insurance + upkeep, cents = Math.round(all / driven * 100);
+    const parts = [['lost', 'lost value', lost], ['dest', 'delivery charge', k.dest], ['tax', 'sales tax', k.tax], ['interest', 'loan interest', interest], ['fuel', hasFuel(c) === 'charging' ? 'charging' : 'gas', fuel], ['insurance', 'insurance', insurance], ['upkeep', 'service, repairs and tires', upkeep]].filter(p => p[2] != null);
+    return { ...k, worth, left, lost, interest, fuel, insurance, upkeep, parts, all, driven, years, cents, text: cents1(all / driven), guess: !!c.own.leftGuess?.includes(String(years)) };
   }
+  // How each estimated part was worked out, in plain words, with its source.
+  function why(c, k, part, own, a = BASE) {
+    if (part === 'lost') return [`${usd(c.price)} new, about ${usd(k.worth)} after ${k.years} years: cars like it keep ${Math.round(k.left)}% of their price. ${k.guess ? `The source gives 5 years only for this one, so ${k.years} years is our estimate from similar cars. ` : ''}The figures come from earlier versions of this model, so yours may differ.`, c.own.leftSrc];
+    if (part === 'insurance') return a.insurance != null ? [`Your own figure: ${usd(a.insurance)} a year for ${k.years} years.`, null] : [`${usd(c.own.insurance)} a year is the US average for a new one, for a 40-year-old with a clean record and good credit driving 10,000 miles a year. Your age, state and record change it a lot.`, c.own.insuranceSrc || own?.insuranceSrc];
+    if (part === 'upkeep') return [`${c.own.upkeep}¢ a mile is AAA’s 2026 average for a ${c.own.kind}, not for this exact car. Older cars usually need more, so 7 and 10 years may run higher.`, own?.upkeepSrc];
+    if (part === 'interest') return [`Interest paid in ${Math.min(k.months, k.years * 12)} months at ${a.apr}%, with ${usd(a.down)} down.${k.months > k.years * 12 ? ' Selling the car pays off the rest of the loan.' : ''}`, null];
+    if (part === 'fuel') return [`${Math.round(a.miles).toLocaleString('en-US')} miles a year at ${c.kwh ? `${c.kwh} kWh per 100 miles and ${a.power}¢ per kWh` : `${c.mpg} mpg and $${a.gas.toFixed(2)} a gallon`}.${c.evOnly ? ' It counts gas alone, so charging at home would lower it.' : ''}`, c.src?.[0]];
+    if (part === 'dest') return ['What the maker charges to ship the car to the dealer. Every buyer pays it.', c.destSrc];
+    return ['Your rate, on the price and the delivery charge.', null];
+  }
+  const GUESSED = ['lost', 'insurance', 'upkeep'];
   // Several cars: a part that one of them has no figure for is left out of every total, so the totals compare fairly.
   function costs(cs, a = BASE) { const skip = [cs.some(c => c.dest == null) && 'dest', cs.some(c => fuelCost(c, a) == null) && 'fuel'].filter(Boolean); return cs.map(c => cost(c, a, cs.length > 1 ? skip : [])); }
   const absent = (c, k, key) => k.skip.includes(key) && (key === 'dest' ? c.dest != null : fuelCost(c) != null) ? 'Left out, so totals compare' : 'No figure found';
@@ -92,5 +108,5 @@ globalThis.Facts = (() => {
   const day = s => { const [y, m, d] = String(s).split('-').map(Number); return y && m && d ? `${['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][m - 1]} ${d}, ${y}` : ''; };
   const setting = c => c.fuel === 'Electric' ? 'electric' : c.type === 'Truck' ? 'truck' : c.type === 'Sedan' ? 'sedan' : 'suv';
   const VERDICT = ['Doesn’t fit', 'Tight fit', 'Fits with room'];
-  return { usd, name, short, DRIVE, KINDS, BASE, units, cost, costs, perMile, cents: cents1, absent, fuelCost, cargoKind, hasFuel, mates, gaps, rivals, MIRRORS, GARAGES, fit, VERDICT, recallLine, day, setting };
+  return { usd, name, short, DRIVE, KINDS, BASE, units, cost, costs, perMile, KEEP, why, GUESSED, cents: cents1, absent, fuelCost, cargoKind, hasFuel, mates, gaps, rivals, MIRRORS, GARAGES, fit, VERDICT, recallLine, day, setting };
 })();
