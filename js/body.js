@@ -121,7 +121,7 @@ const CarBody = (() => {
   }
   // Glass you can see through that still catches the lights: reflections make it solid.
   function glassMaterial(mask) {
-    const m = new T.MeshPhysicalMaterial({ color: 0x05080a, metalness: 0, roughness: .03, clearcoat: 1, clearcoatRoughness: 0, transparent: true, depthWrite: false, side: T.FrontSide, envMapIntensity: .7 }); m.defines.USE_UV = '';
+    const m = new T.MeshPhysicalMaterial({ color: 0x05080a, metalness: 0, roughness: .03, clearcoat: 1, clearcoatRoughness: 0, transparent: true, depthWrite: false, side: T.FrontSide, envMapIntensity: .32 }); m.defines.USE_UV = '';
     m.onBeforeCompile = s => { s.uniforms.mask = { value: mask }; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D mask;').replace('#include <map_fragment>', 'float gl0 = texture2D(mask, vUv).r; if (gl0 < .42) discard; float tint = mix(.9, .5, smoothstep(.7, .95, gl0)) * opacity;').replace('#include <output_fragment>', '#include <output_fragment>\ngl_FragColor.a = clamp(tint + dot(outgoingLight, vec3(.5)) * opacity, 0., 1.);'); };
     m.customProgramCacheKey = () => 'glass'; return m;
   }

@@ -112,7 +112,7 @@ globalThis.Explore = (() => {
       box.scrollTop = 0;
     }
     function camera() { const p = part(at), h = x.hall(); if (!h || !p) return; const on = { xray: false, aid: '', seat: '', ...p.on }, eyes = x.eyes(); if (on.seat && eyes && !eyes[on.seat]) { on.seat = ''; on.open = true; h.set(opts(on)); h.shot(.35, .3, 1.7, 0, .1); return; } if (p.id === 'safety') on.aid = aids(); const cut = !!h.options.seat !== !!on.seat || h.options.seat !== on.seat; h.set(opts(on)); h.shot(...p.shot); if (cut) h.cut?.(); }
-    const opts = on => ({ open: false, lights: false, measure: false, spin: false, overlay: false, row: false, side: .15, ...on });
+    const opts = on => ({ open: false, lights: false, measure: false, overlay: false, side: .15, ...on });
     // Only the sensors this version is known to have are drawn on the floor.
     const aids = () => { const has = re => rows.some(r => r.feature && r.has === 'standard' && re.test(r.name)); return [has(/collision|emergency brak|adaptive cruise|radar cruise/i) && 'front', has(/blind/i) && 'blind', has(/rear cross|backup|rearview|parking (sensor|assist)|parking support/i) && 'rear'].filter(Boolean).join(' '); };
 

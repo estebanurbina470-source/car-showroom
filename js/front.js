@@ -134,7 +134,7 @@
     }).join('');
     $('pair').innerHTML = v.map(c => `<a href="cars/${c.id}/" data-id="${c.id}" aria-label="See the ${full(c)}"><img loading="lazy" src="${pic(c)}" width="1100" height="630" alt=""></a>`).join('');
     $('picks').innerHTML = v.map((c, i) => `<div><h3>Choose the ${c.n} if…</h3>${good[i].length ? `<ul>${good[i].map(g => `<li>${g}</li>`).join('')}</ul>` : '<p>You simply like it more. It doesn’t win on these figures.</p>'}</div>`).join('');
-    $('lines').innerHTML = `<div class="line key"><b></b>${v.map(c => `<div>${full(c)}</div>`).join('')}</div>` + rows; $('full').href = page ? `compare/${page.join('-vs-')}/` : `showroom.html#${a}--${b}`; $('full').textContent = page ? 'Costs, safety and garage fit' : 'See both at real size in 3D';
+    $('lines').innerHTML = `<div class="line key"><b></b>${v.map(c => `<div>${full(c)}</div>`).join('')}</div>` + rows; $('both').href = `showroom.html#${a}--${b}`; $('full').hidden = !page; if (page) $('full').href = `compare/${page.join('-vs-')}/`;
     document.querySelectorAll('#pairs button').forEach((x, i) => x.setAttribute('aria-pressed', POP[i].join() === two.join()));
   }
   $('d0').innerHTML = $('d1').innerHTML = [...ALL].sort((a, b) => full(a).localeCompare(full(b))).map(c => `<option value="${c.id}">${full(c)}</option>`).join('');

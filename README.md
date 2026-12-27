@@ -29,7 +29,7 @@ Then open the address it prints. Opening `index.html` directly will not work, be
 | `js/facts.js` | The sums and wording: cost, differences, garage fit. Shared with the fact pages |
 | `js/trip.js`, `js/garage.js`, `js/card.js` | The scroll-driven ride through the car, the garage check and the share picture |
 | `js/explore.js`, `js/panels.js`, `js/relief.js` | Every spec on the part it describes, the drawing for each part, and photos in 3D |
-| `js/showroom.js` | The hall for drawn cars, alone or next to each other: lights, floor, camera and animations |
+| `js/showroom.js` | The hall for drawn cars, and for two or three cars of any kind: each turns on its own spot (one strip per car on a phone), a solid car next to drawn ones too |
 | `js/studio.js`, `js/solid.js` | The studio for a solid car made from photos (`solid` in `data/media.json`): the car, its paint, the ribbed room, reflection and shadow. Both rooms answer to the same calls, and `enter()` in `js/app.js` picks one |
 | `js/body.js` | The 3D cars: our own design per body type, sized from each car's measurements |
 | `data/cars.json` | Every car on the site, made by the import tool |
