@@ -84,6 +84,11 @@ const Explore = (() => {
       if (p.id === 'versions') return `<ul class="vers">${deep.trims.filter(v => v.country !== 'CA').map(v => `<li><button type="button" id="ver-${esc(v.id)}" data-version="${esc(v.id)}" aria-pressed="${v.id === c.version}"><b>${esc(t(v))}</b><b>${usd(v.price)}</b><span>${esc(v.adds || '')}</span></button></li>`).join('')}</ul>${deep.trims.some(v => v.country === 'CA') ? `<h4>In Canada, in Canadian dollars</h4>${deep.trims.filter(v => v.country === 'CA').map(v => line({ name: t(v), value: 'C' + usd(v.price), plain: v.adds, note: v.dest ? `Delivery adds C${usd(v.dest)}.` : '', src: (v.src || []).map(s => deep.sources.find(o => o.id === s)?.url) })).join('')}` : ''}`;
       if (p.id === 'front-seats') { const l = x.seats(c); if (l.length) return `<div class="cloths" role="group" aria-label="Seat material and color">${l.map((s, i) => `<button type="button" id="seat${i}" data-seat="${i}" aria-pressed="${x.seat(c) === i}"><i style="background:${esc(s.hex)}"></i><span>${esc(s.name)}</span></button>`).join('')}</div><p class="paintName">Seat colors are matched by eye. Drag the picture to look around.</p>`; } return '';
     }
+    // The part's own picture, from this version's figures.
+    function picture(p, c) {
+      const deep = x.deep(c.id), spec = k => { const s = deep?.specs?.find(s => s.key === k), v = s && pickFor(s.values, c.version); return typeof v === 'number' ? v : null; };
+      return Panels.draw(p.id, { c, U: U(), rows: rows.filter(r => r.part === p.id), cars: x.cars(), kind: F.KINDS[c.type] || 'cars', paints: x.paints(c), mile: p.id === 'ownership' ? x.mile(c) : null, spec, know: (k, v) => deep ? spec(k) : v });
+    }
     const heading = (p, c) => p.big?.(c, U(), x) || null;
 
     function top() {
@@ -102,7 +107,7 @@ const Explore = (() => {
       const group = l => { const s = l.filter(r => !r.feature), f = order(l.filter(r => r.feature)); return s.map(line).join('') + (f.length && s.length ? '<h4>Features</h4>' : '') + f.map(line).join(''); };
       $('exBody').innerHTML = hits ? hits.length ? hits.slice(0, 40).map(r => `<div class="hit"><button type="button" class="num" data-part="${r.part}">${esc(part(r.part)?.name || '')}</button>${line(r)}</div>`).join('') : '<p class="plain">We don’t have that spec yet.</p>'
         : every ? list.map(g => `<section id="all-${g.id}"><h3><button type="button" data-part="${g.id}" data-keep="1">${g.name}</button></h3>${group(rows.filter(r => r.part === g.id))}</section>`).join('')
-        : `<h3>${p.name}</h3>${b ? `<p class="huge">${esc(b[0])}</p><p class="unit">${esc(b[1])}</p>` : ''}<p class="plain">${esc(x.say?.(p.id) ? x.say(p.id) : p.id === 'safety' && aids() ? 'The zones on the floor show, roughly, where this version’s sensors look: ' + aids().split(' ').map(k => ({ front: 'green ahead', blind: 'orange in the blind spots', rear: 'white behind' })[k]).join(', ') + '.' : p.plain?.(c, U(), x) || '')}</p>${bar(p, c)}${choices(p, c)}${p.inside ? '<p class="paintName">The cabin is our own drawing, not a copy of the real one. The measurements are real.</p>' : ''}${group(mine)}<div class="acts"><button type="button" class="play" data-part="${next.id}">Next: ${next.name}</button><button type="button" data-leave="1">Whole car</button></div>`;
+        : `<h3>${p.name}</h3>${b ? `<p class="huge">${esc(b[0])}</p><p class="unit">${esc(b[1])}</p>` : ''}<p class="plain">${esc(x.say?.(p.id) ? x.say(p.id) : p.id === 'safety' && aids() ? 'The zones on the floor show, roughly, where this version’s sensors look: ' + aids().split(' ').map(k => ({ front: 'green ahead', blind: 'orange in the blind spots', rear: 'white behind' })[k]).join(', ') + '.' : p.plain?.(c, U(), x) || '')}</p>${picture(p, c)}${p.id === 'power' ? '' : bar(p, c)}${choices(p, c)}${p.inside ? '<p class="paintName">The cabin is our own drawing, not a copy of the real one. The measurements are real.</p>' : ''}${group(mine)}<div class="acts"><button type="button" class="play" data-part="${next.id}">Next: ${next.name}</button><button type="button" data-leave="1">Whole car</button></div>`;
       box.scrollTop = 0;
     }
     function camera() { const p = part(at), h = x.hall(); if (!h || !p) return; const on = { xray: false, aid: '', seat: '', ...p.on }, eyes = x.eyes(); if (on.seat && eyes && !eyes[on.seat]) { on.seat = ''; on.open = true; h.set(opts(on)); h.shot(.35, .3, 1.7, 0, .1); return; } if (p.id === 'safety') on.aid = aids(); const cut = !!h.options.seat !== !!on.seat || h.options.seat !== on.seat; h.set(opts(on)); h.shot(...p.shot); if (cut) h.cut?.(); }
@@ -132,7 +137,7 @@ const Explore = (() => {
     // The short version of a part: the headline, one sentence and three facts.
     function brief(id) {
       const c = x.car(), p = part(id); if (!p) return null; rows = facts(c); const mine = rows.filter(r => r.part === id), b = heading(p, c); if (!mine.length || !b) return null; const spare = mine.filter(r => !r.feature && r.value !== b[0] && !(r.name === 'Motor at the back wheels' && r.value === 'No') && !/^(Not confirmed|Not rated yet)$/.test(r.value) && String(r.value).length < 30), nice = mine.filter(r => r.feature && r.has === 'standard' && r.name.length < 34);
-      return { id, name: p.name, big: b, plain: id === 'safety' && aids() ? 'The lit zones show, roughly, where this version’s sensors look.' : p.plain?.(c, U(), x) || mine.find(r => r.value === b[0])?.plain || '', rows: [...spare.slice(0, 2), ...nice, ...spare.slice(2)].slice(0, 3) };
+      return { id, name: p.name, big: b, picture: picture(p, c), plain: id === 'safety' && aids() ? 'The lit zones show, roughly, where this version’s sensors look.' : p.plain?.(c, U(), x) || mine.find(r => r.value === b[0])?.plain || '', rows: [...spare.slice(0, 2), ...nice, ...spare.slice(2)].slice(0, 3) };
     }
     return { brief, aids, go, leave, draw: () => { draw(); }, place, refresh() { draw(); if (at) camera(); }, get part() { return at; } };
   }

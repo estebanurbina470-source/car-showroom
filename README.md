@@ -80,3 +80,7 @@ To add one: `node tools/import-deep.mjs path/to/car.json`. The script checks sou
 ## Cost per mile
 
 `Facts.perMile` in `js/facts.js` adds lost value, delivery, sales tax (when the visitor gives a rate), loan interest, fuel, insurance and upkeep, and divides by the miles driven. Lost value, insurance and upkeep come from `data/ownership.json`, where each car has `left` (percent of its new price it is still worth after 5, 7 and 10 years), `insurance` (dollars a year), `upkeep` (cents a mile for its type of car) and their sources. They are US averages and are always labelled as estimates. `leftGuess` lists the years worked out from similar cars. Visitors can enter their own insurance price. A car without a delivery charge, fuel use or value figure shows no cost per mile.
+
+## Pictures in the panels
+
+`js/panels.js` draws one picture for each part of a car: the car in a 9 by 18 foot parking space, a horsepower dial, the driver's legroom, the back seat shared by two or three people, both screens at their real sizes, the trunk with the seats up or folded, ramp angles and a 6-inch curb, crash results where the hit lands, and a receipt for each mile. The ride and "Explore every part" use the same pictures. Everything in them comes from the car's own figures, and a figure nobody confirmed for the chosen version is left out. The parking space and curb are common US sizes, not legal minimums.
