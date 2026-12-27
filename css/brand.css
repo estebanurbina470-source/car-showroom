@@ -1,0 +1,13 @@
+/* Shared header and footer. */
+.site-head,.site-foot {font-family:Overpass,"Trebuchet MS",Arial,sans-serif}
+.site-head *,.site-foot *{box-sizing:border-box}
+.in{max-width:1240px;margin:auto;padding-inline:24px}
+.site-head{background:#111;color:#fff;border-bottom:1px solid #2f3432}.site-head .in{display:flex;flex-wrap:wrap;align-items:center;gap:4px 26px;padding-block:14px}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto;color:inherit;text-decoration:none;font-size:32px;line-height:1;font-weight:800;letter-spacing:-.045em}.brand svg{width:44px;height:44px;flex:none}.brand span{padding-top:.14em}
+.site-head nav{display:flex;flex-wrap:wrap;gap:0 26px}.site-head nav a{display:flex;align-items:center;min-height:44px;padding-top:4px;color:inherit;text-decoration:none;font-size:17px;font-weight:600}.site-head nav a:hover,.site-head nav a[aria-current]{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:7px;text-decoration-color:#ff5a36}
+.site-foot{background:#111;color:#fff;font-size:16px;line-height:1.5}.site-foot{border-top:1px solid #2f3432}.site-foot .in{padding-block:64px 48px}.site-foot .gr{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:30px 32px}.site-foot b{display:block;margin-bottom:6px}.site-foot .gr a:not(.brand){display:flex;align-items:center;min-height:44px;color:#c8ccca;text-decoration:none}.site-foot .gr a:hover{color:#fff}.site-foot .brand{font-size:37px;align-self:start}.site-foot .brand svg{width:52px;height:52px}.site-foot p{margin:36px 0 0;max-width:62em;color:#c8ccca;font-size:15px}
+
+.over .site-head{position:absolute;inset:0 0 auto;z-index:3;background:linear-gradient(#0b0c0cb8,transparent);border:0}.over .site-head .in{max-width:none;padding-inline:max(16px,2.4vw)}
+.site-head nav button{min-height:44px;padding:4px 0 0;border:0;background:none;font-size:17px;font-weight:600;color:inherit}
+@media(max-width:759px){.site-head .in{padding-block:8px 4px;gap:0 18px}.brand{font-size:26px}.brand svg{width:36px;height:36px}.site-head nav{gap:0 20px;width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.site-head nav>*{flex:none;font-size:16px}.over .site-head{position:relative;background:#111}}
+@media print{.site-head nav,.site-foot{display:none}}

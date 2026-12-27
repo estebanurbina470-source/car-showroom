@@ -1,6 +1,6 @@
 // A see-through garage drawn at real size around the car, using the hall's renderer.
 const Garage = (() => {
-  const T = THREE, IN = .0254, TINT = [0xff6f61, 0xffc46b, 0x9deeff];
+  const T = THREE, IN = .0254, TINT = [0xff6f61, 0xffc46b, 0x3fd0a0];
 
   // x runs from the back wall (-) to the door (+); z across.
   function build(g, levels, spill) {

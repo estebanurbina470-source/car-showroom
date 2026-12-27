@@ -10,22 +10,28 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const { usd, name, short } = F, pairPath = p => `compare/${p.map(c => c.id).join('-vs-')}/`, list = a => a.join(', ').replace(/, ([^,]*)$/, ' and $1');
 const and = (v, f) => v == null ? '<span class="soft">Not listed</span>' : f(v), host = u => new URL(u).hostname.replace('www.', ''), src = u => /^https:\/\//.test(u || '') ? `<a href="${esc(u)}">${esc(host(u))}</a>` : '';
 const picture = (kind, id) => existsSync(new URL(`pictures/${kind}/${id}.jpg`, top)) ? `pictures/${kind}/${id}.jpg` : null;
-const PLACE = { electric: '#9deeff', sedan: '#a9c6ff', suv: '#ffb99a', truck: '#ffc873' };
+// One header and one footer for every page. The logo isn't chosen yet: once icons/logo.svg exists, it appears beside the name everywhere.
+const FONT = '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400..900&display=swap">';
+const logo = !existsSync(new URL('icons/logo.svg', top)) ? '' : readFileSync(new URL('icons/logo.svg', top), 'utf8').replace(/<metadata>[^]*?<\/metadata>/, '').replace('<svg', '<svg aria-hidden="true"').replace(/ (width|height)="[\d.]+"(?=[^>]*viewBox)/g, '').replace(/#111(111)?/gi, 'currentColor').replace(/id="([^"]+)"/g, 'id="gm-$1"').replace(/url\(#/g, 'url(#gm-').trim();
+const brand = root => `<a class="brand" href="${root || './'}">${logo}<span>${esc(SITE.name)}</span></a>`, NAV = [['Compare', 'compare'], ['Real cost', 'money'], ['Garage check', 'garage'], ['Find your match', 'find'], ['Every car', 'every']];
+const head = (root, home) => `<header class="site-head"><div class="in">${brand(root)}<nav aria-label="Site">${NAV.map(([t, id]) => home ? `<button type="button" data-go="${id}">${t}</button>` : `<a href="${root}?go=${id}">${t}</a>`).join('')}${home ? '<button type="button" id="metric" aria-pressed="false">Metric</button><button type="button" id="share" aria-haspopup="dialog">Share</button>' : ''}</nav></div></header>`;
+const foot = root => `<footer class="site-foot"><div class="in"><div class="gr">${brand(root).replace(/gm-/g, 'gf-')}</div><p>${esc(SITE.name)} is a car research site. It is not a lender, insurer, broker or dealer, and it does not offer loans, insurance or cars for sale. Costs shown are estimates, not offers. Car and brand names belong to their owners, who do not sponsor ${esc(SITE.name)}.</p></div></footer>`;
 
-function page({ path, title, about, share, accent, data, body }) {
+function page({ path, title, about, share, data, body }) {
   const here = url && `${url}/${path}`, img = share && url && `${url}/${share}`;
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(about)}">
-<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#06080b">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#111111">
 ${here ? `<link rel="canonical" href="${esc(here)}">\n<meta property="og:url" content="${esc(here)}">\n` : ''}<meta property="og:type" content="website"><meta property="og:site_name" content="${esc(SITE.name)}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(about)}">
-${img ? `<meta property="og:image" content="${esc(img)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">\n` : ''}<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:wdth,wght@75..125,400..700&display=swap">
-<link rel="stylesheet" href="../../css/site.css"><link rel="stylesheet" href="../../css/page.css"><link rel="icon" href="../../icons/icon.svg" type="image/svg+xml">
+${img ? `<meta property="og:image" content="${esc(img)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">\n` : ''}${FONT}
+<link rel="stylesheet" href="../../css/site.css"><link rel="stylesheet" href="../../css/brand.css"><link rel="stylesheet" href="../../css/page.css"><link rel="icon" href="../../icons/icon.svg" type="image/svg+xml">
 <script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>
-</head><body style="--ice:${accent}">
-<nav class="head" aria-label="Site"><a href="../../">${esc(SITE.name)}</a><a href="../../?go=garage">Garage check</a><a href="../../?go=find">Find your match</a><a href="../../?go=every">Every car</a></nav>
+</head><body>
+${head('../../')}
 <main>${body}</main>
+${foot('../../')}
 </body></html>
 `;
 }
@@ -35,6 +41,7 @@ const recalls = c => { const l = RECALLS.cars[c.id]; return `<p>${esc(F.recallLi
 const assume = `${F.BASE.miles.toLocaleString('en-US')} miles a year, gas at $${F.BASE.gas} a gallon, power at ${F.BASE.power}¢ per kWh, and a ${F.BASE.months}-month loan at ${F.BASE.apr}% with ${usd(F.BASE.down)} down`;
 const costRows = cs => { const k = F.costs(cs); return [['Price before delivery', 'price'], ['Delivery charge', 'dest'], ['Loan interest', 'interest'], ['Fuel or charging', 'fuel'], ['Total over the loan', 'total'], ['Each month, loan and fuel', 'monthly']].map(([t, f]) => `<tr><th>${t}</th>${k.map((x, i) => `<td>${x[f] == null ? `<span class="soft">${F.absent(cs[i], x, f)}</span>` : usd(x[f])}${(f === 'total' || f === 'monthly') && x.fuel == null ? '<small>Without fuel</small>' : ''}</td>`).join('')}</tr>`).join(''); };
 
+const pm = c => { const k = F.perMile(c); return k ? `<div class="rs"><div><b>${k.text}</b> a mile</div></div><p class="soft">${usd(k.all)} for the price, delivery, loan interest and ${F.hasFuel(c)} over ${k.years} years and ${k.driven.toLocaleString('en-US')} miles. Not counted: tax, insurance, upkeep, and what the car is worth when you sell it.</p>` : `<p class="soft">No cost per mile yet, because its ${c.dest == null ? 'delivery charge' : 'fuel use'} isn’t listed.</p>`; };
 for (const d of ['cars', 'compare']) rmSync(new URL(d + '/', top), { recursive: true, force: true });
 const out = (path, html) => { mkdirSync(new URL(path, top), { recursive: true }); writeFileSync(new URL(path + 'index.html', top), html); };
 
@@ -43,11 +50,11 @@ for (const c of CARS) {
   const specs = [['Version', esc(c.trim)], ['Engine', and(c.engine, esc)], ['Power', `${c.hp} hp${c.torque ? `, ${c.torque} lb-ft` : ''}`], ['Drive', and(F.DRIVE[c.drive], esc)], ['Transmission', and(c.trans, esc)], c.fuel === 'Electric' ? ['Range', and(c.range, v => `${v} miles (${M.dist(v)})`)] : ['Fuel economy', and(c.mpg, v => `${v} mpg combined${c.city && c.hwy ? `, ${c.city} city, ${c.hwy} highway` : ''} (${M.mpg(v)})`)], ['Length', `${U.len(c.len)} (${M.len(c.len)})`], ['Width without mirrors', `${U.len(c.wid)} (${M.len(c.wid)})`], ['Height', `${U.len(c.hgt)} (${M.len(c.hgt)})`], ['Wheelbase', and(c.wb, v => U.len(v))], ['Ground clearance', and(c.clear, v => U.len(v))], ['Legroom', `${and(c.legF, v => `${U.len(v)} front`)}, ${and(c.legR, v => `${U.len(v)} rear`)}`], ['Cargo', and(c.cargo, v => `${U.vol(v)} ${F.cargoKind(c)}${c.cargoMax ? `, ${U.vol(c.cargoMax)} at most` : ''}`)], ['Towing, up to', and(c.tow, v => U.lb(v))], ['Seats', c.seats], ['Basic warranty', and(c.warrantyBasic, esc)], ['Engine and transmission warranty', and(c.warrantyPower, esc)], ['Price in Canada', and(c.priceCA, v => `C${usd(v)}${c.priceCANote ? `<small>For: ${esc(c.priceCANote)}</small>` : ''}`)]];
   const intro = `${full} ${c.trim}: ${usd(c.price)} before delivery, ${c.range ? `${c.range} miles of range` : c.mpg ? `${c.mpg} mpg combined` : `${c.hp} hp`}, ${c.seats} seats. Real cost, size, garage fit, crash rating and recalls, with sources.`;
   out(`cars/${c.id}/`, page({
-    path: `cars/${c.id}/`, title: `${full}: price, size, real cost and safety`, about: intro, share: picture('share', c.id), accent: PLACE[F.setting(c)], data: { '@context': 'https://schema.org', ...about(c) },
+    path: `cars/${c.id}/`, title: `${full}: price, size, real cost and safety`, about: intro, share: picture('share', c.id), data: { '@context': 'https://schema.org', ...about(c) },
     body: `<header class="hero">${hero ? `<img src="../../${hero}" width="1600" height="800" alt="Generic 3D mockup of the ${esc(name(c))} at real size">` : ''}<div class="in"><h1>${esc(full)}</h1><p>${esc(`${c.trim}. ${usd(c.price)} before delivery, tax and options.`)}</p></div></header>
 <div class="w"><div class="go"><a href="../../#${c.id}">Walk around it in 3D</a>${near[0] ? `<a href="../../#${c.id}--${near[0].id}">Compare with the ${esc(short(near[0]))}</a>` : ''}</div>
 <dl class="big">${[['Each month, loan and fuel', k.fuel == null ? usd(k.monthly) + ' before fuel' : usd(k.monthly)], c.range ? ['Range', U.dist(c.range)] : c.mpg ? ['Fuel economy', U.mpg(c.mpg)] : null, ['Length', U.len(c.len)], ['Power', c.hp + ' hp'], ['Crash rating', c.stars ? c.stars + ' of 5' : 'Not rated yet'], ['Seats', c.seats]].filter(Boolean).map(([t, v]) => `<div><dt>${t}</dt><dd>${v}</dd></div>`).join('')}</dl>
-${n ? `<section><h2>Against other ${kind}</h2><p class="soft">Compared with the average of the ${n} other ${kind} on this site.</p><div class="two">${[['Better than average', good], ['Worse than average', bad]].map(([t, l]) => `<div><h3>${t}</h3>${l.length ? `<ul class="plain">${l.map(g => `<li>${esc(g[0])} ${g[1]}</li>`).join('')}</ul>` : '<p class="soft">Nothing by a wide margin.</p>'}</div>`).join('')}</div></section>` : ''}
+${pm(c)}${n ? `<section><h2>Against other ${kind}</h2><p class="soft">Compared with the average of the ${n} other ${kind} on this site.</p><div class="two">${[['Better than average', good], ['Worse than average', bad]].map(([t, l]) => `<div><h3>${t}</h3>${l.length ? `<ul class="plain">${l.map(g => `<li>${esc(g[0])} ${g[1]}</li>`).join('')}</ul>` : '<p class="soft">Nothing by a wide margin.</p>'}</div>`).join('')}</div></section>` : ''}
 <section><h2>Real cost</h2><table><caption>With ${assume}. Not included: sales tax, insurance, registration, dealer fees and repairs. <a href="../../?go=money#${c.id}">Use your own numbers</a>.</caption><tbody>${costRows([c])}</tbody></table></section>
 <section><h2>Will it fit in a garage?</h2><table><caption>Typical US garage sizes. <a href="../../?go=garage#${c.id}">Check your own garage in 3D</a>.</caption><tbody>${garageRows([c])}</tbody></table></section>
 <section><h2>Safety record</h2><p>${c.stars ? `The US government gives it ${c.stars} of 5 stars overall.` : `The US government has no overall rating for this ${c.year} version yet.`}${c.iihs ? ` Insurance Institute for Highway Safety award: ${esc(c.iihs)}.` : ''}</p>${recalls(c)}</section>
@@ -63,7 +70,7 @@ for (const p of PAIRS) {
   const why = i => g[i].good.length ? `<ul class="plain">${g[i].good.map(x => `<li>${x[2]} <span>(${esc(x[0])} ${x[1]})</span></li>`).join('')}</ul>` : '<p class="soft">Its listed figures don’t lead by much. Choose it for how it looks and drives.</p>';
   const gap = Math.abs(ks[0].total - ks[1].total), less = ks[0].total < ks[1].total ? a : b;
   out(path, page({
-    path, title: `${title}: which should you choose?`, share: picture('share', id), accent: PLACE[F.setting(a)],
+    path, title: `${title}: which should you choose?`, share: picture('share', id),
     about: `${title} compared: ${p.map((c, i) => `choose the ${short(c)} for ${g[i].good.length ? list(g[i].good.slice(0, 2).map(x => `${x[0]} ${x[1]}`)) : 'its looks and drive'}`).join('; ')}. Real cost, size, garage fit and safety, with sources.`,
     data: { '@context': 'https://schema.org', '@type': 'ItemList', name: title, itemListElement: p.map((c, i) => ({ '@type': 'ListItem', position: i + 1, item: about(c) })) },
     body: `<div class="duo">${p.map(c => { const h = picture('hero', c.id); return h ? `<img src="../../${h}" width="1600" height="800" alt="Generic 3D mockup of the ${esc(name(c))}">` : '<span></span>'; }).join('')}</div>
@@ -77,11 +84,26 @@ for (const p of PAIRS) {
   }));
 }
 
-// The front page lists every car and pair in plain links; the site map does the same once the address is known.
-const index = new URL('index.html', top), home = readFileSync(index, 'utf8'), cars = [...CARS].sort((a, b) => name(a).localeCompare(name(b)));
-const tag = /<title>[^<]*<\/title>/, line = `${SITE.name}: research new cars in 3D`;
-writeFileSync(index, home.replace(tag, `<title>${esc(line)}</title>`).replace(/<!-- name -->[^]*?<!-- \/name -->/g, `<!-- name -->${esc(SITE.name)}<!-- /name -->`).replace(/<!-- pages:start -->[^]*<!-- pages:end -->/, () => `<!-- pages:start --><ul class="cars">${cars.map(c => `<li><a href="cars/${c.id}/">${esc(name(c))}<small>${usd(c.price)}</small></a></li>`).join('')}</ul>
-<h3>Popular matchups</h3><ul class="cars">${PAIRS.map(p => `<li><a href="${pairPath(p)}">${esc(p.map(short).join(' vs. '))}</a></li>`).join('')}</ul><!-- pages:end -->`));
+// The home page comes from pages/home.html, with every car and pair in plain links; the site map does the same once the address is known.
+const cars = [...CARS].sort((a, b) => name(a).localeCompare(name(b))), line = `${SITE.name}: know what every mile will cost you`, sum = 'Research new cars in a 3D showroom: cost per mile, real cost, true size, safety record and side-by-side comparisons, with a source behind every number.';
+const every = `<ul class="cars">${cars.map(c => `<li><a href="cars/${c.id}/">${esc(name(c))}<small>${F.perMile(c)?.text.concat(' a mile') ?? usd(c.price)}</small></a></li>`).join('')}</ul>
+<h3>Popular matchups</h3><ul class="cars">${PAIRS.map(p => `<li><a href="${pairPath(p)}">${esc(p.map(short).join(' vs. '))}</a></li>`).join('')}</ul>`;
+writeFileSync(new URL('index.html', top), `<!DOCTYPE html>
+<html lang="en" data-site="${esc(SITE.name)}"><head><meta charset="utf-8">
+<title>${esc(line)}</title>
+<meta name="claude:search" content="A virtual car showroom and research tool. See what a new car costs per mile, walk around it in 3D, compare up to three at true size, add up the real cost with delivery, tax, loan and fuel, read crash ratings and recalls, and park the car in your own garage to see if it fits. Every number opens its source. Also a car comparison, car finder and loan calculator.">
+<meta name="description" content="${sum}">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#111111">
+${url ? `<link rel="canonical" href="${esc(url)}/">\n<meta property="og:url" content="${esc(url)}/">\n` : ''}<meta property="og:type" content="website"><meta property="og:site_name" content="${esc(SITE.name)}"><meta property="og:title" content="${esc(line)}"><meta property="og:description" content="${sum}">
+${FONT}
+<link rel="stylesheet" href="css/site.css"><link rel="stylesheet" href="css/brand.css"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icons/icon-180.png">
+</head><body class="over">
+${head('', true)}
+<main>
+${readFileSync(new URL('pages/home.html', top), 'utf8').replaceAll('GoodMile', esc(SITE.name)).replace('{{every}}', () => every).trim().replace(/(<dialog[^]*)$/, '</main>\n' + foot('') + '\n$1')}
+${['vendor/three.min', 'vendor/Reflector', 'vendor/GLTFLoader', 'js/facts', 'js/body', 'js/showroom', 'js/garage', 'js/story', 'js/card', 'js/app'].map(f => `<script src="${f}.js"></script>`).join('')}
+</body></html>
+`);
 const app = new URL('manifest.webmanifest', top); writeFileSync(app, JSON.stringify({ ...JSON.parse(readFileSync(app, 'utf8')), name: SITE.name, short_name: SITE.name }, null, 2) + '\n');
 const paths = ['', ...CARS.map(c => `cars/${c.id}/`), ...PAIRS.map(pairPath)];
 if (url) writeFileSync(new URL('sitemap.xml', top), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${paths.map(p => `<url><loc>${esc(`${url}/${p}`)}</loc></url>`).join('\n')}\n</urlset>\n`); else rmSync(new URL('sitemap.xml', top), { force: true });

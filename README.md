@@ -13,12 +13,14 @@ Then open the address it prints. Opening `index.html` directly will not work, be
 
 | Path | What it holds |
 | --- | --- |
-| `index.html`, `css/site.css` | The page and its look |
+| `pages/home.html`, `css/site.css` | The home page (the builder adds the header and footer and writes `index.html`; edit the source, not the result) and its look |
+| `css/brand.css` | The shared header and footer |
+| `pictures/place/` | Public-domain photographs by Poly Haven (CC0, via the `@pmndrs/assets` package) that light the cars |
 | `js/app.js` | Choosing cars, the numbers, real cost, safety, sources, sharing and saved settings |
 | `js/facts.js` | The sums and wording: real cost, differences, garage fit. Shared with the fact pages |
 | `js/story.js`, `js/garage.js`, `js/card.js` | The scroll walk-around, the garage check and the share picture |
 | `js/showroom.js` | The hall: lights, floor, camera and animations |
-| `js/body.js` | The generic 3D car, sized from each car's measurements |
+| `js/body.js` | The 3D cars: our own design per body type, sized from each car's measurements |
 | `data/cars.json` | Every car on the site, made by the import tool |
 | `data/recalls.json` | US recalls for each car's model year, made by the import tool |
 | `data/site.json` | The site's name and web address |

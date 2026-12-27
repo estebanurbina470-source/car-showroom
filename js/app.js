@@ -3,11 +3,11 @@
   const F = Facts, { usd, name, short, DRIVE } = F, $ = id => document.getElementById(id), KEY = 'car-showroom-v1';
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const PAINTS = [['Glacier white', '#eef1f2'], ['Liquid silver', '#8d979e'], ['Deep black', '#0c0e11'], ['Signal red', '#c20d18'], ['Electric blue', '#0b4fd0'], ['Copper', '#b3541e']];
-  const VIEWS = [['Front quarter', .72, .14], ['Front', Math.PI / 2, .06], ['Driver side', 0, .04], ['Rear quarter', -.75, .16], ['Rear', -Math.PI / 2, .08], ['Passenger side', Math.PI, .04], ['Low front', 1.02, .012], ['Overhead', .001, 1.42]];
+  const VIEWS = [['Front quarter', .72, .085], ['Front', Math.PI / 2, .06], ['Driver side', 0, .04], ['Rear quarter', -.75, .12], ['Rear', -Math.PI / 2, .08], ['Passenger side', Math.PI, .04], ['Low front', 1.02, .012], ['Overhead', .001, 1.42]];
   const FIELDS = ['miles', 'gas', 'power', 'down', 'apr', 'months', 'tax', 'max', 'type', 'fuel', 'seats'], TOOLS = ['open', 'lights', 'measure', 'spin', 'line', 'overlay'];
   let film = 0, before = null; // Tour in progress, and the tools to restore after it
   let CARS = [], MEDIA = {}, RECALLS = null, PAIRS = [], hall = null, bay = null, story = null, tags = [], shotJob = 0, photo = null;
-  let st = { cars: [], slot: 0, paint: {}, on: { spin: true }, f: {}, view: 0, wants: ['price', 'fuel'], metric: false, garage: { ...F.GARAGES[1][1] }, both: false, fits: false };
+  let st = { cars: [], slot: 0, paint: {}, on: { spin: true }, f: {}, view: 0, wants: ['mile', 'price'], years: 6, metric: false, garage: { ...F.GARAGES[1][1] }, both: false, fits: false };
 
   const byId = id => CARS.find(c => c.id === id);
   const num = id => Math.max(0, parseFloat($(id).value) || 0);
@@ -39,6 +39,17 @@
     const step = t => { const k = Math.min(1, Math.max(0, t - t0) / 900), e = 1 - (1 - k) ** 3; for (const [el, n, pre] of els) el.textContent = pre + (k === 1 ? n : Math.round(n * e)).toLocaleString('en-US'); if (k < 1) counting = requestAnimationFrame(step); };
     counting = requestAnimationFrame(step);
   }
+  // The cost per mile: the road sign beside the car, and the road below it split into its parts.
+  const perMile = c => F.perMile(c, money(), st.years), whole = n => Math.round(n).toLocaleString('en-US');
+  function road() {
+    const c = byId(st.cars[st.slot]), k = perMile(c), n = short(c), unit = st.metric ? 'a km' : 'a mile', say = k && (st.metric ? F.cents(k.all / k.driven / 1.609) : k.text), dist = st.metric ? Math.round(miles() * 1.609) : miles(), span = st.metric ? 'kilometers' : 'miles';
+    hall?.sign(k ? { name: name(c), value: say, unit, side: 1 } : null); $('perMile').textContent = k ? `${name(c)}: ${say} ${unit}` : `No cost per mile for the ${n} yet`;
+    for (const y of [6, 8, 10]) $('y' + y).setAttribute('aria-pressed', st.years === y); $('rideMiles').value = miles(); $('rideText').textContent = `${whole(dist)} ${span} a year`;
+    const why = c.dest == null ? 'its delivery charge' : 'its fuel use';
+    $('road').innerHTML = k ? `<div class="lane" aria-hidden="true">${[['price', c.price], ['dest', k.dest], ['tax', k.tax], ['interest', k.interest], ['fuel', k.fuel]].filter(p => p[1]).map(([p, v]) => `<i class="p-${p}" style="flex:${v.toFixed(0)}"></i>`).join('')}</div><div class="parts"><div class="lead"><b>${say} ${unit}</b><span>${esc(n)}, ${c.year} ${esc(c.trim)}</span></div>${[['price', c.price, 'car price'], ['dest', k.dest, 'delivery charge'], ['tax', k.tax, 'sales tax'], ['interest', k.interest, 'loan interest'], ['fuel', k.fuel, c.kwh ? 'charging' : 'gas']].filter(p => p[1] != null).map(([p, v, t]) => `<div><i class="p-${p}"></i><b>${usd(v)}</b><span>${t}</span></div>`).join('')}</div>
+      <p>${usd(k.all)} over ${whole(dist * st.years)} ${span}. Assumes ${usd(num('down'))} down and ${num('apr')}% for ${k.months} months. Not counted yet: ${k.tax == null ? 'tax, ' : ''}insurance, upkeep, and what the car is worth when you sell it. <button type="button" class="num" data-go="money">Use your own numbers</button></p>`
+      : `<div class="lane none" aria-hidden="true"><i></i></div><p>No cost per mile for the ${esc(n)} yet, because ${why} isn’t listed. We leave the number out rather than guess.</p>`;
+  }
   function card(fresh) {
     const c = byId(st.cars[st.slot]), keys = [[c.hp, 'horsepower'], c.range ? st.metric ? [Math.round(c.range * 1.609), 'km range'] : [c.range, 'mile range'] : c.mpg ? st.metric ? [+(235.215 / c.mpg).toFixed(1), 'L/100 km'] : [c.mpg, 'mpg combined'] : null, [c.seats, 'seats']].filter(Boolean), real = MEDIA[c.id];
     $('card').innerHTML = `<h2>${esc(name(c))}</h2><p class="trim">${esc(`${c.year} ${c.trim}, ${c.fuel.toLowerCase()}`)}</p><p class="price"><span data-n="${c.price}" data-pre="$">${usd(c.price)}</span></p><div class="keys">${keys.map(k => `<div><b data-n="${k[0]}">${k[0].toLocaleString('en-US')}</b><span>${k[1]}</span></div>`).join('')}</div>` +
@@ -48,6 +59,7 @@
 
   // One line of the comparison. `field` finds the source; `calc` explains a sum.
   const ROWS = [
+    { t: 'Cost per mile', get: c => perMile(c)?.cents, f: n => n < 100 ? n + '¢' : '$' + (n / 100).toFixed(2), best: 'low', none: c => c.dest == null ? 'No delivery charge found yet' : 'Fuel use not listed yet', calc: c => { const k = perMile(c); return `${usd(k.all)} for the price, delivery, ${k.tax != null ? 'sales tax, ' : ''}loan interest and ${F.hasFuel(c)}, over ${st.years} years and ${Math.round(k.driven).toLocaleString('en-US')} miles.`; } },
     { t: 'Price before delivery', get: c => c.price, f: usd, best: 'low', field: 'price' },
     { t: 'Loan payment per month', get: c => cost(c).pay, f: usd, best: 'low', calc: c => { const k = cost(c); return `${usd(k.drive)} (${['price', k.dest != null && 'delivery', k.tax != null && 'sales tax'].filter(Boolean).join(' + ')}) minus ${usd(num('down'))} down, over ${k.months} months at ${num('apr')}%.`; } },
     { t: 'Fuel or charging per year', get: fuelCost, f: usd, best: 'low', sub: c => c.kwh ? U.kwh(c.kwh) : U.mpg(c.mpg) + ' combined', field: 'mpg', calc: c => c.kwh ? `${Math.round(miles()).toLocaleString('en-US')} miles a year at ${c.kwh} kWh per 100 miles and ${num('power')}¢ per kWh.` : `${Math.round(miles()).toLocaleString('en-US')} miles a year at ${c.mpg} mpg and ${'$' + gallon().toFixed(2)} a gallon.` },
@@ -132,7 +144,7 @@
     $('receipt').showModal();
   }
 
-  const WANTS = { price: ['Low price', c => -c.price, c => usd(c.price)], fuel: ['Low fuel cost', c => fuelCost(c) == null ? null : -fuelCost(c), c => usd(fuelCost(c)) + ' fuel a year'], hp: ['Power', c => c.hp, c => c.hp + ' hp'], leg: ['Rear legroom', c => c.legR, c => U.len(c.legR) + ' rear legroom'], cargo: ['Cargo space', c => c.cargo, c => U.vol(c.cargo) + ' cargo'], tow: ['Towing', c => c.tow, c => 'tows ' + U.lb(c.tow)], park: ['Easy to park', c => -c.len, c => U.len(c.len) + ' long'] };
+  const WANTS = { mile: ['Low cost per mile', c => { const k = perMile(c); return k && -k.cents; }, c => perMile(c).text + ' a mile'], price: ['Low price', c => -c.price, c => usd(c.price)], fuel: ['Low fuel cost', c => fuelCost(c) == null ? null : -fuelCost(c), c => usd(fuelCost(c)) + ' fuel a year'], hp: ['Power', c => c.hp, c => c.hp + ' hp'], leg: ['Rear legroom', c => c.legR, c => U.len(c.legR) + ' rear legroom'], cargo: ['Cargo space', c => c.cargo, c => U.vol(c.cargo) + ' cargo'], tow: ['Towing', c => c.tow, c => 'tows ' + U.lb(c.tow)], park: ['Easy to park', c => -c.len, c => U.len(c.len) + ' long'] };
   const POWER = { '': () => true, Gas: c => /Gas|Mild/.test(c.fuel), ybrid: c => /ybrid/.test(c.fuel) && !/Mild/.test(c.fuel), Electric: c => c.fuel === 'Electric' };
   function match() {
     const pool = CARS.filter(c => c.price <= +$('max').value && (!$('type').value || c.type === $('type').value) && POWER[$('fuel').value](c) && c.seats >= +$('seats').value && (!st.fits || F.fit([c], st.garage).level > 0));
@@ -185,7 +197,7 @@
     if (hall) {
       const list = await Promise.all(st.cars.map(async id => { const s = byId(id), url = !models[id] && MEDIA[id]?.model; let model = null; if (url) try { model = await Showroom.model(url, s); } catch { console.warn('Could not load the 3D model for ' + id); } return { id, spec: s, paint: PAINTS[st.paint[id]][1], model }; }));
       if (list.map(l => l.id).join() !== st.cars.join()) return;
-      hall.place(F.setting(c)); hall.name(st.cars.map(id => short(byId(id))).join('  /  ')); apply(); await hall.cars(list); $('stage').classList.toggle('real', !!spin?.length); park(true); story?.wake();
+      hall.place(F.setting(c)); hall.name(st.cars.length > 1 ? '' : short(c)); apply(); await hall.cars(list); $('stage').classList.toggle('real', !!spin?.length); park(true); story?.wake();
     }
     shots(first ? 2600 : 1900);
   }
@@ -247,10 +259,11 @@
     if (framed) return ''; if (ids.length === 1) return new URL(`cars/${ids[0]}/`, root).href;
     const p = PAIRS.find(p => p.length === ids.length && ids.every(i => p.includes(i))); return p ? new URL(`compare/${p.join('-vs-')}/`, root).href : new URL('#' + ids.join('--'), root).href;
   }
+  let mark; const logo = () => mark ??= new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = document.querySelector('.site-head svg') ? 'data:image/svg+xml,' + encodeURIComponent(new XMLSerializer().serializeToString(document.querySelector('.site-head svg')).replace('<svg', '<svg width="200" height="200" color="#fff"')) : ''; });
   async function picture(ids = st.cars) {
     const cs = ids.map(byId), c = Object.assign(document.createElement('canvas'), { width: 1200, height: 630 });
-    try { await Promise.all([document.fonts.load('600 60px Saira'), document.fonts.load('400 24px Saira')]); } catch {}
-    ShareCard.draw(c, cs, { site: document.querySelector('h1').textContent.trim(), gaps: F.gaps(cs, CARS), still: (car, w, h, scale) => { const x = Object.assign(document.createElement('canvas'), { width: w, height: h }); hall?.still(car.id, .78, .1, x, scale); return x; }, accent: getComputedStyle(document.documentElement).getPropertyValue('--ice') }); return c;
+    try { await Promise.all([document.fonts.load('800 60px Overpass'), document.fonts.load('600 24px Overpass')]); } catch {}
+    ShareCard.draw(c, cs, { site: document.documentElement.dataset.site, miles: cs.map(perMile), logo: await logo(), gaps: F.gaps(cs, CARS), still: (car, w, h, scale) => { const x = Object.assign(document.createElement('canvas'), { width: w, height: h }); hall?.still(car.id, .78, .1, x, scale); return x; } }); return c;
   }
   async function share() {
     const title = st.cars.map(id => name(byId(id))).join(' vs. '), url = address(), box = $('shareBox'); $('shareTitle').textContent = `Share ${title}`; $('link').value = url; $('linkRow').hidden = !url; $('linkNote').hidden = !!url;
@@ -264,7 +277,7 @@
     $('pickFor').textContent = `Compare the ${short(c)} with`; $('pickNear').innerHTML = near.map(b).join(''); $('pickAll').innerHTML = CARS.filter(o => free(o) && !near.includes(o)).sort((x, y) => name(x).localeCompare(name(y))).map(b).join(''); $('picker').showModal();
   }
 
-  function all(fresh) { st.cars = clean(st.cars); st.slot = Math.min(st.slot, st.cars.length - 1); dress(); setHash(); slots(); card(fresh); units(); numbers(); glance(); bill(); safety(); garage(); lineup(); save(); document.documentElement.dataset.place = F.setting(byId(st.cars[0])); $('facts').href = `cars/${st.cars[st.slot]}/`; $('facts').textContent = `${short(byId(st.cars[st.slot]))} fact page`; story?.text(byId(st.cars[st.slot])); }
+  function all(fresh) { st.cars = clean(st.cars); st.slot = Math.min(st.slot, st.cars.length - 1); dress(); setHash(); slots(); card(fresh); units(); numbers(); glance(); bill(); road(); safety(); garage(); lineup(); save(); document.documentElement.dataset.place = F.setting(byId(st.cars[0])); $('facts').href = `cars/${st.cars[st.slot]}/`; $('facts').textContent = `${short(byId(st.cars[st.slot]))} fact page`; story?.text(byId(st.cars[st.slot])); }
   function change(list, slot) { st.cars = clean(list); st.slot = Math.max(0, Math.min(slot, st.cars.length - 1)); all(true); centre(true); display(); }
   function pick(id) { const at = st.cars.indexOf(id); if (at >= 0) { st.slot = at; all(true); centre(true); shots(100); return; } const l = [...st.cars]; l[st.slot] = id; change(l, st.slot); }
   function step(d) { let i = CARS.findIndex(c => c.id === st.cars[st.slot]); do i = (i + d + CARS.length) % CARS.length; while (st.cars.includes(CARS[i].id) && st.cars.length < CARS.length); pick(CARS[i].id); }
@@ -284,6 +297,7 @@
     else if (d.view) { st.view = +d.view; $('shots').querySelectorAll('button').forEach((x, i) => x.setAttribute('aria-pressed', i === st.view)); const v = VIEWS[st.view]; if (v) hall?.view(v[1], v[2]); $('hall').scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' }); }
     else if (d.see) { if (!st.cars.includes(d.see)) change([d.see], 0); else pick(d.see); $('hall').scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' }); }
     else if (d.cmp) { if (st.cars.includes(d.cmp)) { if (st.cars.length > 1) change(st.cars.filter(c => c !== d.cmp), 0); } else { const l = [...st.cars.slice(0, 2), d.cmp]; change(l, l.length - 1); } }
+    else if (d.years) { st.years = +d.years; road(); numbers(); lineup(); save(); }
     else if (d.go) $(d.go).scrollIntoView({ behavior: smooth });
     else if (d.want) { st.wants = st.wants.includes(d.want) ? st.wants.filter(w => w !== d.want) : [...st.wants.slice(0, 2), d.want]; lineup(); save(); }
     else if (id === 'trio') { change(match().slice(0, 3).map(m => m.c.id), 0); $('hall').scrollIntoView({ behavior: smooth }); }
@@ -296,7 +310,8 @@
     else if (TOOLS.includes(id)) { st.on[id] = !st.on[id]; if (id === 'line' && st.on.line) { st.on.overlay = false; hall?.view(0, .05); } if (id === 'overlay' && st.on.overlay) { st.on.line = false; hall?.view(0, .05); } slots(); apply(); save(); }
     if (id) $(id)?.focus({ preventScroll: true });
   });
-  for (const k of FIELDS) $(k).addEventListener('input', () => { numbers(); glance(); bill(); lineup(); story?.text(byId(st.cars[st.slot])); save(); });
+  for (const k of FIELDS) $(k).addEventListener('input', () => { numbers(); glance(); bill(); road(); lineup(); story?.text(byId(st.cars[st.slot])); save(); });
+  $('rideMiles').addEventListener('input', e => { $('miles').value = Math.round(e.target.value * (st.metric ? 1.609 : 1)); $('miles').dispatchEvent(new Event('input')); });
   for (const [k] of DIMS) $('g-' + k).addEventListener('input', e => { st.garage[k] = +e.target.value; park(); lineup(); save(); });
   $('both').addEventListener('input', e => { st.both = e.target.checked; park(true); save(); }); $('fits').addEventListener('input', e => { st.fits = e.target.checked; lineup(); save(); });
   $('stage').addEventListener('pointerdown', endTour); addEventListener('keydown', e => { if (e.key === 'Escape') endTour(); });
@@ -309,17 +324,17 @@
     const get = async u => { const r = await fetch(u); if (!r.ok) throw Error(u); return r.json(); };
     try { [CARS, MEDIA] = await Promise.all([get('data/cars.json'), get('data/media.json').catch(() => ({}))]); [RECALLS, PAIRS] = await Promise.all([get('data/recalls.json').catch(() => null), get('data/pairs.json').catch(() => [])]); } catch { $('card').innerHTML = '<h2>The cars could not be loaded</h2><p>Check your connection and reload the page.</p>'; return; }
     let old = saved; if (!old?.cars) try { old = JSON.parse(localStorage.getItem(KEY)); } catch {}
-    if (old?.cars) { st = { ...st, ...old }; for (const k of FIELDS) if (old.f?.[k] != null) $(k).value = old.f[k]; st.wants = (Array.isArray(st.wants) ? st.wants : []).filter(w => WANTS[w]).slice(0, 3); st.garage = { ...F.GARAGES[1][1], ...Object.fromEntries(DIMS.map(([k, , lo, hi]) => [k, Math.min(hi, Math.max(lo, +st.garage?.[k] || F.GARAGES[1][1][k]))])) }; }
+    if (old?.cars) { st = { ...st, ...old }; if (![6, 8, 10].includes(st.years)) st.years = 6; for (const k of FIELDS) if (old.f?.[k] != null) $(k).value = old.f[k]; st.wants = (Array.isArray(st.wants) ? st.wants : []).filter(w => WANTS[w]).slice(0, 3); st.garage = { ...F.GARAGES[1][1], ...Object.fromEntries(DIMS.map(([k, , lo, hi]) => [k, Math.min(hi, Math.max(lo, +st.garage?.[k] || F.GARAGES[1][1][k]))])) }; }
     const h = clean(location.hash.slice(1).split('--')); if (h.length) { st.cars = h; st.slot = 0; }
     st.cars = clean(st.cars); if (!st.cars.length) st.cars = [byId('toyota-rav4')?.id || CARS[0].id];
     $('src').innerHTML = CARS.map(c => `<li>${esc(name(c))}: ${c.src.filter(u => /^https:\/\//.test(u)).map(u => `<a href="${esc(u)}">${esc(new URL(u).hostname.replace('www.', ''))}</a>`).join(', ')}</li>`).join('');
     try { hall = Showroom.open($('stage'), { onFrame: labels, onTurn: () => { st.view = -1; $('shots').querySelectorAll('[aria-pressed=true]').forEach(b => b.setAttribute('aria-pressed', false)); } }); } catch (e) { console.warn(e); document.documentElement.classList.add('flat'); $('stage').innerHTML = '<p class="no3d">This device can’t show the 3D view. All the facts, costs and comparisons below still work.</p>'; }
     if (hall) bay = Garage.open($('gStage'), hall, gLabels); story = Story.open($('story'), hall, { facts: c => ({ cost: F.cost(c, money()), fit: F.fit([c], F.GARAGES[1][1], U), recalls: F.recallLine(c, RECALLS), U, drive: DRIVE[c.drive] }), current: () => byId(st.cars[st.slot]) });
     all(true); centre();
-    try { await Promise.race([document.fonts.load('600 100px Saira'), new Promise(r => setTimeout(r, 1500))]); } catch {}
-    hall?.start(); display(true);
+    try { await Promise.race([document.fonts.load('800 100px Overpass'), new Promise(r => setTimeout(r, 1500))]); } catch {}
+    hall?.rename(); hall?.start(); display(true);
     const go = new URLSearchParams(location.search).get('go'); if (go && $(go)) $(go).scrollIntoView();
-    window.carSite = { picture, show: (ids, paint = {}) => { st.paint = { ...paint }; change(ids, 0); }, still: (id, y, p, w, h) => { const c = Object.assign(document.createElement('canvas'), { width: w, height: h }); hall.still(id, y, p, c); return c; }, ready: ids => ids.every(i => hall?.cars && byId(i)) && !hall.busy() }; // For tools/make-pictures.mjs
+    window.carSite = { picture, hall, show: (ids, paint = {}) => { st.paint = { ...paint }; change(ids, 0); }, still: (id, y, p, w, h) => { const c = Object.assign(document.createElement('canvas'), { width: w, height: h }); hall.still(id, y, p, c); return c; }, ready: ids => ids.every(i => hall?.cars && byId(i)) && !hall.busy() }; // For tools/make-pictures.mjs
   }
   window.claude?.hot?.snapshot?.(() => st);
   window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data);

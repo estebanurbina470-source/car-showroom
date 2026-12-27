@@ -27,6 +27,13 @@ globalThis.Facts = (() => {
     return { skip, price: c.price, dest, tax, drive, interest, fuel, months: n, pay, monthly: pay + (year == null ? 0 : year / 12), total: drive + interest + (fuel || 0), missing };
   }
 
+  const cents1 = v => { const c = Math.round(v * 100); return c < 100 ? c + '¢' : '$' + (c / 100).toFixed(2); };
+  // The number on the road sign: price, delivery, tax if given, loan interest and fuel, shared over every mile driven.
+  // Null when the car has no delivery charge or fuel figure, because the answer would look better than it is.
+  function perMile(c, a = BASE, years = 6) {
+    const k = cost(c, a), year = fuelCost(c, a), driven = a.miles * years; if (k.dest == null || year == null || !driven) return null;
+    const fuel = year * years, all = k.drive + k.interest + fuel, cents = Math.round(all / driven * 100); return { ...k, fuel, all, driven, years, cents, text: cents1(all / driven) };
+  }
   // Several cars: a part that one of them has no figure for is left out of every total, so the totals compare fairly.
   function costs(cs, a = BASE) { const skip = [cs.some(c => c.dest == null) && 'dest', cs.some(c => fuelCost(c, a) == null) && 'fuel'].filter(Boolean); return cs.map(c => cost(c, a, cs.length > 1 ? skip : [])); }
   const absent = (c, k, key) => k.skip.includes(key) && (key === 'dest' ? c.dest != null : fuelCost(c) != null) ? 'Left out, so totals compare' : 'No figure found';
@@ -85,5 +92,5 @@ globalThis.Facts = (() => {
   const day = s => { const [y, m, d] = String(s).split('-').map(Number); return y && m && d ? `${['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][m - 1]} ${d}, ${y}` : ''; };
   const setting = c => c.fuel === 'Electric' ? 'electric' : c.type === 'Truck' ? 'truck' : c.type === 'Sedan' ? 'sedan' : 'suv';
   const VERDICT = ['Doesn’t fit', 'Tight fit', 'Fits with room'];
-  return { usd, name, short, DRIVE, KINDS, BASE, units, cost, costs, absent, fuelCost, cargoKind, hasFuel, mates, gaps, rivals, MIRRORS, GARAGES, fit, VERDICT, recallLine, day, setting };
+  return { usd, name, short, DRIVE, KINDS, BASE, units, cost, costs, perMile, cents: cents1, absent, fuelCost, cargoKind, hasFuel, mates, gaps, rivals, MIRRORS, GARAGES, fit, VERDICT, recallLine, day, setting };
 })();
