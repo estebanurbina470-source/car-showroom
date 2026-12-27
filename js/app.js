@@ -2,7 +2,9 @@
 {
   const F = Facts, { usd, name, short, DRIVE } = F, $ = id => document.getElementById(id), KEY = 'car-showroom-v2';
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-  const PAINTS = [['Glacier white', '#eef1f2'], ['Liquid silver', '#8d979e'], ['Deep black', '#0c0e11'], ['Signal red', '#c20d18'], ['Electric blue', '#0b4fd0'], ['Copper', '#b3541e']];
+  const PAINTS = [['White', '#e6e9e9'], ['Silver', '#b6bbbe'], ['Graphite', '#5c6165'], ['Black', '#0c0e11'], ['Deep red', '#8f1218'], ['Navy blue', '#163a70'], ['Forest green', '#173a2e'], ['Bronze', '#77634f']];
+  // The color each car wears in its picture on the front page. The showroom opens with the same one.
+  const WORN = Object.fromEntries(['chevrolet-equinox hyundai-ioniq-5 jeep-grand-cherokee toyota-camry', 'ford-explorer ford-maverick honda-cr-v hyundai-tucson kia-sportage subaru-forester tesla-model-3 toyota-tundra', 'chevrolet-trax jeep-wrangler nissan-rogue toyota-tacoma', 'gmc-sierra-1500 honda-hr-v ram-1500', 'honda-civic kia-telluride mazda-cx-5 toyota-grand-highlander', 'chevrolet-traverse ford-f-150 nissan-sentra tesla-model-y toyota-corolla', 'honda-accord subaru-crosstrek', 'chevrolet-silverado-1500 hyundai-elantra subaru-outback'].flatMap((l, i) => l.split(' ').map(id => [id, i])));
   const FIELDS = ['miles', 'gas', 'power', 'down', 'apr', 'months', 'tax', 'insurance'], TOOLS = ['open', 'lights', 'measure', 'spin', 'line', 'overlay'];
   let film = 0, before = null; // Tour in progress, and the tools to restore after it
   let CARS = [], MEDIA = {}, RECALLS = null, OWN = null, PAIRS = [], hall = null, bay = null, trip = null, tags = [], photo = null;
@@ -58,12 +60,12 @@
   $('stage').addEventListener('pointerdown', e => { held = part3 && [e.clientX, e.clientY]; }); addEventListener('pointerup', () => { held = null; }); addEventListener('pointercancel', () => { held = null; });
   $('stage').addEventListener('pointermove', e => { if (!held || !part3) return; to = [Math.max(-.42, Math.min(.42, to[0] + (e.clientX - held[0]) * .0035)), Math.max(-.2, Math.min(.2, to[1] + (e.clientY - held[1]) * .002))]; held = [e.clientX, e.clientY]; });
   function setHash() { const h = '#' + st.cars.join('--') + (ex?.part ? '/' + ex.part : ''); if (location.hash !== h) location.replace(h); }
-  // Every car wears a paint, red first. Next to each other cars get different colors, unless you chose them yourself.
+  // Next to each other cars get different colors, unless you chose them yourself.
   function dress() {
     const worn = id => paintsOf(byId(id))[st.paint[id]], red = p => /red|ruby/i.test(p?.[0]), same = (a, b) => red(a) && red(b) || a?.[1] === b?.[1];
     st.cars.forEach((id, i) => {
       const l = paintsOf(byId(id)), others = st.cars.slice(0, i), clash = () => others.some(o => same(worn(o), worn(id))); if (st.paint[id] < l.length && (st.chose[id] || !clash())) return;
-      const order = l === PAINTS ? [3, 4, 0, 1, 5, 2] : [Math.max(0, l.findIndex(MEDIA[id]?.paint ? p => p[0] === MEDIA[id].paint : red)), ...l.keys()]; st.paint[id] = order.find(k => { st.paint[id] = k; return !clash(); }) ?? order[0];
+      const order = l === PAINTS ? [WORN[id] ?? 1, 1, 4, 5, 0, 2, 6, 7, 3] : [Math.max(0, l.findIndex(MEDIA[id]?.paint ? p => p[0] === MEDIA[id].paint : red)), ...l.keys()]; st.paint[id] = order.find(k => { st.paint[id] = k; return !clash(); }) ?? order[0];
     });
   }
 
@@ -104,9 +106,9 @@
   function hello() {
     const cs = st.cars.map(byId), c = cs[0], solo = cs.length === 1; $('hi').textContent = solo ? `${c.year} ${name(c)}` : cs.map(short).join(' and ');
     $('lead').innerHTML = !solo ? 'Shown side by side at their real size. Drag to turn them.' : `${esc(c.trim)}, <b>${usd(c.price)}</b> before delivery`; $('hint').textContent = !solo ? '' : hall && !calm.matches ? 'Drag to turn it. Tap a part to see its facts.' : 'Every part, explained, with a source behind every number.';
-    $('versusHim').textContent = `Compare with the ${short(pair()[1])}`;
+    $('versusHim').innerHTML = `Compare<span> with the ${esc(short(pair()[1]))}</span>`;
   }
-  const paintChips = () => { const c = byId(st.cars[0]); return paintsOf(c).map((p, i) => `<button type="button" data-paint="${i}" aria-pressed="${st.paint[c.id] === i}" style="--c:${esc(p[1])}" title="${esc(p[0])}" aria-label="${esc(p[0])}"></button>`).join('') + `<span>${esc(paintsOf(c)[st.paint[c.id]][0])}${paintsOf(c)[st.paint[c.id]][2] ? `, adds ${usd(paintsOf(c)[st.paint[c.id]][2])}` : ''}</span>`; };
+  const paintChips = () => { const c = byId(st.cars[0]); return '<div>' + paintsOf(c).map((p, i) => `<button type="button" data-paint="${i}" aria-pressed="${st.paint[c.id] === i}" style="--c:${esc(p[1])}" title="${esc(p[0])}" aria-label="${esc(p[0])}"></button>`).join('') + `</div><span>${esc(paintsOf(c)[st.paint[c.id]][0])}${paintsOf(c)[st.paint[c.id]][2] ? `, adds ${usd(paintsOf(c)[st.paint[c.id]][2])}` : ''}</span>`; };
   function card(fresh) {
     const c = byId(st.cars[st.slot]), keys = [[c.hp, 'horsepower'], c.range ? st.metric ? [Math.round(c.range * 1.609), 'km range'] : [c.range, 'mile range'] : c.mpg ? st.metric ? [+(235.215 / c.mpg).toFixed(1), 'L/100 km'] : [c.mpg, 'mpg combined'] : null, [c.seats, 'seats']].filter(Boolean), real = MEDIA[c.id];
     $('card').innerHTML = `<h2>${esc(name(c))}</h2><p class="trim">${esc(`${c.year} ${c.trim}, ${c.fuel.toLowerCase()}`)}</p><p class="price"><span data-n="${c.price}" data-pre="$">${usd(c.price)}</span></p><div class="keys">${keys.map(k => `<div><b data-n="${k[0]}">${k[0].toLocaleString('en-US')}</b><span>${k[1]}</span></div>`).join('')}</div>` +
@@ -273,7 +275,7 @@
     } else if (hall) {
       const list = await Promise.all(st.cars.map(async id => { const s = byId(id), url = !models[id] && MEDIA[id]?.model; let model = null; if (url) try { model = await Showroom.model(url, s); } catch { console.warn('Could not load the 3D model for ' + id); } return { id, spec: s, ...coat(id), model }; }));
       if (list.map(l => l.id).join() !== st.cars.join()) return;
-      hall.place(F.setting(c)); hall.name(st.cars.length > 1 ? '' : short(c)); apply(); await hall.cars(list); $('stage').classList.toggle('real', !!spin?.length); park(true); trip?.set(); partPhoto(); if (moved) hall.start(true);
+      hall.name(st.cars.length > 1 ? '' : short(c)); apply(); await hall.cars(list); $('stage').classList.toggle('real', !!spin?.length); park(true); trip?.set(); partPhoto(); if (moved) hall.start(true);
     }
   }
   function apply() { if (ex?.part) return; hall?.set({ open: !!st.on.open, lights: !!st.on.lights, spin: !!st.on.spin, overlay: !!st.on.overlay && st.cars.length > 1, row: !!st.on.line && st.cars.length > 1 }); }
@@ -284,12 +286,12 @@
     tags.forEach((t, i) => { t.hidden = !want[i]; if (!want[i]) return; const [[x0, y0], text, dy, tone = ''] = want[i]; t.dataset.tone = tone; if (t.textContent !== text) { t.textContent = text; t.w = 0; } const w = t.w ||= t.offsetWidth, x = Math.min(Wd - w - 6, Math.max(6, x0 - w / 2)); let y = Math.min(Hd - 32, Math.max(4, y0 + dy)); for (let k = 0; k < 6; k++) { const hit = used.find(u => x < u[0] + u[2] + 6 && u[0] < x + w + 6 && Math.abs(y - u[1]) < 32); if (!hit) break; y = hit[1] + (dy < 0 && hit[1] > 40 ? -33 : 33); } used.push([x, y, w]); t.style.transform = `translate(${x}px,${y}px)`; });
   }
   function labels(project, items, { yaw, eye }) {
-    const out = trip?.on, at = $('path').querySelector('[aria-current]')?.dataset.stop, want = [], sizes = ex?.part ? hall.options.measure : out && $('hall').classList.contains('riding') ? at === '1' && !trip.photo && Math.abs(trip.at - 1) < .15 : st.on.measure; trip?.mark(project); if (part3?.cam) drawStood(); ex?.place(project, items[0], eye, items.length === 1 && !film && !photo);
+    const out = trip?.on, at = $('path').querySelector('[aria-current]')?.dataset.stop, want = [], sizes = ex?.part ? hall.options.measure : out && $('hall').classList.contains('riding') ? at === '1' && !trip.photo && Math.abs(trip.at - 1) < .15 : st.on.measure; trip?.mark(project); if (part3?.cam) drawStood(); const other = `See the ${Math.sin(yaw) < 0 ? 'front' : 'back'}`; if ($('back').textContent !== other) $('back').textContent = other; ex?.place(project, items[0], eye, items.length === 1 && !film && !photo);
     for (const it of items) {
       const c = byId(it.id), p = it.car.root.position, { L, W, H } = it.car; if (!c) continue;
       if (items.length > 1) want.push([project(p.x, H + it.open * (it.car.lift || 0), p.z), name(c), -30]);
-      if (sizes) { const s = Math.cos(yaw) >= 0 ? 1 : -1, e = Math.sin(yaw) >= 0 ? -1 : 1; want.push([project(p.x, 0, p.z + s * (W / 2 + .25)), `${U.len(c.len)} long`, 4], ...(hall.solid && Math.abs(Math.sin(yaw)) < .3 ? [] : [[project(p.x + e * (L / 2 + .3), .1, p.z), `${U.len(c.wid)} wide`, 0]]), // From straight aside its width can’t be seen
-        [hall.solid ? project(p.x - e * (L / 2 + .22), H, p.z) : project(p.x - e * L * .12, H, p.z), `${U.len(c.hgt)} tall`, items.length > 1 ? -60 : -34]); }
+      if (sizes) { const s = Math.cos(yaw) >= 0 ? 1 : -1, e = Math.sin(yaw) >= 0 ? -1 : 1; want.push([project(p.x, 0, p.z + s * (W / 2 + .25)), `${U.len(c.len)} long`, 4], ...(Math.abs(Math.sin(yaw)) < .3 ? [] : [[project(p.x + e * (L / 2 + .3), .1, p.z), `${U.len(c.wid)} wide`, 0]]), // From straight aside its width can’t be seen
+        [project(p.x - e * (L / 2 + .22), H, p.z), `${U.len(c.hgt)} tall`, items.length > 1 ? -60 : -34]); }
     }
     layout($('stage'), tags, want);
     if (photo) { const s = MEDIA[st.cars[st.slot]].spin, k = ((Math.round(yaw / (Math.PI * 2) * s.length) % s.length) + s.length) % s.length; if (photo.k !== k) { photo.k = k; photo.src = s[k]; } }
@@ -343,7 +345,7 @@
     $('pickFor').textContent = `Compare the ${short(c)} with`; $('pickNear').innerHTML = near.map(b).join(''); $('pickAll').innerHTML = CARS.filter(o => free(o) && !near.includes(o)).sort((x, y) => name(x).localeCompare(name(y))).map(b).join(''); $('picker').showModal();
   }
 
-  function all(fresh) { st.cars = clean(st.cars); st.slot = Math.min(st.slot, st.cars.length - 1); dress(); setHash(); units(); slots(); hello(); card(fresh); numbers(); glance(); bill(); own(); safety(); garage(); versus(); save(); document.documentElement.dataset.place = F.setting(byId(st.cars[0])); $('facts').href = `cars/${st.cars[st.slot]}/`; $('facts').textContent = `${short(byId(st.cars[st.slot]))} fact page`; trip?.refresh(); }
+  function all(fresh) { st.cars = clean(st.cars); st.slot = Math.min(st.slot, st.cars.length - 1); dress(); setHash(); units(); slots(); hello(); card(fresh); numbers(); glance(); bill(); own(); safety(); garage(); versus(); save(); $('facts').href = `cars/${st.cars[st.slot]}/`; $('facts').textContent = `${short(byId(st.cars[st.slot]))} fact page`; trip?.refresh(); }
   async function change(list, slot) { st.cars = clean(list); await Promise.all(st.cars.map(load)); if (ex?.part && st.cars.length > 1) ex.leave(); st.slot = Math.max(0, Math.min(slot, st.cars.length - 1)); all(true); centre(true); ex?.refresh(); display(); }
   function pick(id) { const at = st.cars.indexOf(id); if (at >= 0) { st.slot = at; all(true); centre(true); return; } const l = [...st.cars]; l[st.slot] = id; change(l, st.slot); }
   function step(d) { let i = CARS.findIndex(c => c.id === st.cars[st.slot]); do i = (i + d + CARS.length) % CARS.length; while (st.cars.includes(CARS[i].id) && st.cars.length < CARS.length); pick(CARS[i].id); }
@@ -370,7 +372,7 @@
     else if (d.years) { st.years = +d.years; own(); numbers(); versus(true); ex?.draw(); trip?.refresh(); save(); }
     else if (d.go === 'top') toCar();
     else if (d.go) $(d.go).scrollIntoView({ behavior: smooth });
-    else if (id === 'back') trip?.on ? trip.to('size') : hall?.view(-.75, .12);
+    else if (id === 'back') hall?.face();
     else if (id === 'both3d') { if (st.cars.length < 2) change(pair().map(c => c.id), 0).then(toHall); else toHall(); }
     else if (id === 'tour') film ? endTour() : tour();
     else if (id === 'metric') { const m = miles(), g = gallon(); st.metric = !st.metric; $('miles').value = Math.round(st.metric ? m * 1.609 : m); $('gas').value = (st.metric ? g / 3.785 : g).toFixed(2); all(); apply(); }

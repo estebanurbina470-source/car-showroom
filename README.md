@@ -25,7 +25,6 @@ Then open the address it prints. Opening `index.html` directly will not work, be
 | `pages/showroom.html`, `css/site.css` | The showroom page, written to `showroom.html`, and its look |
 | `css/page.css`, `js/cars.js` | The fact, matchup and list pages, and the filters on the list |
 | `css/brand.css` | The shared header and footer |
-| `pictures/place/` | Public-domain photographs by Poly Haven (CC0, via the `@pmndrs/assets` package) that light the cars |
 | `js/app.js` | The showroom page: choosing cars, side by side, the numbers, cost, safety, sources, sharing and saved settings |
 | `js/facts.js` | The sums and wording: cost, differences, garage fit. Shared with the fact pages |
 | `js/trip.js`, `js/garage.js`, `js/card.js` | The scroll-driven ride through the car, the garage check and the share picture |

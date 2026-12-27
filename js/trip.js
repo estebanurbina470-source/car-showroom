@@ -4,11 +4,11 @@ const Trip = (() => {
   // o: outside camera [turn, tilt, closeness, place along the car, height]. in: a camera inside, from `spots`. part: whose facts the card shows.
   // The rest is what the hall does there. A key without a part is only passed through.
   const KEYS = [
-    { id: 'start', name: 'Outside', o: [1.0, .03, 1.12, 0, .3], phone: [.86, .03, 1.02, 0, .1], sun: .34, lamps: 1, side: .2 },
-    { id: 'size', name: 'Size', part: 'size', o: [0, .045, .84, 0, 0], sun: .8, measure: true, spot: [0, 1.14, 0] },
-    { id: 'power', name: 'Engine', part: 'power', o: [1.0, .26, 1.5, -.42, .05], ghost: 1, spot: 'power' },
+    { id: 'start', name: 'Outside', o: [1.0, .03, 1.12, 0, .3], phone: [.86, .03, 1.02, 0, .1], sun: 1, lamps: .25, side: .2 },
+    { id: 'size', name: 'Size', part: 'size', o: [.001, .045, .84, 0, 0], measure: true, quiet: true },
+    { id: 'power', name: 'Engine', part: 'power', o: [1.0, .26, 1.5, -.42, .05], ghost: 1, spot: 'power', rise: .5 },
     { id: 'lights', name: 'Lights', part: 'lights', o: [1.05, .05, 2, -.8, .05], phone: [1.05, .05, 1.7, -.7, .05], sun: .4, lamps: 1, spot: 'lights' },
-    { id: 'wheels', name: 'Wheels', part: 'wheels', o: [.35, .05, 2, -.5, -.25], sun: .8, spot: 'wheels', rise: .28 },
+    { id: 'wheels', name: 'Wheels', part: 'wheels', o: [.35, .05, 2, -.5, -.25], spot: 'wheels', rise: .28 },
     { o: [Math.PI / 2, .34, 2.1, -.3, .55], ghost: .5 },
     { id: 'front-seats', name: 'Front seats', part: 'front-seats', in: 'dash' },
     { in: 'mid' },
@@ -16,14 +16,14 @@ const Trip = (() => {
     { id: 'screen', name: 'Screen', part: 'screen', in: 'driver' },
     { id: 'rear-seats', name: 'Back seats', part: 'rear-seats', in: 'back' },
     { in: 'out', open: .5, ghost: .8 },
-    { id: 'cargo', name: 'Trunk', part: 'cargo', o: [-1.0, .3, 1.45, .45, .1], open: 1, spot: 'cargo' },
-    { id: 'underneath', name: 'Off the road', part: 'underneath', o: [.3, .02, 1.4, -.05, -.25], aid: 'gap', sun: .8, spot: 'underneath', below: true },
-    { id: 'safety', name: 'Safety', part: 'safety', o: [.95, .5, .8, -.1, .1], aid: 'safety', sun: .5, spot: 'safety' },
+    { id: 'cargo', name: 'Trunk', part: 'cargo', o: [-1.0, .3, 1.45, .45, .1], open: 1, spot: 'cargo', rise: .8 },
+    { id: 'underneath', name: 'Off the road', part: 'underneath', o: [.3, .02, 1.4, -.05, -.25], aid: 'gap', spot: 'underneath', below: true },
+    { id: 'safety', name: 'Safety', part: 'safety', o: [.95, .5, .8, -.1, .1], aid: 'safety', sun: .7, spot: 'safety', rise: .7 },
     { id: 'end', name: 'Cost', part: 'ownership', last: true, o: [.72, .085, 1, 0, 0], side: 0 },
   ];
   // A solid car (js/solid.js) turns on the spot in the studio, so its stops look at it from around, never from above or inside. Photos show the rest.
   const SOLID = {
-    start: { o: [.93, .045, 1, 0, 0], phone: [.93, .045, 1, 0, 0], sun: 1, lamps: 0, side: .15 }, size: { o: [.001, .04, .92, 0, 0], phone: [.001, .04, .88, 0, 0], sun: 1, side: .15, spot: null, quiet: true },
+    start: { o: [.93, .045, 1, 0, 0], phone: [.93, .045, 1, 0, 0], sun: 1, lamps: 0, side: .15 }, size: { o: [.001, .04, .92, 0, 0], phone: [.001, .04, .88, 0, 0], side: .15 },
     lights: { o: [.86, .03, 2.5, -.52, .16], phone: [.86, .03, 1.9, -.5, .1], sun: .34, lamps: 1, spot: null }, wheels: { o: [.4, .02, 2.5, -.5, -.3], phone: [.4, .02, 1.9, -.5, -.3], sun: 1, spot: null, quiet: true },
     safety: { o: [.93, .08, 1, 0, 0], aid: '' }, end: { o: [-.94, .045, 1, 0, 0], sun: .8, lamps: 1 },
   };
@@ -68,7 +68,9 @@ const Trip = (() => {
     const offset = k => k.off || (innerWidth < 760 ? [0, k.in ? 0 : k.last ? .17 : .1] : [-shift(k), 0]);
     // Scroll position in stops. Each stop holds still for a while, then the camera moves on.
     const run = () => track.offsetHeight - hallBox.offsetHeight, goal = () => clamp(-track.getBoundingClientRect().top / Math.max(1, run()), 0, 1) * (stops.length - 1);
-    const held = g => { const i = Math.floor(g), t = g - i; return i + clamp((t - .16) / .68, 0, 1); };
+    // While you scroll, the picture moves between stops. Once you stop scrolling it settles on the nearer one, so there is always something to read.
+    let parked = false, settling = 0; const scrolled = () => { parked = false; clearTimeout(settling); settling = setTimeout(() => { parked = true; wake(); }, 160); wake(); };
+    const held = g => { if (parked) return Math.round(g); const i = Math.floor(g), t = g - i; return i + clamp((t - .22) / .56, 0, 1); };
     // Position on the path at a distance measured in stops, smooth through the keys that are only passed.
     function pose(g) {
       const n = Math.min(stops.length - 2, Math.floor(g)), a = stops[n], b = stops[n + 1], s = a + ease(g - n) * (b - a), i = Math.min(b - 1, Math.floor(s)), t = s - i, k = j => keys[clamp(j, a, b)], flow = (p, q) => { const p0 = k(i - 1)[p][q], p1 = k(i)[p][q], p2 = k(i + 1)[p][q], p3 = k(i + 2)[p][q]; return .5 * (2 * p1 + (p2 - p0) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (3 * p1 - p0 - 3 * p2 + p3) * t ** 3); }, u = k(i), w = k(i + 1), one = p => mix(u[p], w[p], t);
@@ -78,8 +80,8 @@ const Trip = (() => {
       return { pos, aim: [0, 1, 2].map(q => flow('aim', q)), fov, sun: one('sun'), lamps: one('lamps'), ghost: one('ghost'), open: one('open'), aid: near.aid === 'safety' ? x.aids() : near.aid, room: near.room, measure: near.measure, inside: near.in ? 1 : 0, works: i < cabin, stand: mix(u.stand || 0, w.stand || 0, t), off: [0, 1].map(q => mix(offset(u)[q], offset(w)[q], t)) };
     }
     function step(t) {
-      raf = 0; if (!on || document.hidden) return; const dt = Math.min(.05, (t - last) / 1000 || .016); last = t; if (size !== innerWidth + 'x' + innerHeight + x.car().id + x.car().version || x.hall().model() !== car) if (!plan()) { wake(); return; }
-      const g = held(goal()), gap = g - at, was = at; at = Math.abs(gap) < .0008 ? g : at + clamp(gap * (1 - Math.exp(-dt * 6)), -dt * 2.2, dt * 2.2); const n = Math.round(goal()), end = at > stops.length - 1.004;
+      raf = 0; if (!on || document.hidden) return; const dt = Math.min(.25, (t - last) / 1000 || .016); last = t; if (size !== innerWidth + 'x' + innerHeight + x.car().id + x.car().version || x.hall().model() !== car) if (!plan()) { wake(); return; }
+      const g = held(goal()), gap = g - at, was = at; at = Math.abs(gap) < .0008 ? g : at + clamp(gap * (1 - Math.exp(-dt * 6)), -dt * 2.2, dt * 2.2); const n = Math.round(at), end = at > stops.length - 1.004;
       const seen = shots[clamp(Math.round(at), 0, stops.length - 1)]; if (shots.some(Boolean)) develop(seen); const h = x.hall(), stay = h.solid || seen; if (end && !stay) h.ride(null); else h.ride({ ...pose(Math.min(at, stops.length - 1)), photo: !!seen, show: body(), hello: 1 - ease(clamp(at * 2.4, 0, 1)), follow: clamp(at, 0, 1), rush: clamp(Math.abs(at - was) / dt * .9, 0, 1) });
       if (n !== now) { now = n; cards.querySelectorAll('article').forEach(a => { const hit = +a.dataset.n === n; a.classList.toggle('on', hit); a.inert = !hit; }); line.querySelectorAll('button').forEach((b, i) => { b.classList.toggle('done', i <= n); i === n ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'); }); const b = line.children[n]; if (b) line.scrollTo({ left: b.offsetLeft - line.clientWidth / 2 + b.offsetWidth / 2, behavior: calm.matches ? 'auto' : 'smooth' }); }
       hallBox.classList.toggle('opening', n === 0); hallBox.classList.toggle('moving', Math.abs(at - n) > .06); hallBox.classList.toggle('riding', n < stops.length - 1 || !!stay); line.style.setProperty('--k', at / (stops.length - 1));
@@ -141,7 +143,7 @@ const Trip = (() => {
     line.addEventListener('click', e => { const b = e.target.closest('[data-stop]'); if (b) jump(+b.dataset.stop); });
     hallBox.addEventListener('click', e => { const b = e.target.closest('[data-hue]'); if (!b) return; hue = +b.dataset.hue; const p = x.photos(x.car()), src = p.colors[hue].src; stops.forEach((i, n) => { if (!p[keys[i].id]?.colors) return; shots[n].src = src; plates.querySelectorAll(`[data-n="${n}"] img`).forEach(m => { m.src = src; }); }); hallBox.querySelectorAll('[data-hue]').forEach(o => o.setAttribute('aria-pressed', +o.dataset.hue === hue)); });
     hallBox.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') point = [e.clientX / hallBox.clientWidth - .5, e.clientY / hallBox.clientHeight - .5]; });
-    addEventListener('scroll', wake, { passive: true }); addEventListener('resize', () => { size = ''; set(); }); document.addEventListener('visibilitychange', wake); calm.addEventListener('change', set);
+    addEventListener('scroll', scrolled, { passive: true }); addEventListener('resize', () => { size = ''; set(); }); document.addEventListener('visibilitychange', wake); calm.addEventListener('change', set);
     return { set, mark, jump, swatches, to(part) { const n = stops.findIndex(i => keys[i].part === part); if (!on || n < 0) return false; jump(n); return true; }, get parts() { return on && now === 0 ? stops.map(i => keys[i].part).filter(p => p && p !== 'size' && p !== 'underneath') : null; }, top() { scrollTo({ top: scrollY + track.getBoundingClientRect().top, behavior: calm.matches ? 'auto' : 'smooth' }); }, snap() { at = held(goal()); flow = goal(); walk = 0; wake(); }, run, end: () => { if (on) jump(stops.length - 1); }, refresh() { size = ''; set(); }, get on() { return on; }, get at() { return at; }, get paint() { const p = live() && x.photos?.(x.car())?.colors; return p?.[hue]?.src || ''; }, get photo() { return !!shots[now]; } };
   }
   return { open, stand, guest };

@@ -37,7 +37,7 @@ const Garage = (() => {
     new IntersectionObserver(e => { const was = seen; seen = e[0].isIntersecting; last = 0; if (seen && !was) { wake(); } }, { threshold: .05 }).observe(host);
     new ResizeObserver(() => wake()).observe(host); document.addEventListener('visibilitychange', wake);
     host.addEventListener('pointerdown', e => { drag = [e.clientX, e.clientY]; host.setPointerCapture(e.pointerId); });
-    host.addEventListener('pointermove', e => { if (!drag) return; yaw -= (e.clientX - drag[0]) * .007; pitch = Math.min(1.5, Math.max(.05, pitch + (e.clientY - drag[1]) * .005)); drag = [e.clientX, e.clientY]; wake(); });
+    host.addEventListener('pointermove', e => { if (!drag) return; yaw += (e.clientX - drag[0]) * .007; pitch = Math.min(1.5, Math.max(.05, pitch + (e.clientY - drag[1]) * .005)); drag = [e.clientX, e.clientY]; wake(); });
     for (const n of ['pointerup', 'pointercancel']) host.addEventListener(n, () => { drag = null; });
     host.addEventListener('keydown', e => { const m = { ArrowLeft: [-.2, 0], ArrowRight: [.2, 0], ArrowUp: [0, .12], ArrowDown: [0, -.12] }[e.key]; if (!m) return; e.preventDefault(); yaw += m[0]; pitch = Math.min(1.5, Math.max(.05, pitch + m[1])); wake(); });
     return {

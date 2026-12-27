@@ -5,7 +5,7 @@
   const { brands, cars, best, loan, pairs, logos } = JSON.parse($('data').textContent), BY = Object.fromEntries(cars.map(c => [c.id, c])), ALL = [...cars].sort((a, b) => a.p - b.p);
   const B = brands.map(b => ({ name: b.name, cars: (b.cars || []).map(id => BY[id]).filter(Boolean), soon: b.soon || [] }));
   const usd = n => '$' + n.toLocaleString('en-US'), full = c => `${c.b} ${c.n}`, pic = c => `pictures/cars/${c.id}.webp`, slow = calm ? 'auto' : 'smooth', KIND = { SUV: ['SUV', 'SUVs'], Truck: ['truck', 'trucks'], Sedan: ['sedan', 'sedans'] };
-  const pay = c => { const owed = Math.max(0, c.p + (c.d || 0) - loan.down), i = loan.apr / 1200; return owed * i / (1 - (1 + i) ** -loan.months); }, monthly = c => 'about ' + usd(Math.round(pay(c) / 5) * 5) + ' a month';
+  const pay = c => { const owed = Math.max(0, c.p + (c.d || 0) - loan.down), i = loan.apr / 1200; return owed * i / (1 - (1 + i) ** -loan.months); }, monthly = c => 'about ' + usd(Math.round(pay(c))) + ' a month';
   const room = c => c.solid ? `showroom.html#${c.id}` : `cars/${c.id}/`; // where "Explore it" leads
   let kind = '', two = ['toyota-rav4', 'honda-cr-v'], set = null, ci = -1, cur = 0, pos = 0, running = false, timer = 0, raf = 0, hush = 0;
   const say = t => { $('toast').textContent = t; $('toast').classList.add('on'); clearTimeout(hush); hush = setTimeout(() => $('toast').classList.remove('on'), 2600); };
@@ -129,11 +129,11 @@
   function duel(a, b) {
     two = [a, b]; const v = [BY[a], BY[b]], good = [[], []], page = pairs.find(p => p.includes(a) && p.includes(b)); for (const i of [0, 1]) $('d' + i).value = v[i].id;
     const rows = ROWS.map(([t, get, dir, min, f, why, gap]) => {
-      const x = v.map(get); if (x.some(n => n == null)) return ''; const d = (x[0] - x[1]) * dir, w = Math.abs(d) < min ? -1 : d > 0 ? 0 : 1, m = Math.max(...x); if (w >= 0) good[w].push(`${why} <span>${gap(Math.abs(d))}</span>`); if (t === 'Seats' && w < 0) return '';
+      const x = v.map(get); if (x.some(n => n == null)) return ''; const d = (x[0] - x[1]) * dir, w = f(x[0]) === f(x[1]) ? -1 : d > 0 ? 0 : 1, m = Math.max(...x); if (w >= 0 && Math.abs(d) >= min) good[w].push(`${why} <span>${gap(Math.abs(d))}</span>`); if (t === 'Seats' && w < 0) return '';
       return `<div class="line"><b>${t}</b>${x.map((n, i) => `<div class="${w === i ? 'win' : ''}"><i style="width:${Math.round(n / m * 100)}%"></i><span>${f(n)}</span></div>`).join('')}</div>`;
     }).join('');
     $('pair').innerHTML = v.map(c => `<a href="cars/${c.id}/" data-id="${c.id}" aria-label="See the ${full(c)}"><img loading="lazy" src="${pic(c)}" width="1100" height="630" alt=""></a>`).join('');
-    $('picks').innerHTML = v.map((c, i) => `<div><h3>Pick the ${c.n} if</h3>${good[i].length ? `<ul>${good[i].map(g => `<li>${g}</li>`).join('')}</ul>` : '<p>You simply like it more. It doesn’t win on these figures.</p>'}</div>`).join('');
+    $('picks').innerHTML = v.map((c, i) => `<div><h3>Choose the ${c.n} if…</h3>${good[i].length ? `<ul>${good[i].map(g => `<li>${g}</li>`).join('')}</ul>` : '<p>You simply like it more. It doesn’t win on these figures.</p>'}</div>`).join('');
     $('lines').innerHTML = `<div class="line key"><b></b>${v.map(c => `<div>${full(c)}</div>`).join('')}</div>` + rows; $('full').href = page ? `compare/${page.join('-vs-')}/` : `showroom.html#${a}--${b}`; $('full').textContent = page ? 'Costs, safety and garage fit' : 'See both at real size in 3D';
     document.querySelectorAll('#pairs button').forEach((x, i) => x.setAttribute('aria-pressed', POP[i].join() === two.join()));
   }

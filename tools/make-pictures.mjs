@@ -8,10 +8,9 @@ mkdirSync(new URL('pictures/share/', top), { recursive: true });
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'], ...(process.env.CHROME && { executablePath: process.env.CHROME }) }), page = await browser.newPage({ viewport: { width: 900, height: 700 }, reducedMotion: 'reduce' });
 await page.goto(new URL('showroom.html', site).href); await page.addStyleTag({ content: '.hall{height:180px!important;min-height:0!important}' }); await page.waitForFunction(() => window.carSite?.ready([])); // A low hall draws faster, and the pictures have their own size.
 const save = (path, data) => writeFileSync(new URL(path, top), Buffer.from(data.split(',')[1], 'base64'));
-// Neighbours in a matchup get different paint.
-const paint = {}; for (const c of cars) { const used = pairs.filter(p => p.includes(c)).flat().map(o => paint[o]), order = [3, 4, 0, 5, 1], from = cars.indexOf(c) % 5; paint[c] = [...order.slice(from), ...order.slice(0, from)].find(k => !used.includes(k)) ?? 0; }
+// Each car wears the paint of its picture on the front page.
 for (const ids of [...cars.map(c => [c]), ...pairs].filter((_, i) => i % parts === +part)) {
-  await page.evaluate(([i, p]) => window.carSite.show(i, p), [ids, paint]); await page.waitForTimeout(400); await page.waitForFunction(i => window.carSite.ready(i), ids);
+  await page.evaluate(i => window.carSite.show(i), ids); await page.waitForTimeout(400); await page.waitForFunction(i => window.carSite.ready(i), ids);
   save(`pictures/share/${ids.join('-vs-')}.jpg`, await page.evaluate(async i => (await window.carSite.picture(i)).toDataURL('image/jpeg', .84), ids));
 }
 await browser.close();
