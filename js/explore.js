@@ -126,9 +126,9 @@ globalThis.Explore = (() => {
     $('exBody').addEventListener('click', e => { const b = e.target.closest('button'); if (b?.dataset.version) x.trim(b.dataset.version); else if (b?.dataset.seat) { x.pickSeat(+b.dataset.seat); } });
     head.addEventListener('change', e => { if (e.target.id === 'exTrim') x.trim(e.target.value); });
 
-    // Moves the points with the car. A point facing away from the viewer fades out.
+    // Moves the points with the car. A point facing away from the viewer fades out. A photo stands still while the drawn car behind it still drives in.
     function place(project, it, eye, alone) {
-      const pts = it?.car.points, W = $('stage').clientWidth, H = $('stage').clientHeight, inside = part(at)?.inside, off = !alone || !pts || (at && x.hall().options.seat); dots.hidden = !!off; if (off) return; const o = it.car.root.position, used = [], shown = [], names = [];
+      const pts = it?.car.points, W = $('stage').clientWidth, H = $('stage').clientHeight, inside = part(at)?.inside, off = !alone || !pts || (at && x.hall().options.seat); dots.hidden = !!off; if (off) return; const o = it.car.root.visible ? it.car.root.position : it.goal, used = [], shown = [], names = [];
       for (const d of dots.children) {
         const key = d.dataset.dot, k = pts[key] || extra(key, it.car); if (!k) { d.hidden = true; continue; } const [[a, b, c], [n, m, l]] = k, X = a + o.x, Y = b, Z = c + o.z, face = (eye.x - X) * n + (eye.y - Y) * m + (eye.z - Z) * l, [px, py, ok] = project(X, Y, Z), near = (x.only && !at && x.only() && !x.only().includes(key)) || used.some(u => Math.hypot(u[0] - px, u[1] - py) < (W < 760 ? 40 : 30)), on = ok && face > .1 && px > 24 && px < W - 24 && py > 24 && py < H - 24 && (!at || at === key) && !(at && inside) && !near;
         d.classList.toggle('off', !on); d.classList.toggle('here', at === key); if (on) { used.push([px, py]); shown.push([d, px, py]); d.style.transform = `translate(${px.toFixed(1)}px,${py.toFixed(1)}px)`; }
