@@ -100,7 +100,7 @@ const CarBody = (() => {
     m.onBeforeCompile = s => {
       Object.assign(s.uniforms, u);
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vObj;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvObj = position;');
-      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vObj; uniform vec3 uPaint; uniform float uMetal, uHead, uTail; uniform vec4 uArch;')
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vObj; uniform vec3 uPaint; uniform float uMetal, uHead, uTail; uniform vec4 uArch, uSit;')
         .replace('#include <map_fragment>', `#include <map_fragment>
           vec3 kB = texture2D(roughnessMap, vUv).rgb, kC = texture2D(metalnessMap, vUv).rgb;
           #ifdef CABIN
@@ -110,12 +110,12 @@ const CarBody = (() => {
           #endif
           diffuseColor.rgb = mix(diffuseColor.rgb, uPaint, kB.b);`)
         .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, mix(.42, .3, uMetal), kB.b);')
-        .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor = mix(metalnessFactor, uMetal, kB.b);')
+        .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor = mix(metalnessFactor, uMetal, kB.b);\nif (!gl_FrontFacing) { diffuseColor.rgb = mix(vec3(.05, .052, .054), vec3(.42, .41, .39), smoothstep(uSit.y + .2, uSit.y + .34, vObj.y)); roughnessFactor = .95; metalnessFactor = 0.; }\nelse if (uSit.w > .5 && vObj.y > uSit.y - .12 && vObj.x > uSit.x && vObj.x < uSit.z) { diffuseColor.rgb = vec3(.02); roughnessFactor = .9; metalnessFactor = 0.; }')
         .replace('#include <emissivemap_fragment>', `#ifndef CABIN
-            totalEmissiveRadiance += vec3(1., .97, .92) * kC.r * uHead;
+            if (gl_FrontFacing) totalEmissiveRadiance += vec3(1., .97, .92) * kC.r * uHead;
           #endif
-          totalEmissiveRadiance += vec3(1., .035, .025) * kC.g * uTail;`)
-        .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.clearcoat *= max(kB.b, 1. - smoothstep(.12, .3, roughnessFactor));');
+          if (gl_FrontFacing) totalEmissiveRadiance += vec3(1., .035, .025) * kC.g * uTail;`)
+        .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.clearcoat *= max(kB.b, 1. - smoothstep(.12, .3, roughnessFactor));\nif (!gl_FrontFacing || uSit.w > .5) material.clearcoat = 0.;');
     };
     m.customProgramCacheKey = () => 'skin' + !!cabin; return m;
   }
@@ -128,9 +128,9 @@ const CarBody = (() => {
 
   // Wheel, facing +y. Styles: 0 five double spokes, 1 ten blades, 2 six thick spokes, 3 closed-in blades for electric cars.
   const wheelCache = {};
-  function wheel(R, style) {
-    return wheelCache[R + '-' + style] ??= (() => {
-      const w = .118, rim = R * .735, face = [], side = [], lathe = (p, n = 72) => new T.LatheGeometry(p.map(q => new T.Vector2(...q)), n);
+  function wheel(R, style, inch) {
+    return wheelCache[[R, style, inch].join('-')] ??= (() => {
+      const w = .118, rim = inch ? Math.min(R * .8, inch * .0127 + .008) : R * .735, face = [], side = [], lathe = (p, n = 72) => new T.LatheGeometry(p.map(q => new T.Vector2(...q)), n);
       const tread = [[rim, -w * .82], [R * .8, -w], [R * .9, -w * 1.03], [R * .965, -w * .97], [R * .993, -w * .8]]; for (const g of [-.5, 0, .5]) tread.push([R, w * (g - .1)], [R - .009, w * (g - .08)], [R - .009, w * (g + .06)], [R, w * (g + .08)]);
       tread.push([R * .993, w * .8], [R * .965, w * .97], [R * .9, w * 1.03], [R * .885, w * 1.045], [R * .87, w * 1.03], [R * .8, w], [rim, w * .82]);
       const tyre = lathe(tread, 80), n = [5, 10, 6, 5][style], pairs = style === 0 ? [-.17, .17] : [0], half = [.026, .017, .05, .085][style], depth = r => w * (.74 - [.42, .36, .3, .22][style] * (1 - r / rim) ** 1.6);
@@ -263,7 +263,7 @@ const CarBody = (() => {
     const side = (x, v) => { const b = belt(x), r = rf(x), f = fillet(x), y = b + (r - b) * v, d = r - y, z = halfAt(x, y) - (f > 0 && d < f ? f - Math.sqrt(Math.max(0, f * f - (f - d) ** 2)) : 0); return [x + curveIn(z, x), y, z]; };
     const over = (x, v) => { const e = rimOf(x), z = e * (1 - v); return [x + curveIn(z, x), rf(x) + (.028 * smooth(gA[0], gA[1], x) * (1 - smooth(gA[3], gA[4], x)) + .012) * (1 - (1 - v) ** 2), z]; };
     const uvCab = (x, y) => [(x - gA[0]) / long, (H + .01 - y) * KY / 1024], uvOver = (x, z) => [arcAt(x) / flat, (512 + z * KZ) / 1024];
-    const open = !S.bed && !big && of(3, 6) !== 2, black = kind !== 'truck' && !big && of(2, 7), paneEnd = S.bed ? gA[4] - .05 : kind === 'sedan' || kind === 'fastback' ? S.d * L + (gA[4] - S.d * L) * .45 : gA[3] + (gA[4] - gA[3]) * .25;
+    const open = car.roofGlass === undefined ? !S.bed && !big && of(3, 6) !== 2 : !!car.roofGlass, half = car.roofGlass === 'half', black = kind !== 'truck' && !big && of(2, 7), paneEnd = S.bed ? gA[4] - .05 : kind === 'sedan' || kind === 'fastback' ? S.d * L + (gA[4] - S.d * L) * .45 : gA[3] + (gA[4] - gA[3]) * .25;
     { // Side windows
       cab.frame(KX, 0, 0, -KY, -gA[0] * KX, (H + .01) * KY); const mid = (gA[1] + S.d * L) / 2 + .015 * L, lift = .075;
       const windows = grow => { const a = [], b = []; for (const x of steps(gA[0] + .12, paneEnd, 90)) { const t = rf(x) - lift + grow, u = belt(x) + .035 - grow; if (t > u + .012) { a.push([x, t]); b.push([x, u]); } } const e = a.length - 1; if (!S.bed) { const cutAt = big ? .04 : .26; for (let i = 0; i <= e; i++) if (a[i][0] > paneEnd - cutAt) { const k = (a[i][0] - (paneEnd - cutAt)) / cutAt; a[i][1] -= (a[i][1] - b[i][1]) * (kind === 'sedan' || kind === 'fastback' ? k ** 3 * .75 : k ** 5 * .5); } } return poly([...a, ...b.reverse()]); };
@@ -274,14 +274,14 @@ const CarBody = (() => {
     { // Windshield, roof, rear glass
       cab.frame(KA, 0, 0, KZ, 0, 512); const ws = arcAt(gA[1]) + .02, trimEdge = (a, b, inset, n = 30) => { const p = [[a, -.1]]; for (const s of steps(a, b, n)) { let i = 0; while (i < 149 && arc[i + 1] < s) i++; p.push([s, rimOf(cx[i]) - inset]); } p.push([b, -.1]); return poly(p); };
       cab.fill(trimEdge(0, ws, .012), BLACK); cab.fill(trimEdge(.075, ws - .05, .04), { ...GLASS, white: .95 });
-      if (open) { cab.fill(trimEdge(ws + .06, arcAt(gA[3]) - .12, .1), { c: '#050708', rough: .05 }); cab.line(poly([[ws + (arcAt(gA[3]) - ws) * .48, 0], [ws + (arcAt(gA[3]) - ws) * .48, W * .3]], 0, true), .012, GAP); } else for (const z of [W * .27]) cab.line(poly([[ws + .05, z], [arcAt(gA[3]) - .05, z]], 0, true), .014, { ...PAINT, high: .2 });
+      if (open) { cab.fill(trimEdge(ws + .06, half ? ws + (arcAt(gA[3]) - ws) * .42 : arcAt(gA[3]) - .12, .1), { c: '#050708', rough: .05 }); if (!half) cab.line(poly([[ws + (arcAt(gA[3]) - ws) * .48, 0], [ws + (arcAt(gA[3]) - ws) * .48, W * .3]], 0, true), .012, GAP); } else for (const z of [W * .27]) cab.line(poly([[ws + .05, z], [arcAt(gA[3]) - .05, z]], 0, true), .014, { ...PAINT, high: .2 });
       const r0 = arcAt(gA[3]) + (S.bed ? .1 : .12), r1 = flat - (S.bed ? .14 : kind === 'sedan' || kind === 'fastback' ? .04 : .07); cab.fill(trimEdge(r0 - .025, r1 + .025, .035), BLACK); cab.fill(trimEdge(r0, r1, .07), DARK); cab.fill(box(r0 - .09, -.1, r0 - .06, .17, .004), { c: '#5e0608', high: .6, rough: .1, red: .5 });
     }
 
     // --- Materials
-    const u = { uPaint: { value: new T.Color() }, uMetal: { value: .5 }, uHead: { value: 1 }, uTail: { value: 1 }, uArch: { value: new T.Vector4(axles[0] - L / 2, axles[1] - L / 2, R, arch) } }, bm = body.maps(8), cm = cab.maps(8);
+    const u = { uPaint: { value: new T.Color() }, uMetal: { value: .5 }, uHead: { value: 1 }, uTail: { value: 1 }, uArch: { value: new T.Vector4(axles[0] - L / 2, axles[1] - L / 2, R, arch) }, uSit: { value: new T.Vector4(gA[0] - L / 2 + .12, belt(gA[1]), gA[4] - L / 2, 0) } }, uRoof = { ...u, uPaint: { value: new T.Color() }, uMetal: { value: .5 } }, bm = body.maps(8), cm = cab.maps(8);
     const M = {
-      paint: skinMaterial(bm, u), roof: skinMaterial(cm, u, true), glass: glassMaterial(cm[2]), solid: new T.MeshPhysicalMaterial({ metalness: .5, roughness: .32, clearcoat: 1, clearcoatRoughness: .03 }),
+      paint: skinMaterial(bm, u), roof: skinMaterial(cm, uRoof, true), glass: glassMaterial(cm[2]), solid: new T.MeshPhysicalMaterial({ metalness: .5, roughness: .32, clearcoat: 1, clearcoatRoughness: .03 }),
       trim: new T.MeshStandardMaterial({ color: 0x1a1c1e, roughness: .62, side: T.DoubleSide }), gloss: new T.MeshPhysicalMaterial({ color: 0x08090a, roughness: .15, clearcoat: 1 }), line: new T.MeshBasicMaterial({ color: 0x030404, side: T.DoubleSide }), rubber: new T.MeshStandardMaterial({ color: 0x161718, roughness: .82 }),
       rim: new T.MeshStandardMaterial({ color: 0xd2d6da, metalness: 1, roughness: .2, side: T.DoubleSide }), well: new T.MeshStandardMaterial({ color: of(3, 9) ? 0x1c1e20 : 0x8b9095, metalness: .8, roughness: .35, side: T.DoubleSide }), brake: new T.MeshStandardMaterial({ color: 0x8d9398, metalness: 1, roughness: .32 }), caliper: new T.MeshStandardMaterial({ color: of(3, 9) === 1 ? 0xc0201c : 0x33373a, roughness: .4 }),
       seat: new T.MeshStandardMaterial({ color: of(3, 2) ? 0x55504a : 0x8a7a68, roughness: .7 }), dash: new T.MeshStandardMaterial({ color: 0x1d2022, roughness: .7, side: T.DoubleSide }), panel: new T.MeshBasicMaterial({ color: 0x3f7fa3 }),
@@ -313,7 +313,7 @@ const CarBody = (() => {
     for (const f of [1, -1]) {
       const x = gA[0] + (gA[1] - gA[0]) * .62, y = belt(x), z = halfAt(x, y + .05), m = big ? 1.2 : 1;
       add(at(pad(.12 * m, .135 * m, .19 * m, .55), x - L / 2 + .02, y + .13, f * (z + .17), 0, f * -.12), M.solid, true); add(at(pad(.1 * m, .05, .17 * m, .5), x - L / 2 + .02, y + .068, f * (z + .15)), M.gloss, true); add(at(pad(.06, .03, .16, .6), x - L / 2 + .02, y + .05, f * (z + .04), f * -.25), M.gloss, true); add(at(pad(.006, .1 * m, .15 * m, .5), x - L / 2 + .08, y + .13, f * (z + .17), 0, f * -.12), M.rim, true);
-      if (car.type === 'SUV' && kind !== 'fastback' && !(ev && of(2, 3))) { const pts = steps(gA[1] + .16, gA[3] - .06, 16).map((q, i) => { const p = over(q, .1); return new T.Vector3(p[0] - L / 2, p[1] + (i % 16 ? .038 : .004), f * p[2]); }); add(new T.TubeGeometry(new T.CatmullRomCurve3(pts, false, 'catmullrom', .2), 60, .013, 10), of(2, 4) ? M.rim : M.gloss, true); }
+      if (car.rails ?? (car.type === 'SUV' && kind !== 'fastback' && !(ev && of(2, 3)))) { const pts = steps(gA[1] + .16, gA[3] - .06, 16).map((q, i) => { const p = over(q, .1); return new T.Vector3(p[0] - L / 2, p[1] + (i % 16 ? .038 : .004), f * p[2]); }); add(new T.TubeGeometry(new T.CatmullRomCurve3(pts, false, 'catmullrom', .2), 60, .013, 10), of(2, 4) ? M.rim : M.gloss, true); }
       { const p = over(gA[0] + .1, f > 0 ? .25 : .95), q = over(gA[0] + .22, f > 0 ? .86 : .35), v = p => new T.Vector3(p[0] - L / 2 - .012, p[1] + .012, p[2] * (f > 0 ? 1 : -1)), c = new T.LineCurve3(v(p), v(q)); add(new T.TubeGeometry(c, 1, .008, 6), M.gloss, true); }
     }
     if (!S.bed && kind !== 'sedan') { const g = grid(steps(-1, 1, 24), steps(0, 1, 5), (z, k) => { const e = rimOf(gA[3]) * .99, p = over(gA[3] - .06, 1 - Math.abs(z)); return [p[0] - L / 2 + k * (.2 - .05 * z * z), p[1] + .016 - k * .02 - (k > .9 ? .018 : 0), z * e]; }); add(g, black || big ? M.gloss : M.solid, true).material.side = T.DoubleSide; }
@@ -321,8 +321,8 @@ const CarBody = (() => {
 
     // --- Underneath, wheel wells, wheels
     const tub = add(new T.BoxGeometry(L * .84, .1, W * .72), M.trim); tub.position.set(0, S.sill + .03, 0);
-    const wells = []; for (const a of axles) for (const f of [1, -1]) { const o = add(at(new T.CylinderGeometry(arch + .012, arch + .012, .45, 44, 1, true, Math.PI * .34, Math.PI * 1.32), a - L / 2, R, f * (W / 2 - .255), Math.PI / 2, 0, 0), M.line, true); wells.push(o); const back = add(at(new T.CircleGeometry(arch + .012, 32, 0, Math.PI), a - L / 2, R, f * (W / 2 - .47), 0, f < 0 ? Math.PI : 0), M.line, true); wells.push(back); }
-    const parts = wheel(R, kind === 'truck' || kind === 'boxy' ? [2, 0][of(2, 10)] : ev ? 3 : of(2, 10)), spinners = [];
+    const wells = []; for (const a of axles) for (const f of [1, -1]) { const o = add(at(new T.CylinderGeometry(arch + .012, arch + .012, .45, 44, 1, true, Math.PI * .42, Math.PI * 1.16), a - L / 2, R, f * (W / 2 - .255), Math.PI / 2, 0, 0), M.line, true); wells.push(o); const back = add(at(new T.CircleGeometry(arch + .012, 32, 0, Math.PI), a - L / 2, R, f * (W / 2 - .47), 0, f < 0 ? Math.PI : 0), M.line, true); wells.push(back); }
+    const parts = wheel(R, kind === 'truck' || kind === 'boxy' ? [2, 0][of(2, 10)] : ev ? 3 : of(2, 10), car.wheelIn), spinners = [];
     for (const a of axles) for (const s of [1, -1]) {
       const g = new T.Group(), spin = new T.Group(); g.position.set(a - L / 2, R, s * (W / 2 - .155)); g.rotation.x = s * Math.PI / 2; g.add(spin); const put = (geo, m, to = spin) => { const o = new T.Mesh(geo, m); o.castShadow = true; to.add(o); return o; };
       put(parts.tyre, M.rubber); put(parts.face, M.rim); put(parts.side, M.well); put(parts.rotor, M.brake); put(parts.caliper, M.caliper, g).rotation.y = s > 0 ? .4 : -.4; spin.rotation.y = of(7, 4) * .2; spinners.push([spin, s]); root.add(g);
@@ -338,14 +338,62 @@ const CarBody = (() => {
       for (let k = 0; k < n; k++) { const z = n === 2 ? (k ? 1 : -1) * W * .2 : (k - 1) * seatW * 1.02, w = n === 2 ? seatW : seatW * .97; soft.push(at(pad(.52, .16, w, .45), x, y, z, 0, 0, .08), at(pad(.15, .6, w * .92, .5), x + .27, y + .32, z, 0, 0, -.2), at(pad(.1, .17, w * .5, .55), x + .36, y + .69, z, 0, 0, -.2)); }
       back = x + .42;
     });
-    const dx = gA[0] - L / 2 + (gA[1] - gA[0]) * .62; dark.push(at(pad(.5, .22, wIn, .35), dx, yB - .1, 0), at(pad(.7, .28, .24, .4), dx + .55, floor + .2, 0), at(new T.TorusGeometry(.17, .016, 10, 36), dx + .36, yB - .06, W * .2, 0, Math.PI / 2 - .35, 0), at(pad(.05, .1, .14, .6), dx + .35, yB - .06, W * .2), at(new T.CylinderGeometry(.03, .03, .25, 10), dx + .24, yB - .1, W * .2, 0, 0, 1.2));
-    for (const f of [1, -1]) dark.push(at(new T.BoxGeometry(S.d * L - gA[0] - .3, yB - floor - .06, .03), (gA[0] + .3 + S.d * L) / 2 - L / 2, (yB + floor) / 2 - .05, f * wIn / 2)); dark.push(at(new T.BoxGeometry((S.bed ? gA[4] : L * .93) - gA[0] - .2, .04, wIn), (gA[0] + .2 + (S.bed ? gA[4] : L * .93)) / 2 - L / 2, floor + .02, 0));
-    for (const [g, m] of [[join(soft), M.seat], [join(dark), M.dash], [at(new T.PlaneGeometry(.34, .15), dx + .27, yB + .05, 0, 0, Math.PI / 2, 0), M.panel]]) cabinIn.add(new T.Mesh(g, m));
+    const dx = gA[0] - L / 2 + (gA[1] - gA[0]) * .62, light = [], cards = [], cloth = [], front = dx + .3, top0 = yB - .015, zw = W * .2;
+    // Dashboard: one outline swept across the car, bulging a little in front of the driver.
+    const dashLine = curve([[0, 0], [.18, .012], [.42, .012], [.5, -.005], [.56, -.05], [.62, -.1], [.78, -.17], [1, -.36]]), dashX = curve([[0, -.55], [.18, -.3], [.42, -.04], [.5, .0], [.56, .012], [.62, 0], [.78, -.05], [1, -.16]]);
+    dark.push(grid(steps(-1, 1, 40), steps(0, 1, 44), (z, k) => [front + dashX(k) + .03 * Math.exp(-(((z * wIn / 2 - zw) / .2) ** 2)) * (k > .3 ? 1 : 0) - .05 * z ** 4, top0 + dashLine(k) + .035 * Math.exp(-(((z * wIn / 2 - zw) / .19) ** 2)) * smooth(.2, .45, k) * (1 - smooth(.5, .56, k)), z * wIn / 2]));
+    light.push(at(pad(.012, .012, wIn * .94, .4), front + .012, top0 - .078, 0)); // A thin bright line under the top pad
+    const vent = (z, w) => { dark.push(at(pad(.02, .07, w, .35), front + .008, top0 - .125, z)); for (let i = 0; i < 4; i++) light.push(at(new T.BoxGeometry(.012, .003, w * .86), front + .018, top0 - .1 - i * .016, z)); }; vent(wIn / 2 - .11, .13); vent(-wIn / 2 + .11, .13); vent(0, .3);
+    // Steering wheel, tilted towards the driver
+    const helm = [at(new T.TorusGeometry(.182, .0165, 14, 56), 0, 0, 0), at(pad(.13, .1, .05, .6), 0, -.005, .01), at(pad(.19, .034, .022, .5), -.09, 0, 0), at(pad(.19, .034, .022, .5), .09, 0, 0), at(pad(.05, .16, .022, .5), 0, -.09, 0)], wheelIn = join(helm); at(wheelIn, 0, 0, 0, -.38, 0, 0); at(wheelIn, front + .27, top0 - .085, zw, 0, Math.PI / 2, 0); dark.push(wheelIn, at(new T.CylinderGeometry(.03, .045, .28, 14), front + .12, top0 - .14, zw, 0, 0, 1.25));
+    // Console between the seats: tray, shifter, cup holders, armrest
+    const cons = front + .1, cy0 = floor + .3; dark.push(at(pad(.95, .3, .25, .3), cons + .5, cy0 - .13, 0), at(pad(.34, .07, .22, .4), cons + .83, cy0 + .06, 0), at(pad(.035, .11, .045, .5), cons + .32, cy0 + .07, .03)); light.push(at(new T.TorusGeometry(.042, .004, 8, 32), cons + .53, cy0 + .022, .055, Math.PI / 2), at(new T.TorusGeometry(.042, .004, 8, 32), cons + .53, cy0 + .022, -.055, Math.PI / 2), at(pad(.03, .012, .03, .5), cons + .32, cy0 + .13, .03)); cloth.push(at(new T.CylinderGeometry(.04, .036, .012, 24), cons + .53, cy0 + .018, .055), at(new T.CylinderGeometry(.04, .036, .012, 24), cons + .53, cy0 + .018, -.055));
+    const mid = (gA[1] + S.d * L) / 2 + .015 * L;
+    for (const f of [1, -1]) for (const [a, b] of doorsPerSide > 1 ? [[gA[0] + .3, mid], [mid, S.d * L]] : [[gA[0] + .3, S.d * L]]) { // Door panels with an armrest and a handle
+      const x = (a + b) / 2 - L / 2, w = b - a - .02, h = yB - floor + .02; cards.push(grid(steps(-1, 1, 12), steps(0, 1, 14), (u, v) => [x + u * w / 2, floor - .02 + v * h, f * (wIn / 2 + .03 - .05 * smooth(.45, .6, v) * (1 - smooth(.62, .8, v)) - .02 * (1 - smooth(0, .4, v)) + .035 * smooth(.9, 1, v))])); cards.push(at(pad(w * .5, .05, .09, .4), x + w * .06, floor + h * .6, f * (wIn / 2 - .045))); light.push(at(pad(.11, .018, .012, .5), x - w * .26, floor + h * .8, f * (wIn / 2 + .012)), at(pad(w * .86, .006, .006, .5), x, floor + h * .7, f * (wIn / 2 + .002))); }
+    cloth.push(at(new T.BoxGeometry((S.bed ? gA[4] : L * .93) - gA[0] - .1, .03, wIn + .04), (gA[0] + .1 + (S.bed ? gA[4] : L * .93)) / 2 - L / 2, floor - .02, 0)); dark.push(at(pad(.02, .055, .24, .5), gA[1] - L / 2 - .1, roofY(S.g[1] * .97 + S.g[0] * .03) * H - .13, 0));
+    // Screens: the middle one at its listed size when we have it
+    const inch = car.screenIn || 10, sw = inch * IN * .9, sh = sw * .5, face = Object.assign(document.createElement('canvas'), { width: 1024, height: 896 }), fx = face.getContext('2d');
+    { const g = fx.createLinearGradient(0, 0, 1024, 512); g.addColorStop(0, '#0d2430'); g.addColorStop(1, '#07130f'); fx.fillStyle = g; fx.fillRect(0, 0, 1024, 512); fx.lineCap = 'round'; for (const [w, c] of [[30, '#1d3d47'], [14, '#2b5863']]) { fx.strokeStyle = c; fx.lineWidth = w; for (const p of [[360, 0, 470, 300, 420, 512], [360, 190, 700, 160, 1024, 260], [520, 512, 640, 260, 900, 0], [360, 400, 760, 420, 1024, 380]]) { fx.beginPath(); fx.moveTo(p[0], p[1]); fx.quadraticCurveTo(p[2], p[3], p[4], p[5]); fx.stroke(); } } fx.strokeStyle = '#3fd0a0'; fx.lineWidth = 16; fx.beginPath(); fx.moveTo(520, 512); fx.quadraticCurveTo(640, 260, 900, 0); fx.stroke(); fx.fillStyle = '#fff'; fx.beginPath(); fx.arc(634, 290, 20, 0, 7); fx.fill(); fx.fillStyle = '#0a1519e8'; fx.fillRect(0, 0, 330, 512); fx.fillStyle = '#fff'; fx.font = '800 92px Overpass, Arial, sans-serif'; fx.fillText('9:41', 36, 118); fx.font = '600 34px Overpass, Arial, sans-serif'; fx.fillStyle = '#b4bcb9'; fx.fillText(car.screenIn ? inch + ' in screen' : 'Screen', 36, 180); ['Maps', 'Phone', 'Music'].forEach((t, i) => { fx.fillStyle = i ? '#1a2a2f' : '#0b7f5e'; fx.beginPath(); fx.roundRect(30, 230 + i * 86, 270, 70, 20); fx.fill(); fx.fillStyle = '#fff'; fx.fillText(t, 58, 277 + i * 86); }); }
+    { fx.save(); fx.beginPath(); fx.rect(0, 512, 1024, 384); fx.clip(); fx.fillStyle = '#07100f'; fx.fillRect(0, 512, 1024, 384); fx.restore(); for (const [x, big, small, k] of [[250, '0', 'mph', 0], [774, 'P', 'Parked', 1]]) { fx.lineWidth = 16; fx.strokeStyle = '#22333a'; fx.beginPath(); fx.arc(x, 712, 138, 2.4, 7.02); fx.stroke(); if (k) { fx.strokeStyle = '#3fd0a0'; fx.beginPath(); fx.arc(x, 712, 138, 2.4, 5.6); fx.stroke(); } fx.textAlign = 'center'; fx.fillStyle = '#fff'; fx.font = '800 124px Overpass, Arial, sans-serif'; fx.fillText(big, x, 748); fx.fillStyle = '#b4bcb9'; fx.font = '600 36px Overpass, Arial, sans-serif'; fx.fillText(small, x, 800); } }
+    const faceTex = new T.CanvasTexture(face); faceTex.encoding = T.sRGBEncoding; faceTex.anisotropy = 8; M.panel.map = faceTex; M.panel.color.set(0xffffff);
+    const slab = (w, h, x, y, z, turn) => { dark.push(at(pad(.018, h + .022, w + .022, .22), x - .012, y, z, 0, turn, .12)); return at(new T.PlaneGeometry(w, h), x, y, z, 0, 0, 0); }, lay = (w, h, x, y, z, turn) => { slab(w, h, x, y, z, turn); const g = new T.PlaneGeometry(w, h); g.rotateY(Math.PI / 2); g.rotateZ(.12); g.rotateY(turn); g.translate(x, y, z); return g; };
+    const main = lay(sw, sh, front + .035, top0 + sh * .42, -.02, -.1), dial = lay(.27, .1, front + .05, top0 + .055, zw, 0); for (const [g, y0, h] of [[main, 384 / 896, 512 / 896], [dial, 0, 384 / 896]]) { const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setY(i, y0 + uv.getY(i) * h); }
+    // Seats get side cushions
+    rows.forEach((n, i) => { if (n !== 2) return; const x = cabStart + .3 + i * pitch, y = floor + (car.type === 'Sedan' ? .2 : .3); for (const z of [zw, -zw]) for (const e of [1, -1]) soft.push(at(pad(.4, .1, .07, .6), x - .02, y + .07, z + e * seatW * .43, 0, 0, .08), at(pad(.12, .42, .07, .6), x + .2, y + .32, z + e * seatW * .41, 0, 0, -.2)); });
+    M.cloth = new T.MeshLambertMaterial({ color: 0x0c0d0e, side: T.DoubleSide }); M.bright = new T.MeshStandardMaterial({ color: 0xb9c0c2, metalness: .9, roughness: .3 }); M.card = M.dash.clone();
+    const doorsIn = new T.Mesh(join(cards), M.card); for (const [g, m] of [[join(soft), M.seat], [join(dark), M.dash], [join(cloth), M.cloth], [join(light), M.bright], [main, M.panel], [dial, M.panel]]) cabinIn.add(new T.Mesh(g, m)); cabinIn.add(doorsIn);
+    const eyeAt = i => { const x = cabStart + .3 + i * pitch, y = floor + (car.type === 'Sedan' ? .2 : .3); return [x + (i ? .16 : .2), Math.min(y + .7, roofY(clamp((x + .1 + L / 2) / L, 0, 1)) * H - .17), i ? -zw * .9 : zw]; }, eyes = { front: eyeAt(0), rear: rows.length > 1 && doorsPerSide > 1 ? eyeAt(1) : null };
     const vol = (car.cargo || 0) * .0283168; let cwd = W * .6, ch, cl, cy, cxp;
     if (S.bed) { cwd = W * .8; ch = .52; cl = vol / cwd / ch; cy = top(S.bed[0] * L) - .27; cxp = S.bed[0] * L - L / 2 + .04 + cl / 2; }
     else if (car.type === 'Sedan') { ch = .42; cl = vol / cwd / ch; cy = floor + .4; cxp = L / 2 - .2 - cl / 2; }
     else { ch = .82; cl = vol / cwd / ch; cy = floor + .12 + ch / 2; cxp = Math.min(back + .05 + cl / 2, L / 2 - .1 - cl / 2); }
     if (vol) { const crate = new T.Mesh(new T.BoxGeometry(cl, ch, cwd), M.cargo); crate.position.set(cxp, cy, 0); crate.add(new T.LineSegments(new T.EdgesGeometry(crate.geometry), M.edge)); inside.add(crate); }
+
+    // Seen through the body: where the power comes from, simplified. A hybrid battery is drawn only where the car's own file says it sits.
+    const works = new T.Group(); works.visible = false; root.add(works);
+    { const part = (g, color, k = .55) => { const m = new T.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: k, roughness: .4, metalness: .3 }); m.color.convertSRGBToLinear(); m.emissive.convertSRGBToLinear(); M['works' + Object.keys(M).length] = m; works.add(new T.Mesh(g, m)); }, a0 = axles[0] - L / 2, a1 = axles[1] - L / 2, awd = !/front|rear/i.test(car.drive || 'front'), rearOnly = /rear/i.test(car.drive || ''), y = R + .02, bat = car.layout?.battery;
+      const motor = x => join([at(new T.CylinderGeometry(.15, .15, .34, 28), x, y, 0, Math.PI / 2), at(new T.CylinderGeometry(.022, .022, W * .72, 12), x, y, 0, Math.PI / 2)]);
+      if (ev) { part(at(pad(wb * .74, .13, W * .74, .2), (a0 + a1) / 2, S.sill + .02, 0), 0x3fd0a0, .5); if (rearOnly || awd) part(motor(a1), 0xffffff, .25); if (!rearOnly) part(motor(a0), 0xffffff, .25); }
+      else {
+        const block = [at(pad(.5, .34, .62, .3), a0 - .02, y + .22, -.1), at(pad(.4, .16, .5, .3), a0 - .02, y + .46, -.1), at(pad(.4, .34, .38, .4), a0 + .02, y + .08, .36)]; for (let i = 0; i < 4; i++) block.push(at(new T.CylinderGeometry(.035, .035, .1, 12), a0 - .02, y + .57, -.28 + i * .12)); if (!rearOnly) block.push(at(new T.CylinderGeometry(.022, .022, W * .72, 12), a0, y, 0, Math.PI / 2)); part(join(block), 0xff5a36, .35);
+        if (S.bed || rearOnly || (awd && !/hybrid/i.test(car.fuel))) part(join([at(new T.CylinderGeometry(.035, .035, wb * .86, 12), (a0 + a1) / 2, y - .03, 0, 0, 0, Math.PI / 2), at(pad(.26, .24, .3, .7), a1, y, 0), at(new T.CylinderGeometry(.022, .022, W * .72, 12), a1, y, 0, Math.PI / 2)]), 0x9aa5a1, .2);
+        if (awd && /hybrid/i.test(car.fuel) && car.layout?.rearMotor) part(motor(a1), 0xffffff, .3);
+        if (bat) part(at(pad(bat === 'floor' ? wb * .6 : .42, .16, W * .56, .25), bat === 'floor' ? (a0 + a1) / 2 : bat === 'cargo' ? a1 + .3 : a1 - .72, S.sill + .13, 0), 0x3fd0a0, .55); } }
+
+    // Where the driver aids look, drawn flat on the floor.
+    const aids = new T.Group(); aids.visible = false; root.add(aids);
+    const fan = (key, x, z, r, from, to, color) => { const m = new T.MeshBasicMaterial({ color, transparent: true, opacity: .3, depthWrite: false, side: T.DoubleSide }); M['aid' + key + z] = m; const g = new T.RingGeometry(.35, r, 40, 1, from, to - from), o = new T.Mesh(g.rotateX(-Math.PI / 2), m); o.position.set(x, .02, z); o.userData.key = key; aids.add(o); };
+    fan('front', -L / 2 + .2, 0, 5.2, Math.PI - .34, Math.PI + .34, 0x3fd0a0); for (const f of [1, -1]) fan('blind', L / 2 - .5, f * W * .46, 3.4, f > 0 ? -1.25 : .55, f > 0 ? -.55 : 1.25, 0xff5a36); fan('rear', L / 2 - .2, 0, 2.6, -.5, .5, 0xffffff);
+
+    if (car.clearance) { const h = car.clearance * IN, m = new T.MeshBasicMaterial({ color: 0x3fd0a0, transparent: true, opacity: .34, depthWrite: false }); M.aidgap = m; const o = new T.Mesh(new T.BoxGeometry(wb - R * 2.3, h, W * .86), m); o.position.set((axles[0] + axles[1]) / 2 - L / 2, h / 2, 0); o.userData.key = 'gap'; aids.add(o); }
+
+    // Points people can tap: place, and the way that place faces.
+    const lampAt = skinPoint(W * .43, .88), gate = L / 2 - .12, points = {
+      power: [[(nose * .92) - L / 2, top(nose * .92) + .05, 0], [-.35, .9, 0]], wheels: [[axles[0] - L / 2, R, W / 2 - .02], [0, 0, 1]], lights: [[lampAt[0] - L / 2, lampAt[1], lampAt[2]], [-.8, .1, .45]],
+      'front-seats': [[cabStart + .42, belt(gA[1]) + .2, halfBelt(gA[1]) + .02], [0, .1, 1]], screen: [[dx - .02, belt(gA[0]) + .16, -W * .14], [-.7, .6, 0]], cargo: S.bed ? [[(S.bed[0] + S.bed[1]) / 2 * L - L / 2, top(L * .8) - .1, 0], [.3, .9, 0]] : [[gate - .1, belt(gA[4]) + (kind === 'sedan' ? .1 : .16), W * .12], [.9, .3, 0]],
+      safety: [[gA[1] - L / 2 - .08, roofY(S.g[1]) * H + .02, 0], [-.4, .8, 0]], size: [[.12, S.sill + .3, W / 2], [0, 0, 1]], outside: [[gA[3] - L / 2 - .1, H + .02, 0], [.2, .9, 0]], underneath: [[axles[1] - L / 2 - R - .4, S.sill, W / 2 - .03], [0, -.2, 1]],
+    }; if (rows.length > 1) points['rear-seats'] = [[cabStart + .3 + pitch + .1, belt(gA[2]) + .2, halfBelt(gA[2]) + .02], [0, .1, 1]];
 
     // Headlight pools for the night view.
     const beam = new T.Group(); beam.position.set(-L / 2, .012, 0); root.add(beam);
@@ -353,20 +401,23 @@ const CarBody = (() => {
 
     const shell = []; root.traverse(o => { if (o.userData.shell) shell.push(o); });
     const solid = [M.paint, M.roof, M.solid, M.gloss, M.trim, M.line];
-    const now = { open: 0, ghost: 0, lamps: 0 };
-    const coat = c => { u.uPaint.value.set(c).convertSRGBToLinear(); const { r, g, b } = u.uPaint.value, l = Math.max(r, g, b), grey = l - Math.min(r, g, b) < .08; u.uMetal.value = grey ? (l > .6 ? .08 : l < .03 ? .3 : .75) : .45; M.solid.color.copy(u.uPaint.value); M.solid.metalness = u.uMetal.value; }; coat(paint);
+    const now = { open: 0, ghost: 0, lamps: 0, aid: '' };
+    if (car.rimHex) { M.rim.color.set(car.rimHex).convertSRGBToLinear(); M.rim.metalness = .85; M.rim.roughness = .3; }
+    const coat = (c, extra = {}) => { u.uPaint.value.set(c).convertSRGBToLinear(); const { r, g, b } = u.uPaint.value, l = Math.max(r, g, b), grey = l - Math.min(r, g, b) < .08; u.uMetal.value = grey ? (l > .6 ? .08 : l < .03 ? .3 : .75) : .45; M.solid.color.copy(u.uPaint.value); M.solid.metalness = u.uMetal.value; uRoof.uPaint.value.copy(u.uPaint.value); uRoof.uMetal.value = u.uMetal.value; if (extra.roof) { uRoof.uPaint.value.set(extra.roof).convertSRGBToLinear(); uRoof.uMetal.value = .3; } if (extra.seat) M.seat.color.set(extra.seat).convertSRGBToLinear(); }; coat(paint);
     return {
-      root, L, W, H, lift: .95, paint: coat,
+      root, L, W, H, lift: .95, points, eyes, paint: coat,
       roll: d => { for (const [g, s] of spinners) g.rotation.y += s * d / R; },
       // Each value runs from 0 to 1: body lifted off, see-through, headlights.
+      sit(on) { u.uSit.value.w = on ? 1 : 0; },
       look(next) {
         Object.assign(now, next); const { open, ghost, lamps } = now, k = Math.max(open * .86, ghost * .72);
         shell.forEach(o => { o.position.y = (o.userData.y ??= o.position.y) + open * .95; if (o.material !== M.glass) o.castShadow = k < .4; });
-        for (const m of solid) { m.opacity = 1 - k; const t = k > .01; if (m.transparent !== t) { m.transparent = t; m.depthWrite = !t; m.needsUpdate = true; } } M.glass.opacity = 1 - k;
-        inside.visible = open > .02; cabinIn.visible = ghost < .5; wells.forEach(w => { w.visible = open < .02 && ghost < .3; });
+        for (const m of solid) { m.opacity = 1 - k; const t = k > .01; if (m.transparent !== t) { m.transparent = t; m.depthWrite = !t; m.needsUpdate = true; } } M.glass.opacity = 1 - k; M.glass.visible = ghost < .5; tub.visible = ghost < .5;
+        works.visible = ghost > .05 && !!now.works; aids.visible = !!now.aid; for (const a of aids.children) a.visible = now.aid.includes(a.userData.key);
+        inside.visible = open > .02; cabinIn.visible = ghost < .5; doorsIn.visible = open < .05; wells.forEach(w => { w.visible = open < .02 && ghost < .3; });
         beam.visible = lamps > .01; M.beam.opacity = lamps * .5; M.shaft.uniforms.power.value = lamps * .5; u.uHead.value = 1.1 + lamps * 7; u.uTail.value = .9 + lamps * 3.5;
       },
-      dispose() { root.traverse(o => { if (o.geometry && !o.geometry.userData.keep) o.geometry.dispose(); }); Object.values(M).forEach(m => m.dispose()); [...bm, ...cm].forEach(t => t.dispose()); },
+      dispose() { root.traverse(o => { if (o.geometry && !o.geometry.userData.keep) o.geometry.dispose(); }); Object.values(M).forEach(m => m.dispose()); [...bm, ...cm, faceTex].forEach(t => t.dispose()); },
     };
   }
 

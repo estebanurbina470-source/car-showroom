@@ -7,7 +7,20 @@
   const FIELDS = ['miles', 'gas', 'power', 'down', 'apr', 'months', 'tax', 'max', 'type', 'fuel', 'seats'], TOOLS = ['open', 'lights', 'measure', 'spin', 'line', 'overlay'];
   let film = 0, before = null; // Tour in progress, and the tools to restore after it
   let CARS = [], MEDIA = {}, RECALLS = null, PAIRS = [], hall = null, bay = null, story = null, tags = [], shotJob = 0, photo = null;
-  let st = { cars: [], slot: 0, paint: {}, on: { spin: true }, f: {}, view: 0, wants: ['mile', 'price'], years: 6, metric: false, garage: { ...F.GARAGES[1][1] }, both: false, fits: false };
+  let st = { cars: [], slot: 0, paint: {}, version: {}, seat: {}, on: { spin: true }, f: {}, view: 0, wants: ['mile', 'price'], years: 6, metric: false, garage: { ...F.GARAGES[1][1] }, both: false, fits: false };
+
+  // Deep files hold every version, color and spec of a car. The version on display takes the car's place in CARS, so every sum follows it.
+  const DEEP = {}; let deepIds = [], ex = null;
+  const load = id => DEEP[id] ??= deepIds.includes(id) ? get(`data/deep/${id}.json`).then(d => { DEEP[id] = d; version(id, st.version[id]); }, () => { DEEP[id] = null; }) : null;
+  const get = async u => { const r = await fetch(u); if (!r.ok) throw Error(u); return r.json(); };
+  const deep = id => DEEP[id]?.trims ? DEEP[id] : null;
+  function version(id, v) {
+    const i = CARS.findIndex(c => c.id === id), d = deep(id); if (i < 0 || !d) return; const old = CARS[i], base = old.base || old, own = d.trims.filter(t => t.country !== 'CA'), t = own.find(t => t.id === v) || own.find(t => t.price === base.price && base.trim.startsWith(t.name)) || own[0];
+    const was = paintsOf(old)[st.paint[id]]?.[0]; CARS[i] = Explore.variant(base, d, t.id); st.version[id] = t.id; const l = paintsOf(CARS[i]), k = l.findIndex(p => p[0] === was || p[0].startsWith(was + ' with')); if (st.paint[id] != null) st.paint[id] = k >= 0 ? k : Math.min(st.paint[id], l.length - 1); if (st.seat[id] >= seatsOf(CARS[i]).length) st.seat[id] = 0;
+  }
+  // Real paint names where the car's file has them, otherwise our own six.
+  const paintsOf = c => { const l = c.version && deep(c.id)?.colors?.filter(p => p.country !== 'CA' && p.trims.includes(c.version)); return l?.length ? l.map(p => [p.name, p.hex, p.adds, p.roof]) : PAINTS; };
+  const seatsOf = c => (c.version && deep(c.id)?.interiors?.filter(s => s.country !== 'CA' && s.trims.includes(c.version))) || [];
 
   const byId = id => CARS.find(c => c.id === id);
   const num = id => Math.max(0, parseFloat($(id).value) || 0);
@@ -20,8 +33,8 @@
 
   function save() { st.f = { ...Object.fromEntries(FIELDS.map(k => [k, $(k).value])), metric: st.metric }; try { localStorage.setItem(KEY, JSON.stringify(film ? { ...st, on: before } : st)); } catch {} }
   // The address names the cars on display, so a copied link opens the same view.
-  function setHash() { const h = '#' + st.cars.join('--'); if (location.hash !== h) location.replace(h); }
-  function dress() { for (const id of st.cars) if (st.paint[id] == null) st.paint[id] = [3, 4, 0, 1, 5, 2].find(k => !st.cars.some(o => st.paint[o] === k)) ?? 0; }
+  function setHash() { const h = '#' + st.cars.join('--') + (ex?.part ? '/' + ex.part : ''); if (location.hash !== h) location.replace(h); }
+  function dress() { for (const id of st.cars) { if (!(st.paint[id] < paintsOf(byId(id)).length)) st.paint[id] = null; if (st.paint[id] != null) continue; const l = paintsOf(byId(id)), red = l.findIndex(p => /red|ruby/i.test(p[0])); st.paint[id] = l === PAINTS ? [3, 4, 0, 1, 5, 2].find(k => !st.cars.some(o => st.paint[o] === k)) ?? 0 : Math.max(0, red); } }
 
   function slots() {
     $('slots').innerHTML = st.cars.map((id, i) => `<div class="slot"><button type="button" id="slot${i}" data-slot="${i}" aria-pressed="${i === st.slot}">${esc(short(byId(id)))}</button>${st.cars.length > 1 ? `<button type="button" id="off${i}" data-off="${i}" aria-label="Remove ${esc(name(byId(id)))}">×</button>` : ''}</div>`).join('') + (st.cars.length < 3 ? `<button type="button" id="add" aria-haspopup="dialog">+ Compare</button>` : '');
@@ -53,7 +66,7 @@
   function card(fresh) {
     const c = byId(st.cars[st.slot]), keys = [[c.hp, 'horsepower'], c.range ? st.metric ? [Math.round(c.range * 1.609), 'km range'] : [c.range, 'mile range'] : c.mpg ? st.metric ? [+(235.215 / c.mpg).toFixed(1), 'L/100 km'] : [c.mpg, 'mpg combined'] : null, [c.seats, 'seats']].filter(Boolean), real = MEDIA[c.id];
     $('card').innerHTML = `<h2>${esc(name(c))}</h2><p class="trim">${esc(`${c.year} ${c.trim}, ${c.fuel.toLowerCase()}`)}</p><p class="price"><span data-n="${c.price}" data-pre="$">${usd(c.price)}</span></p><div class="keys">${keys.map(k => `<div><b data-n="${k[0]}">${k[0].toLocaleString('en-US')}</b><span>${k[1]}</span></div>`).join('')}</div>` +
-      (real?.spin || real?.model ? '' : `<div class="sw" role="group" aria-label="Paint">${PAINTS.map((p, i) => `<button type="button" id="paint${i}" data-paint="${i}" aria-pressed="${st.paint[c.id] === i}" aria-label="${p[0]}" title="${p[0]}"><i style="background:${p[1]}"></i></button>`).join('')}</div>`);
+      (real?.spin || real?.model ? '' : `<div class="sw" role="group" aria-label="Paint">${paintsOf(c).map((p, i) => `<button type="button" id="paint${i}" data-paint="${i}" aria-pressed="${st.paint[c.id] === i}" aria-label="${p[0]}" title="${p[0]}"><i style="background:${p[1]}"></i></button>`).join('')}</div>`);
     if (fresh) count($('card'));
   }
 
@@ -195,13 +208,13 @@
     const c = byId(st.cars[st.slot]), spin = st.cars.length === 1 && MEDIA[c.id]?.spin; photo?.remove(); photo = null;
     if (spin?.length) { photo = new Image(); photo.className = 'photo'; photo.alt = `${name(c)}, turning view`; photo.src = spin[0]; $('stage').append(photo); spin.forEach(u => { new Image().src = u; }); }
     if (hall) {
-      const list = await Promise.all(st.cars.map(async id => { const s = byId(id), url = !models[id] && MEDIA[id]?.model; let model = null; if (url) try { model = await Showroom.model(url, s); } catch { console.warn('Could not load the 3D model for ' + id); } return { id, spec: s, paint: PAINTS[st.paint[id]][1], model }; }));
+      const list = await Promise.all(st.cars.map(async id => { const s = byId(id), url = !models[id] && MEDIA[id]?.model; let model = null; if (url) try { model = await Showroom.model(url, s); } catch { console.warn('Could not load the 3D model for ' + id); } return { id, spec: s, paint: paintsOf(s)[st.paint[id]][1], extra: { roof: paintsOf(s)[st.paint[id]][3], seat: seatsOf(s)[st.seat[id] || 0]?.hex }, model }; }));
       if (list.map(l => l.id).join() !== st.cars.join()) return;
       hall.place(F.setting(c)); hall.name(st.cars.length > 1 ? '' : short(c)); apply(); await hall.cars(list); $('stage').classList.toggle('real', !!spin?.length); park(true); story?.wake();
     }
     shots(first ? 2600 : 1900);
   }
-  function apply() { hall?.set({ open: !!st.on.open, lights: !!st.on.lights, spin: !!st.on.spin, overlay: !!st.on.overlay && st.cars.length > 1, row: !!st.on.line && st.cars.length > 1 }); }
+  function apply() { if (ex?.part) return; hall?.set({ open: !!st.on.open, lights: !!st.on.lights, spin: !!st.on.spin, overlay: !!st.on.overlay && st.cars.length > 1, row: !!st.on.line && st.cars.length > 1 }); }
   function shots(wait) {
     const id = st.cars[st.slot], c = byId(id), stills = MEDIA[id]?.stills, job = ++shotJob; $('angleNote').textContent = stills ? name(c) : `${name(c)}, 3D mockup. Choose one to move there.`;
     if (stills) { $('shots').innerHTML = stills.map(([t, u], i) => `<button type="button" data-view="${i}"><img loading="lazy" src="${esc(u)}" alt="${esc(name(c) + ', ' + t)}"><span>${esc(t)}</span></button>`).join(''); return; }
@@ -218,12 +231,12 @@
     const Wd = host.clientWidth, Hd = host.clientHeight, used = [];
     tags.forEach((t, i) => { t.hidden = !want[i]; if (!want[i]) return; const [[x0, y0], text, dy, tone = ''] = want[i]; t.dataset.tone = tone; if (t.textContent !== text) { t.textContent = text; t.w = 0; } const w = t.w ||= t.offsetWidth, x = Math.min(Wd - w - 6, Math.max(6, x0 - w / 2)); let y = Math.min(Hd - 32, Math.max(4, y0 + dy)); for (let k = 0; k < 6; k++) { const hit = used.find(u => x < u[0] + u[2] + 6 && u[0] < x + w + 6 && Math.abs(y - u[1]) < 32); if (!hit) break; y = hit[1] + (dy < 0 && hit[1] > 40 ? -33 : 33); } used.push([x, y, w]); t.style.transform = `translate(${x}px,${y}px)`; });
   }
-  function labels(project, items, { yaw }) {
-    const want = [];
+  function labels(project, items, { yaw, eye }) {
+    const want = [], sizes = ex?.part ? hall.options.measure : st.on.measure; ex?.place(project, items[0], eye, items.length === 1 && !film && !photo);
     for (const it of items) {
       const c = byId(it.id), p = it.car.root.position, { L, W, H } = it.car; if (!c) continue;
       if (items.length > 1) want.push([project(p.x, H + it.open * (it.car.lift || 0), p.z), name(c), -30]);
-      if (st.on.measure) { const s = Math.cos(yaw) >= 0 ? 1 : -1, e = Math.sin(yaw) >= 0 ? -1 : 1; want.push([project(p.x, 0, p.z + s * (W / 2 + .25)), `${U.len(c.len)} long`, 4], [project(p.x + e * (L / 2 + .3), .1, p.z), `${U.len(c.wid)} wide`, 0], [project(p.x - e * L * .12, H, p.z), `${U.len(c.hgt)} tall`, items.length > 1 ? -60 : -30]); }
+      if (sizes) { const s = Math.cos(yaw) >= 0 ? 1 : -1, e = Math.sin(yaw) >= 0 ? -1 : 1; want.push([project(p.x, 0, p.z + s * (W / 2 + .25)), `${U.len(c.len)} long`, 4], [project(p.x + e * (L / 2 + .3), .1, p.z), `${U.len(c.wid)} wide`, 0], [project(p.x - e * L * .12, H, p.z), `${U.len(c.hgt)} tall`, items.length > 1 ? -60 : -30]); }
     }
     layout($('stage'), tags, want);
     if (photo) { const s = MEDIA[st.cars[st.slot]].spin, k = ((Math.round(yaw / (Math.PI * 2) * s.length) % s.length) + s.length) % s.length; if (photo.k !== k) { photo.k = k; photo.src = s[k]; } }
@@ -278,7 +291,7 @@
   }
 
   function all(fresh) { st.cars = clean(st.cars); st.slot = Math.min(st.slot, st.cars.length - 1); dress(); setHash(); slots(); card(fresh); units(); numbers(); glance(); bill(); road(); safety(); garage(); lineup(); save(); document.documentElement.dataset.place = F.setting(byId(st.cars[0])); $('facts').href = `cars/${st.cars[st.slot]}/`; $('facts').textContent = `${short(byId(st.cars[st.slot]))} fact page`; story?.text(byId(st.cars[st.slot])); }
-  function change(list, slot) { st.cars = clean(list); st.slot = Math.max(0, Math.min(slot, st.cars.length - 1)); all(true); centre(true); display(); }
+  async function change(list, slot) { st.cars = clean(list); await Promise.all(st.cars.map(load)); if (ex?.part && st.cars.length > 1) ex.leave(); st.slot = Math.max(0, Math.min(slot, st.cars.length - 1)); all(true); centre(true); ex?.refresh(); display(); }
   function pick(id) { const at = st.cars.indexOf(id); if (at >= 0) { st.slot = at; all(true); centre(true); shots(100); return; } const l = [...st.cars]; l[st.slot] = id; change(l, st.slot); }
   function step(d) { let i = CARS.findIndex(c => c.id === st.cars[st.slot]); do i = (i + d + CARS.length) % CARS.length; while (st.cars.includes(CARS[i].id) && st.cars.length < CARS.length); pick(CARS[i].id); }
 
@@ -286,6 +299,9 @@
     const dlg = e.target.closest('dialog'); if (dlg && (e.target === dlg || e.target.closest('[data-close]'))) { dlg.close(); return; }
     const b = e.target.closest('button'); if (film && b?.id !== 'tour') endTour(); if (!b) return; const d = b.dataset, id = b.id, smooth = calm.matches ? 'auto' : 'smooth';
     if (d.row != null || d.bill || d.safe) { receipt(b); return; }
+    if (d.part) { explore(d.part, !!d.keep); return; }
+    if (d.leave != null) { ex.leave(); $('explore').focus({ preventScroll: true }); return; }
+    if (d.version || d.seat) return;
     if (d.pick) pick(d.pick);
     else if (d.with) { $('picker').close(); change([...st.cars, d.with], st.cars.length); }
     else if (d.garage) { st.garage = { ...F.GARAGES[d.garage][1] }; park(true); lineup(); save(); }
@@ -293,7 +309,7 @@
     else if (d.park) { pick(d.park); }
     else if (d.slot) { st.slot = +d.slot; all(true); centre(true); shots(100); }
     else if (d.off) change(st.cars.filter((_, i) => i !== +d.off), 0);
-    else if (d.paint) { const c = st.cars[st.slot]; st.paint[c] = +d.paint; card(); save(); display(); }
+    else if (d.paint) { const c = st.cars[st.slot]; st.paint[c] = +d.paint; card(); save(); display(); ex?.draw(); }
     else if (d.view) { st.view = +d.view; $('shots').querySelectorAll('button').forEach((x, i) => x.setAttribute('aria-pressed', i === st.view)); const v = VIEWS[st.view]; if (v) hall?.view(v[1], v[2]); $('hall').scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' }); }
     else if (d.see) { if (!st.cars.includes(d.see)) change([d.see], 0); else pick(d.see); $('hall').scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' }); }
     else if (d.cmp) { if (st.cars.includes(d.cmp)) { if (st.cars.length > 1) change(st.cars.filter(c => c !== d.cmp), 0); } else { const l = [...st.cars.slice(0, 2), d.cmp]; change(l, l.length - 1); } }
@@ -314,25 +330,31 @@
   $('rideMiles').addEventListener('input', e => { $('miles').value = Math.round(e.target.value * (st.metric ? 1.609 : 1)); $('miles').dispatchEvent(new Event('input')); });
   for (const [k] of DIMS) $('g-' + k).addEventListener('input', e => { st.garage[k] = +e.target.value; park(); lineup(); save(); });
   $('both').addEventListener('input', e => { st.both = e.target.checked; park(true); save(); }); $('fits').addEventListener('input', e => { st.fits = e.target.checked; lineup(); save(); });
-  $('stage').addEventListener('pointerdown', endTour); addEventListener('keydown', e => { if (e.key === 'Escape') endTour(); });
-  addEventListener('hashchange', () => { const l = clean(location.hash.slice(1).split('--')); if (l.length && l.join() !== st.cars.join()) change(l, 0); });
+  $('stage').addEventListener('pointerdown', endTour); addEventListener('keydown', e => { if (e.key === 'Escape') { endTour(); if (!document.querySelector('dialog[open]')) ex?.leave(); } });
+  addEventListener('hashchange', () => { const [h, p] = location.hash.slice(1).split('/'), l = clean(h.split('--')); if (l.length && l.join() !== st.cars.join()) change(l, 0); if (p && p !== ex.part) explore(p); });
 
   const quiet = () => document.documentElement.classList.toggle('still', calm.matches); quiet(); calm.addEventListener('change', quiet);
 
+  // Exploring needs one car in the hall, so the others step out.
+  async function explore(id, keep) { endTour(); if (st.cars.length > 1) await change([st.cars[st.slot]], 0); ex.go(id, keep); }
+
   async function start(saved) {
     $('miles').value = 12000; $('gas').value = 3.52;
-    const get = async u => { const r = await fetch(u); if (!r.ok) throw Error(u); return r.json(); };
-    try { [CARS, MEDIA] = await Promise.all([get('data/cars.json'), get('data/media.json').catch(() => ({}))]); [RECALLS, PAIRS] = await Promise.all([get('data/recalls.json').catch(() => null), get('data/pairs.json').catch(() => [])]); } catch { $('card').innerHTML = '<h2>The cars could not be loaded</h2><p>Check your connection and reload the page.</p>'; return; }
+    try { [CARS, MEDIA] = await Promise.all([get('data/cars.json'), get('data/media.json').catch(() => ({}))]); [RECALLS, PAIRS] = await Promise.all([get('data/recalls.json').catch(() => null), get('data/pairs.json').catch(() => [])]); deepIds = await get('data/deep/index.json').catch(() => []); } catch { $('card').innerHTML = '<h2>The cars could not be loaded</h2><p>Check your connection and reload the page.</p>'; return; }
     let old = saved; if (!old?.cars) try { old = JSON.parse(localStorage.getItem(KEY)); } catch {}
     if (old?.cars) { st = { ...st, ...old }; if (![6, 8, 10].includes(st.years)) st.years = 6; for (const k of FIELDS) if (old.f?.[k] != null) $(k).value = old.f[k]; st.wants = (Array.isArray(st.wants) ? st.wants : []).filter(w => WANTS[w]).slice(0, 3); st.garage = { ...F.GARAGES[1][1], ...Object.fromEntries(DIMS.map(([k, , lo, hi]) => [k, Math.min(hi, Math.max(lo, +st.garage?.[k] || F.GARAGES[1][1][k]))])) }; }
-    const h = clean(location.hash.slice(1).split('--')); if (h.length) { st.cars = h; st.slot = 0; }
+    const [hc, hp] = location.hash.slice(1).split('/'), h = clean(hc.split('--')); if (h.length) { st.cars = h; st.slot = 0; }
     st.cars = clean(st.cars); if (!st.cars.length) st.cars = [byId('toyota-rav4')?.id || CARS[0].id];
+    await Promise.all(st.cars.map(load));
     $('src').innerHTML = CARS.map(c => `<li>${esc(name(c))}: ${c.src.filter(u => /^https:\/\//.test(u)).map(u => `<a href="${esc(u)}">${esc(new URL(u).hostname.replace('www.', ''))}</a>`).join(', ')}</li>`).join('');
     try { hall = Showroom.open($('stage'), { onFrame: labels, onTurn: () => { st.view = -1; $('shots').querySelectorAll('[aria-pressed=true]').forEach(b => b.setAttribute('aria-pressed', false)); } }); } catch (e) { console.warn(e); document.documentElement.classList.add('flat'); $('stage').innerHTML = '<p class="no3d">This device can’t show the 3D view. All the facts, costs and comparisons below still work.</p>'; }
     if (hall) bay = Garage.open($('gStage'), hall, gLabels); story = Story.open($('story'), hall, { facts: c => ({ cost: F.cost(c, money()), fit: F.fit([c], F.GARAGES[1][1], U), recalls: F.recallLine(c, RECALLS), U, drive: DRIVE[c.drive] }), current: () => byId(st.cars[st.slot]) });
+    ex = Explore.open({ $, esc, hall: () => hall, car: () => byId(st.cars[st.slot]), cars: () => CARS, deep, units: () => U, fuel: fuelCost, mile: perMile, years: () => st.years, recalls: c => F.recallLine(c, RECALLS), calm, eyes: () => null,
+      paints: paintsOf, paint: c => st.paint[c.id], seats: seatsOf, seat: c => st.seat[c.id] || 0, pickSeat(i) { const id = st.cars[0]; st.seat[id] = i; save(); display(); ex.draw(); hall?.view(-.75, .42); $('seat' + i)?.focus({ preventScroll: true }); },
+      trim(v) { const id = st.cars[st.slot], from = document.activeElement?.id; version(id, v); all(); display(); ex.draw(); $(from)?.focus({ preventScroll: true }); }, enter() { endTour(); }, leave: apply, moved: setHash });
     all(true); centre();
     try { await Promise.race([document.fonts.load('800 100px Overpass'), new Promise(r => setTimeout(r, 1500))]); } catch {}
-    hall?.rename(); hall?.start(); display(true);
+    hall?.rename(); hall?.start(); display(true); ex.draw(); if (hp) explore(hp);
     const go = new URLSearchParams(location.search).get('go'); if (go && $(go)) $(go).scrollIntoView();
     window.carSite = { picture, hall, show: (ids, paint = {}) => { st.paint = { ...paint }; change(ids, 0); }, still: (id, y, p, w, h) => { const c = Object.assign(document.createElement('canvas'), { width: w, height: h }); hall.still(id, y, p, c); return c; }, ready: ids => ids.every(i => hall?.cars && byId(i)) && !hall.busy() }; // For tools/make-pictures.mjs
   }

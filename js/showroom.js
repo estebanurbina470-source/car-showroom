@@ -138,8 +138,8 @@ const Showroom = (() => {
     }
     const fittings = (camera = cam) => { roof.visible = camera.position.y < ROOF - .3; posts.forEach(c => { c.visible = -c.position.x * Math.sin(yaw) + c.position.z * Math.cos(yaw) < 6; }); }; // Keep the camera's side of the hall clear
 
-    let items = [], opt = { overlay: false, open: false, lights: false, measure: false, spin: true, row: false };
-    let yaw = -.9, pitch = .06, zoom = 1, goal = { yaw: .72, pitch: .085 }, power = calm.matches ? 1 : 0, sun0 = 1, signal = null, wide = 3.2, far = 14, lift = 0, target = new T.Vector3(0, .7, 0), closeUp = 1, focus = new T.Vector3(), aim = new T.Vector3();
+    let items = [], opt = { overlay: false, open: false, lights: false, measure: false, spin: true, row: false, xray: false, aid: '', side: 0, seat: '' };
+    let yaw = -.9, pitch = .06, zoom = 1, goal = { yaw: .72, pitch: .085 }, power = calm.matches ? 1 : 0, sun0 = 1, signal = null, shift = 0, wide = 3.2, far = 14, lift = 0, target = new T.Vector3(0, .7, 0), closeUp = 1, focus = new T.Vector3(), aim = new T.Vector3();
     let turned = 0, raf = 0, last = 0, visible = true, dirty = true, rest = 0, slow = 0, tweens = [], label = '', drag = null;
     const v = new T.Vector3();
 
@@ -172,27 +172,36 @@ const Showroom = (() => {
       let shadows = false;
       for (const it of items) {
         const p = it.car.root.position, x0 = p.x; p.x = it.drive ? it.goal.x + it.drive : near(p.x, it.goal.x); p.z = near(p.z, it.goal.z); if (p.x !== x0) { it.car.roll?.(p.x - x0); shadows = true; } if (p.z !== it.goal.z) shadows = true;
-        const o = near(it.open, opt.open ? 1 : 0), g = near(it.ghost, it.see ? 1 : 0), l = near(it.lamps, opt.lights ? 1 : it.beam || 0);
-        if (o !== it.open || g !== it.ghost || l !== it.lamps || it.stale) { Object.assign(it, { open: o, ghost: g, lamps: l, stale: false }); it.car.look({ open: o, ghost: g, lamps: l }); shadows = true; }
+        const o = near(it.open, opt.open ? 1 : 0), g = near(it.ghost, it.see || opt.xray ? 1 : 0), l = near(it.lamps, opt.lights ? 1 : it.beam || 0);
+        if (o !== it.open || g !== it.ghost || l !== it.lamps || it.stale) { Object.assign(it, { open: o, ghost: g, lamps: l, stale: false }); it.car.look({ open: o, ghost: g, lamps: l, works: !!opt.xray, aid: opt.aid }); shadows = true; }
       }
       sun0 = near(sun0, opt.lights ? .22 : 1);
       if (shadows) gl.shadowMap.needsUpdate = true;
       frame(); light(); draw(cam, gl.domElement.width, gl.domElement.height);
-      onFrame(project, items, { yaw, busy });
+      onFrame(project, items, { yaw, busy, eye: cam.position });
       // Drop resolution on devices that can't keep up.
       if (gapMs > 45 && gapMs < 400) { if (++slow > 24 && ratio > 1) { ratio = Math.max(1, ratio * .75); slow = 0; gl.setPixelRatio(ratio); size(); } } else slow = Math.max(0, slow - 1);
       if ((busy || dirty) && visible && !document.hidden) raf = requestAnimationFrame(tick);
     }
+    // Sitting inside: the camera stays at the driver's or a passenger's eyes and only turns.
+    const LENS = 28; let sit = 0;
+    function inside() {
+      const it = items[0], e = opt.seat && items.length === 1 && it?.car.eyes?.[opt.seat], W = host.clientWidth, H = host.clientHeight; if (!e) { if (sit) { sit = 0; items.forEach(o => o.car.sit?.(false)); cam.fov = LENS; cam.near = .1; cam.updateProjectionMatrix(); } return false; }
+      if (!sit) { sit = 1; cam.near = .03; it.car.sit(true); } const lens = W < H ? 86 : 68; if (cam.fov !== lens) { cam.fov = lens; cam.updateProjectionMatrix(); }
+      const r = it.car.root.position; cam.position.set(r.x + e[0], e[1], r.z + e[2]); cam.lookAt(cam.position.x + Math.sin(yaw) * Math.cos(pitch), cam.position.y - Math.sin(pitch), cam.position.z - Math.cos(yaw) * Math.cos(pitch));
+      cam.setViewOffset(W, H, W * (W < 760 ? 0 : opt.side), 0, W, H); screen.visible = sign.visible = deck.visible = false; roof.visible = true; posts.forEach(p => { p.visible = true; }); return true;
+    }
     function frame() {
+      if (inside()) return; deck.visible = true;
       const W = host.clientWidth, H = host.clientHeight, phone = W < 760, n = need(yaw, pitch, W / H, phone ? .92 : .66, opt.open ? .72 : phone ? .74 : .62);
       const s = calm.matches ? 1 : .12; far = mix(far, n.d, s); target.lerp(n.c, s); if (Math.abs(far - n.d) > .004 || target.distanceTo(n.c) > .002) dirty = true;
       const d = far / closeUp, eye = v.copy(target).add(focus).clone(); cam.position.copy(eye).addScaledVector(n.dir, d); cam.position.y = Math.max(.12, cam.position.y); cam.lookAt(eye);
-      cam.setViewOffset(W, H, 0, phone ? 0 : H * .035, W, H);
+      shift = mix(shift, phone ? 0 : opt.side, s); if (Math.abs(shift - (phone ? 0 : opt.side)) > .001) dirty = true; cam.setViewOffset(W, H, W * shift, phone ? 0 : H * .035, W, H);
       const r = items.length ? Math.max(...items.map(i => Math.hypot(Math.abs(i.goal.x) + i.car.L / 2, Math.abs(i.goal.z) + i.car.W / 2))) + .55 : 3.2; wide = mix(wide, r, s); deck.scale.setScalar(wide);
       fittings();
-      sign.visible = !!signal && !opt.row && !opt.overlay; if (sign.visible) { const a = signal.side, across = a * (phone ? d * Math.tan(cam.fov * Math.PI / 360) * cam.aspect * .62 : Math.min(5.4, d * Math.tan(cam.fov * Math.PI / 360) * cam.aspect * .74)), deep = phone ? 4.5 : 1.6; sign.position.set(target.x + Math.cos(yaw) * across + Math.sin(yaw) * deep, 0, target.z + Math.sin(yaw) * across - Math.cos(yaw) * deep); sign.rotation.y = -yaw - a * .22; sign.scale.setScalar(phone ? 1.5 : 1.22); }
+      sign.visible = !!signal && !opt.side && !opt.xray && zoom < 1.1 && !opt.row && !opt.overlay; if (sign.visible) { const a = signal.side, across = a * (phone ? d * Math.tan(cam.fov * Math.PI / 360) * cam.aspect * .62 : Math.min(5.4, d * Math.tan(cam.fov * Math.PI / 360) * cam.aspect * .74)), deep = phone ? 4.5 : 1.6; sign.position.set(target.x + Math.cos(yaw) * across + Math.sin(yaw) * deep, 0, target.z + Math.sin(yaw) * across - Math.cos(yaw) * deep); sign.rotation.y = -yaw - a * .22; sign.scale.setScalar(phone ? 1.5 : 1.22); }
       const back = 7.5, width = Math.min(15, (d + back) * 2 * Math.tan(cam.fov * Math.PI / 360) * cam.aspect * (phone ? .96 : .42));
-      screen.position.set(target.x + Math.sin(yaw) * back, 0, target.z - Math.cos(yaw) * back); screen.rotation.y = -yaw; screen.visible = !!label && !opt.open && !(phone && sign.visible); screen.scale.setScalar(width / 4); screen.position.y = width / 8 + (phone ? 1.6 : 1.8);
+      screen.position.set(target.x + Math.sin(yaw) * back, 0, target.z - Math.cos(yaw) * back); screen.rotation.y = -yaw; screen.visible = !!label && !opt.open && !opt.side && !opt.xray && !(phone && sign.visible); screen.scale.setScalar(width / 4); screen.position.y = width / 8 + (phone ? 1.6 : 1.8);
     }
     // Power runs 0 to 1 while the hall switches on.
     function light() {
@@ -207,7 +216,7 @@ const Showroom = (() => {
     document.addEventListener('visibilitychange', wake);
 
     host.addEventListener('pointerdown', e => { if (e.target.closest('button,a,select,input')) return; drag = [e.clientX, e.clientY]; host.setPointerCapture(e.pointerId); });
-    host.addEventListener('pointermove', e => { if (!drag) return; goal.yaw -= (e.clientX - drag[0]) * .007; goal.pitch = clamp(goal.pitch + (e.clientY - drag[1]) * .004, .015, 1.45); drag = [e.clientX, e.clientY]; rest = 5; onTurn(); wake(); });
+    host.addEventListener('pointermove', e => { if (!drag) return; goal.yaw -= (e.clientX - drag[0]) * (opt.seat ? .004 : .007); goal.pitch = clamp(goal.pitch + (e.clientY - drag[1]) * .004 * (opt.seat ? -1 : 1), opt.seat ? -.6 : .015, opt.seat ? .9 : 1.45); drag = [e.clientX, e.clientY]; rest = 5; onTurn(); wake(); });
     for (const n of ['pointerup', 'pointercancel']) host.addEventListener(n, () => { drag = null; });
     host.addEventListener('keydown', e => { if (e.target !== host) return; const m = { ArrowLeft: [-.25, 0], ArrowRight: [.25, 0], ArrowUp: [0, .12], ArrowDown: [0, -.12] }[e.key]; if (!m) return; e.preventDefault(); goal.yaw += m[0]; goal.pitch = clamp(goal.pitch + m[1], .015, 1.45); rest = 5; onTurn(); wake(); });
 
@@ -221,17 +230,19 @@ const Showroom = (() => {
       // list: [{ id, spec, paint, model? }]
       async cars(list) {
         const old = items; let fresh = 0; turned = 0;
-        items = list.map(l => { const i = old.findIndex(o => o.id === l.id); if (i >= 0) return old.splice(i, 1)[0]; const car = l.model || CarBody.build(l.spec, l.paint); scene.add(car.root); const it = { id: l.id, car, goal: new T.Vector3(), open: 0, ghost: 0, lamps: 0, stale: true, fresh: true }; it.wait = .15 + .25 * fresh++; return it; });
+        items = list.map(l => { const i = old.findIndex(o => o.id === l.id); if (i >= 0 && old[i].spec === l.spec) return old.splice(i, 1)[0]; const swap = i >= 0; const car = l.model || CarBody.build(l.spec, l.paint); scene.add(car.root); const it = { id: l.id, spec: l.spec, car, goal: new T.Vector3(), open: 0, ghost: 0, lamps: 0, stale: true, fresh: true }; it.wait = swap ? 0 : .15 + .25 * fresh++; return it; });
         old.forEach(o => { scene.remove(o.car.root); o.car.dispose(); });
-        list.forEach((l, i) => items[i].car.paint(l.paint)); this.set({});
+        list.forEach((l, i) => items[i].car.paint(l.paint, l.extra)); this.set({});
         items.filter(i => i.wait).forEach(i => { arrive(i, i.wait); i.wait = 0; });
       },
       set(o) {
         if (o.spin && !opt.spin) turned = 0; Object.assign(opt, o); const bulk = i => i.car.L * i.car.H, small = Math.min(...items.map(bulk));
         // Laid over each other, the smallest car stays solid and the others turn see-through.
-        items.forEach(i => { i.see = opt.overlay && items.length > 1 && bulk(i) > small; }); place(calm.matches); gl.shadowMap.needsUpdate = true; wake();
+        items.forEach(i => { i.stale = true; i.see = opt.overlay && items.length > 1 && bulk(i) > small; }); place(calm.matches); gl.shadowMap.needsUpdate = true; wake();
       },
       name(text) { if (text === label) return; label = text; const m = screen.material; tween(.2, k => { m.opacity = Math.min(m.opacity, .34 * (1 - k)); }).then(() => { write(text); tween(.7, k => { m.opacity = .34 * k; }); }); },
+      // Fades the picture back in after the camera jumps inside or out.
+      cut() { const c = gl.domElement; if (calm.matches) return; c.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, easing: 'ease-out' }); yaw = goal.yaw; pitch = goal.pitch; closeUp = zoom; focus.set(aim.x, aim.y, 0); wake(); },
       place(kind) { if (kind !== place0) { wake(); return setPlace(kind); } },
       // The road sign: { name, value, unit, side } or null. side -1 is left of the car, 1 is right.
       sign(s) { const k = JSON.stringify(s); if (k === JSON.stringify(signal)) return; signal = s; if (s) letter(s); wake(); },
