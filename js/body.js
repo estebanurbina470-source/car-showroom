@@ -121,7 +121,7 @@ const CarBody = (() => {
   }
   // Glass you can see through that still catches the lights: reflections make it solid.
   function glassMaterial(mask) {
-    const m = new T.MeshPhysicalMaterial({ color: 0x05080a, metalness: 0, roughness: .03, clearcoat: 1, clearcoatRoughness: 0, transparent: true, depthWrite: false, side: T.FrontSide, envMapIntensity: 1.25 }); m.defines.USE_UV = '';
+    const m = new T.MeshPhysicalMaterial({ color: 0x05080a, metalness: 0, roughness: .03, clearcoat: 1, clearcoatRoughness: 0, transparent: true, depthWrite: false, side: T.FrontSide, envMapIntensity: .7 }); m.defines.USE_UV = '';
     m.onBeforeCompile = s => { s.uniforms.mask = { value: mask }; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D mask;').replace('#include <map_fragment>', 'float gl0 = texture2D(mask, vUv).r; if (gl0 < .42) discard; float tint = mix(.9, .5, smoothstep(.7, .95, gl0)) * opacity;').replace('#include <output_fragment>', '#include <output_fragment>\ngl_FragColor.a = clamp(tint + dot(outgoingLight, vec3(.5)) * opacity, 0., 1.);'); };
     m.customProgramCacheKey = () => 'glass'; return m;
   }
@@ -225,7 +225,7 @@ const CarBody = (() => {
         const l1 = F(sedan ? .9 : .93), a = edge * .62, b = edge + (sedan ? .3 : .22), up = sedan ? .1 : .05; lamp([[a, l1 - .055], [a + .16, l1 - (sedan ? .1 : .125)], [b - .1, l1 + up - .1], [b, l1 + up], [a + .02, l1 - .012]], [0, 1, 2].map(i => [a + .115 + i * .085, l1 - .062 + i * up * .22, .06, .042]), [[a + .01, l1 - .022], [a + .2, l1 - .012 + up * .25], [b - .015, l1 + up - .012]]);
         body.fill(box(-.2, y1 + .008, a, y1 + .016, .002), GAP); // Thin link from lamp to grille
         if (!sedan) { const lo = poly([[-.2, F(.19)], [edge * .6, F(.19)], [edge * .68, F(.3)], [-.2, F(.3)]], .02); body.fill(lo, DEEP); mesh(lo, F(.19), F(.3), edge, { c: '#191c1e', high: .45 }, .03); body.fill(poly([[-.2, F(.02)], [edge * .5, F(.02)], [edge * .56, F(.13)], [-.2, F(.13)]], .015), SATIN); }
-        body.fill(poly(sedan ? [[edge * .9, F(.18)], [edge * 1.02, F(.2)], [edge * 1.02, F(.5)], [edge * .97, F(.52)]] : [[edge * .8, F(.22)], [edge * 1.0, F(.24)], [edge * .98, F(.52)], [edge * .9, F(.55)]], .025), { ...BLACK, high: .25 }); body.fill(box(edge * .87, F(.3), edge * .95, F(.35), .006), { c: '#e6eef4', high: .6, rough: .1, white: .5 });
+        body.fill(poly(sedan ? [[edge * .9, F(.18)], [edge * 1.02, F(.2)], [edge * 1.02, F(.5)], [edge * .97, F(.52)]] : [[edge * .8, F(.22)], [edge * 1.0, F(.24)], [edge * .98, F(.52)], [edge * .9, F(.55)]], .025), { ...BLACK, high: .25 }); if (car.fog !== false) body.fill(box(edge * .87, F(.3), edge * .95, F(.35), .006), { c: '#e6eef4', high: .6, rough: .1, white: .5 });
       }
     }
     { // Tail: s runs inwards to the middle, so draw from the middle with x turned round

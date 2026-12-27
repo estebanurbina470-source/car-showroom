@@ -68,3 +68,9 @@ Add an entry to `data/media.json` under the car's id, which is its make and mode
 - `model`: a 3D model that replaces the generic one, including in comparisons.
 
 Only use pictures and models licensed for a public commercial website. Manufacturer press photos are usually for editorial use only.
+
+## Exploring one car
+
+Every spec sits on the part of the car it describes (`js/explore.js`). It works for all cars from `data/cars.json`. A car with a file in `data/deep/` also gets every version, real paint and seat colors, features by version and a source for each fact.
+
+To add one: `node tools/import-deep.mjs path/to/car.json`. The script checks sources, versions and part names, then writes `data/deep/<id>.json` and the index. No code changes are needed. `data/deep/toyota-rav4.json` is the example to follow. A version missing from a spec shows as "Not confirmed", never as "no". Parts, camera views and wording are in `PARTS` at the top of `js/explore.js`.
