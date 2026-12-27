@@ -124,6 +124,7 @@ const Showroom = (() => {
       const d = far / zoom; cam.position.copy(target).addScaledVector(n.dir, d); cam.position.y = Math.max(.12, cam.position.y); cam.lookAt(target);
       cam.setViewOffset(W, H, 0, phone ? 0 : H * .035, W, H);
       const r = items.length ? Math.max(...items.map(i => Math.hypot(Math.abs(i.goal.x) + i.car.L / 2, Math.abs(i.goal.z) + i.car.W / 2))) + .55 : 3.2; wide = mix(wide, r, s); deck.scale.setScalar(wide);
+      columns.forEach(c => { c.visible = -c.position.x * Math.sin(yaw) + c.position.z * Math.cos(yaw) < 6; }); // Keep the camera's side of the hall clear
       ring.visible = ring2.visible = cam.position.y < 4.3;
       const back = 7.5, width = Math.min(15, (d + back) * 2 * Math.tan(cam.fov * Math.PI / 360) * cam.aspect * (phone ? .96 : .74));
       screen.position.set(target.x + Math.sin(yaw) * back, 0, target.z - Math.cos(yaw) * back); screen.rotation.y = -yaw; screen.scale.setScalar(width / 4); screen.position.y = width / 8 + (phone ? 1.1 : .55);
