@@ -23,6 +23,6 @@ const ShareCard = {
         good.slice(0, 2).forEach((g, k) => text(`${g[0]} ${g[1]}`, L, 508 + k * 34, 25, 700, GO, max)); if (!good.length) text(`${c.hp} hp, ${c.seats} seats`, L, 508, 25, 700, '#fff', max);
       }
     });
-    const at = solo ? 56 : 36; if (logo) x.drawImage(logo, at, H - 66, 44, 44); text(site, at + (logo ? 54 : 0), H - 32, 32, 800, '#fff', 400);
+    const at = solo ? 56 : 36; if (logo) x.drawImage(logo, at - 6, H - 76, 249, 56); else text(site, at, H - 32, 32, 800, '#fff', 400);
   },
 };

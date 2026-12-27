@@ -4,8 +4,8 @@
   "description": "Research new cars in 3D: real cost, true size, safety and comparisons.",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#06080b",
-  "theme_color": "#06080b",
+  "background_color": "#111111",
+  "theme_color": "#111111",
   "icons": [
     {
       "src": "icons/icon-192.png",

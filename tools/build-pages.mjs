@@ -10,12 +10,11 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const { usd, name, short } = F, pairPath = p => `compare/${p.map(c => c.id).join('-vs-')}/`, list = a => a.join(', ').replace(/, ([^,]*)$/, ' and $1');
 const and = (v, f) => v == null ? '<span class="soft">Not listed</span>' : f(v), host = u => new URL(u).hostname.replace('www.', ''), src = u => /^https:\/\//.test(u || '') ? `<a href="${esc(u)}">${esc(host(u))}</a>` : '';
 const picture = (kind, id) => existsSync(new URL(`pictures/${kind}/${id}.jpg`, top)) ? `pictures/${kind}/${id}.jpg` : null;
-// One header and one footer for every page. The logo isn't chosen yet: once icons/logo.svg exists, it appears beside the name everywhere.
+// One header and one footer for every page. The logo is icons/logo-on-dark.svg; its lettering is drawn, so a new company name needs a new file.
 const FONT = '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400..900&display=swap">';
-const logo = !existsSync(new URL('icons/logo.svg', top)) ? '' : readFileSync(new URL('icons/logo.svg', top), 'utf8').replace(/<metadata>[^]*?<\/metadata>/, '').replace('<svg', '<svg aria-hidden="true"').replace(/ (width|height)="[\d.]+"(?=[^>]*viewBox)/g, '').replace(/#111(111)?/gi, 'currentColor').replace(/id="([^"]+)"/g, 'id="gm-$1"').replace(/url\(#/g, 'url(#gm-').trim();
-const brand = root => `<a class="brand" href="${root || './'}">${logo}<span>${esc(SITE.name)}</span></a>`, NAV = [['Compare', 'compare'], ['Real cost', 'money'], ['Garage check', 'garage'], ['Find your match', 'find'], ['Every car', 'every']];
+const brand = root => `<a class="brand" href="${root || './'}"><img src="${root}icons/logo-on-dark.svg" width="471" height="106" alt="${esc(SITE.name)}"></a>`, NAV = [['Compare', 'compare'], ['Real cost', 'money'], ['Garage check', 'garage'], ['Find your match', 'find'], ['Every car', 'every']];
 const head = (root, home) => `<header class="site-head"><div class="in">${brand(root)}<nav aria-label="Site">${NAV.map(([t, id]) => home ? `<button type="button" data-go="${id}">${t}</button>` : `<a href="${root}?go=${id}">${t}</a>`).join('')}${home ? '<button type="button" id="metric" aria-pressed="false">Metric</button><button type="button" id="share" aria-haspopup="dialog">Share</button>' : ''}</nav></div></header>`;
-const foot = root => `<footer class="site-foot"><div class="in"><div class="gr">${brand(root).replace(/gm-/g, 'gf-')}</div><p>${esc(SITE.name)} is a car research site. It is not a lender, insurer, broker or dealer, and it does not offer loans, insurance or cars for sale. Costs shown are estimates, not offers. Car and brand names belong to their owners, who do not sponsor ${esc(SITE.name)}.</p></div></footer>`;
+const foot = root => `<footer class="site-foot"><div class="in"><div class="gr">${brand(root)}</div><p>${esc(SITE.name)} is a car research site. It is not a lender, insurer, broker or dealer, and it does not offer loans, insurance or cars for sale. Costs shown are estimates, not offers. Car and brand names belong to their owners, who do not sponsor ${esc(SITE.name)}.</p></div></footer>`;
 
 function page({ path, title, about, share, data, body }) {
   const here = url && `${url}/${path}`, img = share && url && `${url}/${share}`;
@@ -26,7 +25,7 @@ function page({ path, title, about, share, data, body }) {
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#111111">
 ${here ? `<link rel="canonical" href="${esc(here)}">\n<meta property="og:url" content="${esc(here)}">\n` : ''}<meta property="og:type" content="website"><meta property="og:site_name" content="${esc(SITE.name)}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(about)}">
 ${img ? `<meta property="og:image" content="${esc(img)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">\n` : ''}${FONT}
-<link rel="stylesheet" href="../../css/site.css"><link rel="stylesheet" href="../../css/brand.css"><link rel="stylesheet" href="../../css/page.css"><link rel="icon" href="../../icons/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../css/site.css"><link rel="stylesheet" href="../../css/brand.css"><link rel="stylesheet" href="../../css/page.css"><link rel="icon" href="../../icons/favicon.svg" type="image/svg+xml">
 <script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>
 </head><body>
 ${head('../../')}
@@ -96,7 +95,7 @@ writeFileSync(new URL('index.html', top), `<!DOCTYPE html>
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#111111">
 ${url ? `<link rel="canonical" href="${esc(url)}/">\n<meta property="og:url" content="${esc(url)}/">\n` : ''}<meta property="og:type" content="website"><meta property="og:site_name" content="${esc(SITE.name)}"><meta property="og:title" content="${esc(line)}"><meta property="og:description" content="${sum}">
 ${FONT}
-<link rel="stylesheet" href="css/site.css"><link rel="stylesheet" href="css/brand.css"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="css/site.css"><link rel="stylesheet" href="css/brand.css"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icons/icon-180.png">
 </head><body class="over">
 ${head('', true)}
 <main>

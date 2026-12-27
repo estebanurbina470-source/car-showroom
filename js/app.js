@@ -259,7 +259,7 @@
     if (framed) return ''; if (ids.length === 1) return new URL(`cars/${ids[0]}/`, root).href;
     const p = PAIRS.find(p => p.length === ids.length && ids.every(i => p.includes(i))); return p ? new URL(`compare/${p.join('-vs-')}/`, root).href : new URL('#' + ids.join('--'), root).href;
   }
-  let mark; const logo = () => mark ??= new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = document.querySelector('.site-head svg') ? 'data:image/svg+xml,' + encodeURIComponent(new XMLSerializer().serializeToString(document.querySelector('.site-head svg')).replace('<svg', '<svg width="200" height="200" color="#fff"')) : ''; });
+  let mark; const logo = () => mark ??= new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = 'icons/logo-on-dark.svg'; });
   async function picture(ids = st.cars) {
     const cs = ids.map(byId), c = Object.assign(document.createElement('canvas'), { width: 1200, height: 630 });
     try { await Promise.all([document.fonts.load('800 60px Overpass'), document.fonts.load('600 24px Overpass')]); } catch {}
