@@ -8,31 +8,37 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:wdth,wght@75..125,400..700&display=swap">
 <link rel="stylesheet" href="css/site.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
 </head><body>
 <header class="hall" id="hall">
  <div id="stage" tabindex="0" role="application" aria-label="3D view of the car on display. Drag or use the arrow keys to turn it."></div>
- <div class="bar"><h1>Car showroom</h1><div id="slots" role="group" aria-label="Cars on display"></div></div>
+ <div class="bar"><h1>Car showroom</h1><div id="slots" role="group" aria-label="Cars on display"></div><nav><button type="button" data-go="find">Find your match</button><button type="button" id="metric" aria-pressed="false">Metric</button><button type="button" id="share">Copy link</button></nav></div>
  <section class="card" id="card" aria-live="polite"></section>
+ <div class="cap" id="cap" aria-live="polite" hidden></div>
  <div class="tools" id="tools" role="group" aria-label="View options">
-  <button type="button" id="open" aria-pressed="false">Lift body</button><button type="button" id="lights" aria-pressed="false">Headlights</button><button type="button" id="measure" aria-pressed="false">Measure</button><button type="button" id="spin" aria-pressed="true">Auto turn</button><button type="button" id="line" aria-pressed="false">Nose to tail</button><button type="button" id="overlay" aria-pressed="false">Overlay sizes</button>
+  <button type="button" id="tour" class="play" aria-pressed="false">Play tour</button><button type="button" id="open" aria-pressed="false">Lift body</button><button type="button" id="lights" aria-pressed="false">Headlights</button><button type="button" id="measure" aria-pressed="false">Measure</button><button type="button" id="spin" aria-pressed="true">Auto turn</button><button type="button" id="line" aria-pressed="false">Nose to tail</button><button type="button" id="overlay" aria-pressed="false">Overlay sizes</button>
  </div>
  <div class="dock"><button type="button" id="prev" aria-label="Previous car">‹</button><div id="dock" role="group" aria-label="Choose a car"></div><button type="button" id="next" aria-label="Next car">›</button></div>
 </header>
 <main>
 <section class="wrap" id="angles"><div class="top"><h2>Every angle</h2><p id="angleNote"></p></div><div id="shots"></div></section>
-<section class="wrap" id="compare"><div class="top"><h2 id="cmpTitle">The numbers</h2>
- <div class="cost"><label>Miles per year<input type="number" id="miles" min="0" max="100000" step="1000" value="12000" inputmode="numeric"></label><label>Gas, $ per gallon<input type="number" id="gas" min="0" max="20" step="0.01" value="3.52" inputmode="decimal"></label><label>Power, ¢ per kWh<input type="number" id="power" min="0" max="200" step="1" value="19" inputmode="decimal"></label></div></div>
+<section class="wrap" id="compare"><div class="top"><h2 id="cmpTitle">The numbers</h2><p id="cmpNote"></p></div>
+ <div class="glance" id="glance"></div>
+ <div class="cost"><label><span id="milesL"></span><input type="number" id="miles" min="0" max="200000" step="any" inputmode="numeric"></label><label><span id="gasL"></span><input type="number" id="gas" min="0" max="50" step="any" inputmode="decimal"></label><label>Power, ¢ per kWh<input type="number" id="power" min="0" max="200" step="any" value="19" inputmode="decimal"></label><label>Down payment, $<input type="number" id="down" min="0" max="200000" step="any" value="5000" inputmode="numeric"></label><label>Loan rate, %<input type="number" id="apr" min="0" max="40" step="any" value="6.36" inputmode="decimal"></label><label>Loan months<input type="number" id="months" min="6" max="120" step="1" value="72" inputmode="numeric"></label></div>
  <div class="names" id="names"></div><div id="rows"></div></section>
-<section class="wrap" id="lineup"><div class="top"><h2>The full line-up</h2><p id="count"></p></div>
+<section class="wrap" id="find"><div class="top"><h2>Find your match</h2><p id="count" aria-live="polite"></p></div>
  <div class="filt"><label><span>Price up to <b id="maxOut"></b></span><input type="range" id="max" min="20000" max="60000" step="1000" value="60000"></label>
  <label>Body<select id="type"><option value="">Any body</option><option>SUV</option><option>Sedan</option><option>Truck</option></select></label>
  <label>Power source<select id="fuel"><option value="">Any</option><option value="Gas">Gas</option><option value="ybrid">Hybrid</option><option>Electric</option></select></label>
- <label>Seats<select id="seats"><option value="0">Any</option><option value="6">6 or more</option><option value="8">8</option></select></label>
- <label>Sort by<select id="sort"><option value="price">Lowest price</option><option value="fuelCost">Lowest fuel cost</option><option value="hp">Most power</option><option value="len">Shortest</option></select></label></div>
- <ul id="list"></ul></section>
+ <label>Seats<select id="seats"><option value="0">Any</option><option value="5">5 or more</option><option value="6">6 or more</option><option value="7">7 or more</option></select></label></div>
+ <p class="ask">What matters most? Choose up to three, most important first.</p>
+ <div class="chips" id="wants" role="group" aria-label="What matters most"></div>
+ <div id="top3"></div><ul id="list"></ul></section>
 <footer class="wrap"><details><summary>About the cars and the numbers</summary>
  <p>The 3D cars are generic mockups. Length, width, height and, where listed, wheelbase match the real car; the styling does not. Each entry is one version of a model, usually the least expensive. Prices are US prices before destination charges, tax and options, collected in December 2026.</p>
- <p>Gas and electricity prices start at the <a href="https://www.eia.gov/outlooks/steo/">U.S. Energy Information Administration's</a> 2027 forecast averages. Cargo is measured differently for a trunk, an SUV and a truck bed, so no best is marked when the types differ. The Model Y's electricity use is an estimate from a third-party page, and its range is the 2026 figure for 18-inch wheels. Towing depends on equipment. Crash ratings are the US government's overall score.</p>
+ <p>Gas and electricity prices start at the <a href="https://www.eia.gov/outlooks/steo/">U.S. Energy Information Administration's</a> 2027 forecast averages. Cargo is measured differently for a trunk, an SUV and a truck bed, so no best is marked when the types differ. The Model Y's electricity use is an estimate from a third-party page, and its range is the 2026 figure for 18-inch wheels. Towing depends on equipment. A match score ranks each car against the others that fit your filters: your first choice counts three times, your second twice and your third once. A figure that isn't listed scores zero. The loan starts at the average new-car rate <a href="https://www.experian.com/blogs/ask-experian/auto-loan-rates-financing/">Experian</a> reported for July to September 2026. Monthly payments leave out tax, fees and insurance. Crash ratings are the US government's overall score.</p>
  <ul id="src"></ul></details></footer>
 </main>
 <script src="vendor/three.min.js"></script><script src="vendor/Reflector.js"></script><script src="vendor/GLTFLoader.js"></script>

@@ -29,7 +29,7 @@ const Showroom = (() => {
 
     // Mirror floor: softer with distance from the car, fading into the dark at the edge.
     const base = T.Reflector.ReflectorShader;
-    const floor = new T.Reflector(new T.CircleGeometry(24, 64), { textureWidth: 1024, textureHeight: 1024, clipBias: .001, multisample: 2, shader: {
+    const floor = new T.Reflector(new T.CircleGeometry(24, 64), { textureWidth: innerWidth < 760 ? 640 : 1024, textureHeight: innerWidth < 760 ? 640 : 1024, clipBias: .001, multisample: 2, shader: {
       uniforms: { ...T.UniformsUtils.clone(base.uniforms), dim: { value: 1 }, bg: { value: scene.background } },
       vertexShader: 'uniform mat4 textureMatrix; varying vec4 vUv; varying vec2 at; void main(){ vUv = textureMatrix * vec4(position, 1.); at = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
       fragmentShader: `uniform sampler2D tDiffuse; uniform float dim; uniform vec3 bg; varying vec4 vUv; varying vec2 at;
@@ -74,7 +74,7 @@ const Showroom = (() => {
     const makeScan = () => { const g = new T.Group(), p = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ color: ICE, map: beamTex, transparent: true, opacity: .32, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide, toneMapped: false })), l = new T.Mesh(new T.BoxGeometry(.02, .02, 1), new T.MeshBasicMaterial({ color: 0xe5fbff, toneMapped: false })); p.rotation.y = Math.PI / 2; p.position.y = .5; l.position.y = .01; g.add(p, l); return g; };
 
     let items = [], opt = { overlay: false, open: false, lights: false, measure: false, spin: true, row: false };
-    let yaw = -.9, pitch = .13, zoom = 1, goal = { yaw: .72, pitch: .15 }, power = calm.matches ? 1 : 0, sun0 = 1, wide = 3.2, far = 14, lift = 0, target = new T.Vector3(0, .7, 0);
+    let yaw = -.9, pitch = .13, zoom = 1, goal = { yaw: .72, pitch: .15 }, power = calm.matches ? 1 : 0, sun0 = 1, wide = 3.2, far = 14, lift = 0, target = new T.Vector3(0, .7, 0), closeUp = 1, focus = new T.Vector3(), aim = new T.Vector3();
     let raf = 0, last = 0, visible = true, dirty = true, rest = 0, slow = 0, tweens = [], label = '', drag = null;
     const v = new T.Vector3();
 
@@ -103,7 +103,7 @@ const Showroom = (() => {
       const k = calm.matches ? 1 : 1 - Math.exp(-dt * 5.5), near = (a, b, e = .0006) => { if (Math.abs(b - a) < e) return b; busy = true; return mix(a, b, k); };
       rest = Math.max(0, rest - dt);
       if (opt.spin && !drag && !calm.matches && !opt.row) { busy = true; if (!rest) goal.yaw += dt * .13; }
-      yaw = near(yaw, goal.yaw); pitch = near(pitch, goal.pitch);
+      closeUp = near(closeUp, zoom); focus.set(near(focus.x, aim.x), near(focus.y, aim.y), 0); yaw = near(yaw, goal.yaw); pitch = near(pitch, goal.pitch);
       let shadows = false;
       for (const it of items) {
         const p = it.car.root.position, x0 = p.x; p.x = near(p.x, it.goal.x); p.z = near(p.z, it.goal.z); if (p.x !== x0) { it.car.roll?.(p.x - x0); shadows = true; } if (p.z !== it.goal.z) shadows = true;
@@ -121,7 +121,7 @@ const Showroom = (() => {
     function frame() {
       const W = host.clientWidth, H = host.clientHeight, phone = W < 760, n = need(yaw, pitch, W / H, phone ? .92 : .66, opt.open ? .72 : phone ? .74 : .62);
       const s = calm.matches ? 1 : .12; far = mix(far, n.d, s); target.lerp(n.c, s); if (Math.abs(far - n.d) > .004 || target.distanceTo(n.c) > .002) dirty = true;
-      const d = far / zoom; cam.position.copy(target).addScaledVector(n.dir, d); cam.position.y = Math.max(.12, cam.position.y); cam.lookAt(target);
+      const d = far / closeUp, eye = v.copy(target).add(focus).clone(); cam.position.copy(eye).addScaledVector(n.dir, d); cam.position.y = Math.max(.12, cam.position.y); cam.lookAt(eye);
       cam.setViewOffset(W, H, 0, phone ? 0 : H * .035, W, H);
       const r = items.length ? Math.max(...items.map(i => Math.hypot(Math.abs(i.goal.x) + i.car.L / 2, Math.abs(i.goal.z) + i.car.W / 2))) + .55 : 3.2; wide = mix(wide, r, s); deck.scale.setScalar(wide);
       columns.forEach(c => { c.visible = -c.position.x * Math.sin(yaw) + c.position.z * Math.cos(yaw) < 6; }); // Keep the camera's side of the hall clear
@@ -170,8 +170,9 @@ const Showroom = (() => {
       },
       name(text) { if (text === label) return; label = text; const m = screen.material; tween(.2, k => { m.opacity = Math.min(m.opacity, .5 * (1 - k)); }).then(() => { write(text); tween(.7, k => { m.opacity = .5 * k; }); }); },
       rename() { write(label); wake(); },
-      view(y, p) { const turn = Math.PI * 2; goal.yaw = y + Math.round((goal.yaw - y) / turn) * turn; goal.pitch = p; rest = 7; wake(); },
-      zoom(f) { zoom = clamp(zoom * f, .7, 2.4); wake(); },
+      view(y, p) { const turn = Math.PI * 2; goal.yaw = y + Math.round((goal.yaw - y) / turn) * turn; goal.pitch = p; zoom = 1; aim.set(0, 0, 0); rest = 7; wake(); },
+      // Close-up: x runs from nose (-1) to tail (1), up is in meters.
+      shot(y, p, close = 1, x = 0, up = 0) { this.view(y, p); zoom = close; aim.set(x * (items[0]?.car.L || 4) / 2, up, 0); rest = 60; wake(); },
       start() { return tween(2.1, k => { power = k; }, t => t); },
       get options() { return opt; },
       // Small still of one car from one angle, drawn off screen.
