@@ -5,8 +5,8 @@ It is a plain website: no build step, no server code and no database. Any web ho
 
 ## The pages
 
-1. **Home** (`index.html`): the wall of brands with their cars, a box that answers plain questions with fixed rules (no AI; it says which words it did not use), cars under a price you set, two cars side by side, the ten best sellers, and where the numbers come from.
-2. **Showroom** (`showroom.html`): one car. A picture of it shows at once, then the 3D car takes over. Tap a part, or scroll to ride through every part. Below: side by side, safety, garage and cost. `showroom.html#honda-cr-v` opens another car, `#toyota-rav4--honda-cr-v` puts two next to each other, `#toyota-rav4/wheels` opens a part and `#toyota-rav4/garage` a section.
+1. **Home** (`index.html`): the wall of brands with their cars, a box that answers plain questions about one car or finds a list (fixed rules, no AI; it says which words it did not use), cars under a price you set, two cars side by side, the ten best sellers, and where the numbers come from.
+2. **Showroom** (`showroom.html`): one car. A picture of it shows at once, then the 3D car takes over. Tap a part, or scroll to ride through every part. Below: side by side, safety, garage and cost. `showroom.html#honda-cr-v` opens another car, `#toyota-rav4--honda-cr-v` puts two next to each other, `#toyota-rav4/wheels` opens a part and `#toyota-rav4/garage` a section. `#toyota-rav4/which/awd.warm.us-se-awd` opens the version finder with all-wheel drive and heated seats ticked, and that version on the page.
 3. **Every car** (`cars/`), a fact page for each car (`cars/<id>/`) and a page for each popular matchup (`compare/<id>-vs-<id>/`).
 
 Cost is one part among the others. It does not lead a page, and no list is sorted by it unless the visitor asks.
@@ -23,6 +23,7 @@ Then open the address it prints. Opening `index.html` directly will not work, be
 | --- | --- |
 | `pages/home.html`, `css/front.css`, `js/front.js` | The home page (the builder adds the menu and footer and writes `index.html`; edit the source, not the result), its look, and the brand wall, question box and lists |
 | `pages/showroom.html`, `css/site.css` | The showroom page, written to `showroom.html`, and its look |
+| `js/ask.js`, `tools/answers.mjs` | The question box: which car, versions and topic a question is about (fixed rules, no AI), and the answers about each car. The page builder writes them to `cars/<id>/answers.json` from the same data as the fact page |
 | `css/page.css`, `js/cars.js` | The fact, matchup and list pages, and the filters on the list |
 | `css/brand.css` | The shared header and footer |
 | `js/app.js` | The showroom page: choosing cars, side by side, the numbers, cost, safety, sources, sharing and saved settings |

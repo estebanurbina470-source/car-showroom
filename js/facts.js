@@ -83,8 +83,8 @@ globalThis.Facts = (() => {
       return { good, bad };
     });
   }
-  // Closest cars of the same type by price and length.
-  const rivals = (c, cars) => { const b = c.base || c; return mates(c, cars).map(o => [o, Math.abs(o.price - b.price) / b.price + 3 * Math.abs(o.len - b.len) / b.len]).sort((x, y) => x[1] - y[1]).map(x => x[0]); };
+  // Closest cars of the same type by price and length. An electric car, a third row or an off-roader is matched with its own kind first.
+  const rivals = (c, cars) => { const b = c.base || c, apart = (o, f) => f(o) !== f(b); return mates(c, cars).map(o => [o, Math.abs(o.price - b.price) / b.price + 3 * Math.abs(o.len - b.len) / b.len + (apart(o, x => x.fuel === 'Electric') ? .4 : 0) + (apart(o, x => x.type === 'SUV' && x.seats > 5) ? .3 : 0) + (apart(o, x => x.type === 'SUV' && x.drive === 'Four') ? .3 : 0)]).sort((x, y) => x[1] - y[1]).map(x => x[0]); };
 
   // Garage check, in inches. Listed widths leave out the mirrors; 16 inches for the pair is an estimate.
   const MIRRORS = 16;

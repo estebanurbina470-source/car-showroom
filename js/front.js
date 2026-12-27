@@ -6,9 +6,8 @@
   const B = brands.map(b => ({ name: b.name, cars: (b.cars || []).map(id => BY[id]).filter(Boolean), soon: b.soon || [] }));
   const usd = n => '$' + n.toLocaleString('en-US'), full = c => `${c.b} ${c.n}`, pic = c => `pictures/cars/${c.id}.webp`, slow = calm ? 'auto' : 'smooth', KIND = { SUV: ['SUV', 'SUVs'], Truck: ['truck', 'trucks'], Sedan: ['sedan', 'sedans'] };
   const pay = c => { const owed = Math.max(0, c.p + (c.d || 0) - loan.down), i = loan.apr / 1200; return owed * i / (1 - (1 + i) ** -loan.months); }, monthly = c => 'about ' + usd(Math.round(pay(c))) + ' a month';
-  const room = c => c.solid ? `showroom.html#${c.id}` : `cars/${c.id}/`; // where "Explore it" leads
-  let kind = '', two = ['toyota-rav4', 'honda-cr-v'], set = null, ci = -1, cur = 0, pos = 0, running = false, timer = 0, raf = 0, hush = 0;
-  const say = t => { $('toast').textContent = t; $('toast').classList.add('on'); clearTimeout(hush); hush = setTimeout(() => $('toast').classList.remove('on'), 2600); };
+  const room = c => c.solid ? `showroom.html#${c.id}${c.pick ? `/which/${c.pick}` : ''}` : `cars/${c.id}/`; // where "Explore it" leads
+  let kind = '', two = ['toyota-rav4', 'honda-cr-v'], set = null, ci = -1, cur = 0, pos = 0, running = false, timer = 0, raf = 0;
 
   // Brand carousel: the names stand on the inside of a round wall, R wide, seen from P away.
   // Logo heights, in carousel text sizes, so that wide and tall logos look equally big.
@@ -53,65 +52,59 @@
 
   // One brand's cars, or the answer to a question, swiped side to side. The address names the car on display, so Back returns to it.
   const mode = s => { $('stage').dataset.s = s; if (s !== 'brands') auto(false); }, mark = h => history.replaceState(null, '', h || location.pathname + location.search);
-  function enter(i = 0) { const b = B[cur]; if (b.cars.length) list({ cars: b.cars, b: b.name, why: () => '' }, i); }
+  function enter(i = 0, extra) { const b = B[cur]; if (b.cars.length) list({ cars: b.cars, b: b.name, extra, why: () => '' }, i); }
   function list(s, i = 0, still) {
-    set = s; mode('cars'); $('mark').hidden = !(s.b && logos); $('asked').hidden = !!(s.b && logos); if (s.b && logos) { $('mark').src = logo(s.b); $('mark').alt = s.b; } else $('asked').textContent = s.b || s.title; $('back').textContent = s.b ? 'All brands' : 'Ask again';
+    set = s; mode('cars'); $('mark').hidden = !(s.b && logos); $('asked').hidden = !!(s.b && logos); if (s.b && logos) { $('mark').src = logo(s.b); $('mark').alt = s.b; } else $('asked').textContent = s.b || s.title; $('stage').classList.toggle('told', !!s.told); $('back').textContent = s.b ? 'All brands' : 'Ask again';
     $('rail').innerHTML = s.cars.map((c, k) => `<button type="button" class="slide" data-k="${k}" aria-label="${full(c)}"><img ${k > i + 2 ? 'loading="lazy" ' : ''}src="${pic(c)}" alt=""></button>`).join('');
-    ci = -1; const e = $('rail').children[i]; $('rail').scrollLeft = e.offsetLeft - ($('rail').clientWidth - e.offsetWidth) / 2; settle(i); if (!still) $('back').focus({ preventScroll: true });
+    ci = -1; const e = $('rail').children[i]; $('rail').scrollLeft = e.offsetLeft - ($('rail').clientWidth - e.offsetWidth) / 2; settle(i); if (!still) $(s.b ? 'back' : 'info').focus({ preventScroll: true });
   }
   function settle(i) {
     if (i === ci) return; ci = i; const l = set.cars, c = l[i]; [...$('rail').children].forEach((s, k) => s.classList.toggle('on', k === i)); mark('#' + c.id);
     $('wall').textContent = c.n; $('wall').style.setProperty('--wf', Math.min(17, 130 / c.n.length) + 'vw');
+    if (set.told) return reply(c, set.told);
     const f = [[usd(c.p), monthly(c)], c.mi ? [c.mi + ' mi', 'of range'] : c.mpg ? [c.mpg + ' mpg', 'combined'] : 0, [c.hp + ' hp', 'of power'], [c.s, 'seats']].filter(Boolean);
-    $('info').innerHTML = `<div><h2>${c.y} ${full(c)}</h2><p>${set.b ? l.length > 1 ? `${i + 1} of ${l.length} from ${c.b}` : `The only ${c.b} here so far.` : `${i + 1} of ${l.length}${set.why(c) ? ': ' + set.why(c) : ''}`}</p></div><div class="facts">${f.map(x => `<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('')}</div><div class="row"><a class="btn main" id="xp" href="${room(c)}">Explore it</a><button type="button" class="btn" id="vs">Compare</button></div>`;
-    $('vs').onclick = () => versus(c); $('pcar').hidden = i === 0; $('ncar').hidden = i === l.length - 1; note(c);
+    $('info').innerHTML = `<div><h2>${c.y} ${full(c)}</h2><p>${c.v ? `${c.v}. ` : ''}${set.b ? l.length > 1 ? `${i + 1} of ${l.length} from ${c.b}` : `The only ${c.b} here so far.` : `${i + 1} of ${l.length}${set.why(c) ? ': ' + set.why(c) : ''}`}</p></div><div class="facts">${f.map(x => `<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('')}</div><div class="row"><a class="btn main" id="xp" href="${room(c)}">Explore it</a><button type="button" class="btn" id="vs">Compare</button></div>`;
+    $('vs').onclick = () => versus(c); $('pcar').hidden = i === 0; $('ncar').hidden = i === l.length - 1; note(c); if (set.extra) $('info').querySelector('p').after(Object.assign(document.createElement('small'), { textContent: set.extra }));
+  }
+  // The answer to a question about one car: large, with a line around it, where to read more, and what to ask next.
+  const MORE = { safety: ['See its safety record', c => `cars/${c.id}/#safety`], cost: ['See every cost', c => `cars/${c.id}/#cost`], facts: ['See all its facts', c => `cars/${c.id}/#facts`], garage: ['Try your own garage', c => `showroom.html#${c.id}/garage`], versions: ['See all versions', c => `showroom.html#${c.id}/which`], room: ['See it in each color', c => `showroom.html#${c.id}`] };
+  function reply(c, x) {
+    const [pair, other] = (x.to || '').split(':'), [label, to] = other ? ['See both in 3D', `showroom.html#${c.id}--${other}`] : x.picks ? ['See what you get', `showroom.html#${c.id}/which/${x.picks.join('.')}`] : MORE[pair] ? [MORE[pair][0], MORE[pair][1](c)] : ['Explore it', room(c)];
+    $('info').innerHTML = `<div class="told"><h2></h2><p></p></div><div class="row"><a class="btn main" id="xp" href="${to}">${label}</a><button type="button" class="btn" id="vs">Compare</button></div><div class="try follow" role="group" aria-label="Ask next">${x.next.map(([t, q]) => `<button type="button" data-q="${q}">${t}</button>`).join('')}</div>`;
+    $('info').querySelector('h2').textContent = x.h; $('info').querySelector('p').textContent = x.p; $('vs').onclick = () => versus(c); $('pcar').hidden = $('ncar').hidden = true; note(c);
   }
   const versus = c => { const p = pairs.find(p => p.includes(c.id)), o = p ? p.find(x => x !== c.id) : ALL.filter(x => x.t === c.t && x !== c).sort((x, y) => Math.abs(x.p - c.p) - Math.abs(y.p - c.p))[0].id; duel(c.id, o); $('duel').scrollIntoView({ behavior: slow }); };
   const slideTo = i => $('rail').children[i]?.scrollIntoView({ behavior: slow, inline: 'center', block: 'nearest' });
   $('rail').addEventListener('scroll', () => { const r = $('rail'), m = r.scrollLeft + r.clientWidth / 2, off = s => Math.abs(s.offsetLeft + s.offsetWidth / 2 - m); let b = 0; [...r.children].forEach((s, k) => { if (off(s) < off(r.children[b])) b = k; }); if ($('stage').dataset.s === 'cars') settle(b); }, { passive: true });
   $('rail').addEventListener('click', e => { const k = e.target.closest('[data-k]'); if (k) +k.dataset.k === ci ? $('xp').click() : slideTo(+k.dataset.k); }); $('pcar').onclick = () => slideTo(ci - 1); $('ncar').onclick = () => slideTo(ci + 1);
-  const out = () => { mode('brands'); show(); mark(); (touch ? $('next') : $('play')).focus({ preventScroll: true }); }; $('back').onclick = out;
+  const out = () => { const asked = !set.b; mode('brands'); show(); mark(); if (asked) { $('q').focus({ preventScroll: true }); $('q').select(); } else (touch ? $('next') : $('play')).focus({ preventScroll: true }); }; $('back').onclick = out;
   function open(id, still) { const i = B.findIndex(b => b.cars.some(c => c.id === id)); if (i < 0) return; auto(false); cur = i; pos = at[i] || 0; place(); show(); const b = B[i]; list({ cars: b.cars, b: b.name, why: () => '' }, b.cars.findIndex(c => c.id === id), still); if (!still) scrollTo({ top: 0, behavior: slow }); }
   $('stage').addEventListener('keydown', e => {
     const s = $('stage').dataset.s, arrow = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (e.key === 'Escape' && s !== 'brands') return out(); if (!arrow || e.target.matches('input')) return;
     if (s === 'cars') { e.preventDefault(); const n = ci + arrow; $('rail').children[n]?.focus({ preventScroll: true }); slideTo(n); } else if (e.target.closest('.band,.under')) { e.preventDefault(); pick(cur + arrow); }
   });
 
-  // Ask box: reads a plain question with fixed rules, and says which words it did not use.
-  const NEED = { c: ['most trunk space', c => c.t === 'Truck' ? null : c.c, c => c.c + ' cu ft of trunk space'], l: ['most rear legroom', c => c.l, c => c.l + ' in of rear legroom'], gas: ['least gas', c => c.f === 'Electric' ? 999 : c.mpg, c => c.f === 'Electric' ? 'no gas at all' : c.mpg + ' mpg'], tow: ['most towing', c => c.tow, c => 'tows ' + c.tow.toLocaleString('en-US') + ' lb'], len: ['shortest', c => -c.len, c => Math.round(c.len) + ' in long'], hp: ['most power', c => c.hp, c => c.hp + ' hp'], cl: ['highest off the ground', c => c.cl, c => c.cl + ' in off the ground'], p: ['cheapest', c => -c.p, c => usd(c.p)] };
-  const NUM = { five: 5, six: 6, seven: 7, eight: 8 }, ALSO = { 'chevrolet-silverado-1500': ['silverado'], 'gmc-sierra-1500': ['sierra', 'gmc 1500'], 'ram-1500': ['ram 1500', 'ram'], 'hyundai-ioniq-5': ['ioniq'], 'jeep-grand-cherokee': ['cherokee'] };
-  const NAMES = ALL.flatMap(c => [c.n, ...(ALSO[c.id] || [])].filter(n => n !== '1500').map(n => [c, new RegExp('(^|\\s)' + n.toLowerCase().replace(/[^a-z0-9]/g, '').split('').join('[\\s-]*') + '(?=$|\\s)')])).sort((a, b) => b[1].source.length - a[1].source.length);
-  const STOP = new Set('a an the with and for i im id want wants need needs looking look my me we our us best good great better big biggest large largest new next car cars vehicle vehicles that which what whats is are can to in of on or vs versus against under below less than up max maximum around about over dollars month most more much lots lot very really should buy get find show have has be it s do does you your any some one at room space easy roads road low high price priced cost compare comparison between something'.split(' '));
-  const WISH = [['c', /\b(trunks?|cargo|luggage|strollers?|storage|dogs?|carry)\b/], ['l', /\b(leg\s?room|back seats?|rear seats?|tall|adults)\b/], ['gas', /\b(gas mileage|mileage|mpg|fuel economy|fuel|gas|efficient)\b/], ['tow', /\b(tow|tows|towing|trailers?|boats?|campers?|haul|hauling)\b/], ['len', /\b(park|parking|city|small|smallest|compact|short)\b/], ['hp', /\b(power|powerful|fast|fastest|quick|quickest|horsepower)\b/], ['cl', /\b(off[\s-]?road(ing)?|rough|dirt|trails?|clearance)\b/], ['p', /\b(cheap|cheapest|affordable|lowest price|low price|inexpensive)\b/]];
-  function read(q) {
-    let s = ' ' + q.toLowerCase().replace(/[?!;:"“”]|[.,](?!\d)/g, ' ').replace(/(\d),(\d{3})/g, '$1$2').replace(/['’]s\b/g, '') + ' '; const r = { cars: [], needs: [] }, take = (re, f) => { let m; while ((m = s.match(re))) { s = s.replace(re, ' '); f(m); } }, where = c => q.toLowerCase().replace(/\W/g, '').indexOf(c.n.toLowerCase().replace(/\W/g, '').slice(0, 4));
-    for (const [c, re] of NAMES) take(re, () => r.cars.includes(c) || r.cars.push(c)); r.cars.sort((a, b) => where(a) - where(b));
-    for (const b of B) take(new RegExp('\\s' + b.name.toLowerCase().replace('-', '[\\s-]?') + 's?(?=\\s)'), () => { r.brand = b.name; }); take(/\schevy(?=\s)/, () => { r.brand = 'Chevrolet'; });
-    take(/\$?\s?(\d{3,4})\s*(?:dollars\s*)?(?:a|per|\/|each)\s*mo(?:nth)?\b/, m => { r.mo = +m[1]; });
-    take(/\b(\d|five|six|seven|eight)\s*-?\s*(?:seats?|seaters?|people|passengers?|kids)\b|\b(?:family|seats?)\s*(?:of|for)?\s*(\d|five|six|seven|eight)\b/, m => { const n = m[1] || m[2]; r.seats = (NUM[n] || +n) + (/kids/.test(m[0]) ? 1 : 0); });
-    take(/\b(third|3rd|three|3)[\s-]rows?\b|\b(big|large) family\b/, () => { r.seats = 7; });
-    take(/\$\s?(\d{2,3})(?:\s?k|000)?\b|\b(\d{2,3})\s?(?:k|000|thousand|grand)\b|\b(?:under|below|than|to|max)\s(\d{2})(?=\s)/, m => { r.max = +(m[1] || m[2] || m[3]) * 1000; });
-    take(/\b(suvs?|crossovers?)\b/, () => { r.type = 'SUV'; }); take(/\b(pick-?ups?|trucks?)\b/, () => { r.type = 'Truck'; }); take(/\b(sedans?|saloons?)\b/, () => { r.type = 'Sedan'; });
-    take(/\b(electric|evs?)\b/, () => { r.fuel = 'Electric'; }); take(/\bhybrids?\b/, () => { r.fuel = 'Hybrid'; });
-    WISH.map(([k, re]) => [k, re, s.search(re)]).filter(x => x[2] >= 0).sort((a, b) => a[2] - b[2]).forEach(([k, re]) => take(re, () => r.needs.includes(k) || r.needs.push(k)));
-    r.left = s.split(/[^a-z0-9]+/).filter(w => w && !STOP.has(w)); return r;
+  // Ask box. js/ask.js reads the question: one car gets an answer, two stand side by side, anything else is a list of cars.
+  const { read, about, NEED } = Ask(cars, brands, pay), told = {}; let turn = 0;
+  const known = c => told[c.id] ??= fetch(`cars/${c.id}/answers.json`).then(r => r.ok ? r.json() : null).catch(() => null).then(a => { if (!a) delete told[c.id]; return a; });
+  async function ask(q) {
+    const my = ++turn, r = read(q), hint = t => { $('hint').textContent = t; $('hint').hidden = !t; }, more = r.part ? 'We know features like that only for the RAV4, so far.' : r.left?.length ? `I didn’t use “${r.left.join(' ')}”.` : ''; hint('');
+    if (r.cars.length > 1) { duel(r.cars[0].id, r.cars[1].id); $('duel').scrollIntoView({ behavior: slow }); return; }
+    if (r.cars.length) { const c = r.cars[0], a = !r.only && await known(c); if (my !== turn) return; return a ? list({ cars: [c], title: q.trim(), told: about(c, r, a), why: () => '' }) : open(c.id); }
+    const any = r.type || r.fuel || r.max || r.mo || r.seats || r.awd || r.needs.length || r.brands.length > 1;
+    if (!any && r.gone) return hint(`We don’t have the ${r.gone} yet.`);
+    if (!any && r.brands.length) { const i = B.findIndex(b => b.name === r.brands[0]); auto(false); go(i); if (!B[i].cars.length) return hint(`We don’t have ${B[i].name} yet. It’s coming soon.`); return enter(0, more); }
+    if (!any) return hint(r.part ? 'Add a car’s name. So far we know every feature of the RAV4.' : /mini-?vans?/i.test(q) ? 'We don’t have minivans yet.' : /\breliab\w*/i.test(q) ? 'We can’t rank cars by that yet. These are too new to know.' : q.trim() ? 'I can’t answer that one yet. Try a car, a type, a price, or what matters to you.' : 'Type a car, a budget, or what matters to you.');
+    // Asked for all-wheel drive, a car whose versions we know joins with its cheapest one that has it.
+    const four = c => !r.awd || c.aw === 1 ? c : c.aw ? { ...c, p: c.aw[0], v: c.aw[1], pick: 'awd' } : null, kin = ALL.filter(c => (!r.brands.length || r.brands.includes(c.b)) && (!r.type || c.t === r.type) && (!r.fuel || c.f === r.fuel || r.fuel === 'Hybrid' && c.f === 'Mild hybrid') && (!r.seats || c.s >= r.seats)), base = kin.map(four).filter(Boolean), fit = base.filter(c => (!r.max || c.p <= r.max) && (!r.mo || pay(c) <= r.mo));
+    const what0 = [r.brands.join(' and '), r.fuel && r.fuel.toLowerCase(), r.type ? KIND[r.type][1] : 'cars'].filter(Boolean).join(' '), ks = r.needs.length ? r.needs : ['p'], has = fit.filter(c => ks.every(k => NEED[k][1](c) != null));
+    const what = what0[0].toUpperCase() + what0.slice(1) + (r.awd ? ' with all-wheel drive' : '') + (r.seats ? `${r.awd ? ' and' : ' with'} ${r.seats} seats or more` : '') + (r.max ? ` under ${usd(r.max)}` : '') + (r.mo ? ` under ${usd(r.mo)} a month` : '');
+    if (!has.length) { const c = [...base].sort((a, b) => a.p - b.p)[0]; return hint(!fit.length && c ? `Nothing here fits that. The closest is the ${full(c)}, ${usd(c.p)}, ${monthly(c)}. ${more}` : fit.length ? 'We don’t have that figure for these cars yet, so I can’t rank them.' : `We don’t have ${what[0].toLowerCase() + what.slice(1)} yet.`); }
+    const rank = (c, k) => has.filter(o => NEED[k][1](o) > NEED[k][1](c)).length, score = c => ks.reduce((t, k) => t + rank(c, k), 0); has.sort((a, b) => score(a) - score(b) || a.p - b.p); auto(false);
+    const gone = fit.length - has.length, two = r.awd ? kin.length - base.length : 0, extra = [more, gone && `${gone} left out: a figure isn’t published.`, two && `${two} left out: we only know their two-wheel drive version.`].filter(Boolean).join(' ');
+    list({ cars: has, title: `${what}, ${ks.map(k => NEED[k][0]).join(' and ')} first`, extra, why: c => [...ks.filter(k => k !== 'p').map(k => NEED[k][2](c)), r.mo && monthly(c)].filter(Boolean).join(', ') });
   }
-  function ask(q) {
-    const r = read(q), hint = t => { $('hint').textContent = t; $('hint').hidden = !t; }, more = r.left.length ? ` I didn’t use “${r.left.join(' ')}”.` : '';
-    if (r.cars.length > 1) { hint(''); duel(r.cars[0].id, r.cars[1].id); $('duel').scrollIntoView({ behavior: slow }); return; }
-    if (r.cars.length) { open(r.cars[0].id); if (more) say(more.trim()); return; }
-    const any = r.type || r.fuel || r.max || r.mo || r.seats || r.needs.length;
-    if (!any && r.brand) { const i = B.findIndex(b => b.name === r.brand); auto(false); go(i); if (!B[i].cars.length) return hint(`We don’t have ${r.brand} yet. It’s coming soon.`); hint(''); enter(0); if (more) say(more.trim()); return; }
-    if (!any) return hint(/mini-?vans?/i.test(q) ? 'We don’t have minivans yet.' : /\b(safe\w*|crash|reliab\w*|snow|awd|4wd)\b/i.test(q) ? 'We can’t rank cars by that yet. Each car’s page has its crash tests and recalls.' : q.trim() ? 'I can’t answer that one yet. Try a car, a type, a price, or what matters to you.' : 'Type a car, a budget, or what matters to you.');
-    const base = ALL.filter(c => (!r.brand || c.b === r.brand) && (!r.type || c.t === r.type) && (!r.fuel || c.f === r.fuel || r.fuel === 'Hybrid' && c.f === 'Mild hybrid') && (!r.seats || c.s >= r.seats)), fit = base.filter(c => (!r.max || c.p <= r.max) && (!r.mo || pay(c) <= r.mo));
-    const what0 = [r.brand, r.fuel && r.fuel.toLowerCase(), r.type ? KIND[r.type][1] : 'cars'].filter(Boolean).join(' '), ks = r.needs.length ? r.needs : ['p'], has = fit.filter(c => ks.every(k => NEED[k][1](c) != null));
-    const what = what0[0].toUpperCase() + what0.slice(1) + (r.seats ? ` with ${r.seats} seats or more` : '') + (r.max ? ` under ${usd(r.max)}` : '') + (r.mo ? ` under ${usd(r.mo)} a month` : '');
-    if (!has.length) { const c = [...base].sort((a, b) => a.p - b.p)[0]; return hint(!fit.length && c ? `Nothing here fits that. The closest is the ${full(c)}, ${usd(c.p)}, ${monthly(c)}.${more}` : fit.length ? 'We don’t have that figure for these cars yet, so I can’t rank them.' : `We don’t have ${what0}${r.seats ? ` with ${r.seats} seats` : ''} yet.`); }
-    const rank = (c, k) => has.filter(o => NEED[k][1](o) > NEED[k][1](c)).length, score = c => ks.reduce((t, k) => t + rank(c, k), 0); has.sort((a, b) => score(a) - score(b) || a.p - b.p);
-    hint(''); auto(false); const gone = fit.length - has.length; list({ cars: has, title: `${what}, ${ks.map(k => NEED[k][0]).join(' and ')} first`, why: c => [...ks.filter(k => k !== 'p').map(k => NEED[k][2](c)), r.mo && monthly(c)].filter(Boolean).join(', ') });
-    const n = [more.trim(), gone && `${gone} left out: a figure isn’t published.`].filter(Boolean).join(' '); if (n) say(n);
-  }
-  $('askf').addEventListener('submit', e => { e.preventDefault(); $('q').blur(); ask($('q').value); }); $('try').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { $('q').value = b.textContent; ask(b.textContent); } }); $('q').addEventListener('focus', () => auto(false));
+  $('askf').addEventListener('submit', e => { e.preventDefault(); $('q').blur(); ask($('q').value); }); for (const x of ['try', 'info']) $(x).addEventListener('click', e => { const b = e.target.closest('.try button'); if (b) { $('q').value = b.dataset.q || b.textContent; ask($('q').value); } }); $('q').addEventListener('focus', () => auto(false));
 
   // Price finder and best sellers
   const tile = (c, t, s, e = '') => `<a class="tile" href="cars/${c.id}/" data-id="${c.id}">${e}<i><img loading="lazy" src="${pic(c)}" width="1100" height="630" alt=""></i><b>${t}</b><span>${s}</span></a>`;

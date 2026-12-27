@@ -57,6 +57,9 @@ globalThis.Versions = (() => {
   const and = l => l.length < 2 ? l[0] || '' : `${l.slice(0, -1).join(', ')} and ${l.at(-1)}`, low = s => /^[A-Z][a-z]/.test(s) && !/^(JBL|Apple)/.test(s) ? s[0].toLowerCase() + s.slice(1) : s;
   const links = (d, src) => [...new Map((src || []).map(k => d.sources.find(s => s.id === k)?.url).filter(Boolean).map(u => [new URL(u).hostname.replace('www.', ''), u]))];
 
+  // What a link asks for, such as `awd.warm` or `us-xse`: the wishes in it, and the version it names or the cheapest one that has them all.
+  function told(d, s) { const l = s.split('.'), want = l.filter(k => wishes(d).includes(k)), r = find(d, want); return { want, id: l.find(k => sale(d).some(t => t.id === k)) || (want.length ? (r.hit || r.near).t.id : null) }; }
+
   // The part of the showroom page. x: { $, esc, car, deep, units, want, pay, money, use, changed }
   function open(x) {
     const { $, esc } = x, box = $('which'); let was = '';
@@ -93,5 +96,5 @@ globalThis.Versions = (() => {
     });
     return { draw };
   }
-  return { sale, called, line, table, gains, common, find, wishes, WISHES, and, links, open };
+  return { sale, called, line, table, gains, common, find, wishes, WISHES, rank, and, links, told, open };
 })();

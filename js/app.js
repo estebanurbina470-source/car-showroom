@@ -302,7 +302,8 @@
   // Sharing: a car or a popular pair has its own page; any other set opens in the showroom.
   const framed = self !== top, root = new URL('./', location.href);
   function address(ids = st.cars) {
-    if (framed) return ''; if (ids.length === 1) return new URL(`cars/${ids[0]}/`, root).href;
+    if (framed) return ''; const d = ids.length === 1 && deep(ids[0]), v = d && byId(ids[0]).version, picks = d ? [...st.want.filter(k => Versions.wishes(d).includes(k)), ...(v !== Versions.sale(d)[0].id ? [v] : [])] : [];
+    if (picks.length) return new URL(`#${ids[0]}/which/${picks.join('.')}`, location.href).href; if (ids.length === 1) return new URL(`cars/${ids[0]}/`, root).href;
     const p = PAIRS.find(p => p.length === ids.length && ids.every(i => p.includes(i))); return p ? new URL(`compare/${p.join('-vs-')}/`, root).href : new URL('#' + ids.join('--'), root).href;
   }
   let mark; const logo = () => mark ??= new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = 'icons/logo-on-dark.svg'; });
@@ -369,7 +370,7 @@
   for (const [k] of DIMS) $('g-' + k).addEventListener('input', e => { st.garage[k] = +e.target.value; park(); save(); });
   $('both').addEventListener('input', e => { st.both = e.target.checked; park(true); save(); });
   addEventListener('keydown', e => { if (e.key === 'Escape' && !document.querySelector('dialog[open]')) ex?.leave(); });
-  addEventListener('hashchange', () => { const [h, p] = location.hash.slice(1).split('/'), l = clean(h.split('--')); const go = () => { if (p && !toSection(p) && p !== ex.part) explore(p); }; l.length && l.join() !== st.cars.join() ? change(l, 0).then(go) : go(); });
+  addEventListener('hashchange', () => { const [h, p, x] = location.hash.slice(1).split('/'), l = clean(h.split('--')); const go = () => { asked(l[0], p, x); if (p && !toSection(p) && p !== ex.part) explore(p); }; l.length && l.join() !== st.cars.join() ? change(l, 0).then(go) : go(); });
 
   const quiet = () => { document.documentElement.classList.toggle('still', calm.matches); if (calm.matches) $('track').classList.remove('long'); }; quiet(); calm.addEventListener('change', quiet);
 
@@ -378,6 +379,8 @@
   for (const id of ['track', 'which', 'compare', 'safety', 'garage', 'money']) spy.observe($(id));
 
   // `#toyota-rav4/garage` opens that part of the page.
+  // `#toyota-rav4/which/awd.warm` also ticks those wishes and puts on the version that has them.
+  function asked(id, part, words, first) { const d = part === 'which' && words && deep(id); if (!d) return; const t = Versions.told(d, words); st.want = t.want; if (first) version(id, t.id || st.version[id]); else wear(id, t.id || byId(id).version); }
   const toSection = id => { if (!['which', 'compare', 'garage', 'money'].includes(id)) return false; const el = $(id); el.scrollIntoView({ behavior: 'instant' }); return true; };
 
   // Exploring needs one car in the hall, so the others step out.
@@ -388,9 +391,9 @@
     try { [CARS, MEDIA] = await Promise.all([get('data/cars.json'), get('data/media.json').catch(() => ({}))]); [RECALLS, OWN, PAIRS] = await Promise.all([get('data/recalls.json').catch(() => null), get('data/ownership.json').catch(() => null), get('data/pairs.json').catch(() => [])]); for (const c of CARS) c.own = OWN?.cars?.[c.id]; deepIds = await get('data/deep/index.json').catch(() => []); } catch { $('card').innerHTML = '<h2>The cars could not be loaded</h2><p>Check your connection and reload the page.</p>'; return; }
     let old = saved; if (!old?.cars) try { old = JSON.parse(localStorage.getItem(KEY)); } catch {}
     if (old?.cars) { st = { ...st, ...old }; if (!F.KEEP.includes(st.years)) st.years = 5; for (const k of FIELDS) if (old.f?.[k] != null) $(k).value = old.f[k]; st.garage = { ...F.GARAGES[1][1], ...Object.fromEntries(DIMS.map(([k, , lo, hi]) => [k, Math.min(hi, Math.max(lo, +st.garage?.[k] || F.GARAGES[1][1][k]))])) }; }
-    const [hc, hp] = location.hash.slice(1).split('/'), h = clean(hc.split('--')); if (h.length) { st.cars = h; st.slot = 0; }
+    const [hc, hp, hw] = location.hash.slice(1).split('/'), h = clean(hc.split('--')); if (h.length) { st.cars = h; st.slot = 0; }
     st.cars = clean(st.cars); if (!st.cars.length) st.cars = [byId('toyota-rav4')?.id || CARS[0].id];
-    await Promise.all(st.cars.map(load));
+    await Promise.all(st.cars.map(load)); asked(st.cars[0], hp, hw, true);
     $('src').innerHTML = CARS.map(c => `<li>${esc(name(c))}: ${c.src.filter(u => /^https:\/\//.test(u)).map(u => `<a href="${esc(u)}">${esc(new URL(u).hostname.replace('www.', ''))}</a>`).join(', ')}</li>`).join('');
     enter(); if (!hall) { document.documentElement.classList.add('flat'); $('first')?.remove(); }
     if (hall) bay = Garage.open($('gStage'), { stage: (...a) => hall?.stage(...a) }, gLabels);
