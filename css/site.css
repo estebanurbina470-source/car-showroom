@@ -80,12 +80,6 @@ footer{padding-bottom:60px!important}summary{cursor:pointer;min-height:44px;font
 h1 a{color:inherit;text-decoration:none}#stage.real canvas{visibility:hidden}.no3d{position:absolute;inset:auto 24px 45%;text-align:center;color:var(--soft)}
 .flat .tools,.flat #angles,.flat #gStage,.flat .view,.flat .sw{display:none}
 
-/* Walk-around */
-#story{height:420svh}.pin{position:sticky;top:0;height:100svh;overflow:hidden}.view,.view canvas{position:absolute;inset:0;width:100%;height:100%}
-#story article{position:absolute;left:max(16px,5vw);top:50%;width:min(400px,40vw);transform:translateY(calc(-50% + 40px));opacity:0;visibility:hidden;transition:opacity .45s,transform .6s cubic-bezier(.2,.8,.2,1),visibility .45s}
-#story article.on{opacity:1;visibility:visible;transform:translateY(-50%)}
-#story article h2{font-size:clamp(22px,2vw,28px);font-weight:500;color:var(--ice)}#story article b{display:block;font-size:clamp(42px,5.4vw,80px);font-weight:700;line-height:1.02;margin:10px 0 14px;font-variant-numeric:tabular-nums}#story article p{font-size:18px;color:var(--ink)}
-.skip{position:absolute;right:max(16px,2.4vw);bottom:24px}
 .jump{position:sticky;top:0;z-index:3;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;background:var(--bg);border-block:1px solid var(--line);padding:7px max(16px,2.4vw)}.jump::-webkit-scrollbar{display:none}
 .jump button,.jump a{flex:none;min-height:44px;border:0;background:none;padding:10px 14px;line-height:24px;text-decoration:none;color:var(--ink)}.jump button:hover,.jump a:hover{color:var(--ice)}.jump a{margin-left:auto;color:var(--ice)}
 
@@ -117,11 +111,9 @@ dialog h2{font-size:24px;padding-right:40px}dialog h3{font-size:15px;font-weight
 .cars{list-style:none;margin:0 0 30px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:0 24px}.cars li{border-bottom:1px solid var(--line)}.cars a{display:flex;justify-content:space-between;gap:10px;min-height:48px;align-items:center;text-decoration:none;color:var(--ink);line-height:1.2}.cars a:hover{color:var(--ice)}.cars small{font-size:14px;color:var(--soft);font-variant-numeric:tabular-nums}#every h3{margin:0 0 6px;font-size:20px;}
 @media(max-width:900px){.bay{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:759px){
- #story{height:380svh}.view{height:56svh}#story article,#story article.on{top:auto;bottom:84px;left:16px;right:16px;width:auto;transform:none}#story article p{font-size:16px}.skip{left:16px;right:auto;bottom:20px}.jump a{margin-left:0}
+.jump a{margin-left:0}
  .cols{column-gap:14px}.cols dl div{display:block;padding:7px 0;line-height:1.3}.cols dd .num{padding:10px 0}#gStage{aspect-ratio:1/1;margin-inline:-16px}.val .num,.val b{overflow-wrap:anywhere}.cols h3,.glance h3{font-size:17px}
 }
-/* No scroll film for people who ask for less motion, or without 3D: the four parts simply follow one another. */
-.flat #story,.still #story{height:auto}.flat .pin,.still .pin{position:static;height:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:28px;max-width:1320px;margin:auto;padding:48px max(16px,2.4vw)}:is(.flat,.still) .view,:is(.flat,.still) .skip{display:none}:is(.flat,.still) #story article{position:static;width:auto;opacity:1;visibility:visible;transform:none}:is(.flat,.still) #story article b{font-size:36px}
 .flat .hall{height:auto;min-height:0;display:flex;flex-direction:column}.flat #stage{position:relative;height:170px}.flat :is(.bar,.card,.dock){position:relative;inset:auto}.flat .card{width:auto;padding:0 max(16px,2.4vw)}.flat .no3d{inset:auto 24px 40%}
 @media(max-width:759px){
  .bar{gap:8px 10px}.bar h1{margin-right:auto}.bar nav button[data-go=garage],.bar nav span{display:none}#slots{order:3;width:100%}.cols h3{min-height:2.4em}
@@ -134,7 +126,7 @@ button{line-height:1.25;padding-top:9px;border-radius:999px}select,input[type=nu
 /* Exploring one car: points on the car, a row of parts, and a panel of facts. Colors and shapes come from the variables above. */
 #dots{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
 .dot{position:absolute;left:0;top:0;min-height:0;width:44px;height:44px;margin:-22px 0 0 -22px;padding:0;border:0;background:none!important;pointer-events:auto;transition:opacity .3s}.dot.off{opacity:0;pointer-events:none;visibility:hidden}
-.dot i{position:absolute;inset:14px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px var(--sign),0 0 0 6px #fff,0 2px 14px #000}.dot i::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid #fff;animation:ping 2.6s ease-out infinite}
+.dot i{position:absolute;left:14px;top:14px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px var(--sign),0 0 0 6px #fff,0 2px 14px #000}.dot i::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid #fff;animation:ping 2.6s ease-out infinite}
 .dot span{position:absolute;left:42px;top:9px;padding:5px 10px 2px;background:#0b0c0cd9;border-radius:999px;font-size:15px;font-weight:700;white-space:nowrap;opacity:0;transition:opacity .2s;pointer-events:none}.dot.left span{left:auto;right:42px}.dot:hover span,.dot:focus-visible span,.dot.here span{opacity:1}
 @keyframes ping{0%{transform:scale(1);opacity:.9}70%,100%{transform:scale(2.3);opacity:0}}
 .exHead,.exRail,.exPanel{display:none}
@@ -161,3 +153,24 @@ button{line-height:1.25;padding-top:9px;border-radius:999px}select,input[type=nu
 @media(prefers-reduced-motion:reduce){.dot i::after{animation:none;display:none}}
 .flat .exploring :is(.exHead,.exRail,.exPanel){position:relative;inset:auto;width:auto;order:3}.flat .exploring .exHead{order:4;padding:0 max(16px,2.4vw) 28px}.flat .exploring .exPanel{padding-top:20px;overflow:visible}.flat .exHead .sw{display:none}
 .flat .no3d{inset:auto 24px 14px!important}.flat .exRail{flex:none}
+
+/* The ride: the hall stays put while the page scrolls past it, one card at a time. */
+.trip.long{height:calc(var(--stops,10)*120svh)}.trip.long .hall{position:sticky;top:0;max-height:none;min-height:0}
+#stops,.path,.cue{display:none}#figure{position:absolute;left:0;top:0;z-index:1;font-size:clamp(44px,6.4vw,104px);font-weight:800;line-height:1;letter-spacing:-.04em;white-space:nowrap;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s;text-shadow:0 2px 30px #000a}#figure small{display:block;font-size:clamp(16px,1.5vw,22px);font-weight:700;letter-spacing:0;line-height:1.3;text-align:center;white-space:normal;max-width:16em;margin:auto}#figure.on{opacity:1;visibility:visible}
+.long #stops{display:block}.long #stops .last{display:none}#stops .acts{flex-wrap:wrap;margin:0}.long .opening .cue{display:block}
+.riding :is(.card,.side,.dock,#dots,#slots,.cap){display:none}.riding:not(.opening) .say{opacity:0;visibility:hidden}.say{transition:opacity .5s,visibility .5s}
+.opening .say{top:auto;bottom:15svh;width:min(900px,72vw)}.opening .say h1{font-size:clamp(46px,6.3vw,112px);line-height:.98}.opening .say p b{color:#fff}.opening .say p{font-size:clamp(17px,1.5vw,22px);margin-bottom:0;max-width:30em}
+.cue{position:absolute;z-index:1;right:max(16px,2.4vw);bottom:84px;font-weight:700}.cue::after{content:"";display:block;width:2px;height:34px;margin:8px auto 0;background:linear-gradient(var(--go),transparent);animation:cue 1.8s ease-in-out infinite}@keyframes cue{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+#stops article{position:absolute;z-index:2;left:max(16px,4vw);bottom:112px;width:min(350px,38vw);padding:22px 24px 20px;border-radius:18px;background:#0d1010b8;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);opacity:0;visibility:hidden;transform:translateY(26px);transition:opacity .4s,transform .6s cubic-bezier(.2,.8,.2,1),visibility .4s}#stops article.on{opacity:1;visibility:visible;transform:none}
+#stops h2{margin-bottom:6px;font-size:17px;font-weight:700;letter-spacing:0;color:var(--go)}#stops .fig{font-size:30px;font-weight:800;line-height:1.1;letter-spacing:-.02em;margin:6px 0 8px;color:#fff}#stops .fig span{display:block;font-size:17px;font-weight:600;letter-spacing:0;line-height:1.3}#stops p{font-size:17px;line-height:1.4;color:#dde1df}#stops dl{margin:12px 0 16px}#stops dl div{display:flex;justify-content:space-between;gap:14px;padding:6px 0 3px;font-size:16px;line-height:1.3;border-top:1px solid #ffffff24}#stops dt{color:#c8ccca}#stops dd{margin:0;font-weight:700;text-align:right}
+.path{position:absolute;z-index:2;left:max(16px,4vw);right:max(16px,4vw);bottom:18px}.long .path{display:flex;justify-content:space-between}.path>i{position:absolute;left:0;right:0;top:11px;height:2px;background:#ffffff3d}.path u{display:block;height:100%;width:100%;background:var(--go);transform:scaleX(var(--k,0));transform-origin:left;box-shadow:0 0 14px var(--go)}
+.path button{position:relative;min-width:44px;min-height:48px;padding:22px 0 0;border:0;border-radius:0;background:none;font-size:15px;color:#c8ccca;text-align:center}.path button::before{content:"";position:absolute;left:50%;top:7px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:#6b7472;transition:background .3s,transform .3s}.path button.done::before{background:var(--go)}.path button[aria-current]{color:#fff;font-weight:700}.path button[aria-current]::before{background:#fff;transform:scale(1.5)}.path button:first-of-type{text-align:left}.path button:first-of-type::before{left:5px}.path button:last-of-type{text-align:right}.path button:last-of-type::before{left:auto;right:0}
+.exploring :is(#stops,.path,.cue,#figure),.film :is(#stops,.path){display:none!important}
+.long .hall:not(.riding) .dock{bottom:66px;padding-bottom:4px;background:none}.long .hall:not(.riding) :is(.card,.side){bottom:150px}.long .hall:not(.riding) .path{background:none}
+:is(.flat,.still) #stops{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;padding:40px max(16px,2.4vw);}:is(.flat,.still) #stops article{position:static;width:auto;opacity:1;visibility:visible;transform:none;background:var(--panel)}@media(max-width:759px){
+ .trip.long .hall{height:100svh;display:block}.long .riding #stage,.long #stage{position:absolute;inset:0;height:auto;min-height:0}.riding.opening .say{position:absolute;left:0;right:0;bottom:19svh;top:auto;width:auto}.opening .say h1{font-size:clamp(40px,13vw,58px)}.riding:not(.opening) .say{display:none}
+ #stops article{left:12px;right:12px;bottom:74px;width:auto;padding:16px 18px 14px}#stops article dl{margin:8px 0 12px}#stops .fig{font-size:26px}#stops p{font-size:16px}
+ .long .hall:not(.riding) :is(.say,.card,.side){display:none}.long #stops .last{display:block;bottom:148px}.long .hall:not(.riding) .dock{position:absolute;bottom:66px;padding-block:0}#stops .last .acts button{padding-inline:14px}
+ .path{bottom:6px}.path button span{display:none}.path button[aria-current] span{display:block;position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap}.path button:first-of-type[aria-current] span{left:0;transform:none}.path button:last-of-type[aria-current] span{left:auto;right:0;transform:none}.path button{min-width:24px;flex:1}.path>i{left:4%;right:4%}.path button:is(:first-of-type,:last-of-type)::before{left:50%;right:auto}.cue{bottom:70px}
+}
+:is(.flat,.still) #stops .fig.hid{position:static;width:auto;height:auto;clip-path:none;overflow:visible}

@@ -111,7 +111,7 @@ const Explore = (() => {
     const aids = () => { const has = re => rows.some(r => r.feature && r.has === 'standard' && re.test(r.name)); return [has(/collision|emergency brak|adaptive cruise|radar cruise/i) && 'front', has(/blind/i) && 'blind', has(/rear cross|backup|rearview|parking (sensor|assist)|parking support/i) && 'rear'].filter(Boolean).join(' '); };
 
     function go(id, keep) {
-      if (!part(id)) return; const first = !at; at = id; if (!keep) { every = false; query = $('exFind').value = ''; } $('hall').classList.add('exploring'); if (first) x.enter(); draw(); camera(); x.moved(); if (first) { $('hall').scrollIntoView({ behavior: x.calm.matches ? 'auto' : 'smooth' }); $('exPanel').focus({ preventScroll: true }); }
+      if (!part(id)) return; const first = !at; at = id; if (!keep) { every = false; query = $('exFind').value = ''; } $('hall').classList.add('exploring'); if (first) x.enter(); draw(); camera(); x.moved(); if (first) { $('hall').scrollIntoView({ behavior: 'instant' }); $('exPanel').focus({ preventScroll: true }); }
       if (keep) $('all-' + id)?.scrollIntoView({ block: 'nearest' });
     }
     function leave() { if (!at) return; at = null; every = false; $('hall').classList.remove('exploring'); const h = x.hall(); h?.set({ xray: false, aid: '', seat: '', side: 0, measure: false }); x.leave(); h?.view(.72, .085); h?.cut?.(); x.moved(); draw(); }
@@ -129,7 +129,12 @@ const Explore = (() => {
       }
     }
     const extra = (key, car) => key === 'fuel' ? [[car.L * .3, car.H * .52, car.W * .49], [.1, .1, 1]] : key === 'towing' ? [[car.L / 2, car.H * .27, 0], [1, .1, 0]] : null;
-    return { go, leave, draw: () => { draw(); }, place, refresh() { draw(); if (at) camera(); }, get part() { return at; } };
+    // The short version of a part: the headline, one sentence and three facts.
+    function brief(id) {
+      const c = x.car(), p = part(id); if (!p) return null; rows = facts(c); const mine = rows.filter(r => r.part === id), b = heading(p, c); if (!mine.length || !b) return null; const spare = mine.filter(r => !r.feature && r.value !== b[0] && !/^(Not confirmed|Not rated yet)$/.test(r.value) && String(r.value).length < 30), nice = mine.filter(r => r.feature && r.has === 'standard' && r.name.length < 34);
+      return { id, name: p.name, big: b, plain: id === 'safety' && aids() ? 'The lit zones show, roughly, where this version’s sensors look.' : p.plain?.(c, U(), x) || mine.find(r => r.value === b[0])?.plain || '', rows: [...spare.slice(0, 2), ...nice, ...spare.slice(2)].slice(0, 3) };
+    }
+    return { brief, aids, go, leave, draw: () => { draw(); }, place, refresh() { draw(); if (at) camera(); }, get part() { return at; } };
   }
   return { open, variant, PARTS };
 })();

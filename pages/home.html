@@ -1,6 +1,6 @@
-<div class="hall" id="hall">
+<div class="trip" id="track"><div class="hall" id="hall">
  <div id="stage" tabindex="0" role="application" aria-label="3D view of the car on display. Drag or use the arrow keys to turn it."><div id="dots"></div></div>
- <div class="say"><h1>Know what every mile will cost you.</h1><p>Walk around new cars with the whole price and every source in view.</p><div id="slots" role="group" aria-label="Cars on display"></div></div>
+ <div class="say"><h1>Know what every mile will cost you.</h1><p id="lead">Walk around new cars with the whole price and every source in view.</p><div id="slots" role="group" aria-label="Cars on display"></div></div>
  <section class="card" id="card" aria-live="polite"></section>
  <div class="cap" id="cap" aria-live="polite" hidden></div>
  <div class="side"><div class="ride" id="ride"><p class="hid" id="perMile" aria-live="polite"></p><div class="keep" role="group" aria-label="Years you keep the car"><span>Keep it</span><button type="button" id="y6" data-years="6">6</button><button type="button" id="y8" data-years="8">8</button><button type="button" id="y10" data-years="10">10</button><span>years</span></div><label for="rideMiles"><span id="rideText"></span><input type="range" id="rideMiles" min="5000" max="25000" step="1000"></label></div>
@@ -10,18 +10,16 @@
  <div class="dock"><button type="button" id="prev" aria-label="Previous car">‹</button><div id="dock" role="group" aria-label="Choose a car"></div><button type="button" id="next" aria-label="Next car">›</button></div>
  <div class="exHead" id="exHead"></div>
  <nav class="exRail" id="exRail" aria-label="Parts of the car"></nav>
+ <div id="stops" aria-label="The ride, stop by stop"></div><b id="figure" aria-hidden="true"></b>
+ <p class="cue" aria-hidden="true">Scroll to go inside</p>
+ <nav class="path" id="path" aria-label="Stops on the ride"></nav>
  <section class="exPanel" id="exPanel" tabindex="-1" aria-label="Facts about this part">
   <div class="exTop"><label for="exFind">Find any spec</label><input type="search" id="exFind" placeholder="Try legroom, torque or warranty" autocomplete="off"><button type="button" data-leave="1" class="exClose" aria-label="Back to the showroom">×</button>
   <div class="exMode" role="group" aria-label="How much detail"><button type="button" id="exSimple" aria-pressed="true">Part by part</button><button type="button" id="exEvery" aria-pressed="false">Every spec</button></div></div>
   <div id="exBody" aria-live="polite"></div>
  </section>
-</div>
+</div></div>
 <section class="road" id="road" aria-label="What the cost per mile is made of"></section>
-<section id="story" aria-label="Walk around the car">
- <div class="pin"><div class="view"><canvas aria-hidden="true"></canvas></div>
- <article><h2></h2><b></b><p></p></article><article><h2></h2><b></b><p></p></article><article><h2></h2><b></b><p></p></article><article><h2></h2><b></b><p></p></article>
- <button type="button" class="skip" data-go="compare">Skip to the facts</button></div>
-</section>
 <nav class="jump" aria-label="Sections"><button type="button" data-go="hall">Showroom</button><button type="button" data-go="compare">Compare</button><button type="button" data-go="money">Real cost</button><button type="button" data-go="safety">Safety</button><button type="button" data-go="garage">Garage</button><button type="button" data-go="find">Find</button><a id="facts" href="cars/">Fact page</a></nav>
 <section class="wrap" id="compare"><div class="top"><h2 id="cmpTitle">The numbers</h2><p id="cmpNote"></p></div>
  <div class="glance" id="glance"></div>

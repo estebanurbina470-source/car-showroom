@@ -18,7 +18,7 @@ Then open the address it prints. Opening `index.html` directly will not work, be
 | `pictures/place/` | Public-domain photographs by Poly Haven (CC0, via the `@pmndrs/assets` package) that light the cars |
 | `js/app.js` | Choosing cars, the numbers, real cost, safety, sources, sharing and saved settings |
 | `js/facts.js` | The sums and wording: real cost, differences, garage fit. Shared with the fact pages |
-| `js/story.js`, `js/garage.js`, `js/card.js` | The scroll walk-around, the garage check and the share picture |
+| `js/trip.js`, `js/garage.js`, `js/card.js` | The scroll-driven ride through the car, the garage check and the share picture |
 | `js/showroom.js` | The hall: lights, floor, camera and animations |
 | `js/body.js` | The 3D cars: our own design per body type, sized from each car's measurements |
 | `data/cars.json` | Every car on the site, made by the import tool |
