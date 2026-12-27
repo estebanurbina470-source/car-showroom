@@ -27,6 +27,7 @@ Then open the address it prints. Opening `index.html` directly will not work, be
 | `css/brand.css` | The shared header and footer |
 | `js/app.js` | The showroom page: choosing cars, side by side, the numbers, cost, safety, sources, sharing and saved settings |
 | `js/facts.js` | The sums and wording: cost, differences, garage fit. Shared with the fact pages |
+| `js/versions.js` | Which version to buy: what people want, which versions have it and the cheapest that has it all. Works for every car with a file in `data/deep/`; the page builder writes the same table on the car's page |
 | `js/trip.js`, `js/garage.js`, `js/card.js` | The scroll-driven ride through the car, the garage check and the share picture |
 | `js/explore.js`, `js/panels.js`, `js/relief.js` | Every spec on the part it describes, the drawing for each part, and photos in 3D |
 | `js/showroom.js` | The hall for drawn cars, and for two or three cars of any kind: each turns on its own spot (one strip per car on a phone), a solid car next to drawn ones too |
