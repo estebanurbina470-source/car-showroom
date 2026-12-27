@@ -15,17 +15,15 @@
   $('ring').innerHTML = B.map((b, i) => `<button type="button" data-i="${i}" tabindex="-1" aria-label="${b.name}">${logos ? `<img src="${logo(b.name)}" alt="" draggable="false" style="height:${TALL[b.name] || 1}em">` : `<b>${b.name}</b>`}</button>`).join('');
   const N = [...$('ring').children]; let at = [], total = 0, R = 900, W = 0;
   function measure() {
-    W = $('band').clientWidth; R = Math.max(400, W * .6 + 90); const P = R * 1.12; $('ring').style.perspective = P + 'px';
-    const fs = parseFloat(getComputedStyle(N[0]).fontSize); let x = 0; at = N.map(n => { const w = n.offsetWidth, m = x + w / 2; x += w + fs * .85; return m; }); total = x;
-    const h = $('band').clientHeight / 2, line = s => { let d = ''; for (let a = -75; a <= 75; a += 3) { const t = a * Math.PI / 180, z = R * (1 - Math.cos(t)); if (z > P * .7) continue; const k = P / (P - z); d += (d ? 'L' : 'M') + (W / 2 + R * Math.sin(t) * k).toFixed(1) + ' ' + (60 + h + s * h * k).toFixed(1); } return d; }, u = line(-1), l = line(1);
-    $('edge').innerHTML = `<path d="${u + l.replace('M', 'L').split('L').reverse().filter(Boolean).map(p => 'L' + p).join('')}Z" fill="#0b0c0c" opacity=".78"/>` + [[14, .12], [3, 1]].map(([w, o]) => `<path d="${u}" stroke="#fff" stroke-width="${w}" opacity="${o}"/><path d="${l}" stroke="#3fd0a0" stroke-width="${w}" opacity="${o}"/>`).join('');
+    W = $('band').clientWidth; R = Math.max(520, W * .85 + 120); const P = R * 1.12; $('ring').style.perspective = P + 'px';
+    const fs = parseFloat(getComputedStyle(N[0]).fontSize); let x = 0; at = N.map(n => { const w = n.offsetWidth, m = x + w / 2; x += w + fs * 1.15; return m; }); total = x;
     pos = at[cur]; place();
   }
   const near = d => ((d % total) + total * 1.5) % total - total / 2;
   function place() { N.forEach((n, i) => { const t = near(at[i] - pos) / R; if (Math.abs(t) > 1.25) { n.style.visibility = 'hidden'; return; } n.style.visibility = ''; n.style.transform = `translate(-50%,-50%) translateZ(${R}px) rotateY(${-t}rad) translateZ(${-R}px)`; }); }
   function show() {
     const b = B[cur], c = b.cars[0]; N.forEach((n, i) => n.setAttribute('aria-pressed', i === cur));
-    $('models').innerHTML = c ? b.cars.map((m, i) => `<button type="button" data-c="${i}">${m.n}<span>${usd(m.p)}</span></button>`).join('') : `<p><b>${b.name}</b> is coming soon</p>` + b.soon.map(m => `<p>${m}</p>`).join(''); $('models').scrollLeft = 0;
+    $('models').innerHTML = c ? `<p><b>${b.name}</b></p>` + b.cars.map((m, i) => `<button type="button" data-c="${i}" style="--i:${i}">${m.n}<span>${usd(m.p)}</span></button>`).join('') : `<p><b>${b.name}</b> is coming soon</p>` + b.soon.map(m => `<p>${m}</p>`).join(''); $('models').scrollLeft = 0;
     $('car').className = 'car' + (c ? '' : ' soon'); const old = $('car').querySelector('img'), m = c || B[3].cars[0]; if (!old.src.endsWith(pic(m))) { old.insertAdjacentHTML('afterend', img(m, WIDE)); old.nextSibling.alt = c ? full(c) : ''; old.remove(); } note(c);
   }
   const note = c => { const p = c?.ph; if (p) $('credit').innerHTML = `<span>${p.shows} shown.</span> <span>Photo: <a href="${p.link}">${p.by}</a>, <a href="${p.terms}">${p.license}</a></span>`; else $('credit').textContent = c?.credit || (c ? 'Drawn stand-in at real size, not the real styling' : ''); };
@@ -35,7 +33,7 @@
   }
   function auto(on) {
     running = on; clearInterval(timer); if (on) timer = setInterval(() => { if (document.hidden || $('stage').dataset.s !== 'brands' || document.querySelector('.band:hover,.under:hover,.say:hover')) return; const more = B[cur + 1]?.cars.length; go(more ? cur + 1 : 0, more ? 900 : 1600); }, 5500);
-    $('play').setAttribute('aria-label', on ? 'Pause the carousel' : 'Play the carousel'); $('pp').setAttribute('d', on ? 'M8 5v14M16 5v14' : 'M8 5l11 7-11 7z');
+    $('play').setAttribute('aria-label', on ? 'Pause the carousel' : 'Play the carousel'); $('pp').setAttribute('d', on ? 'M9 6v12M15 6v12' : 'M8 5.5l10 6.5-10 6.5z');
   }
   const pick = i => { auto(false); go(i); };
   $('prev').onclick = () => pick(cur - 1); $('next').onclick = () => pick(cur + 1); $('play').onclick = () => auto(!running);
@@ -60,18 +58,17 @@
   }
   function settle(i) {
     if (i === ci) return; ci = i; const l = set.cars, c = l[i]; [...$('rail').children].forEach((s, k) => s.classList.toggle('on', k === i)); mark('#' + c.id);
-    $('wall').textContent = c.n; $('wall').style.setProperty('--wf', Math.min(17, 130 / c.n.length) + 'vw');
     if (set.told) return reply(c, set.told);
-    const f = [[usd(c.p), monthly(c)], c.mi ? [c.mi + ' mi', 'of range'] : c.mpg ? [c.mpg + ' mpg', 'combined'] : 0, [c.hp + ' hp', 'of power'], [c.s, 'seats']].filter(Boolean);
-    $('info').innerHTML = `<div><h2>${c.y} ${full(c)}</h2><p>${c.v ? `${c.v}. ` : ''}${set.b ? l.length > 1 ? `${i + 1} of ${l.length} from ${c.b}` : `The only ${c.b} here so far.` : `${i + 1} of ${l.length}${set.why(c) ? ': ' + set.why(c) : ''}`}</p></div><div class="facts">${f.map(x => `<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('')}</div><div class="row"><a class="btn main" id="xp" href="${room(c)}">Explore it</a><button type="button" class="btn" id="vs">Compare</button>${set.more ? `<a class="btn" href="${set.more[1]}">${set.more[0]}</a>` : c.nt ? `<a class="btn" href="cars/${c.id}/trims/">${c.nt} trims</a>` : ''}${Shortlist.button(c.id, full(c))}</div>`; Shortlist.paint($('info'));
-    $('vs').onclick = () => versus(c); $('pcar').hidden = i === 0; $('ncar').hidden = i === l.length - 1; note(c); if (set.extra) $('info').querySelector('p').after(Object.assign(document.createElement('small'), { textContent: set.extra }));
+    const f = [c.mi ? ['Range', c.mi, 'mi'] : c.mpg ? ['Gas mileage', c.mpg, 'mpg'] : 0, ['Power', c.hp, 'hp'], ['Seats', c.s, '']].filter(Boolean), of = l.length > 1 ? `${i + 1} of ${l.length}` : '', why = set.why(c);
+    $('info').innerHTML = `<div><p class="pos">${set.b ? `${c.y}${of ? `, ${of} from ${c.b}` : `, the only ${c.b} here so far`}` : `${of}${of && why ? ': ' : ''}${why}`}</p><h2>${full(c)}</h2><p class="from">${c.v ? `${c.v}, ` : 'From '}${usd(c.p)} before delivery, ${monthly(c)}</p><div class="acts"><a class="btn main" id="xp" href="${room(c)}">Explore it</a><button type="button" class="btn" id="vs">Compare</button>${set.more ? `<a class="btn" href="${set.more[1]}">${set.more[0]}</a>` : c.nt ? `<a class="btn" href="cars/${c.id}/trims/">${c.nt} trims</a>` : ''}${Shortlist.button(c.id, full(c))}</div></div><dl class="key">${f.map(x => `<div><dt>${x[0]}</dt><dd>${x[1]}${x[2] ? ` <small>${x[2]}</small>` : ''}</dd></div>`).join('')}</dl>`; Shortlist.paint($('info'));
+    $('vs').onclick = () => versus(c); $('pcar').hidden = i === 0; $('ncar').hidden = i === l.length - 1; note(c); if (set.extra) $('info').querySelector('.from').after(Object.assign(document.createElement('small'), { textContent: set.extra }));
   }
   // The answer to a question about one car: large, with a line around it, where to read more, and what to ask next.
   const MORE = { canada: ['See its Canadian prices', c => `cars/${c.id}/trims/#canada`], safety: ['See its safety record', c => `cars/${c.id}/#safety`], cost: ['See every cost', c => `cars/${c.id}/#cost`], facts: ['See all its facts', c => `cars/${c.id}/#facts`], garage: ['Try your own garage', c => `showroom.html#${c.id}/garage`], versions: ['Compare every trim', c => c.nt ? `cars/${c.id}/trims/` : `cars/${c.id}/`], room: ['See it in each color', c => `showroom.html#${c.id}`] };
   function reply(c, x) {
     const [pair, other] = (x.to || '').split(':'), [label, to] = pair === 'best' ? ['See the whole list', `best/${other}/`] : other ? ['See both in 3D', `showroom.html#${c.id}--${other}`] : pair === 'trims' ? ['See both trims side by side', `cars/${c.id}/trims/#${x.picks.join('.')}`] : x.picks ? ['See what you get', `showroom.html#${c.id}/which/${x.picks.join('.')}`] : MORE[pair] ? [MORE[pair][0], MORE[pair][1](c)] : ['Explore it', room(c)];
-    $('info').innerHTML = `<div class="told"><h2></h2><p></p></div><div class="row"><a class="btn main" id="xp" href="${to}">${label}</a><button type="button" class="btn" id="vs">Compare</button></div><div class="try follow" role="group" aria-label="Ask next">${x.next.map(([t, q]) => `<button type="button" data-q="${q}">${t}</button>`).join('')}</div>`;
-    $('info').querySelector('h2').textContent = x.h; $('info').querySelector('p').textContent = x.p; $('vs').onclick = () => versus(c); $('pcar').hidden = $('ncar').hidden = true; note(c);
+    $('info').innerHTML = `<div><h2></h2><p class="from"></p></div><div class="acts"><a class="btn main" id="xp" href="${to}">${label}</a><button type="button" class="btn" id="vs">Compare</button></div><div class="try follow" role="group" aria-label="Ask next">${x.next.map(([t, q]) => `<button type="button" data-q="${q}">${t}</button>`).join('')}</div>`;
+    $('info').querySelector('h2').textContent = x.h; $('info').querySelector('.from').textContent = x.p; $('vs').onclick = () => versus(c); $('pcar').hidden = $('ncar').hidden = true; note(c);
   }
   const versus = c => { const p = pairs.find(p => p.includes(c.id)), o = p ? p.find(x => x !== c.id) : ALL.filter(x => x.t === c.t && x !== c).sort((x, y) => Math.abs(x.p - c.p) - Math.abs(y.p - c.p))[0].id; duel(c.id, o); $('duel').scrollIntoView({ behavior: slow }); };
   const slideTo = i => $('rail').children[i]?.scrollIntoView({ behavior: slow, inline: 'center', block: 'nearest' });
@@ -113,9 +110,9 @@
   $('askf').addEventListener('submit', e => { e.preventDefault(); $('q').blur(); ask($('q').value); }); for (const x of ['try', 'info']) $(x).addEventListener('click', e => { const b = e.target.closest('.try button'); if (b) { $('q').value = b.dataset.q || b.textContent; ask($('q').value); } }); $('q').addEventListener('focus', () => auto(false));
 
   // Price finder and best sellers
-  const tile = (c, t, s, e = '') => `<a class="tile" href="cars/${c.id}/" data-id="${c.id}">${e}<i>${img(c, '373px', 'loading="lazy"')}</i><b>${t}</b><span>${s}</span></a>`;
+  const tile = (c, t, s, e = '') => `<a class="tile" href="cars/${c.id}/" data-id="${c.id}">${e}<i>${img(c, '450px', 'loading="lazy"')}</i><b>${t}</b><span>${s}</span></a>`;
   function cash() {
-    const v = +$('cash').value, l = ALL.filter(c => c.p <= v && (!kind || c.t === kind)); $('n').textContent = `${l.length} ${kind ? KIND[kind][l.length === 1 ? 0 : 1] : l.length === 1 ? 'car' : 'cars'}`; $('max').textContent = usd(v); document.querySelectorAll('#types button').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === kind));
+    const v = +$('cash').value, at = $('cash'); at.style.setProperty('--p', (v - at.min) / (at.max - at.min) * 100 + '%'); const l = ALL.filter(c => c.p <= v && (!kind || c.t === kind)); $('n').textContent = `${l.length} ${kind ? KIND[kind][l.length === 1 ? 0 : 1] : l.length === 1 ? 'car' : 'cars'}`; $('max').textContent = usd(v); document.querySelectorAll('#types button').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === kind));
     $('fits').innerHTML = l.reverse().map(c => tile(c, full(c), `${usd(c.p)}, ${monthly(c)}`)).join('') || '<p>None at this price. Slide to the right to see more.</p>'; $('fits').scrollLeft = 0;
   }
   $('cash').addEventListener('input', cash); $('types').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { kind = b.dataset.t; cash(); } });
@@ -127,13 +124,13 @@
   const ROWS = [['Starting price', c => c.p, -1, 300, usd, 'you want to pay less', d => usd(d) + ' less'], ['Gas mileage', c => c.mpg, 1, 2, v => v + ' mpg', 'you want to buy less gas', d => d + ' more miles a gallon'], ['Range', c => c.mi, 1, 10, v => v + ' mi', 'you drive far between charges', d => d + ' more miles'], ['Trunk', c => c.t === 'Truck' ? null : c.c, 1, 2, v => v + ' cu ft', 'you carry a lot', d => +d.toFixed(1) + ' cu ft more trunk space'], ['Rear legroom', c => c.l, 1, 1, v => v + ' in', 'adults ride in the back', d => +d.toFixed(1) + ' in more legroom'], ['Power', c => c.hp, 1, 8, v => v + ' hp', 'you want more power', d => d + ' hp more'], ['Towing', c => c.tow, 1, 250, lb, 'you tow a trailer', d => lb(d) + ' more towing'], ['Seats', c => c.s, 1, 1, v => v, 'you need more seats', d => d + ' more seat' + (d > 1 ? 's' : '')]];
   function duel(a, b) {
     two = [a, b]; const v = [BY[a], BY[b]], good = [[], []], page = pairs.find(p => p.includes(a) && p.includes(b)); for (const i of [0, 1]) $('d' + i).value = v[i].id;
-    const rows = ROWS.map(([t, get, dir, min, f, why, gap]) => {
-      const x = v.map(get); if (x.some(n => n == null)) return ''; const d = (x[0] - x[1]) * dir, w = f(x[0]) === f(x[1]) ? -1 : d > 0 ? 0 : 1, m = Math.max(...x); if (w >= 0 && Math.abs(d) >= min) good[w].push(`${why} <span>${gap(Math.abs(d))}</span>`); if (t === 'Seats' && w < 0) return '';
-      return `<div class="line"><b>${t}</b>${x.map((n, i) => `<div class="${w === i ? 'win' : ''}"><i style="width:${Math.round(n / m * 100)}%"></i><span>${f(n)}</span></div>`).join('')}</div>`;
-    }).join('');
-    $('pair').innerHTML = v.map(c => `<a href="cars/${c.id}/" data-id="${c.id}" aria-label="See the ${full(c)}">${img(c, '(max-width:760px) 86vw, (max-width:1320px) 67vw, 880px', 'loading="lazy"')}</a>`).join('');
-    $('picks').innerHTML = v.map((c, i) => `<div><h3>Choose the ${c.n} if…</h3>${good[i].length ? `<ul>${good[i].map(g => `<li>${g}</li>`).join('')}</ul>` : '<p>You simply like it more. It doesn’t win on these figures.</p>'}</div>`).join('');
-    $('lines').innerHTML = `<div class="line key"><b></b>${v.map(c => `<div>${full(c)}</div>`).join('')}</div>` + rows; $('both').href = `showroom.html#${a}--${b}`; $('full').hidden = !page; if (page) $('full').href = `compare/${page.join('-vs-')}/`;
+    const big = t => String(t).replace(/^([^ ]+) (.+)$/, '$1 <small>$2</small>'), rows = ROWS.map(([t, get, dir, min, f, why, gap]) => {
+      const x = v.map(get); if (x.some(n => n == null)) return ''; const d = (x[0] - x[1]) * dir, w = f(x[0]) === f(x[1]) ? -1 : d > 0 ? 0 : 1, far = Math.abs(d) >= min; if (w >= 0 && far) good[w].push(why); if (t === 'Seats' && w < 0) return '';
+      return `<div class="line"><span>${t}</span>${x.map((n, i) => `<b class="fig${w >= 0 && w !== i ? ' n' : ''}">${big(f(n))}</b>`).join('')}<span>${w < 0 ? 'The same' : far ? `${v[w].n}: ${gap(Math.abs(d))}` : 'Close'}</span></div>`;
+    }).join(''), say = l => l.length ? `if ${l.join(', ').replace(/, ([^,]*)$/, l.length > 2 ? ', or $1' : ' or $1')}.` : 'if you simply like it more. It doesn’t win on these figures.';
+    $('pair').innerHTML = v.map(c => `<a href="cars/${c.id}/" data-id="${c.id}" aria-label="See the ${full(c)}">${img(c, '(max-width:760px) 66vw, 62vw', 'loading="lazy"')}</a>`).join('');
+    $('picks').innerHTML = v.map((c, i) => `<p><b>Choose the <span>${c.n}</span></b> ${say(good[i])}</p>`).join('');
+    $('lines').innerHTML = `<div class="line head"><span></span>${v.map(c => `<span>${full(c)}</span>`).join('')}<span></span></div>` + rows; $('both').href = `showroom.html#${a}--${b}`; $('full').hidden = !page; if (page) $('full').href = `compare/${page.join('-vs-')}/`;
     document.querySelectorAll('#pairs button').forEach((x, i) => x.setAttribute('aria-pressed', POP[i].join() === two.join()));
   }
   $('d0').innerHTML = $('d1').innerHTML = [...ALL].sort((a, b) => full(a).localeCompare(full(b))).map(c => `<option value="${c.id}">${full(c)}</option>`).join('');
