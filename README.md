@@ -69,6 +69,8 @@ Add an entry to `data/media.json` under the car's id, which is its make and mode
 
 Only use pictures and models licensed for a public commercial website. Manufacturer press photos are usually for editorial use only.
 
+`ride` puts real photos on the scroll ride, one per stop (`start`, `size`, `power`, `front-seats`, `screen`, `rear-seats`, `cargo`, `underneath`, `safety`, `end`). A stop without a photo keeps the drawn car. Each photo has `src`, `alt`, `by`, `license`, `link` (its source page), and `cut: true` when the background was removed. `x`, `y` place it, `zx`, `zy` are the point the camera moves toward, `tx`, `ty` place the big number (all in percent), and `phone` holds different values for phones. `zoom` and `w` make it larger, `say` replaces the card's sentence, and `credit` replaces the credit line. `ride.colors` is a list of `name`, `hex` and `src`: cut-outs of the same view in other paint, used by every stop marked `colors: true`. `ride.parts` adds photos for parts that are not stops (`fuel`, `lights`, `wheels`, `towing`, `outside`, `versions`). Only add photos whose license allows it: this repository is public.
+
 ## Exploring one car
 
 Every spec sits on the part of the car it describes (`js/explore.js`). It works for all cars from `data/cars.json`. A car with a file in `data/deep/` also gets every version, real paint and seat colors, features by version and a source for each fact.

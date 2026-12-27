@@ -368,7 +368,7 @@ const CarBody = (() => {
     if (S.bed) { cwd = W * .8; ch = .52; cl = vol / cwd / ch; cy = top(S.bed[0] * L) - .27; cxp = S.bed[0] * L - L / 2 + .04 + cl / 2; }
     else if (car.type === 'Sedan') { ch = .42; cl = vol / cwd / ch; cy = floor + .4; cxp = L / 2 - .2 - cl / 2; }
     else { ch = .82; cl = vol / cwd / ch; cy = floor + .12 + ch / 2; cxp = Math.min(back + .05 + cl / 2, L / 2 - .1 - cl / 2); }
-    if (vol) { const crate = new T.Mesh(new T.BoxGeometry(cl, ch, cwd), M.cargo); crate.position.set(cxp, cy, 0); crate.add(new T.LineSegments(new T.EdgesGeometry(crate.geometry), M.edge)); inside.add(crate); }
+    if (vol) { const crate = new T.Mesh(new T.BoxGeometry(cl, ch, cwd), M.cargo); crate.position.set(cxp, cy, 0); crate.add(new T.LineSegments(new T.EdgesGeometry(crate.geometry), M.edge)); inside.add(crate); inside.userData.crate = crate; }
 
     // Seen through the body: where the power comes from, simplified. A hybrid battery is drawn only where the car's own file says it sits.
     const works = new T.Group(); works.visible = false; root.add(works);
@@ -414,7 +414,7 @@ const CarBody = (() => {
         shell.forEach(o => { o.position.y = (o.userData.y ??= o.position.y) + open * .95; if (o.material !== M.glass) o.castShadow = k < .4; });
         for (const m of solid) { m.opacity = 1 - k; const t = k > .01; if (m.transparent !== t) { m.transparent = t; m.depthWrite = !t; m.needsUpdate = true; } } M.glass.opacity = 1 - k; M.glass.visible = ghost < .5; tub.visible = ghost < .5;
         works.visible = ghost > .05 && !!now.works; aids.visible = !!now.aid; for (const a of aids.children) a.visible = now.aid.includes(a.userData.key);
-        inside.visible = open > .02; cabinIn.visible = ghost < .5; doorsIn.visible = open < .05; wells.forEach(w => { w.visible = open < .02 && ghost < .3; });
+        inside.visible = open > .02; if (inside.userData.crate) inside.userData.crate.visible = open > .75; cabinIn.visible = ghost < .5; doorsIn.visible = open < .05; wells.forEach(w => { w.visible = open < .02 && ghost < .3; });
         beam.visible = lamps > .01; M.beam.opacity = lamps * .5; M.shaft.uniforms.power.value = lamps * .5; u.uHead.value = 1.1 + lamps * 7; u.uTail.value = .9 + lamps * 3.5;
       },
       dispose() { root.traverse(o => { if (o.geometry && !o.geometry.userData.keep) o.geometry.dispose(); }); Object.values(M).forEach(m => m.dispose()); [...bm, ...cm, faceTex].forEach(t => t.dispose()); },

@@ -11,7 +11,7 @@
 <header class="site-head"><div class="in"><a class="brand" href="./"><img src="icons/logo-on-dark.svg" width="471" height="106" alt="GoodMile"></a><nav aria-label="Site"><button type="button" data-go="compare">Compare</button><button type="button" data-go="money">Real cost</button><button type="button" data-go="garage">Garage check</button><button type="button" data-go="find">Find your match</button><button type="button" data-go="every">Every car</button><button type="button" id="metric" aria-pressed="false">Metric</button><button type="button" id="share" aria-haspopup="dialog">Share</button></nav></div></header>
 <main>
 <div class="trip" id="track"><div class="hall" id="hall">
- <div id="stage" tabindex="0" role="application" aria-label="3D view of the car on display. Drag or use the arrow keys to turn it."><div id="dots"></div></div>
+ <div id="stage" tabindex="0" role="application" aria-label="3D view of the car on display. Drag or use the arrow keys to turn it."><div id="dots"></div><div id="partPhoto" hidden></div></div>
  <div class="say"><h1>Know what every mile will cost you.</h1><p id="lead">Walk around new cars with the whole price and every source in view.</p><div id="slots" role="group" aria-label="Cars on display"></div></div>
  <section class="card" id="card" aria-live="polite"></section>
  <div class="cap" id="cap" aria-live="polite" hidden></div>
@@ -22,7 +22,7 @@
  <div class="dock"><button type="button" id="prev" aria-label="Previous car">‹</button><div id="dock" role="group" aria-label="Choose a car"></div><button type="button" id="next" aria-label="Next car">›</button></div>
  <div class="exHead" id="exHead"></div>
  <nav class="exRail" id="exRail" aria-label="Parts of the car"></nav>
- <div id="stops" aria-label="The ride, stop by stop"></div><b id="figure" aria-hidden="true"></b>
+ <div id="stops" aria-label="The ride, stop by stop"></div><div id="plates"></div><b id="figure" aria-hidden="true"></b>
  <p class="cue" aria-hidden="true">Scroll to go inside</p>
  <nav class="path" id="path" aria-label="Stops on the ride"></nav>
  <section class="exPanel" id="exPanel" tabindex="-1" aria-label="Facts about this part">
