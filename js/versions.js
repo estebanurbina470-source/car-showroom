@@ -96,11 +96,11 @@ globalThis.Versions = (() => {
       const said = answer(d, r, c, U), fresh = (el, html, key) => { const old = el.dataset.v; el.innerHTML = html; el.dataset.v = key; if (old && old !== key) { el.classList.remove('fresh'); void el.offsetWidth; el.classList.add('fresh'); } };
       fresh($('verdict'), `<p>${esc(said)}</p><h3>${esc(called(t))}</h3><p class="cash"><b>${usd(t.price)}</b> before delivery, about ${usd(x.pay(c))} a month</p>`, t.id + said);
       fresh($('mine'), (t === first ? `<div class="gets"><div><h4>In every ${esc(short(c))}</h4>${list(common(d), 8)}</div></div>` : `<div class="gets"><div><h4>You get, over the ${esc(called(first))}</h4>${list(g.get, 8)}</div>${g.lose.length ? `<div><h4>You give up</h4>${list(g.lose, 4)}</div>` : ''}</div>`) +
-        (g.extra.length ? `<p class="soft">Costs extra on this one: ${esc(and(g.extra.map(low)))}.</p>` : '') + `<p class="next"><button type="button" class="play" data-go="money">What it costs to own</button><a class="play" href="cars/${c.id}/trims/">Every spec, trim by trim</a><button type="button" class="play" data-duel="">Compare it<span> with another car</span></button></p>`, t.id);
+        (g.extra.length ? `<p class="soft">Costs extra on this one: ${esc(and(g.extra.map(low)))}.</p>` : '') + `<p class="acts"><a class="btn main" href="cars/${c.id}/trims/">Every spec, trim by trim</a><button type="button" class="btn" data-go="money">What it costs to own</button></p>`, t.id);
       $('whichN').innerHTML = `${c.cabOf ? `The car above and its sizes are the ${esc(c.cabOf)}. ` : ''}${loose(d) ? 'We don’t have the price of every cab and drive yet. ' : ''}Monthly: price and delivery${m.tax ? ', your sales tax' : ''}, ${usd(m.down)} down, ${m.months} months at ${m.apr}%. ${m.tax ? 'Insurance' : 'Tax and insurance'} not included. Checked ${esc(Facts.day(d.checked))}. Source: ${links(d, t.src).map(([h, u]) => `<a href="${esc(u)}">${esc(h)}</a>`).join(', ')}`;
       glide();
     }
-    // One white marker slides to the version on show.
+    // One dark marker slides to the version on show.
     function glide() { const on = $('lineup').querySelector('[aria-pressed=true]'), g = $('glide'); if (!on || !box.offsetWidth) return; const a = on.getBoundingClientRect(), b = g.parentNode.getBoundingClientRect(), key = [a.left - b.left, a.top - b.top, a.width, a.height].map(Math.round).join(); if (key === was) return; const [l, t, w, h] = key.split(','); g.style.transitionDuration = was ? '' : '0s'; g.style.cssText += `;width:${w}px;height:${h}px;transform:translate(${l}px,${t}px)`; was = key; }
     new ResizeObserver(() => { was = ''; glide(); }).observe($('lineup'));
     box.addEventListener('click', e => {

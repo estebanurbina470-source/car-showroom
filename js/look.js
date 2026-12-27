@@ -1,10 +1,10 @@
 // Shared by every page in the new look: the header's color over dark and light parts, and headings that rise line by line.
 {
-  const head = document.querySelector('.site-head'), foot = document.querySelector('.site-foot'), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
-  // The header is white over a part marked .night and ink over the rest. It gets a background once something scrolls under it, and leaves the footer alone.
+  const head = document.querySelector('.site-head'), foot = document.querySelector('.site-foot'), bar = document.querySelector('.jump'), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  // The header is white over a part marked .night and ink over the rest. It gets a background once something scrolls under it, and leaves the footer, and a page's own bar, alone.
   const nights = [...document.querySelectorAll('.night')]; let was = '';
   function look() {
-    const y = 36, over = nights.find(n => { const r = n.getBoundingClientRect(); return r.top <= y && r.bottom > y; }), now = [over && !over.classList.contains('dawn') ? '' : 'day', (over ? !over.hasAttribute('data-clear') || over.getBoundingClientRect().top < -24 : scrollY > 8) ? 'solid' : '', foot && foot.getBoundingClientRect().top < 72 ? 'away' : ''].join(' ');
+    const y = 36, over = nights.find(n => { const r = n.getBoundingClientRect(); return r.top <= y && r.bottom > y; }), now = [over && !over.classList.contains('dawn') ? '' : 'day', (over ? over.dataset.clear !== 'all' && (over.dataset.clear == null || over.getBoundingClientRect().top < -24) : scrollY > 8) ? 'solid' : '', [foot, bar].some(e => e && e.getBoundingClientRect().top < 72) ? 'away' : ''].join(' ');
     if (now !== was) { was = now; for (const c of ['day', 'solid', 'away']) head.classList.toggle(c, now.includes(c)); }
   }
   addEventListener('scroll', look, { passive: true }); addEventListener('resize', look); document.addEventListener('look', look); look();

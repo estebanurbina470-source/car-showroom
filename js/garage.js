@@ -1,14 +1,14 @@
 // A see-through garage drawn at real size around the car, using the hall's renderer.
 const Garage = (() => {
-  const T = THREE, IN = .0254, TINT = [0xff6f61, 0xffc46b, 0x3fd0a0];
+  const T = THREE, IN = .0254, TINT = [0xff6f61, 0xffc46b, 0xf1f3f3], EDGE = 0x5d6264; // Too small, tight, fits. Only a problem gets a color.
 
   // x runs from the back wall (-) to the door (+); z across.
   function build(g, levels, spill) {
     const root = new T.Group(), L = g.len * IN, W = g.wid * IN, dw = Math.min(g.doorW, g.wid) * IN, dh = g.doorH * IN, H = Math.max(96, g.doorH + 12) * IN, made = [], walls = [];
     const add = (geo, mat, x, y, z) => { const m = new T.Mesh(geo, mat); m.position.set(x, y, z); made.push(geo, mat); root.add(m); return m; };
-    const glow = color => new T.MeshBasicMaterial({ color, toneMapped: false }), pane = o => new T.MeshBasicMaterial({ color: 0x8fb4c2, transparent: true, opacity: o, side: T.DoubleSide, depthWrite: false, toneMapped: false });
+    const glow = color => new T.MeshBasicMaterial({ color, toneMapped: false }), pane = o => new T.MeshBasicMaterial({ color: 0xc9cdce, transparent: true, opacity: o, side: T.DoubleSide, depthWrite: false, toneMapped: false });
     const bar = (sx, sy, sz, color, x, y, z) => add(new T.BoxGeometry(sx, sy, sz), glow(color), x, y, z), t = .025;
-    add(new T.PlaneGeometry(L, W).rotateX(-Math.PI / 2), new T.MeshStandardMaterial({ color: 0x20282e, roughness: .9, metalness: 0, envMapIntensity: .3 }), 0, 0, 0);
+    add(new T.PlaneGeometry(L, W).rotateX(-Math.PI / 2), new T.MeshStandardMaterial({ color: 0x26292a, roughness: .9, metalness: 0, envMapIntensity: .3 }), 0, 0, 0);
     // Walls name the direction they face, so the ones nearest the camera can be hidden.
     const wall = (geo, x, y, z, nx, nz) => walls.push([add(geo, pane(.13), x, y, z), nx, nz]);
     wall(new T.PlaneGeometry(W, H).rotateY(Math.PI / 2), -L / 2, H / 2, 0, -1, 0);
@@ -16,8 +16,8 @@ const Garage = (() => {
     const cheek = (W - dw) / 2; if (cheek > .01) for (const s of [-1, 1]) add(new T.PlaneGeometry(cheek, H).rotateY(Math.PI / 2), pane(.1), L / 2, H / 2, s * (dw + cheek) / 2);
     add(new T.PlaneGeometry(dw, H - dh).rotateY(Math.PI / 2), pane(.1), L / 2, (H + dh) / 2, 0);
     const length = TINT[levels[0]], door = TINT[Math.min(levels[1], levels[2])], width = TINT[levels[3]];
-    for (const s of [-1, 1]) { bar(L, t, t, length, 0, .012, s * W / 2); bar(t, dh, t * 1.6, door, L / 2, dh / 2, s * dw / 2); bar(t * .5, H, t * .5, 0x5f7a86, -L / 2, H / 2, s * W / 2); bar(L, t * .5, t * .5, 0x5f7a86, 0, H, s * W / 2); }
-    bar(t, t, W, width, -L / 2, .012, 0); bar(t, t * 1.6, dw, door, L / 2, dh, 0); bar(t * .5, t * .5, W, 0x5f7a86, -L / 2, H, 0); bar(t * .5, t * .5, W, 0x5f7a86, L / 2, H, 0);
+    for (const s of [-1, 1]) { bar(L, t, t, length, 0, .012, s * W / 2); bar(t, dh, t * 1.6, door, L / 2, dh / 2, s * dw / 2); bar(t * .5, H, t * .5, EDGE, -L / 2, H / 2, s * W / 2); bar(L, t * .5, t * .5, EDGE, 0, H, s * W / 2); }
+    bar(t, t, W, width, -L / 2, .012, 0); bar(t, t * 1.6, dw, door, L / 2, dh, 0); bar(t * .5, t * .5, W, EDGE, -L / 2, H, 0); bar(t * .5, t * .5, W, EDGE, L / 2, H, 0);
     if (spill > 0) add(new T.PlaneGeometry(spill, W).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: TINT[0], transparent: true, opacity: .35, depthWrite: false, toneMapped: false }), L / 2 + spill / 2, .02, 0);
     made.forEach(m => m.color?.convertSRGBToLinear()); // Both rooms draw in light, not in screen colors
     return { root, L, W, H, dh, dw, face(yaw) { for (const [m, nx, nz] of walls) m.visible = -Math.sin(yaw) * nx + Math.cos(yaw) * nz < .05; }, dispose: () => made.forEach(x => x.dispose()) };

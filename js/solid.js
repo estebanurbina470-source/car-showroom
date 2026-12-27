@@ -2,11 +2,9 @@
 const Solid = (() => {
   const T = THREE;
   // What the room looks like from any point in it, `b` = how much a surface softens what it mirrors. Room space: camera at +z, wall at -z.
-  const ROOM = `uniform mat3 turn; uniform float power, glow; uniform vec3 eye;
+  const ROOM = `uniform mat3 turn; uniform float power, glow, day; uniform vec3 eye;
     float soft(float d, float h, float s){ return smoothstep(h + s, h - s, abs(d)); }
-    vec3 wall(float h, float az, float b){ float up = max(h, 0.); vec3 c = vec3(.030, .029, .027) + vec3(.20, .185, .165) * exp(-up * .62) * (.55 + .45 * cos(az * 1.6)) + vec3(.16, .14, .12) * exp(-max(5.4 - up, 0.) * .9);
-      c += vec3(.02, .55, .30) * exp(-pow((h - .05) / (.10 + b * 5.), 2.)) * .10 / (.10 + b * 5.) * 1.6;
-      float s = .012 + b * .8; c += vec3(1., .95, .88) * 5. * .012 / s * (exp(-pow((abs(az) - .62) / s, 2.))) * step(0., cos(az)) * smoothstep(5.6, 4.6, up); return c; }
+    vec3 wall(float h, float az, float b){ float up = max(h, 0.); return vec3(1., .995, .985) * (.040 + .075 * exp(-pow((up - 1.6) / 2.6, 2.)) * (.72 + .28 * cos(az * 1.6))); }
     vec3 env(vec3 p, vec3 r, float b){ float flat_ = max(length(r.xz), .04), el = r.y / flat_, az = atan(r.x, -r.z); vec3 c;
       float far = mix(9., 6.4, smoothstep(-.2, .6, cos(az)));
       if (r.y < 0.) { float h = -p.y / r.y * flat_, g = exp(-h * .35); vec3 up = wall(-(el * (far - h)), az, b + .06); float f = .05 + .75 * pow(1. - min(1., -r.y / sqrt(1. + el * el)), 5.); c = mix(up * f + vec3(.018), up, smoothstep(far - .4, far + .4, h)); c += vec3(.05) * exp(-h * h * .1); }
@@ -17,9 +15,11 @@ const Solid = (() => {
       c += vec3(1., .985, .96) * 3.6 * g.x * g.y * fade * step(0., r.y);
       // two tall soft lamps beside the camera, for the sides
       vec2 a = vec2(az, atan(el)); float k = 1. + b; c += vec3(.86, .94, 1.) * 1.5 * exp(-pow((abs(a.x + 1.75)) / (.50 * k), 4.)) * exp(-pow((a.y - .22) / (.24 * k), 4.)); c += vec3(1., .985, .96) * 1.4 * exp(-pow((abs(a.x - 1.45)) / (.62 * k), 4.)) * exp(-pow((a.y - .24) / (.26 * k), 4.));
+      // by day the whole studio is white: brighter overhead, a little darker on the floor
+      if (day > .001) c = mix(c, vec3(.80, .805, .81) * mix(.70, 1.12, smoothstep(-.30 - b, .55 + b, r.y)) + vec3(.9) * g.x * g.y * fade * step(0., r.y) * .5, day);
       return c * power; }
     // Light falling on a matte dot: from the lamp above (blocked where the car is in the way), from around, and from the two soft lamps.
-    vec3 light(vec3 n, float up, float around){ float a = max(0., dot(n, normalize(vec3(-.95, .28, .18)))), b = max(0., dot(n, normalize(vec3(.92, .28, -.02)))), f = max(0., dot(n, normalize(vec3(.1, .35, 1.)))); return power * (vec3(1., .985, .96) * 3.1 * up + around * (vec3(.045, .046, .046) * (1.3 + n.y) + vec3(.86, .94, 1.) * .32 * a + vec3(1., .985, .96) * .30 * b + vec3(.9, .96, 1.) * .14 * f)); }
+    vec3 light(vec3 n, float up, float around){ float a = max(0., dot(n, normalize(vec3(-.95, .28, .18)))), b = max(0., dot(n, normalize(vec3(.92, .28, -.02)))), f = max(0., dot(n, normalize(vec3(.1, .35, 1.)))); return power * mix(vec3(1., .985, .96) * 3.1 * up + around * (vec3(.045, .046, .046) * (1.3 + n.y) + vec3(.86, .94, 1.) * .32 * a + vec3(1., .985, .96) * .30 * b + vec3(.9, .96, 1.) * .14 * f), (vec3(.60, .605, .61) + vec3(.34) * n.y) * mix(.45, 1., around) + vec3(.5) * up, day); }
     vec3 film(vec3 v){ v = mat3(.59719, .076, .0284, .35458, .90834, .13383, .04823, .01566, .83777) * v; v = (v * (v + .0245786) - .000090537) / (v * (.983729 * v + .432951) + .238081); return clamp(mat3(1.60475, -.10208, -.00327, -.53108, 1.10813, -.07276, -.07367, -.00605, 1.07602) * v, 0., 1.); }
     vec3 lin(vec3 c){ return mix(c / 12.92, pow((c + .055) / 1.055, vec3(2.4)), step(.04045, c)); }
     vec3 screen(vec3 c){ c = film(c / .6); return mix(c * 12.92, 1.055 * pow(c, vec3(1. / 2.4)) - .055, step(.0031308, c)); }`;
@@ -74,7 +74,7 @@ const Solid = (() => {
     for (let i = 0; i < nv; i++) { const mid = Math.abs(P[i * 3 + 2]) * k < .004; for (const s of [0, 1]) { const j = i + s * nv, z = s ? -1 : 1; pos[j * 3] = P[i * 3] * k; pos[j * 3 + 1] = P[i * 3 + 1] * k; pos[j * 3 + 2] = (mid ? -.002 : P[i * 3 + 2] * k) * z; /* the halves reach a little across the middle, so nothing shows between them */ nor[j * 3] = N[i * 4] / 32767; nor[j * 3 + 1] = N[i * 4 + 1] / 32767; nor[j * 3 + 2] = mid ? 0 : N[i * 4 + 2] / 32767 * z; /* along the middle both halves face the same way */ const ends = side(P[i * 3] * k, P[i * 3 + 1] * k, Math.abs(P[i * 3 + 2] * k), N[i * 4] / 32767); for (let q = 0; q < 4; q++) { const w = W[i * 4 + (s ? (q + 2) % 4 : q)], m = W[i * 4 + (s ? q : (q + 2) % 4)]; seen[j * 4 + q] = (mid ? Math.max(w, m) : w) * (q === 2 ? ends[0] : q === 3 ? ends[1] : 1); } /* and a photo sees the middle equally well from either half */ lit[j * 2] = Li[i * 2]; lit[j * 2 + 1] = Li[i * 2 + 1]; kind[j] = N[i * 4 + 3] > 9 ? 1 : 0; } }
     for (let i = 0; i < nt; i++) { const [a, b, c] = [I[i * 3], I[i * 3 + 1], I[i * 3 + 2]]; idx.set([a, b, c], i * 3); idx.set([a + nv, c + nv, b + nv], (i + nt) * 3); }
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setAttribute('normal', new T.BufferAttribute(nor, 3)); g.setAttribute('seen', new T.BufferAttribute(seen, 4, true)); g.setAttribute('lit', new T.BufferAttribute(lit, 2, true)); g.setAttribute('kind', new T.BufferAttribute(kind, 1)); g.setIndex(new T.BufferAttribute(idx, 1));
-    const v3 = a => ({ value: new T.Vector3(...a) }), [A, B] = info.views, room = { solidity: { value: 1 }, turn: { value: new T.Matrix3() }, power: { value: 1 }, glow: { value: 0 }, eye: { value: new T.Vector3(0, 1, 9) } };
+    const v3 = a => ({ value: new T.Vector3(...a) }), [A, B] = info.views, room = { solidity: { value: 1 }, turn: { value: new T.Matrix3() }, power: { value: 1 }, glow: { value: 0 }, day: { value: 0 }, eye: { value: new T.Vector3(0, 1, 9) } };
     const lens = v => ({ value: new T.Vector4(v.f, v.box[0], v.box[1], info.size[0]) }), u = { ...room, col: { value: col }, msk: { value: msk }, near: { value: new T.Vector4(1, 1, 1, 1) }, paint: { value: new T.Color() }, shine: { value: new T.Color() }, high: { value: info.size[1] }, lamps: { value: 0 }, tail: { value: 0 }, raw: { value: 0 }, crown: { value: 0 }, e0: v3(A.eye), F0: v3(A.F), R0: v3(A.R), U0: v3(A.U), lens0: lens(A), e1: v3(B.eye), F1: v3(B.F), R1: v3(B.R), U1: v3(B.U), lens1: lens(B) };
     const def = { OUT: out === 'screen' ? 'screen' : '', TOP: out === 'screen' ? '1.' : '.05 + p.y * .45' }, mat = (uniforms, vertexShader, fragmentShader) => new T.ShaderMaterial({ uniforms, vertexShader, fragmentShader, defines: def, side: T.DoubleSide, extensions: { derivatives: true } });
     const group = new T.Group(), body = new T.Mesh(g, mat(u, BODY_V, BODY_F)); group.add(body); body.frustumCulled = false;

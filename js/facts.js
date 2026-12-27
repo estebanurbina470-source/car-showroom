@@ -12,12 +12,12 @@ globalThis.Facts = (() => {
     lb: n => metric ? (Math.round(n * .4536 / 5) * 5).toLocaleString('en-US') + ' kg' : n.toLocaleString('en-US') + ' lb', dist: n => metric ? Math.round(n * 1.609) + ' km' : n + ' mi',
     mpg: n => metric ? (235.215 / n).toFixed(1) + ' L/100 km' : n + ' mpg', kwh: n => metric ? (n / 1.609).toFixed(1) + ' kWh per 100 km' : n + ' kWh per 100 miles',
     // Room sizes read better in feet and inches.
-    room: n => { if (metric) return (n * .0254).toFixed(2) + ' m'; const r = Math.round(n), f = Math.floor(r / 12), i = r % 12; return [f && f + ' ft', (i || !f) && i + ' in'].filter(Boolean).join(' '); },
+    space: metric ? '2.7 by 5.5 meter' : '9 by 18 foot', room: n => { if (metric) return (n * .0254).toFixed(2) + ' m'; const r = Math.round(n), f = Math.floor(r / 12), i = r % 12; return [f && f + ' ft', (i || !f) && i + ' in'].filter(Boolean).join(' '); },
   });
   const fuelCost = (c, a = BASE) => c.kwh ? a.miles * c.kwh / 100 * a.power / 100 : c.mpg ? a.miles / c.mpg * a.gas : null;
   // Where the trunk figure is measured: 0 an open bed, 1 a sedan's trunk, 2 behind the second row, 3 behind the third. Only the same kinds compare.
   const cargoRow = c => c.type === 'Truck' ? 0 : c.type === 'Sedan' ? 1 : !c.cargoMid && /third row/i.test(c.note) ? 3 : 2;
-  const cargoKind = c => ['open bed', 'trunk', c.seats > 5 ? 'behind second row' : 'behind rear seats', 'behind third row'][cargoRow(c)];
+  const cargoKind = c => ['open bed', 'trunk', c.seats > 5 ? 'behind the second row' : 'behind the back seats', 'behind the third row'][cargoRow(c)];
 
   const hasFuel = c => c.fuel === 'Electric' ? 'charging' : 'fuel';
 

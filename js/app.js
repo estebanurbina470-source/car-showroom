@@ -5,10 +5,10 @@
   const PAINTS = [['White', '#e6e9e9'], ['Silver', '#b6bbbe'], ['Graphite', '#5c6165'], ['Black', '#0c0e11'], ['Deep red', '#8f1218'], ['Navy blue', '#163a70'], ['Forest green', '#173a2e'], ['Bronze', '#77634f']];
   // The color each car wears in its picture on the front page. The showroom opens with the same one.
   const WORN = Object.fromEntries(['chevrolet-equinox hyundai-ioniq-5 jeep-grand-cherokee toyota-camry', 'ford-explorer ford-maverick honda-cr-v hyundai-tucson kia-sportage subaru-forester tesla-model-3 toyota-tundra', 'chevrolet-trax jeep-wrangler nissan-rogue toyota-tacoma', 'gmc-sierra-1500 honda-hr-v ram-1500', 'honda-civic kia-telluride mazda-cx-5 toyota-grand-highlander', 'chevrolet-traverse ford-f-150 nissan-sentra tesla-model-y toyota-corolla', 'honda-accord subaru-crosstrek', 'chevrolet-silverado-1500 hyundai-elantra subaru-outback'].flatMap((l, i) => l.split(' ').map(id => [id, i])));
-  const FIELDS = ['miles', 'gas', 'power', 'down', 'apr', 'months', 'tax', 'insurance'], TOOLS = ['open', 'lights', 'measure', 'overlay'], VIEWS = { front: [.72, .085], side: [0, .05], back: [-.72, .085] };
+  const FIELDS = ['miles', 'gas', 'power', 'down', 'apr', 'months', 'tax', 'insurance'], TOOLS = ['measure', 'overlay'], VIEWS = { front: [.72, .085], side: [0, .05], back: [-.72, .085] };
   // A car's picture, in the size the screen needs.
   const still = (c, sizes) => `<img src="pictures/cars/${c.id}.webp"${MEDIA[c.id]?.big ? ` srcset="pictures/cars/${c.id}.webp 1100w, pictures/cars/big/${c.id}.webp 2200w" sizes="${sizes}"` : ''} width="1100" height="630" alt="${esc(name(c))}">`;
-  let CARS = [], MEDIA = {}, RECALLS = null, OWN = null, PAIRS = [], hall = null, bay = null, trip = null, which = null, tags = [], photo = null;
+  let CARS = [], MEDIA = {}, RECALLS = null, OWN = null, PAIRS = [], hall = null, bay = null, trip = null, which = null, tags = [], photo = null, dim = false;
   let st = { cars: [], slot: 0, paint: {}, chose: {}, version: {}, seat: {}, on: {}, f: {}, rival: '', topic: '', want: [], years: 5, metric: false, garage: { ...F.GARAGES[1][1] }, both: false };
 
   // Deep files hold every version, color and spec of a car. The version on display takes the car's place in CARS, so every sum follows it.
@@ -39,7 +39,7 @@
   function partPhoto() {
     const box = $('partPhoto'), r = ex?.part && st.cars.length === 1 && MEDIA[st.cars[0]]?.ride, p = r && (r.parts?.[ex.part] || r[{ ownership: 'end', versions: 'end', outside: 'start' }[ex.part] || ex.part]), root = hall?.model()?.root;
     $('hall').classList.toggle('pictured', !!p); box.hidden = !p; if (part3?.cam && !(p?.cam && p.depth)) { hall?.guests([]); if (!trip?.on) hall?.ride(null); } if (root && (p || box.dataset.on)) root.visible = !p; box.dataset.on = p ? 1 : ''; if (!p) { part3 = null; return; } const src = p.colors && trip?.paint ? trip.paint : p.src;
-    part3d(p.depth ? { ...p, src, shade: 0 } : null); box.className = p.cut ? 'cut' : 'full'; box.innerHTML = `<img src="${esc(src)}" alt="${esc(p.alt || '')}"${p.cut ? '' : ` style="object-position:${p.x ?? 50}% ${p.y ?? 50}%"`}><a target="_blank" rel="noopener" href="${esc(p.link || '#')}">${esc(p.credit || `Photo: ${p.by}, ${p.license}`)}</a>`; hall?.refresh?.();
+    part3d(p.depth ? { ...p, src } : null); box.className = p.cut ? 'cut' : 'full'; box.innerHTML = `<img src="${esc(src)}" alt="${esc(p.alt || '')}"${p.cut ? '' : ` style="object-position:${p.x ?? 50}% ${p.y ?? 50}%"`}><a target="_blank" rel="noopener" href="${esc(p.link || '#')}">${esc(p.credit || `Photo: ${p.by}, ${p.license}`)}</a>`; hall?.refresh?.();
   }
   // The same photo in 3D, when it has a depth picture: it turns with the finger and sways a little.
   let relief = null, part3 = null, turn = [0, 0], to = [0, 0], held = null;
@@ -71,12 +71,9 @@
   }
 
   function slots() {
-    $('slots').innerHTML = st.cars.map((id, i) => `<div class="slot"><button type="button" id="slot${i}" data-slot="${i}" aria-pressed="${i === st.slot}">${esc(short(byId(id)))}</button>${st.cars.length > 1 ? `<button type="button" id="off${i}" data-off="${i}" aria-label="Remove ${esc(name(byId(id)))}">×</button>` : ''}</div>`).join('') + (st.cars.length < 3 ? `<button type="button" id="add" aria-haspopup="dialog">+ Add a car</button>` : '');
-    $('dock').innerHTML = CARS.map(c => `<button type="button" id="d-${c.id}" data-pick="${c.id}" aria-pressed="${st.cars[st.slot] === c.id}"><small>${esc(c.make)}</small><b>${esc(c.model)}</b></button>`).join('');
-    for (const k of TOOLS) $(k).setAttribute('aria-pressed', !!st.on[k]);
-    $('hall').classList.toggle('many', st.cars.length > 1); $('hall').classList.toggle('over', st.cars.length > 1 && !!st.on.overlay); $('views').hidden = $('overlay').hidden = st.cars.length < 2; $('explore').hidden = st.cars.length > 1; $('open').hidden = st.cars.some(id => MEDIA[id]?.solid); // A car made from photos has no inside to show
+    const many = st.cars.length > 1; for (const k of TOOLS) $(k).setAttribute('aria-pressed', !!st.on[k]);
+    $('hall').classList.toggle('many', many); $('hall').classList.toggle('over', many && !!st.on.overlay); for (const k of ['views', ...TOOLS]) $(k).hidden = !many; $('add').hidden = !many || st.cars.length > 2; $('parts').hidden = many;
   }
-  function centre(smooth) { const b = $('d-' + st.cars[st.slot]), d = $('dock'); if (b) d.scrollTo({ left: b.offsetLeft - d.offsetLeft - (d.clientWidth - b.offsetWidth) / 2, behavior: smooth && !calm.matches ? 'smooth' : 'auto' }); }
 
   // Figures count up when the car changes.
   let counting = 0;
@@ -94,8 +91,8 @@
     const story = (c, k) => k ? `<p class="sum">${usd(k.all)}</p><p>to own it for ${st.years} years and ${whole(dist * st.years)} ${span}, after selling it for about ${usd(k.worth)}. That is about ${st.metric ? F.cents(k.all / k.driven / 1.609) + ' a kilometer' : k.text + ' a mile'}.</p>` : `<p class="sum">${usd(c.price)}</p><p>before delivery. We can’t work out the cost of owning it yet, because ${c.dest == null ? 'its delivery charge' : 'its fuel use'} isn’t listed.</p>`;
     const bar = (c, i, p) => { const at = ks[i].parts.find(x => x[0] === p); return `${many ? `<small>${esc(short(c))}</small>` : ''}<div class="bar${rough(p) ? ' rough' : ''}"><i style="transform:scaleX(${(at[2] / most).toFixed(4)})"></i></div>${proof(`o-${p}-${i}`, `data-own="${p}" data-car="${c.id}"`, usd(at[2]), up(at[1]) + (many ? `, ${name(c)}` : ''))}`; };
     const parts = known[0]?.parts.map(([p]) => [p, [...new Set(known.map(k => k.parts.find(x => x[0] === p)?.[1]).filter(Boolean))].join(' or ')]) || [];
-    $('own').innerHTML = `<div class="lead">${cs.map((c, i) => `<div><h3>${esc(name(c))}</h3><p>${esc(`${c.year} ${c.trim}`)}</p>${story(c, ks[i])}</div>`).join('')}</div>${known.length ? `<div class="split${many ? ' many' : ''}"><h3>Where the money goes</h3><ul>${parts.map(([p, t]) => `<li><span>${up(t)}</span>${cs.map((c, i) => !ks[i] ? '' : many ? `<div class="each">${bar(c, i, p)}</div>` : bar(c, i, p)).join('')}</li>`).join('')}</ul>
-      <p>Striped bars are estimates. Tap an amount to see how we got it. Not counted: ${known[0].tax == null ? 'sales tax, ' : ''}registration, parking and dealer fees.</p></div>` : ''}`;
+    $('own').innerHTML = `<div class="sums">${cs.map((c, i) => `<div><h3>${esc(name(c))}</h3><p>${esc(`${c.year} ${c.trim}`)}</p>${story(c, ks[i])}</div>`).join('')}</div>${known.length ? `<div class="split${many ? ' many' : ''}"><h3>Where the money goes</h3><ul>${parts.map(([p, t]) => `<li><span>${up(t)}</span>${cs.map((c, i) => !ks[i] ? '' : many ? `<div class="each">${bar(c, i, p)}</div>` : bar(c, i, p)).join('')}</li>`).join('')}</ul>
+      <p>Hatched bars are estimates. Tap an amount to see how we got it. Not counted: ${known[0].tax == null ? 'sales tax, ' : ''}registration, parking and dealer fees.</p></div>` : ''}`;
     glide('#own .bar i', was);
   }
   // Bars drawn again start from where they were, so a change shows as movement.
@@ -105,18 +102,20 @@
   }
   // The first screen is the car itself.
   function hello() {
-    const cs = st.cars.map(byId), c = cs[0], solo = cs.length === 1; $('hi').textContent = solo ? `${c.year} ${name(c)}` : cs.map(short).join(', ').replace(/, ([^,]*)$/, ' and $1');
-    $('lead').innerHTML = !solo ? 'Shown at their real size.' + (hall ? ` Drag to turn ${cs.length > 2 ? 'all three' : 'both'}.` : '') : `${deep(c.id) ? `<button type="button" class="ver" data-go="which" aria-label="${esc(c.trim)}, one of ${Versions.sale(deep(c.id)).length} trims. See them all">${esc(c.trim)}</button> ` : esc(c.trim) + ', '}<b>${usd(c.price)}</b> before delivery`; $('hint').textContent = !solo ? '' : hall ? 'Drag to turn it. Tap a part to see its facts.' : 'This device can’t show the car in 3D. Every fact and comparison still works.';
+    const cs = st.cars.map(byId), c = cs[0], solo = cs.length === 1, title = solo ? name(c) : cs.map(short).join(', ').replace(/, ([^,]*)$/, ' and $1');
+    $('hi').innerHTML = solo ? `<button type="button" data-open="show" aria-haspopup="dialog" aria-label="${esc(title)}. Choose another car">${esc(title)}</button>` : esc(title); $('hi').style.setProperty('--long', title.length); $('onShow').textContent = title;
+    $('lead').innerHTML = !solo ? 'Shown at their real size.' : `${c.year} ${deep(c.id) ? `<button type="button" class="ver" data-go="which" aria-label="${esc(c.trim)}, one of ${Versions.sale(deep(c.id)).length} trims. See them all">${esc(c.trim)}</button> ` : esc(c.trim) + ', '}<b>${usd(c.price)}</b> before delivery`; $('hint').textContent = !solo ? '' : !hall ? 'This device can’t show the car in 3D. Every fact and comparison still works.' : calm.matches ? 'Drag to turn it.' : 'Drag to turn it. Scroll to go inside.';
     $('versusHim').innerHTML = `Compare<span> with the ${esc(short(pair()[1]))}</span>`; $('keepIt').innerHTML = Shortlist.button(c.id, name(c)); Shortlist.paint($('keepIt'));
+    // Who made the pictures, in one line at the end of the page.
+    const by = [...new Set([...new Set([...st.cars, ...pair().map(o => o.id)])].flatMap(id => [MEDIA[id]?.credit, ...Object.values(MEDIA[id]?.ride || {}).map(p => p?.credit)]).filter(Boolean))]; $('credits').textContent = by.length ? `Pictures: ${by.join('. ')}.` : ''; $('credits').hidden = !by.length;
   }
   const paintChips = () => { const c = byId(st.cars[0]); return '<div>' + paintsOf(c).map((p, i) => `<button type="button" data-paint="${i}" aria-pressed="${st.paint[c.id] === i}" style="--c:${esc(p[1])}" title="${esc(p[0])}" aria-label="${esc(p[0])}"></button>`).join('') + `</div><span>${esc(paintsOf(c)[st.paint[c.id]][0])}${paintsOf(c)[st.paint[c.id]][2] ? `, adds ${usd(paintsOf(c)[st.paint[c.id]][2])}` : ''}</span>`; };
+  // Two or three cars: each has its name, price and key numbers under it.
   function card(fresh) {
-    const cs = st.cars.length > 1 ? st.cars.map(byId) : [byId(st.cars[st.slot])], many = cs.length > 1, dist = c => c.range ? st.metric ? [Math.round(c.range * 1.609), 'km range'] : [c.range, 'mile range'] : c.mpg ? st.metric ? [+(235.215 / c.mpg).toFixed(1), 'L/100 km'] : [c.mpg, many ? 'mpg' : 'mpg combined'] : null;
-    // Green marks the better figure, only where every car has one of the same kind and they differ.
-    const lead = (all, low) => all.every(k => k && k[1] === all[0][1]) && new Set(all.map(k => k[0])).size > 1 ? Math[low ? 'min' : 'max'](...all.map(k => k[0])) : null, sets = [cs.map(c => [c.hp, 'horsepower']), cs.map(dist), cs.map(c => [c.seats, 'seats'])], tops = sets.map(s => lead(s, s[0]?.[1] === 'L/100 km')), cheap = lead(cs.map(c => [c.price, '']), true), green = on => on ? ' class="win"' : '';
-    $('card').innerHTML = cs.map((c, i) => { const real = MEDIA[c.id], title = many ? `<button type="button" data-solo="${i}" aria-label="Look closer at the ${esc(name(c))}">${esc(name(c))}<i aria-hidden="true">›</i></button>` : esc(name(c));
-      return `<div class="spot"><h2>${title}</h2><p class="trim">${esc(`${c.year} ${c.trim}, ${c.fuel.toLowerCase()}`)}</p><p class="price"><span data-n="${c.price}" data-pre="$"${green(c.price === cheap)}>${usd(c.price)}</span></p><div class="keys">${sets.map((s, k) => s[i] && `<div><b data-n="${s[i][0]}"${green(s[i][0] === tops[k])}>${s[i][0].toLocaleString('en-US')}</b><span>${s[i][1]}</span></div>`).filter(Boolean).join('')}</div>` +
-        (real?.spin || real?.model ? '' : `<div class="sw" role="group" aria-label="Paint${many ? ` of the ${esc(short(c))}` : ''}">${paintsOf(c).map((p, k) => `<button type="button" id="paint${many ? `${i}-` : ''}${k}" data-paint="${k}" data-of="${many ? i : st.slot}" aria-pressed="${st.paint[c.id] === k}" aria-label="${p[0]}" title="${p[0]}"><i style="background:${p[1]}"></i></button>`).join('')}</div>`) + '</div>'; }).join('');
+    const cs = st.cars.map(byId); if (cs.length < 2) { $('card').textContent = ''; return; } const dist = c => c.range ? st.metric ? [Math.round(c.range * 1.609), 'km range'] : [c.range, 'mile range'] : c.mpg ? st.metric ? [+(235.215 / c.mpg).toFixed(1), 'L/100 km'] : [c.mpg, 'mpg'] : null;
+    // The better figure stands out, only where every car has one of the same kind and they differ.
+    const lead = (all, low) => all.every(k => k && k[1] === all[0][1]) && new Set(all.map(k => k[0])).size > 1 ? Math[low ? 'min' : 'max'](...all.map(k => k[0])) : null, sets = [cs.map(c => [c.hp, 'hp']), cs.map(dist), cs.map(c => [c.seats, 'seats'])], tops = sets.map(s => lead(s, s[0]?.[1] === 'L/100 km')), cheap = lead(cs.map(c => [c.price, '']), true), best = on => on ? ' class="win"' : '';
+    $('card').innerHTML = cs.map((c, i) => `<div class="spot"><h2><button type="button" data-solo="${i}" aria-label="Look closer at the ${esc(name(c))}">${esc(name(c))}<i aria-hidden="true"></i></button></h2><p class="price"><span data-n="${c.price}" data-pre="$"${best(c.price === cheap)}>${usd(c.price)}</span></p><p class="trim">${esc(`${c.year} ${c.trim}, ${c.fuel.toLowerCase()}`)}</p><button type="button" class="drop" data-off="${i}" aria-label="Remove the ${esc(name(c))}">Remove</button><div class="keys">${sets.map((s, k) => s[i] && `<div><b data-n="${s[i][0]}"${best(s[i][0] === tops[k])}>${s[i][0].toLocaleString('en-US')}</b><span>${s[i][1]}</span></div>`).filter(Boolean).join('')}</div></div>`).join('');
     if (fresh) count($('card'));
   }
 
@@ -240,7 +239,7 @@
   function enter() {
     const kind = st.cars.length === 1 && MEDIA[st.cars[0]]?.solid && rooms.studio !== null ? 'studio' : 'hall', was = hall;
     if (rooms[kind] === undefined) try { rooms[kind] = (kind === 'studio' ? Studio : Showroom).open($('stage'), { onFrame: labels }); } catch (e) { console.warn(e); rooms[kind] = null; if (kind === 'studio') return enter(); }
-    hall = rooms[kind]; if (was && was !== hall) { was.ride(null); was.rest(true); hall?.rest(false); } document.documentElement.dataset.room = kind; return was !== hall;
+    hall = rooms[kind]; hall?.dark(dim); if (was && was !== hall) { was.ride(null); was.rest(true); hall?.rest(false); } document.documentElement.dataset.room = kind; return was !== hall;
   }
   // The solid car's paints are known by name. One with a black roof goes by the name of its body.
   const coat = (id, solid) => { const [n, hex, , roof] = paintsOf(byId(id))[st.paint[id]]; return { paint: solid ? n.replace(/ with black roof$/, '') : hex, hex, extra: { roof, seat: seatsOf(byId(id))[st.seat[id] || 0]?.hex } }; };
@@ -250,15 +249,15 @@
     if (spin?.length) { photo = new Image(); photo.className = 'photo'; photo.alt = `${name(c)}, turning view`; photo.src = spin[0]; $('stage').append(photo); spin.forEach(u => { new Image().src = u; }); }
     const moved = enter(); if (moved) trip?.refresh(true);
     if (hall?.solid) {
-      const id = st.cars[0]; hall.name(short(c)); apply(); try { await hall.cars([{ id, spec: c, solid: MEDIA[id].solid, ...coat(id, true) }]); } catch (e) { console.warn(e); hall.rest(true); rooms.studio = null; hall = null; return display(first); }
-      if (st.cars[0] !== id || !hall?.solid) return; park(true); trip?.set(); partPhoto(); if (moved) hall.start();
+      const id = st.cars[0]; apply(); try { await hall.cars([{ id, spec: c, solid: MEDIA[id].solid, ...coat(id, true) }]); } catch (e) { console.warn(e); hall.rest(true); rooms.studio = null; hall = null; return display(first); }
+      if (st.cars[0] !== id || !hall?.solid) return; park(true); trip?.set(); partPhoto(); if (moved) hall.start(true);
     } else if (hall) {
       const list = await Promise.all(st.cars.map(async id => { const s = byId(id), { solid, model: url } = MEDIA[id] || {}; let model = null; try { model = solid ? await Showroom.solid(solid) : url ? await Showroom.model(url, s) : null; } catch { console.warn('Could not load the 3D model for ' + id); } return { id, spec: s, ...coat(id, !!model?.solid), model }; }));
       if (list.map(l => l.id).join() !== st.cars.join()) return;
-      hall.name(st.cars.length > 1 ? '' : short(c)); apply(); await hall.cars(list); $('stage').classList.toggle('real', !!spin?.length); park(true); trip?.set(); partPhoto(); if (moved) hall.start(true);
+      apply(); await hall.cars(list); $('stage').classList.toggle('real', !!spin?.length); park(true); trip?.set(); partPhoto(); if (moved) hall.start(true);
     } else { $('flatPic')?.remove(); if (!spin?.length) $('stage').insertAdjacentHTML('afterbegin', `<div id="flatPic">${st.cars.map(id => `<span>${still(byId(id), '100vw')}</span>`).join('')}</div>`); } // Without 3D the car's picture stands in the same room
   }
-  function apply() { if (ex?.part) return; hall?.set({ open: !!st.on.open && !$('open').hidden, lights: !!st.on.lights, overlay: !!st.on.overlay && st.cars.length > 1 }); }
+  function apply() { if (ex?.part) return; hall?.set({ overlay: !!st.on.overlay && st.cars.length > 1 }); }
   // Puts labels at their points without letting them overlap. A label with no name is hidden.
   function layout(host, tags, want) {
     while (tags.length < want.length) { const d = document.createElement('div'); d.className = 'tag'; host.append(d); tags.push(d); }
@@ -266,12 +265,13 @@
     tags.forEach((t, i) => { t.hidden = !want[i]; if (!want[i]) return; const [[x0, y0], text, dy, tone = ''] = want[i]; t.dataset.tone = tone; if (t.textContent !== text) { t.textContent = text; t.w = 0; } const w = t.w ||= t.offsetWidth, x = Math.min(Wd - w - 6, Math.max(6, x0 - w / 2)); let y = Math.min(Hd - 32, Math.max(4, y0 + dy)); for (let k = 0; k < 6; k++) { const hit = used.find(u => x < u[0] + u[2] + 6 && u[0] < x + w + 6 && Math.abs(y - u[1]) < 32); if (!hit) break; y = hit[1] + (dy < 0 && hit[1] > 40 ? -33 : 33); } used.push([x, y, w]); t.style.transform = `translate(${x}px,${y}px)`; });
   }
   function labels(project, items, { yaw, eye }) {
-    const out = trip?.on, at = $('path').querySelector('[aria-current]')?.dataset.stop, want = [], sizes = ex?.part ? hall.options.measure : out && $('hall').classList.contains('riding') ? at === '1' && !trip.photo && Math.abs(trip.at - 1) < .15 : st.on.measure; trip?.mark(project); if (part3?.cam) drawStood(); const other = `See the ${Math.sin(yaw) < 0 ? 'front' : 'back'}`; if ($('back').textContent !== other) $('back').textContent = other; if (items.length > 1) for (const b of $('views').children) { const on = String(Math.abs(Math.atan2(Math.sin(yaw - VIEWS[b.dataset.view][0]), Math.cos(yaw - VIEWS[b.dataset.view][0]))) < .06); if (b.getAttribute('aria-pressed') !== on) b.setAttribute('aria-pressed', on); } ex?.place(project, items[0], eye, items.length === 1 && !photo);
+    const want = [], sizes = ex?.part ? hall.options.measure : trip?.on ? trip.part === 'size' && !trip.photo && trip.rests : st.on.measure && items.length > 1; trip?.mark(); if (part3?.cam) drawStood();
+    if (items.length > 1) for (const b of $('views').children) { const on = String(Math.abs(Math.atan2(Math.sin(yaw - VIEWS[b.dataset.view][0]), Math.cos(yaw - VIEWS[b.dataset.view][0]))) < .06); if (b.getAttribute('aria-pressed') !== on) b.setAttribute('aria-pressed', on); } ex?.place(project, items[0], eye, items.length === 1 && !photo);
     for (const it of items) {
       const c = byId(it.id), p = it.car.root.position, { L, W, H } = it.car; if (!c) continue;
       if (items.length > 1 && hall.options.overlay) want.push([project(p.x, H, p.z), name(c), -30]);
-      if (sizes) { const s = Math.cos(yaw) >= 0 ? 1 : -1, e = Math.sin(yaw) >= 0 ? -1 : 1; want.push([project(p.x, 0, p.z + s * (W / 2 + .25), it), `${U.len(c.len)} long`, items.length > 1 ? -34 : 4], ...(Math.abs(Math.sin(yaw)) < .3 ? [] : [[project(p.x + e * (L / 2 + .3), .1, p.z, it), `${U.len(c.wid)} wide`, items.length > 1 ? -28 : 0]]), // From straight aside its width can’t be seen
-        [project(p.x - e * (L / 2 + .22), H, p.z, it), `${U.len(c.hgt)} tall`, items.length > 1 && innerWidth < 760 ? 4 : -34]); }
+      if (sizes) { const s = Math.cos(yaw) >= 0 ? 1 : -1, e = Math.sin(yaw) >= 0 ? -1 : 1; want.push([project(p.x, 0, p.z + s * (W / 2 + .25), it), `${U.len(c.len)} long`, items.length > 1 ? innerWidth < 760 ? 2 : 14 : 4], ...(Math.abs(Math.sin(yaw)) < .3 ? [] : [[project(p.x + e * (L / 2 + .3), .1, p.z, it), `${U.len(c.wid)} wide`, items.length > 1 ? innerWidth < 760 ? 0 : 10 : 0]]), // From straight aside its width can’t be seen
+        [project(p.x - e * (L / 2 + .22), H, p.z, it), `${U.len(c.hgt)} tall`, items.length > 1 && innerWidth < 760 ? -25 : -34]); }
     }
     layout($('stage'), tags, want);
     if (photo) { const s = MEDIA[st.cars[st.slot]].spin, k = ((Math.round(yaw / (Math.PI * 2) * s.length) % s.length) + s.length) % s.length; if (photo.k !== k) { photo.k = k; photo.src = s[k]; } }
@@ -282,7 +282,7 @@
   const parked = () => st.both && st.cars.length === 2 ? st.cars.map(byId) : [byId(st.cars[st.slot])];
   function garage() {
     const g = st.garage, cs = parked(), res = F.fit(cs, g, U), two = cs.length > 1;
-    for (const [k] of DIMS) { $('g-' + k).value = g[k]; $('g-' + k).setAttribute('aria-valuetext', U.room(g[k])); $('o-' + k).textContent = U.room(g[k]); }
+    for (const [k, , lo, hi] of DIMS) { $('g-' + k).value = g[k]; $('g-' + k).setAttribute('aria-valuetext', U.room(g[k])); $('g-' + k).style.setProperty('--p', (g[k] - lo) / (hi - lo) * 100 + '%'); $('o-' + k).textContent = U.room(g[k]); }
     $('presets').innerHTML = F.GARAGES.map(([t, p], i) => `<button type="button" id="gp${i}" data-garage="${i}" aria-pressed="${DIMS.every(([k]) => p[k] === g[k])}">${t}</button>`).join('');
     $('bothL').hidden = st.cars.length !== 2; $('both').checked = st.both; $('bothT').textContent = 'Park both cars side by side';
     $('gVerdict').dataset.level = res.level; $('gVerdict').innerHTML = `<b>${F.VERDICT[res.level]}</b><span>${esc(cs.map(name).join(' and '))}</span>`;
@@ -311,7 +311,7 @@
   let mark; const logo = () => mark ??= new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = 'icons/logo-on-dark.svg'; });
   async function picture(ids = st.cars) {
     const cs = ids.map(byId), c = Object.assign(document.createElement('canvas'), { width: 1200, height: 630 });
-    try { await Promise.all([document.fonts.load('800 60px Overpass'), document.fonts.load('600 24px Overpass')]); } catch {}
+    try { await Promise.all([document.fonts.load('600 60px "Mona Sans"'), document.fonts.load('500 24px "Mona Sans"')]); } catch {}
     ShareCard.draw(c, cs, { site: document.documentElement.dataset.site, logo: await logo(), gaps: F.gaps(cs, CARS), still: (car, w, h, scale) => { const x = Object.assign(document.createElement('canvas'), { width: w, height: h }); hall?.still(car.id, .78, .1, x, scale); return x; } }); return c;
   }
   async function share() {
@@ -321,17 +321,18 @@
     $('send').hidden = framed || !navigator.share; $('save').hidden = framed; $('send').onclick = () => navigator.share({ title, url, ...(navigator.canShare?.({ files: [file] }) && { files: [file] }) }).catch(() => {});
     $('save').onclick = () => { const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: file.name }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); };
   }
-  function chooser() {
-    const c = byId(st.cars[0]), free = o => !st.cars.includes(o.id), near = F.rivals(c, CARS).filter(free).slice(0, 4), b = o => `<button type="button" id="with-${o.id}" data-with="${o.id}"><b>${esc(name(o))}</b><small>${usd(o.price)}</small></button>`;
-    $('pickFor').textContent = `Compare the ${short(c)} with`; $('pickNear').innerHTML = near.map(b).join(''); $('pickAll').innerHTML = CARS.filter(o => free(o) && !near.includes(o)).sort((x, y) => name(x).localeCompare(name(y))).map(b).join(''); $('picker').showModal();
+  // The list of cars, with their pictures: to put another car on display, or to add one next to it.
+  function chooser(add) {
+    const c = byId(st.cars[0]), free = CARS.filter(o => !st.cars.includes(o.id)).sort((x, y) => name(x).localeCompare(name(y))), near = add ? F.rivals(c, CARS).filter(o => free.includes(o)).slice(0, 4) : [], rest = free.filter(o => !near.includes(o));
+    const list = (title, l) => l.length ? `<h3>${title}</h3><div class="pick">${l.map(o => `<button type="button" data-${add ? 'with' : 'show'}="${o.id}"><i>${still(o, '260px').replace('<img ', '<img loading="lazy" ')}</i><b>${esc(name(o))}</b><small>${usd(o.price)}</small></button>`).join('')}</div>` : '';
+    $('pickFor').textContent = add ? `Compare the ${short(c)} with` : 'Choose a car'; $('pickFrom').innerHTML = add ? list('Closest rivals', near) + list('All other cars', rest) : [['SUVs', 'SUV'], ['Sedans', 'Sedan'], ['Pickups', 'Truck']].map(([t, k]) => list(t, rest.filter(o => o.type === k))).join(''); $('picker').showModal(); $('picker').scrollTop = 0;
   }
 
-  function all(fresh) { st.cars = clean(st.cars); st.slot = Math.min(st.slot, st.cars.length - 1); dress(); setHash(); units(); slots(); hello(); card(fresh); numbers(); glance(); bill(); own(); safety(); garage(); versus(); which?.draw(); save(); $('facts').href = `cars/${st.cars[st.slot]}/`; $('facts').textContent = `${short(byId(st.cars[st.slot]))} fact page`; trip?.refresh(); }
+  function all(fresh) { st.cars = clean(st.cars); st.slot = Math.min(st.slot, st.cars.length - 1); dress(); setHash(); units(); slots(); hello(); card(fresh); numbers(); glance(); bill(); own(); safety(); garage(); versus(); which?.draw(); save(); $('facts').href = `cars/${st.cars[st.slot]}/`;  trip?.refresh(); }
   // Another version of a car takes its place everywhere on the page.
   function wear(id, v) { const from = document.activeElement?.id; if (byId(id).version === v) { which.draw(); save(); return; } version(id, v); all(); display(); ex.draw(); $(from)?.focus({ preventScroll: true }); }
-  async function change(list, slot) { st.cars = clean(list); await Promise.all(st.cars.map(load)); if (ex?.part && st.cars.length > 1) ex.leave(); st.slot = Math.max(0, Math.min(slot, st.cars.length - 1)); all(true); centre(true); ex?.refresh(); display(); }
-  function pick(id) { const at = st.cars.indexOf(id); if (at >= 0) { st.slot = at; all(true); centre(true); return; } const l = [...st.cars]; l[st.slot] = id; change(l, st.slot); }
-  function step(d) { let i = CARS.findIndex(c => c.id === st.cars[st.slot]); do i = (i + d + CARS.length) % CARS.length; while (st.cars.includes(CARS[i].id) && st.cars.length < CARS.length); pick(CARS[i].id); }
+  async function change(list, slot) { st.cars = clean(list); await Promise.all(st.cars.map(load)); if (ex?.part && st.cars.length > 1) ex.leave(); st.slot = Math.max(0, Math.min(slot, st.cars.length - 1)); all(true); ex?.refresh(); display(); }
+  function pick(id) { const at = st.cars.indexOf(id); if (at >= 0) { st.slot = at; all(true); return; } const l = [...st.cars]; l[st.slot] = id; change(l, st.slot); }
 
   document.addEventListener('click', e => {
     const dlg = e.target.closest('dialog'); if (dlg && (e.target === dlg || e.target.closest('[data-close]'))) { dlg.close(); return; }
@@ -341,27 +342,26 @@
     if (d.duel != null) { if (d.duel) rival(d.duel); $('compare').scrollIntoView({ behavior: smooth }); return; }
     if (d.topic) { st.topic = d.topic; versus(true); $(id)?.focus({ preventScroll: true }); save(); return; }
     if (d.hue) return;
-    if (d.open === 'add') { chooser(); return; }
-    if (d.leave != null) { ex.leave(); $('explore').focus({ preventScroll: true }); return; }
+    if (d.open) { chooser(d.open === 'add'); return; }
+    if (d.leave != null) { ex.leave(); $('path').querySelector('[aria-current]')?.focus({ preventScroll: true }); return; }
     if (d.version || d.seat) return;
-    if (d.pick) pick(d.pick);
+    if (d.show) { $('picker').close(); change([d.show], 0).then(() => trip.on && trip.top(true)); }
     else if (d.with) { $('picker').close(); change([...st.cars, d.with], st.cars.length); }
     else if (d.garage) { st.garage = { ...F.GARAGES[d.garage][1] }; park(true); save(); }
     else if (d.dim) { const [k, , lo, hi] = DIMS.find(x => x[0] === d.dim); st.garage[k] = Math.min(hi, Math.max(lo, st.garage[k] + +d.by)); park(); save(); }
     else if (d.park) { pick(d.park); }
-    else if (d.slot) { st.slot = +d.slot; all(true); centre(true); }
     else if (d.off) change(st.cars.filter((_, i) => i !== +d.off), 0);
     else if (d.paint) { const c = st.cars[d.of ?? st.slot]; st.paint[c] = +d.paint; st.chose[c] = true; card(); save(); display(); ex?.draw(); trip?.swatches(); }
     else if (d.years) { st.years = +d.years; own(); numbers(); versus(true); ex?.draw(); trip?.refresh(); save(); }
     else if (d.go === 'top') toCar();
     else if (d.go) $(d.go).scrollIntoView({ behavior: smooth });
-    else if (id === 'back') hall?.face();
+    else if (id === 'dim') { dim = !dim; b.textContent = dim ? 'Lights on' : 'Lights off'; hall?.dark(dim); }
+    else if (id === 'parts') { b.setAttribute('aria-pressed', $('hall').classList.toggle('named')); ex.name(); }
     else if (id === 'both3d') { if (st.cars.length < 2) change(pair().map(c => c.id), 0).then(toHall); else toHall(); }
     else if (id === 'metric') { const m = miles(), g = gallon(); st.metric = !st.metric; $('miles').value = Math.round(st.metric ? m * 1.609 : m); $('gas').value = (st.metric ? g / 3.785 : g).toFixed(2); all(); apply(); }
     else if (id === 'share') { share(); return; }
     else if (id === 'copy') { navigator.clipboard.writeText($('link').value).then(() => { b.textContent = 'Copied'; }, () => { $('link').select(); b.textContent = 'Copy it by hand'; }); setTimeout(() => { b.textContent = 'Copy link'; }, 2500); return; }
-    else if (id === 'add') { chooser(); return; }
-    else if (id === 'prev') step(-1); else if (id === 'next') step(1);
+    else if (id === 'add') { chooser(true); return; }
     else if (TOOLS.includes(id)) { st.on[id] = !st.on[id]; if (id === 'overlay' && st.on.overlay) hall?.view(...VIEWS.side); slots(); apply(); save(); }
     else if (d.view) hall?.view(...VIEWS[d.view]);
     else if (d.solo) change([st.cars[d.solo]], 0).then(() => trip.on ? trip.top(true) : toHall());
@@ -397,16 +397,18 @@
     st.cars = clean(st.cars); if (!st.cars.length) st.cars = [byId('toyota-rav4')?.id || CARS[0].id];
     await Promise.all(st.cars.map(load)); asked(st.cars[0], hp, hw, true);
     $('src').innerHTML = CARS.map(c => `<li>${esc(name(c))}: ${c.src.filter(u => /^https:\/\//.test(u)).map(u => `<a href="${esc(u)}">${esc(new URL(u).hostname.replace('www.', ''))}</a>`).join(', ')}</li>`).join('');
-    enter(); if (!hall) { document.documentElement.classList.add('flat'); $('first')?.remove(); }
+    enter(); if (!hall) document.documentElement.classList.add('flat');
     if (hall) bay = Garage.open($('gStage'), { stage: (...a) => hall?.stage(...a) }, gLabels);
     ex = Explore.open({ $, esc, hall: () => hall, car: () => byId(st.cars[st.slot]), cars: () => CARS, deep, units: () => U, fuel: fuelCost, mile: perMile, years: () => st.years, recalls: c => F.recallLine(c, RECALLS), say: id => st.cars.length === 1 && MEDIA[st.cars[0]]?.ride?.[id]?.say, photo: id => st.cars.length === 1 && MEDIA[st.cars[0]]?.ride?.[id], calm, eyes: () => null, only: () => trip?.on && !ex.part ? trip.parts || [] : null,
       paints: paintsOf, paint: c => st.paint[c.id], seats: seatsOf, seat: c => st.seat[c.id] || 0, pickSeat(i) { const id = st.cars[0]; st.seat[id] = i; save(); display(); ex.draw(); hall?.view(-.75, .42); $('seat' + i)?.focus({ preventScroll: true }); },
       trim: v => wear(st.cars[st.slot], v), enter() { back = scrollY; trip.set(); }, leave() { apply(); trip.set(); if (trip.on) { scrollTo({ top: back, behavior: 'instant' }); trip.snap(); } partPhoto(); }, moved() { setHash(); partPhoto(); } });
-    trip = Trip.open({ $, esc, calm, hall: () => hall, car: () => byId(st.cars[0]), solo: () => st.cars.length === 1 && !photo, away: () => !!ex.part, facts: id => ex.brief(id), photos: c => MEDIA[c.id]?.ride, credit: c => MEDIA[c.id]?.solid && { src: 'solid', credit: MEDIA[c.id].credit }, aids: () => ex.aids(), paints: paintChips });
+    trip = Trip.open({ $, esc, calm, hall: () => hall, car: () => byId(st.cars[0]), solo: () => st.cars.length === 1 && !photo, away: () => !!ex.part, facts: id => ex.brief(id), photos: c => MEDIA[c.id]?.ride, aids: () => ex.aids(), paints: paintChips });
     which = Versions.open({ $, esc, deep, car: () => st.cars.map(byId).find(c => deep(c.id)), units: () => U, want: () => st.want, wish(l) { st.want = l; }, pay: c => F.cost(c, money()).pay, money, use: wear });
-    all(true); centre();
-    try { await Promise.race([document.fonts.load('800 100px Overpass'), new Promise(r => setTimeout(r, 1500))]); } catch {}
-    document.fonts.load('800 100px Overpass').then(() => hall?.rename(), () => {}); const still = $('first'); if (still && st.cars.join() !== still.dataset.car) still.remove(); const shown = display(true); if ($('first')) shown.then(() => hall?.start(true)); else hall?.start(); shown.then(() => { if (hp && !toSection(hp)) explore(hp); }); ex.draw();
+    all(true);
+    try { await Promise.race([document.fonts.load('600 100px "Mona Sans"'), new Promise(r => setTimeout(r, 1500))]); } catch {}
+    const shown = display(true); hall?.start(true); shown.then(() => { if (hp && !toSection(hp)) explore(hp); }); ex.draw();
+    // The line that says how to move goes away once you have.
+    const moved = () => { $('hall').classList.add('touched'); for (const [on, n] of [[$('stage'), 'pointerdown'], [$('stage'), 'keydown'], [window, 'scroll']]) on.removeEventListener(n, seen); }, seen = e => { if (e.type !== 'scroll' || scrollY > 80) moved(); }; if (hall) for (const [on, n] of [[$('stage'), 'pointerdown'], [$('stage'), 'keydown'], [window, 'scroll']]) on.addEventListener(n, seen, { passive: true });
     window.carSite = { picture, get hall() { return hall; }, trip, show: (ids, paint = {}) => { st.paint = { ...paint }; change(ids, 0); }, still: (id, y, p, w, h) => { const c = Object.assign(document.createElement('canvas'), { width: w, height: h }); hall.still(id, y, p, c); return c; }, ready: ids => ids.every(i => hall?.cars && byId(i)) && !hall.busy() }; // For tools/make-pictures.mjs
   }
   window.claude?.hot?.snapshot?.(() => st);

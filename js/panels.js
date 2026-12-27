@@ -29,7 +29,7 @@ const Panels = (() => {
       return pic('power', 128, `${c.hp} horsepower on a dial that runs to ${top}.${mid ? ` The middle of ${all.length} similar cars is ${mid}.` : ''}${drive ? ` ${F.DRIVE[c.drive] || c.drive} wheels are driven.` : ''}`,
         arc(top, 'rail') + arc(c.hp, 'fill') + all.map(h => tick(h, R - 14, R - 21, 'peer')).join('') + `<g class="needle" style="--turn:${r1(180 * c.hp / top)}deg;transform-origin:${X}px ${Y}px">${line(X, Y, X - R + 16, Y, 'hand')}</g><circle cx="${X}" cy="${Y}" r="6" class="hub"/>` + text(X - R, Y + 20, '0', 'soft') + text(X + R, Y + 20, top + ' hp', 'soft')
         + (drive ? line(x0, 24, x0, 92, 'axle') + line(x0 - 24, 24, x0 + 24, 24, 'axle') + line(x0 - 24, 92, x0 + 24, 92, 'axle') + [[-26, 24, 0], [26, 24, 0], [-26, 92, 1], [26, 92, 1]].map(([dx, y, i]) => wheel(x0 + dx, y, drive[i])).join('') + text(x0 + 42, 29, 'Front', drive[0] ? '' : 'soft', 'start') + text(x0 + 42, 97, 'Rear', drive[1] ? '' : 'soft', 'start') : ''),
-        [all.length > 3 && `Each small mark is another of the ${all.length + 1} ${kind} here. The middle one has ${mid} hp.`, drive && 'Green wheels are the driven ones.'].filter(Boolean).join(' '));
+        [all.length > 3 && `Each small mark is another of the ${all.length + 1} ${kind} here. The middle one has ${mid} hp.`, drive && 'Filled wheels are the driven ones.'].filter(Boolean).join(' '));
     },
     // Miles from one tank or one charge, as a road.
     fuel({ c, U, know }) {
@@ -77,7 +77,7 @@ const Panels = (() => {
       return pic('ground', 130, `${U.len(gap)} under the car.${nose ? ` It can climb a ramp of ${nose} degrees` : ''}${tail ? ` and leave one of ${tail} degrees without scraping.` : ''}`,
         `<path class="body" d="M${x0} ${r1(u - 4)}V${r1(g - 34 * k)}Q${x0 + 2} ${r1(g - 40 * k)} ${r1(x0 + 24 * k)} ${r1(g - 42 * k)}L${r1(x0 + 48 * k)} ${r1(g - 44 * k)}L${r1(x0 + 72 * k)} ${r1(hi + 3)}Q${r1(x0 + 76 * k)} ${r1(hi)} ${r1(x0 + 84 * k)} ${r1(hi)}H${r1(e - 26 * k)}Q${r1(e - 14 * k)} ${r1(hi)} ${r1(e - 9 * k)} ${r1(hi + 9)}L${r1(e)} ${r1(g - 40 * k)}V${r1(u - 4)}L${r1(e - 12 * k)} ${r1(u)}H${r1(x0 + 12 * k)}Z"/>`
         + box(f + r + 4, u, b - f - 2 * r - 8, gap * k, 1, 'gap') + box((f + b) / 2 - 11, g - 6 * k, 22, 6 * k, 1, 'curb') + [f, b].map(x => `<circle cx="${r1(x)}" cy="${r1(g - r)}" r="${r1(r)}" class="tire"/>`).join('') + (nose ? ramp(nose, f - r * .55, -1) + text(2, 74, nose + '°', 'mid', 'start') : '') + (tail ? ramp(tail, b + r * .55, 1) + text(330, 74, tail + '°', 'mid', 'end') : '') + line(0, g, W, g, 'floor') + text((f + b) / 2, 122, gap > 6 ? `${U.len(gap)} of space, clears a 6-inch curb` : `${U.len(gap)} of space, less than a 6-inch curb`, ''),
-        nose && tail ? `Drives up a ramp of ${nose}° and off one of ${tail}° without scraping.` : 'The green strip is the open space under the car.');
+        nose && tail ? `Drives up a ramp of ${nose}° and off one of ${tail}° without scraping.` : 'The filled strip is the open space under the car.');
     },
     // Crash results where the hit lands, then the insurance institute's tests as a row of lights.
     safety({ c, rows }) {
@@ -97,11 +97,6 @@ const Panels = (() => {
       const rim = c.wheelIn, size = rows.map(r => /(\d{3})\/(\d\d)R(\d\d)/.exec(r.plain || '')).find(m => m && +m[3] === rim), turn = spec('turning'); if (!rim) return ''; const out = size ? rim + 2 * size[1] * size[2] / 2540 : null, R = 56, k = R / ((out || rim * 1.55) / 2), r = rim / 2 * k, X = 66, Y = 62;
       return pic('wheels', 124, `A ${rim}-inch wheel${out ? ` inside a tire ${out.toFixed(0)} inches tall` : ''}.`, `<circle cx="${X}" cy="${Y}" r="${R - 1}" class="rubber"/><circle cx="${X}" cy="${Y}" r="${r1(r)}" class="alloy"/>${[...Array(5)].map((_, i) => `<path class="spoke" d="M${X} ${Y}L${r1(X + Math.sin(i * 1.2566) * (r - 3))} ${r1(Y - Math.cos(i * 1.2566) * (r - 3))}"/>`).join('')}<circle cx="${X}" cy="${Y}" r="7" class="hub"/>` + across(X - r, X + r, Y) + text(150, 34, `${rim}-inch wheel`, 'mid', 'start') + (out ? text(150, 64, `${U.len(r1(out))} tall with the tire`, '', 'start') + text(150, 84, size[0], 'soft', 'start') : '') + (turn ? text(150, 110, `Turns around in ${turn} ft`, '', 'start') : ''));
     },
-    // The paints as a wall of samples.
-    outside({ paints }) {
-      const l = paints.slice(0, 12); if (l.length < 2) return ''; const w = (W - (l.length - 1) * 4) / l.length;
-      return pic('paint', 84, `${l.length} colors: ${l.map(p => p[0]).join(', ')}.`, l.map((p, i) => `<rect x="${r1(i * (w + 4))}" y="${8 + (i % 2) * 10}" width="${r1(w)}" height="66" rx="6" fill="${/^#[0-9a-f]{3,8}$/i.test(p[1]) ? p[1] : '#777'}" class="chip"/>`).join(''), `${l.length} colors. Matched by eye, so see them in person.`);
-    },
     // A receipt for the years you keep it.
     ownership({ mile }) {
       if (!mile) return '';
@@ -110,6 +105,12 @@ const Panels = (() => {
   };
   // o: { c, U, cars, rows, spec, know, mile, paints, kind }. `spec` reads this version's researched figure. `know` falls back to the basic one only for a car without research.
   const draw = (id, o) => { try { return DRAW[id]?.(o) || ''; } catch (e) { console.warn(e); return ''; } };
-  document.addEventListener('click', e => { const b = e.target.closest?.('.flip button'); if (!b) return; b.closest('.pn').dataset.side = b.dataset.side; b.parentNode.querySelectorAll('button').forEach(o => o.setAttribute('aria-pressed', o === b)); });
-  return { draw };
+  // The trunk under the picture: its figure with the seats folded, and a plain box that stretches by as much as the space grows.
+  const flip = `<div class="flip" role="group" aria-label="Back seats">${pick('', 'up', true, 'Seats up')}${pick('', 'down', false, 'Seats folded')}</div>`;
+  function trunk(c, U) {
+    const H = 60, X = 32, Y = 18, a = 74, b = a * c.cargoMax / c.cargo, crate = l => `<path class="face" d="M1 ${Y + H}h${r1(l)}v${-H}h${r1(-l)}Z"/><path class="face top" d="M1 ${Y}l${X} ${1 - Y}h${r1(l)}l${-X} ${Y - 1}Z"/><path class="face" d="M${r1(1 + l)} ${Y + H}l${X} ${1 - Y}v${-H}l${-X} ${Y - 1}Z"/>`;
+    return `<p class="fig when" data-when="down">${U.vol(c.cargoMax)} <span>with the back seats folded</span></p><svg class="crate" viewBox="0 0 ${r1(b + X + 2)} ${Y + H + 1}" aria-hidden="true"><g class="when" data-when="up">${crate(a)}</g><g class="when" data-when="down">${crate(b)}</g></svg>`;
+  }
+  document.addEventListener('click', e => { const b = e.target.closest?.('.flip button'); if (!b) return; b.closest('[data-side]:not(button)').dataset.side = b.dataset.side; b.parentNode.querySelectorAll('button').forEach(o => o.setAttribute('aria-pressed', o === b)); });
+  return { draw, trunk, flip };
 })();

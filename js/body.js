@@ -383,10 +383,10 @@ const CarBody = (() => {
 
     // Where the driver aids look, drawn flat on the floor.
     const aids = new T.Group(); aids.visible = false; root.add(aids);
-    const fan = (key, x, z, r, from, to, color) => { const m = new T.MeshBasicMaterial({ color, transparent: true, opacity: .3, depthWrite: false, side: T.DoubleSide }); M['aid' + key + z] = m; const g = new T.RingGeometry(.35, r, 40, 1, from, to - from), o = new T.Mesh(g.rotateX(-Math.PI / 2), m); o.position.set(x, .02, z); o.userData.key = key; aids.add(o); };
-    fan('front', -L / 2 + .2, 0, 5.2, Math.PI - .34, Math.PI + .34, 0x3fd0a0); for (const f of [1, -1]) fan('blind', L / 2 - .5, f * W * .46, 3.4, f > 0 ? -1.25 : .55, f > 0 ? -.55 : 1.25, 0xff5a36); fan('rear', L / 2 - .2, 0, 2.6, -.5, .5, 0xffffff);
+    const fan = (key, x, z, r, from, to, color) => { const m = new T.MeshBasicMaterial({ color, transparent: true, opacity: .46, depthWrite: false, side: T.DoubleSide }); M['aid' + key + z] = m; const g = new T.RingGeometry(.35, r, 40, 1, from, to - from), o = new T.Mesh(g.rotateX(-Math.PI / 2), m); o.position.set(x, .02, z); o.userData.key = key; aids.add(o); };
+    fan('front', -L / 2 + .2, 0, 5.2, Math.PI - .34, Math.PI + .34, 0x2f7df6); for (const f of [1, -1]) fan('blind', L / 2 - .5, f * W * .46, 3.4, f > 0 ? -1.25 : .55, f > 0 ? -.55 : 1.25, 0x2f7df6); fan('rear', L / 2 - .2, 0, 2.6, -.5, .5, 0x2f7df6);
 
-    if (car.clearance) { const h = car.clearance * IN, m = new T.MeshBasicMaterial({ color: 0x3fd0a0, transparent: true, opacity: .34, depthWrite: false }); M.aidgap = m; const o = new T.Mesh(new T.BoxGeometry(wb - R * 2.3, h, W * .86), m); o.position.set((axles[0] + axles[1]) / 2 - L / 2, h / 2, 0); o.userData.key = 'gap'; aids.add(o); }
+    if (car.clearance) { const h = car.clearance * IN, m = new T.MeshBasicMaterial({ color: 0x2f7df6, transparent: true, opacity: .34, depthWrite: false }); M.aidgap = m; const o = new T.Mesh(new T.BoxGeometry(wb - R * 2.3, h, W * .86), m); o.position.set((axles[0] + axles[1]) / 2 - L / 2, h / 2, 0); o.userData.key = 'gap'; aids.add(o); }
 
     // Points people can tap: place, and the way that place faces.
     const lampAt = skinPoint(W * .43, .88), gate = L / 2 - .12, points = {
