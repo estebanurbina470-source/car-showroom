@@ -25,7 +25,7 @@ const Trip = (() => {
   const SOLID = {
     start: { o: [.93, .045, 1, 0, 0], phone: [.93, .045, 1, 0, 0], sun: 1, lamps: 0, side: .15 }, size: { o: [.001, .04, .92, 0, 0], phone: [.001, .04, .88, 0, 0], side: .15 },
     lights: { o: [.86, .03, 2.5, -.52, .16], phone: [.86, .03, 1.9, -.5, .1], sun: .34, lamps: 1, spot: null }, wheels: { o: [.4, .02, 2.5, -.5, -.3], phone: [.4, .02, 1.9, -.5, -.3], sun: 1, spot: null, quiet: true },
-    safety: { o: [.93, .08, 1, 0, 0], aid: '' }, end: { o: [-.94, .045, 1, 0, 0], sun: .8, lamps: 1 },
+    safety: { o: [.93, .08, 1, 0, 0], aid: '' }, end: { o: [-.94, .045, 1, 0, 0], phone: [-.94, .045, .95, 0, 0], sun: .8, lamps: 1, side: .13 },
   };
   const mix = (a, b, t) => a + (b - a) * t, clamp = (v, a, b) => Math.min(b, Math.max(a, v)), ease = t => t * t * t * (t * (6 * t - 15) + 10);
 
@@ -56,7 +56,9 @@ const Trip = (() => {
       // A photo that knows where its camera stood is shown from exactly there, so it stands on the hall's own floor.
       stops.forEach((i, n) => { const p = shots[n], c = p?.cam; keys[i].room = !!p?.cut; if (!c || !live()) return; Object.assign(keys[i], stand(c, frame(p, c.w, c.h), hallBox.clientWidth, hallBox.clientHeight), { ...(p.sun != null && { sun: p.sun }) }); });
       cards.innerHTML = stops.map((i, n) => { const s = info[n]; return s ? `<article data-n="${n}"${keys[i].last ? ' class="last"' : ''}><h2>${esc(s.name)}</h2><p class="fig${keys[i].spot || keys[i].last || keys[i].quiet ? ' hid' : ''}">${esc(s.big[0])} <span>${esc(s.big[1])}</span></p>${s.picture || `<p>${esc(live() && shots[n]?.say || s.plain)}</p>`}${s.picture ? '' : `<dl>${s.rows.map(r => `<div><dt>${esc(r.name)}</dt><dd>${esc(r.value)}</dd></div>`).join('')}</dl>`}${keys[i].last ? '<div class="acts"><button type="button" class="play go" data-part="versions">Versions</button><button type="button" data-duel="">Compare</button><button type="button" data-go="money">Your numbers</button></div>' : `<button type="button" class="play" data-part="${s.id}">Every spec here</button>`}</article>` : ''; }).join('');
-      plates.innerHTML = shots.map((p, n) => p ? `<div data-n="${n}" class="${p.cut ? 'cut' : 'full'}" style="--x:${p.x ?? 50}%;--y:${p.y ?? 50}%;--zx:${p.zx ?? p.x ?? 50}%;--zy:${p.zy ?? p.y ?? 50}%;--z:${p.zoom ?? 1};--w:${p.w ?? 1}"><img src="${esc(p.src)}" alt="${esc(p.alt || '')}"${n > 1 ? ' loading="lazy"' : ''}>${p.cut ? `<img class="mirror" src="${esc(p.src)}" alt="">` : ''}</div>` : '').join('') + (shots.some(p => p?.credit || p?.by) || solid ? '<a class="credit" target="_blank" rel="noopener"></a>' : '');
+      // On a phone the facts cover the lower half. The car stands in the middle of the space above them, and a photo fills that space instead of the whole screen, so most of it shows.
+      if (innerWidth < 760 && live()) stops.forEach((i, n) => { const p = shots[n], H = hallBox.clientHeight; let e = cards.querySelector(`[data-n="${n}"]`), y = 0; while (e && e !== hallBox) { y += e.offsetTop; e = e.offsetParent; } if (y < 200) return; keys[i].up = clamp(.47 - y / H / 2, .05, .24); if (p && !p.cut) p.free = Math.min(H, y + 34); });
+      plates.innerHTML = shots.map((p, n) => p ? `<div data-n="${n}" class="${p.cut ? 'cut' : 'full'}" style="${p.free ? `--free:${p.free}px;` : ''}--x:${p.x ?? 50}%;--y:${p.y ?? 50}%;--zx:${p.zx ?? p.x ?? 50}%;--zy:${p.zy ?? p.y ?? 50}%;--z:${p.zoom ?? 1};--w:${p.w ?? 1}"><img src="${esc(p.src)}" alt="${esc(p.alt || '')}"${n > 1 ? ' loading="lazy"' : ''}>${p.cut ? `<img class="mirror" src="${esc(p.src)}" alt="">` : ''}</div>` : '').join('') + (shots.some(p => p?.credit || p?.by) || solid ? '<a class="credit" target="_blank" rel="noopener"></a>' : '');
       if (shots.some(p => p?.depth) && !relief) try { const c = document.createElement('canvas'); relief = Relief.open(c, afloat); relief.canvas = c; } catch (e) { console.warn(e); }
       if (relief) plates.append(relief.canvas); near = ''; afloat();
       line.innerHTML = stops.map((i, n) => `<button type="button" data-stop="${n}">${info[n]?.name || keys[i].name}</button>`).join('') + '<button type="button" data-go="compare" class="next">Side by side</button>'; now = -1; swatches();
@@ -65,7 +67,7 @@ const Trip = (() => {
       return true;
     }
     const shift = k => (k.side ?? (k.part ? k.in ? .1 : .15 : 0)) * clamp((innerWidth / innerHeight - .6) * 1.7, .25, 1); // On an upright tablet the car stays nearer the middle
-    const offset = k => k.off || (innerWidth < 760 ? [0, k.in ? 0 : k.last ? .17 : .1] : [-shift(k), 0]);
+    const offset = k => k.off || (innerWidth < 760 ? [0, k.in ? 0 : k.up ?? .1] : [-shift(k), 0]);
     // Scroll position in stops. Each stop holds still for a while, then the camera moves on.
     const run = () => track.offsetHeight - hallBox.offsetHeight, goal = () => clamp(-track.getBoundingClientRect().top / Math.max(1, run()), 0, 1) * (stops.length - 1);
     // While you scroll, the picture moves between stops. Once you stop scrolling it settles on the nearer one, so there is always something to read.
@@ -82,18 +84,18 @@ const Trip = (() => {
     function step(t) {
       raf = 0; if (!on || document.hidden) return; const dt = Math.min(.25, (t - last) / 1000 || .016); last = t; if (size !== innerWidth + 'x' + innerHeight + x.car().id + x.car().version || x.hall().model() !== car) if (!plan()) { wake(); return; }
       const g = held(goal()), gap = g - at, was = at; at = Math.abs(gap) < .0008 ? g : at + clamp(gap * (1 - Math.exp(-dt * 6)), -dt * 2.2, dt * 2.2); const n = Math.round(at), end = at > stops.length - 1.004;
-      const seen = shots[clamp(Math.round(at), 0, stops.length - 1)]; if (shots.some(Boolean)) develop(seen); const h = x.hall(), stay = h.solid || seen; if (end && !stay) h.ride(null); else h.ride({ ...pose(Math.min(at, stops.length - 1)), photo: !!seen, show: body(), hello: 1 - ease(clamp(at * 2.4, 0, 1)), follow: clamp(at, 0, 1), rush: clamp(Math.abs(at - was) / dt * .9, 0, 1) });
+      const seen = shots[clamp(Math.round(at), 0, stops.length - 1)]; if (shots.some(Boolean)) develop(seen); const h = x.hall(), stay = h.solid || seen; if (end && !stay) h.ride(null, keys[stops.at(-1)].up); else h.ride({ ...pose(Math.min(at, stops.length - 1)), photo: !!seen, show: body(), hello: 1 - ease(clamp(at * 2.4, 0, 1)), follow: clamp(at, 0, 1), rush: clamp(Math.abs(at - was) / dt * .9, 0, 1) });
       if (n !== now) { now = n; cards.querySelectorAll('article').forEach(a => { const hit = +a.dataset.n === n; a.classList.toggle('on', hit); a.inert = !hit; }); line.querySelectorAll('button').forEach((b, i) => { b.classList.toggle('done', i <= n); i === n ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'); }); const b = line.children[n]; if (b) line.scrollTo({ left: b.offsetLeft - line.clientWidth / 2 + b.offsetWidth / 2, behavior: calm.matches ? 'auto' : 'smooth' }); }
       hallBox.classList.toggle('opening', n === 0); hallBox.classList.toggle('moving', Math.abs(at - n) > .06); hallBox.classList.toggle('riding', n < stops.length - 1 || !!stay); line.style.setProperty('--k', at / (stops.length - 1));
       if (at !== g || !end) if (at !== g || at !== was) wake();
     }
-    // How solid the car's body is: it dissolves while a photo taken from the same spot, such as the cutaway, stands in its place.
-    const body = () => shots.reduce((m, p, n) => p?.cam ? Math.min(m, 1 - ease(clamp((.5 - Math.abs(at - n)) / .3, 0, 1))) : m, 1);
+    // How solid the car's body is: it dissolves while a photo taken from the same spot, such as the cutaway, stands in its place, or while a phone's photo leaves the floor in view.
+    const body = () => shots.reduce((m, p, n) => p?.cam || p?.free ? Math.min(m, 1 - ease(clamp(((p.cam ? .5 : .62) - Math.abs(at - n)) / .3, 0, 1))) : m, 1);
     // Photos with depth are drawn in 3D: the camera turns around the car and moves into the cabin as you scroll, drag or point.
     const frame = (p, w0, h0) => { const W = hallBox.clientWidth, w = (innerWidth < 760 ? W * .96 : Math.min(W * .66, 1150, hallBox.clientHeight * 1.18)) * (p.w ?? 1), h = w * h0 / w0; return [W * (p.x ?? 50) / 100, hallBox.clientHeight * (p.y ?? 50) / 100 - h / 2, w, h]; };
     function place(p) {
       const s = relief.size(p), W = hallBox.clientWidth, H = hallBox.clientHeight, X = (p.x ?? 50) / 100, Y = (p.y ?? 50) / 100; if (p.cut) return frame(p, s.w, s.h);
-      const k = Math.max(W / s.w, H / s.h) * (p.zoom ?? 1) * 1.16, w = s.w * k, h = s.h * k; return [W / 2 + (w - W) * (.5 - X), H / 2 + (h - H) * (.5 - Y), w, h];
+      const F = p.free || H, k = Math.max(W / s.w, F / s.h) * (p.zoom ?? 1) * 1.16, w = s.w * k, h = s.h * k; return [W / 2 + (w - W) * (.5 - X), F / 2 + (h - F) * (.5 - Y), w, h];
     }
     function floating(t) {
       drift = 0; if (!on || !relief || document.hidden || hallBox.getBoundingClientRect().bottom < 0) return; const here = clamp(Math.round(at), 0, stops.length - 1), key = here + shots.map(p => p?.src).join();
@@ -110,7 +112,7 @@ const Trip = (() => {
           const g = guest(p, hall, alpha, level); list.push(g); guests.push({ ...g, mesh: relief.size(p).twin }); return;
         }
         const f = clamp(flow - n, -.6, .6), next = shots[n + 1], over = k > 0 && next && !next.cut, spin = p.spin ?? (p.cut ? -.5 : .14), calmer = 1 - Math.min(1, Math.abs(k) * 1.6);
-        list.push({ p, box: place(p), alpha: over ? 1 : ease(clamp((.66 - Math.abs(k)) / .3, 0, 1)), turn: [k * spin + f * spin * .6 + ((keys[stops[n]].in ? .5 : -.5) * look - hover[0] * .16) * calmer + Math.sin(t * .00055) * .02, (hover[1] * .06) * calmer + Math.cos(t * .0004) * .008], dolly: k > 0 && !(p.cut && next?.cut) ? k * (p.cut ? .75 : .8) : p.cut ? -Math.abs(k) * .12 : Math.max(0, f + .3) * .06 });
+        list.push({ p, box: place(p), soft: p.free ? .16 : 0, level: p.light, alpha: over ? 1 : ease(clamp((.66 - Math.abs(k)) / .3, 0, 1)), turn: [k * spin + f * spin * .6 + ((keys[stops[n]].in ? .5 : -.5) * look - hover[0] * .16) * calmer + Math.sin(t * .00055) * .02, (hover[1] * .06) * calmer + Math.cos(t * .0004) * .008], dolly: k > 0 && !(p.cut && next?.cut) ? k * (p.cut ? .75 : .8) : p.cut ? -Math.abs(k) * .12 : Math.max(0, f + .3) * .06 });
       });
       relief.draw(list); hall.guests(guests);
     }

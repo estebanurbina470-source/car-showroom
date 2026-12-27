@@ -99,10 +99,10 @@ const Showroom = (() => {
     const LENS = 28; let trip = null, from = null, look = 0, lean = [0, 0, 0];
     let items = [], opt = { overlay: false, open: false, lights: false, measure: false, spin: true, row: false, xray: false, aid: '', side: 0, seat: '' };
     let yaw = -.9, pitch = .06, zoom = 1, goal = { yaw: .72, pitch: .085 }, power = calm.matches ? 1 : 0, sun0 = 1, shift = 0, far = 14, lift = 0, target = new T.Vector3(0, .7, 0), closeUp = 1, focus = new T.Vector3(), aim = new T.Vector3();
-    let turned = 0, stale = false, raf = 0, last = 0, visible = true, idle = false, dirty = true, rest = 0, slow = 0, tweens = [], label = '', drag = null;
+    let turned = 0, stale = false, raf = 0, last = 0, ticking = false, visible = true, idle = false, dirty = true, rest = 0, slow = 0, tweens = [], label = '', drag = null;
     const v = new T.Vector3(), sm = new T.Matrix4();
 
-    const wake = () => { dirty = true; if (!raf && visible && !idle && !document.hidden) { last = 0; raf = requestAnimationFrame(tick); } };
+    const wake = () => { dirty = true; if (!raf && visible && !idle && !document.hidden) { if (!ticking) last = 0; raf = requestAnimationFrame(tick); } };
     const tween = (sec, fn, curve = ease, wait = 0) => new Promise(done => { if (calm.matches || !visible) { fn(1); done(); wake(); return; } tweens.push({ at: -wait, sec, fn, curve, done }); wake(); });
 
     function place(jump) {
@@ -120,7 +120,9 @@ const Showroom = (() => {
       return { dir, c, d };
     }
 
-    function tick(t) {
+    // Whatever wakes the hall while it is drawing keeps its clock running, so slow devices stay in time.
+    function tick(t) { ticking = true; beat(t); ticking = false; }
+    function beat(t) {
       raf = 0; const gapMs = last ? t - last : 16, dt = Math.min(.25, gapMs / 1000); last = t; dirty = false;
       let busy = tweens.length > 0;
       tweens = tweens.filter(w => { w.at += dt; if (w.at < 0) return true; const k = Math.min(1, w.at / w.sec); w.fn(w.curve(k)); if (k === 1) w.done(); return k < 1; });
@@ -181,7 +183,7 @@ const Showroom = (() => {
       const W = host.clientWidth, H = host.clientHeight, phone = W < 760, n = need(yaw, pitch, W / H, phone ? .92 : opt.side ? .54 : .66, opt.open ? .72 : phone ? .74 : .62);
       const s = calm.matches ? 1 : 1 - Math.exp(-dt * 7.7); far = mix(far, n.d, s); target.lerp(n.c, s); if (Math.abs(far - n.d) > .004 || target.distanceTo(n.c) > .002) dirty = true;
       const d = far / closeUp, eye = v.copy(target).add(focus).clone(); cam.position.copy(eye).addScaledVector(n.dir, d); cam.position.y = Math.max(.12, cam.position.y); cam.lookAt(eye);
-      shift = mix(shift, phone ? 0 : opt.side, s); if (Math.abs(shift - (phone ? 0 : opt.side)) > .001) dirty = true; cam.setViewOffset(W, H, W * shift, phone ? items.length === 1 && !opt.side && !calm.matches ? H * .07 : 0 : H * .035, W, H);
+      shift = mix(shift, phone ? 0 : opt.side, s); if (Math.abs(shift - (phone ? 0 : opt.side)) > .001) dirty = true; cam.setViewOffset(W, H, W * shift, phone ? items.length === 1 && !opt.side && !calm.matches ? H * (opt.up ?? .07) : 0 : H * .035, W, H);
       screen.position.set(target.x + Math.sin(yaw) * 8, phone && H > 720 ? 2.78 : 2.5, target.z - Math.cos(yaw) * 8); screen.rotation.y = -yaw; screen.visible = !!label && !(phone && items.length === 1 && !calm.matches) && !opt.open && !opt.side && !opt.xray; screen.scale.setScalar((phone ? 3.7 : 5.8) / 4);
     }
     // The room keeps its place in the picture while the car turns in it, so two light tubes frame every view. Seen from inside the car, it stands still.
@@ -236,10 +238,11 @@ const Showroom = (() => {
       // Photos standing in the hall: { mesh, spin, alpha }. `lean` adds a small turn, tilt and distance to the camera.
       guests(list) { let a = 0; for (const c of [...guests.children]) if (!list.some(g => g.mesh === c)) guests.remove(c); for (const g of list) { if (g.mesh.parent !== guests) guests.add(g.mesh); const u = g.mesh.material.uniforms; u.spin.value = g.spin; u.alpha.value = g.alpha; u.level.value = g.level; if (g.alpha >= a) { a = g.alpha; stain.rotation.y = g.spin; } } stain.visible = a > .01; stain.material.opacity = a; },
       lean(l) { if (l.every((v, i) => Math.abs(v - lean[i]) < .0002)) return; lean = l; wake(); },
-      ride(s) {
-        if (s && !trip) { const d = new T.Vector3(); cam.getWorldDirection(d); from = { k: calm.matches || !turned && !opt.side ? 0 : 1, pos: cam.position.clone(), aim: cam.position.clone().addScaledVector(d, Math.max(2, cam.position.distanceTo(target))), fov: cam.fov }; if (!from.k) from = null; look = 0; }
+      // `up`: how far the car moves up in the free view on a phone, to clear what covers the lower half.
+      ride(s, up) {
+        if (!s) opt.up = up; if (s && !trip) { const d = new T.Vector3(); cam.getWorldDirection(d); from = { k: calm.matches || !turned && !opt.side ? 0 : 1, pos: cam.position.clone(), aim: cam.position.clone().addScaledVector(d, Math.max(2, cam.position.distanceTo(target))), fov: cam.fov }; if (!from.k) from = null; look = 0; }
         if (!s && trip) { from = null; screen.material.opacity = .34; items.forEach(i => { i.car.root.visible = true; }); cam.fov = LENS; cam.near = .1; items.forEach(i => { i.car.sit?.(false); i.stale = true; }); cam.updateProjectionMatrix(); if (!opt.side) { this.view(.72, .085); yaw = goal.yaw; pitch = goal.pitch; closeUp = 1; focus.set(0, 0, 0); shift = 0; const n = need(yaw, pitch, host.clientWidth / host.clientHeight, host.clientWidth < 760 ? .92 : .66, host.clientWidth < 760 ? .74 : .62); far = n.d; target.copy(n.c); rest = 3; } }
-        trip = s; if (s) wake(); else wake();
+        trip = s; wake();
       },
       // Finishes anything still moving, for pictures and tests.
       settle() { tweens.forEach(w => { w.fn(1); w.done(); }); tweens = []; from = null; wake(); },

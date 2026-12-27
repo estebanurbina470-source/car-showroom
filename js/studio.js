@@ -63,8 +63,8 @@ const Studio = (() => {
     function resize() { stale = false; gl.setPixelRatio(ratio); gl.setSize(W, H, false); const a = Math.floor(W * ratio), b = Math.floor(H * ratio); full.setSize(a, b); mirror.setSize(a >> 1, b >> 1); soft.forEach((s, i) => s.setSize(Math.max(2, a >> (i < 2 ? 2 : 4)), Math.max(2, b >> (i < 2 ? 2 : 4)))); U.px.value.set(a, b); final.uniforms.sharp.value.set(1 / a, 1 / b); }
 
     // One car: the solid model plus what the ride and the explorer need to know about it
-    let it = null, bay = null, label = '', opt = { open: false, lights: false, spin: false, side: 0, seat: '', aid: '', measure: false, xray: false, overlay: false, row: false }, power = calm.matches ? 1 : 0, asked = false, lamps = 0, sun = 1, trip = null, look = 0, fling = 0, lean = [0, 0, 0], hover = [0, 0], point = [0, 0], tweens = [], raf = 0, last = 0, visible = true, dirty = true, drag = null, yaw = .93, swing = 0, hello = 0, ruled = 0, show = 1, shown = false, idle = false, leap = false, slow = 0, rest = { yaw: .93, pitch: .045, close: 1, x: 0, up: 0 }, now = { ...rest }, off = [0, 0], guests = [];
-    const v = new T.Vector3(), wake = () => { dirty = true; if (!raf && visible && !idle && !document.hidden) { last = 0; raf = requestAnimationFrame(tick); } };
+    let it = null, bay = null, label = '', opt = { open: false, lights: false, spin: false, side: 0, seat: '', aid: '', measure: false, xray: false, overlay: false, row: false }, power = calm.matches ? 1 : 0, asked = false, lamps = 0, sun = 1, trip = null, look = 0, fling = 0, lean = [0, 0, 0], hover = [0, 0], point = [0, 0], tweens = [], raf = 0, last = 0, ticking = false, visible = true, dirty = true, drag = null, yaw = .93, rear = 0, swing = 0, hello = 0, ruled = 0, show = 1, shown = false, idle = false, leap = false, slow = 0, rest = { yaw: .93, pitch: .045, close: 1, x: 0, up: 0 }, now = { ...rest }, off = [0, 0], guests = [];
+    const v = new T.Vector3(), wake = () => { dirty = true; if (!raf && visible && !idle && !document.hidden) { if (!ticking) last = 0; raf = requestAnimationFrame(tick); } };
     const tween = (sec, fn, curve = ease) => new Promise(done => { if (calm.matches || !visible) { fn(1); done(); wake(); return; } tweens.push({ at: 0, sec, fn, curve, done }); wake(); });
     function ready() { if (shown || !it || !U.plate.value) return; shown = true; for (const f of waiting) f(); waiting = []; }
     let waiting = [];
@@ -72,12 +72,14 @@ const Studio = (() => {
     function fit(y, phone) { const w = Math.abs(Math.cos(y)) * it.car.L + Math.abs(Math.sin(y)) * it.car.W, aspect = W / H, share = phone ? .94 : !trip && opt.side ? .47 : .60; return 2 * Math.atan(Math.max(w / share / aspect, it.car.H / (phone ? .5 : .52)) / 2 / FAR) * 180 / Math.PI; }
     const orbit = (y, p, close = 1, x = 0, up = 0) => { const phone = W < 760, fov = 2 * Math.atan(Math.tan(fit(y, phone) * Math.PI / 360) / close) * 180 / Math.PI; return { pos: [-Math.sin(y) * Math.cos(p) * FAR, MID + Math.sin(p) * FAR, Math.cos(y) * Math.cos(p) * FAR], aim: [x * it.car.L / 2, MID + up, 0], fov, orbit: [y, p, Math.log(FAR), Math.log(H / 2 / Math.tan(fov * Math.PI / 360))] }; };
 
-    function tick(t) {
+    // Whatever wakes the hall while it is drawing keeps its clock running, so slow devices stay in time.
+    function tick(t) { ticking = true; beat(t); ticking = false; }
+    function beat(t) {
       raf = 0; const gap = last ? t - last : 16, dt = Math.min(.25, gap / 1000); last = t; dirty = false; let busy = tweens.length > 0; tweens = tweens.filter(w => { w.at += dt; const k = Math.min(1, w.at / w.sec); w.fn(w.curve(k)); if (k === 1) w.done(); return k < 1; });
       const k = calm.matches || leap ? 1 : 1 - Math.exp(-dt * 5.5), near = (a, b, e = .0005) => { if (Math.abs(b - a) < e) return b; busy = true; return mix(a, b, k); };
       if (!drag && fling) { look += fling * dt; fling *= Math.exp(-dt * 2.6); busy = true; if (Math.abs(fling) < .02) fling = 0; }
       if (trip && !drag && look && trip.rush > .02) { fling = 0; look = near(Math.atan2(Math.sin(look), Math.cos(look)), 0, .001); }
-      for (const i of [0, 1]) hover[i] = near(hover[i], point[i], .001); for (const q in rest) now[q] = near(now[q], rest[q]); lamps = near(lamps, trip ? trip.lamps : opt.lights ? 1 : 0); sun = near(sun, trip ? trip.sun ?? 1 : opt.lights ? .42 : 1); hello = near(hello, trip ? trip.hello ?? 0 : 1); ruled = near(ruled, (trip ? trip.measure : opt.measure) ? 1 : 0, .004); show = trip ? trip.show ?? (trip.photo ? 0 : 1) : 1;
+      for (const i of [0, 1]) hover[i] = near(hover[i], point[i], .001); for (const q in rest) now[q] = near(now[q], rest[q]); lamps = near(lamps, trip ? trip.lamps : opt.lights ? 1 : 0); sun = near(sun, trip ? trip.sun ?? 1 : opt.lights ? .42 : 1); hello = near(hello, trip ? trip.hello ?? 0 : 1); rear = near(rear, W < 760 && trip && !trip.photo ? smooth(clamp((-.1 - Math.sin(yaw)) / .6, 0, 1)) * .05 : 0); /* on a phone, seen from behind, the near end needs room on the right */ ruled = near(ruled, (trip ? trip.measure : opt.measure) ? 1 : 0, .004); show = trip ? trip.show ?? (trip.photo ? 0 : 1) : 1;
       leap = false; if (!it) return; if (stale) resize(); frame(); draw(null, full.width, full.height); onFrame(project, [it], { yaw, busy, eye: carEye() });
       if (gap > 45 && gap < 400) { if (++slow > 20 && ratio > 1) { ratio = Math.max(1, ratio * .75); slow = 0; size(); } } else slow = Math.max(0, slow - 1);
       if ((busy || dirty) && !raf && visible && !idle && !document.hidden) raf = requestAnimationFrame(tick);
@@ -86,7 +88,7 @@ const Studio = (() => {
     // The car turns, the camera only rises, closes in and pans: the room was photographed from there.
     function frame() {
       const s = trip || { ...orbit(now.yaw, now.pitch, now.close, now.x, now.up), off: [W < 760 ? 0 : opt.side, W < 760 && !opt.side ? .06 : 0] }, [px, py, pz] = s.pos; yaw = Math.atan2(-px, pz) + look + swing + lean[0] * (trip ? 1 : 0); const r = Math.hypot(px, pz) * (1 + lean[2]), c = Math.cos(yaw), q = Math.sin(yaw), [ax, ay, az] = s.aim;
-      cam.position.set(hover[0] * .55, clamp(py + lean[1] * 6 - hover[1] * .28, .28, 4.5), r); cam.lookAt(ax * c + az * q + hover[0] * .12, ay, -ax * q + az * c); cam.fov = s.fov; cam.aspect = W / H; cam.near = .3; const rear = W < 760 && look ? smooth(clamp((.3 - Math.sin(yaw)) / 1.1, 0, 1)) * .05 : 0; /* turned around, the near end is on the right */ cam.setViewOffset(W, H, W * (s.off[0] + rear), H * s.off[1], W, H); cam.updateMatrixWorld();
+      cam.position.set(hover[0] * .55, clamp(py + lean[1] * 6 - hover[1] * .28, .28, 4.5), r); cam.lookAt(ax * c + az * q + hover[0] * .12, ay, -ax * q + az * c); cam.fov = s.fov; cam.aspect = W / H; cam.near = .3; cam.setViewOffset(W, H, W * (s.off[0] + rear), H * s.off[1], W, H); cam.updateMatrixWorld();
     }
     function draw(out, w, h) {
       const day = mix(.16, 1, clamp((sun - .22) / .78, 0, 1)) * smooth(clamp(power * 1.4 - .25, 0, 1)), beams = Math.max(lamps, 0) * clamp(power * 3, 0, 1), car = it.solid, u = car.uniforms; U.level.value = day; U.line.value = smooth(clamp(power * 3, 0, 1)) * mix(.8, 1, day); U.turn.value.set(Math.cos(yaw), Math.sin(yaw)); U.beam.value = beams; car.lamps(beams, beams * .8); U.hello.value = hello * clamp(power * 2 - 1, 0, 1); const seen = it.car.root.visible = show > .004, ghost = guests.reduce((m, g) => Math.max(m, g.alpha), 0); car.fade(show); U.hold.value = Math.max(show, ghost); measure();
@@ -127,10 +129,10 @@ const Studio = (() => {
       rest(on) { idle = on; gl.domElement.hidden = on; if (on) { cancelAnimationFrame(raf); raf = 0; drag = null; } else size(); },
       // A picture of the car from one angle, drawn into another canvas.
       still(id, y, p, canvas, scale = 1) {
-        if (!it || it.id !== id || !shown || W < 2) return false; if (stale) resize(); const a = canvas.width / canvas.height, w = Math.min(1, a / (W / H)), h = Math.min(1, W / H / a), was = [trip, look, lean, hover, power, sun, lamps, hello, ruled, show, swing, guests], wide = Math.abs(Math.cos(y)) * it.car.L + Math.abs(Math.sin(y)) * it.car.W;
-        const tall = Math.max(wide / .84 / a, it.car.H / .7) / h / scale; p = clamp(p, .01, .3); [trip, look, lean, hover, power, sun, lamps, hello, ruled, show, swing, guests] = [{ pos: [-Math.sin(y) * Math.cos(p) * FAR, MID + Math.sin(p) * FAR, Math.cos(y) * Math.cos(p) * FAR], aim: [0, MID - .02, 0], fov: 2 * Math.atan(tall / 2 / FAR) * 180 / Math.PI, off: [0, 0] }, 0, [0, 0, 0], [0, 0], 1, 1, 0, 0, 0, 1, 0, []];
+        if (!it || it.id !== id || !shown || W < 2) return false; if (stale) resize(); const a = canvas.width / canvas.height, w = Math.min(1, a / (W / H)), h = Math.min(1, W / H / a), was = [trip, look, lean, hover, power, sun, lamps, hello, ruled, show, swing, guests, rear], wide = Math.abs(Math.cos(y)) * it.car.L + Math.abs(Math.sin(y)) * it.car.W;
+        const tall = Math.max(wide / .84 / a, it.car.H / .7) / h / scale; p = clamp(p, .01, .3); [trip, look, lean, hover, power, sun, lamps, hello, ruled, show, swing, guests, rear] = [{ pos: [-Math.sin(y) * Math.cos(p) * FAR, MID + Math.sin(p) * FAR, Math.cos(y) * Math.cos(p) * FAR], aim: [0, MID - .02, 0], fov: 2 * Math.atan(tall / 2 / FAR) * 180 / Math.PI, off: [0, 0] }, 0, [0, 0, 0], [0, 0], 1, 1, 0, 0, 0, 1, 0, [], 0];
         frame(); draw(null); canvas.getContext('2d').drawImage(gl.domElement, gl.domElement.width * (1 - w) / 2, gl.domElement.height * (1 - h) / 2, gl.domElement.width * w, gl.domElement.height * h, 0, 0, canvas.width, canvas.height);
-        [trip, look, lean, hover, power, sun, lamps, hello, ruled, show, swing, guests] = was; frame(); draw(null); wake(); return true;
+        [trip, look, lean, hover, power, sun, lamps, hello, ruled, show, swing, guests, rear] = was; frame(); draw(null); wake(); return true;
       },
       // The car in a scene of its own (the garage), drawn into another canvas. Returns a projector, or null while the car is loading.
       stage(canvas, { extra, spots: [at], yaw: y, pitch: p, size: [sx, sz, sy] }) {
