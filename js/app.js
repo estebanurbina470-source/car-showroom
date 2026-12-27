@@ -36,9 +36,19 @@
   // While exploring a car that has photos, the photo of the open part stands in for the drawn car.
   function partPhoto() {
     const box = $('partPhoto'), r = ex?.part && st.cars.length === 1 && MEDIA[st.cars[0]]?.ride, p = r && (r.parts?.[ex.part] || r[{ ownership: 'end', versions: 'end', outside: 'start' }[ex.part] || ex.part]), root = hall?.model()?.root;
-    $('hall').classList.toggle('pictured', !!p); box.hidden = !p; if (root && (p || box.dataset.on)) root.visible = !p; box.dataset.on = p ? 1 : ''; if (!p) return; const src = p.colors && trip?.paint ? trip.paint : p.src;
-    box.className = p.cut ? 'cut' : 'full'; box.innerHTML = `<img src="${esc(src)}" alt="${esc(p.alt || '')}"${p.cut ? '' : ` style="object-position:${p.x ?? 50}% ${p.y ?? 50}%"`}><a target="_blank" rel="noopener" href="${esc(p.link || '#')}">${esc(p.credit || `Photo: ${p.by}, ${p.license}`)}</a>`; hall?.refresh?.();
+    $('hall').classList.toggle('pictured', !!p); box.hidden = !p; if (root && (p || box.dataset.on)) root.visible = !p; box.dataset.on = p ? 1 : ''; if (!p) { part3 = null; return; } const src = p.colors && trip?.paint ? trip.paint : p.src;
+    part3d(p.depth ? { ...p, src, shade: 0 } : null); box.className = p.cut ? 'cut' : 'full'; box.innerHTML = `<img src="${esc(src)}" alt="${esc(p.alt || '')}"${p.cut ? '' : ` style="object-position:${p.x ?? 50}% ${p.y ?? 50}%"`}><a target="_blank" rel="noopener" href="${esc(p.link || '#')}">${esc(p.credit || `Photo: ${p.by}, ${p.license}`)}</a>`; hall?.refresh?.();
   }
+  // The same photo in 3D, when it has a depth picture: it turns with the finger and sways a little.
+  let relief = null, part3 = null, turn = [0, 0], to = [0, 0], held = null;
+  function part3d(p) { part3 = calm.matches ? null : p; to = [0, 0]; if (!part3) return; if (!relief) try { const c = document.createElement('canvas'); relief = Relief.open(c, () => {}); relief.canvas = c; } catch (e) { console.warn(e); return; } relief.load(p); relief.keep([p.src]); requestAnimationFrame(sway); }
+  function sway(t) {
+    const box = $('partPhoto'), p = part3; if (!p || box.hidden) { part3 = null; return; } if (relief.canvas.parentNode !== box) box.append(relief.canvas); for (const i of [0, 1]) turn[i] += (to[i] - turn[i]) * .12;
+    const s = relief.size(p), W = box.clientWidth, H = box.clientHeight; box.classList.toggle('deep', !!s); if (s) { const wide = innerWidth >= 760, k = p.cut ? Math.min(W * .9 / s.w, H * (wide ? .7 : .84) / s.h) : Math.max(W / s.w, H / s.h) * 1.16, w = s.w * k, h = s.h * k; relief.draw([{ p, box: p.cut ? [W / 2, H * (wide ? .54 : .49), w, h] : [W / 2 + (w - W) * (.5 - (p.x ?? 50) / 100), H / 2 + (h - H) * (.5 - (p.y ?? 50) / 100), w, h], turn: [turn[0] * (p.cut ? 1 : .4) + Math.sin(t * .0007) * .04, turn[1] * .5 + Math.cos(t * .0005) * .01], dolly: 0, alpha: 1 }]); }
+    if (!sway.next || sway.next < t) { sway.next = t; requestAnimationFrame(sway); }
+  }
+  $('stage').addEventListener('pointerdown', e => { held = part3 && [e.clientX, e.clientY]; }); addEventListener('pointerup', () => { held = null; }); addEventListener('pointercancel', () => { held = null; });
+  $('stage').addEventListener('pointermove', e => { if (!held || !part3) return; to = [Math.max(-.42, Math.min(.42, to[0] + (e.clientX - held[0]) * .0035)), Math.max(-.2, Math.min(.2, to[1] + (e.clientY - held[1]) * .002))]; held = [e.clientX, e.clientY]; });
   function setHash() { const h = '#' + st.cars.join('--') + (ex?.part ? '/' + ex.part : ''); if (location.hash !== h) location.replace(h); }
   function dress() { for (const id of st.cars) { if (!(st.paint[id] < paintsOf(byId(id)).length)) st.paint[id] = null; if (st.paint[id] != null) continue; const l = paintsOf(byId(id)), red = l.findIndex(p => /red|ruby/i.test(p[0])); st.paint[id] = l === PAINTS ? [3, 4, 0, 1, 5, 2].find(k => !st.cars.some(o => st.paint[o] === k)) ?? 0 : Math.max(0, red); } }
 

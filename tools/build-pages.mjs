@@ -100,7 +100,7 @@ ${FONT}
 ${head('', true)}
 <main>
 ${readFileSync(new URL('pages/home.html', top), 'utf8').replaceAll('GoodMile', esc(SITE.name)).replace('{{every}}', () => every).trim().replace(/(<dialog[^]*)$/, '</main>\n' + foot('') + '\n$1')}
-${['vendor/three.min', 'vendor/Reflector', 'vendor/GLTFLoader', 'js/facts', 'js/body', 'js/showroom', 'js/garage', 'js/card', 'js/explore', 'js/trip', 'js/app'].map(f => `<script src="${f}.js"></script>`).join('')}
+${['vendor/three.min', 'vendor/Reflector', 'vendor/GLTFLoader', 'js/facts', 'js/body', 'js/showroom', 'js/garage', 'js/card', 'js/explore', 'js/relief', 'js/trip', 'js/app'].map(f => `<script src="${f}.js"></script>`).join('')}
 </body></html>
 `);
 const app = new URL('manifest.webmanifest', top); writeFileSync(app, JSON.stringify({ ...JSON.parse(readFileSync(app, 'utf8')), name: SITE.name, short_name: SITE.name }, null, 2) + '\n');

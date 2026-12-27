@@ -202,7 +202,7 @@ const Showroom = (() => {
     }
     const p3 = new T.Vector3(), a3 = new T.Vector3();
     function riding() {
-      if (!trip || items.length !== 1) return false; const W = host.clientWidth, H = host.clientHeight, it = items[0], phone = W < 760, k = from ? ease(clamp(from.k, 0, 1)) : 0; p3.set(...trip.pos); a3.set(...trip.aim); const lag = it.car.root.position.x * trip.follow; p3.x += lag; a3.x += lag;
+      if (!trip || items.length !== 1) return false; const W = host.clientWidth, H = host.clientHeight, it = items[0], phone = W < 760, k = from ? ease(clamp(from.k, 0, 1)) : 0; p3.set(...trip.pos); if (trip.rush > .02 && !drag) look *= .95; a3.set(...trip.aim); const lag = it.car.root.position.x * trip.follow; p3.x += lag; a3.x += lag;
       if (look) { const o = trip.inside ? a3.clone().sub(p3) : p3.clone().sub(a3); o.applyAxisAngle(cam.up, trip.inside ? look : look); if (trip.inside) a3.copy(p3).add(o); else p3.copy(a3).add(o); }
       if (k) { p3.lerp(from.pos, k); a3.lerp(from.aim, k); } p3.y = Math.max(.12, p3.y); cam.position.copy(p3); cam.lookAt(a3); const wideIn = trip.fov > 40 && phone ? 1.18 : 1, fov = mix(trip.fov * wideIn, from?.fov ?? 0, k); if (Math.abs(cam.fov - fov) > .01) { cam.fov = fov; } cam.near = trip.fov > 30 ? .03 : .1; cam.updateProjectionMatrix();
       cam.setViewOffset(W, H, phone ? 0 : -W * trip.side, phone ? H * .1 * (1 - trip.inside) : 0, W, H); yaw = Math.atan2(-(p3.x - a3.x), p3.z - a3.z); it.car.sit?.(trip.inside > .5); it.car.root.visible = !trip.photo; if (moon) moon.visible = !phone; deck.visible = !trip.inside; screen.visible = sign.visible = false; roof.visible = true; fittings(); if (trip.inside) { posts.forEach(p => { p.visible = true; }); roof.visible = true; } return true;
@@ -258,6 +258,7 @@ const Showroom = (() => {
       },
       name(text) { if (text === label) return; label = text; const m = screen.material; tween(.2, k => { m.opacity = Math.min(m.opacity, .34 * (1 - k)); }).then(() => { write(text); tween(.7, k => { m.opacity = .34 * k; }); }); },
       // The ride owns the camera while it runs; null hands it back at the same spot.
+      get look() { return trip ? look : 0; },
       ride(s) {
         if (s && !trip) { const d = new T.Vector3(); cam.getWorldDirection(d); from = { k: calm.matches || !turned && !opt.side ? 0 : 1, pos: cam.position.clone(), aim: cam.position.clone().addScaledVector(d, Math.max(2, cam.position.distanceTo(target))), fov: cam.fov }; if (!from.k) from = null; look = 0; }
         if (!s && trip) { from = null; items.forEach(i => { i.car.root.visible = true; }); cam.fov = LENS; cam.near = .1; items.forEach(i => { i.car.sit?.(false); i.stale = true; }); cam.updateProjectionMatrix(); if (!opt.side) { this.view(.72, .085); yaw = goal.yaw; pitch = goal.pitch; closeUp = 1; focus.set(0, 0, 0); shift = 0; const n = need(yaw, pitch, host.clientWidth / host.clientHeight, host.clientWidth < 760 ? .92 : .66, host.clientWidth < 760 ? .74 : .62); far = n.d; target.copy(n.c); rest = 3; } }
@@ -315,7 +316,9 @@ const Showroom = (() => {
       const root = new T.Group(), o = g.scene, L = spec.len * .0254, bb = new T.Box3().setFromObject(o), s = bb.getSize(new T.Vector3());
       if (s.z > s.x) o.rotation.y = Math.PI / 2; o.scale.multiplyScalar(L / Math.max(s.x, s.z)); bb.setFromObject(o); const c = bb.getCenter(new T.Vector3()); o.position.sub(new T.Vector3(c.x, bb.min.y, c.z));
       const mats = new Set(); o.traverse(m => { if (m.isMesh) { m.castShadow = true; mats.add(m.material); } }); root.add(o);
-      done({ root, L, W: spec.wid * .0254, H: spec.hgt * .0254, fixedPaint: true, paint() {}, look({ ghost = 0 }) { mats.forEach(m => { m.opacity = 1 - ghost * .7; m.transparent = ghost > .01; }); }, dispose() { o.traverse(m => m.geometry?.dispose()); mats.forEach(m => m.dispose()); } });
+      // Where people sit and where the parts are, from the car's size, so the ride works for a model as well.
+      const W = spec.wid * .0254, H = spec.hgt * .0254, truck = spec.type === 'Truck', eyes = { front: [-.02 * L, H * .72, W * .2], ...(spec.seats > 3 && { rear: [L * (truck ? .1 : .17), H * .72, -W * .18] }) }, at = (x, y, z, n) => [[x * L / 2, y * H, z * W / 2], n], points = { power: at(-.7, .62, 0, [0, 1, 0]), cargo: at(.85, .6, 0, [1, .2, 0]), underneath: at(0, .1, 1, [0, 0, 1]), safety: at(-.35, .9, 0, [-.5, 1, 0]), wheels: at(-.6, .25, 1, [0, 0, 1]) };
+      done({ root, L, W, H, eyes, points, fixedPaint: true, paint() {}, look({ ghost = 0 }) { mats.forEach(m => { m.opacity = 1 - ghost * .7; m.transparent = ghost > .01; }); }, dispose() { o.traverse(m => m.geometry?.dispose()); mats.forEach(m => m.dispose()); } });
     }, undefined, fail));
   }
   return { open, model };
