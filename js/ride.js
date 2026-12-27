@@ -1,18 +1,20 @@
 // The ride on the front page: finished pictures of one car, drawn on a canvas as the page scrolls. The page gets this part only where such pictures exist (see README).
 // #film-data holds what tools/build-pages.mjs collected: where the pictures are, how many, the paints, and the car's real points for the measuring lines.
 {
-  const $ = i => document.getElementById(i), { dir, count: N, rest: REST, side: SIDE, size, paints, points, says } = JSON.parse($('film-data').textContent), phone = matchMedia('(max-width:760px)'), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const $ = i => document.getElementById(i), { dir, packs, count: N, rest: REST, side: SIDE, size, paints, points, says } = JSON.parse($('film-data').textContent), phone = matchMedia('(max-width:760px)'), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const ride = $('ride'), deck = $('deck'), film = $('film'), pen = film.getContext('2d'), row = document.createElement('canvas'), rowPen = row.getContext('2d'), veil = document.createElement('canvas'), veilPen = veil.getContext('2d'); row.width = veil.width = 48; row.height = 1; veil.height = 32;
   let set = '', shots = [], coats = [], want = 0, near = false, now = 0, goal = 0, raf = 0, last = '', box = null, paint = 0, was = 0, wear = 0, turn = 1;
 
   // Pictures: the first one, then every eighth, fourth, second, all. The ride works early and gets smoother.
-  const url = n => `${dir}${set}${n}.webp`, ready = im => im?.complete && im.naturalWidth;
+  // A copy of the site that may hold only so many files keeps them in a few packs: JSON files with the pictures as text.
+  const got = {}, open = f => got[f] ??= fetch(dir + f).then(r => r.json()), url = async n => { const k = set + n, p = packs?.find(p => p[1].includes(k)); return p ? URL.createObjectURL(new Blob([Uint8Array.from(atob((await open(p[0]))[k]), c => c.charCodeAt(0))], { type: 'image/webp' })) : `${dir}${k}.webp`; };
+  const ready = im => im?.complete && im.naturalWidth;
   function load() {
     const m = phone.matches ? 'p' : 'c'; if (m === set || !near) return; set = m; shots = []; coats = []; last = ''; place();
-    const get = i => new Promise(ok => { if (shots[i]) return ok(); const im = shots[i] = new Image; im.onload = im.onerror = () => { if (set === m) draw(); ok(); }; im.src = url(String(i).padStart(2, '0')); });
+    const get = i => new Promise(ok => { if (shots[i]) return ok(); const im = shots[i] = new Image; im.onload = im.onerror = () => { if (set === m) draw(); ok(); }; url(String(i).padStart(2, '0')).then(u => { im.src = u; }, ok); });
     (async () => { await get(0); for (const s of calm ? [REST, N - 1] : [8, 4, 2, 1]) { const l = []; for (let i = calm ? s : 0; i < (calm ? s + 1 : N); i += s || 1) l.push(i); while (l.length) { await Promise.all(l.splice(0, 6).map(get)); if (set !== m) return; } } })();
   }
-  const coat = n => { if (!n) return shots[REST]; if (!coats[n]) { const im = coats[n] = new Image; im.onload = go; im.src = url('-paint' + n); } return coats[n]; };
+  const coat = n => { if (!n) return shots[REST]; if (!coats[n]) { const im = coats[n] = new Image; im.onload = go; url('-paint' + n).then(u => { im.src = u; }, () => {}); } return coats[n]; };
 
   // Where the picture lies in the window. The car always fits; where the picture ends, its wall and floor run on.
   function place() {
