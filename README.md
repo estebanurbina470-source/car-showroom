@@ -7,7 +7,7 @@ It is a plain website: no build step, no server code and no database. Any web ho
 
 1. **Home** (`index.html`): the wall of brands with their cars, a box that answers plain questions about one car or finds a list (fixed rules, no AI; it says which words it did not use), cars under a price you set, two cars side by side, the ten best sellers, and where the numbers come from.
 2. **Showroom** (`showroom.html`): one car. A picture of it shows at once, then the 3D car takes over. Tap a part, or scroll to ride through every part. Below: side by side, safety, garage and cost. `showroom.html#honda-cr-v` opens another car, `#toyota-rav4--honda-cr-v` puts two next to each other, `#toyota-rav4/wheels` opens a part and `#toyota-rav4/garage` a section. `#toyota-rav4/which/awd.warm.us-se-awd` opens the version finder with all-wheel drive and heated seats ticked, and that version on the page.
-3. **Every car** (`cars/`), a fact page for each car (`cars/<id>/`) and a page for each popular matchup (`compare/<id>-vs-<id>/`).
+3. **Every car** (`cars/`), a fact page for each car (`cars/<id>/`), every trim of it with every spec (`cars/<id>/trims/`), and a page for each popular matchup (`compare/<id>-vs-<id>/`).
 
 Cost is one part among the others. It does not lead a page, and no list is sorted by it unless the visitor asks.
 
@@ -29,6 +29,7 @@ Then open the address it prints. Opening `index.html` directly will not work, be
 | `js/app.js` | The showroom page: choosing cars, side by side, the numbers, cost, safety, sources, sharing and saved settings |
 | `js/facts.js` | The sums and wording: cost, differences, garage fit. Shared with the fact pages |
 | `js/versions.js` | Which version to buy: what people want, which versions have it and the cheapest that has it all. Works for every car with a file in `data/deep/`; the page builder writes the same table on the car's page |
+| `js/trims.js`, `css/trims.css` | Every spec, trim by trim: what each step up adds, and a table where a line runs as far as the figure stays the same. The page builder draws it on `cars/<id>/trims/` for every car with a file in `data/deep/`; in the browser the same code filters it and compares up to four trims (`trims/#us-le-fwd.us-se-fwd`) |
 | `js/trip.js`, `js/garage.js`, `js/card.js` | The scroll-driven ride through the car, the garage check and the share picture |
 | `js/explore.js`, `js/panels.js`, `js/relief.js` | Every spec on the part it describes, the drawing for each part, and photos in 3D |
 | `js/showroom.js` | The hall for drawn cars, and for two or three cars of any kind: each turns on its own spot (one strip per car on a phone), a solid car next to drawn ones too |
@@ -89,7 +90,7 @@ Only use pictures and models licensed for a public commercial website. Manufactu
 
 Every spec sits on the part of the car it describes (`js/explore.js`). It works for all cars from `data/cars.json`. A car with a file in `data/deep/` also gets every version, real paint and seat colors, features by version and a source for each fact.
 
-To add one: `node tools/import-deep.mjs path/to/car.json`. The script checks sources, versions and part names, then writes `data/deep/<id>.json` and the index. No code changes are needed. `data/deep/toyota-rav4.json` is the example to follow. A version missing from a spec shows as "Not confirmed", never as "no". Parts, camera views and wording are in `PARTS` at the top of `js/explore.js`.
+To add one: `node tools/import-deep.mjs path/to/car.json`. The script checks sources, versions and part names, then writes `data/deep/<id>.json` and the index. No code changes are needed. A pickup's `body` (such as "Crew cab") becomes part of the trim's name. Where the file's `gaps` say that prices of four-wheel drive or other cabs are missing, the pages say so instead of calling them unavailable. `data/deep/toyota-rav4.json` is the example to follow. A version missing from a spec shows as "Not confirmed", never as "no". Parts, camera views and wording are in `PARTS` at the top of `js/explore.js`.
 
 ## What it costs to own
 

@@ -15,7 +15,7 @@
   const get = async u => { const r = await fetch(u); if (!r.ok) throw Error(u); return r.json(); };
   const deep = id => DEEP[id]?.trims ? DEEP[id] : null;
   function version(id, v) {
-    const i = CARS.findIndex(c => c.id === id), d = deep(id); if (i < 0 || !d) return; const old = CARS[i], base = old.base || old, own = d.trims.filter(t => t.country !== 'CA'), t = own.find(t => t.id === v) || own.find(t => t.price === base.price && base.trim.startsWith(t.name)) || own[0];
+    const i = CARS.findIndex(c => c.id === id), d = deep(id); if (i < 0 || !d) return; const old = CARS[i], base = old.base || old, t = Versions.sale(d).find(t => t.id === v) || Versions.match(d, base); if (!t) return;
     const was = paintsOf(old)[st.paint[id]]?.[0]; CARS[i] = Explore.variant(base, d, t.id); st.version[id] = t.id; const l = paintsOf(CARS[i]), k = l.findIndex(p => p[0] === was || p[0].startsWith(was + ' with')); if (st.paint[id] != null) st.paint[id] = k >= 0 ? k : Math.min(st.paint[id], l.length - 1); if (st.seat[id] >= seatsOf(CARS[i]).length) st.seat[id] = 0;
   }
   // Real paint names where the car's file has them, otherwise our own six.
@@ -104,7 +104,7 @@
   // The first screen is the car itself.
   function hello() {
     const cs = st.cars.map(byId), c = cs[0], solo = cs.length === 1; $('hi').textContent = solo ? `${c.year} ${name(c)}` : cs.map(short).join(', ').replace(/, ([^,]*)$/, ' and $1');
-    $('lead').innerHTML = !solo ? 'Shown at their real size.' + (hall ? ` Drag to turn ${cs.length > 2 ? 'all three' : 'both'}.` : '') : `${deep(c.id) ? `<button type="button" class="ver" data-go="which" aria-label="${esc(c.trim)}, one of ${Versions.sale(deep(c.id)).length} versions. See them all">${esc(c.trim)}</button> ` : esc(c.trim) + ', '}<b>${usd(c.price)}</b> before delivery`; $('hint').textContent = !solo ? '' : hall ? 'Drag to turn it. Tap a part to see its facts.' : 'This device can’t show the car in 3D. Every fact and comparison still works.';
+    $('lead').innerHTML = !solo ? 'Shown at their real size.' + (hall ? ` Drag to turn ${cs.length > 2 ? 'all three' : 'both'}.` : '') : `${deep(c.id) ? `<button type="button" class="ver" data-go="which" aria-label="${esc(c.trim)}, one of ${Versions.sale(deep(c.id)).length} trims. See them all">${esc(c.trim)}</button> ` : esc(c.trim) + ', '}<b>${usd(c.price)}</b> before delivery`; $('hint').textContent = !solo ? '' : hall ? 'Drag to turn it. Tap a part to see its facts.' : 'This device can’t show the car in 3D. Every fact and comparison still works.';
     $('versusHim').innerHTML = `Compare<span> with the ${esc(short(pair()[1]))}</span>`;
   }
   const paintChips = () => { const c = byId(st.cars[0]); return '<div>' + paintsOf(c).map((p, i) => `<button type="button" data-paint="${i}" aria-pressed="${st.paint[c.id] === i}" style="--c:${esc(p[1])}" title="${esc(p[0])}" aria-label="${esc(p[0])}"></button>`).join('') + `</div><span>${esc(paintsOf(c)[st.paint[c.id]][0])}${paintsOf(c)[st.paint[c.id]][2] ? `, adds ${usd(paintsOf(c)[st.paint[c.id]][2])}` : ''}</span>`; };

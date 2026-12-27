@@ -3,17 +3,25 @@
 globalThis.Versions = (() => {
   const { usd, short } = Facts, at = (v, id) => v && typeof v === 'object' ? v[id] ?? v.all : v;
   const sale = d => d.trims.filter(t => t.country !== 'CA' && t.price).sort((a, b) => a.price - b.price);
-  const called = t => `${t.name} ${t.drive || ''}`.trim(), line = t => t.name.replace(/ plug-in$/i, ''), plug = t => /plug/i.test(t.powertrain);
+  // Which trim a row of data/cars.json stands for. None when the file prices another body, such as a pickup with a smaller cab.
+  const match = (d, c) => { const l = sale(d).filter(t => t.price === c.price); return l.find(t => c.trim.startsWith(t.name)) || l[0]; };
+  // A pickup's trim comes with several cabs, so the cab is part of what it is called.
+  const cab = t => /cab|crew/i.test(t.body || '') ? t.body : '';
+  const called = t => [t.name, cab(t), !t.name.endsWith(t.drive) && t.drive].filter(Boolean).join(' '), line = t => [t.name.replace(/ plug-in$/i, ''), cab(t)].filter(Boolean).join(' '), plug = t => /plug/i.test(t.powertrain);
   const spec = (d, t, key) => at(d.specs?.find(s => s.key === key)?.values, t.id), most = (d, f) => Math.max(0, ...sale(d).map(t => f(t) || 0));
 
   // 'standard', 'option' (costs extra), 'none', or undefined where nobody has confirmed it.
   const has = re => (d, t) => { const l = (d.features || []).filter(f => re.test(f.name)).map(f => at(f.trims, t.id)); return ['standard', 'option'].find(s => l.includes(s)) || (l.length && l.every(s => s === 'none') ? 'none' : undefined); };
-  const reach = (v, top) => v == null ? undefined : v >= top ? 'standard' : 'none', tow = d => most(d, t => t.tow), wide = d => most(d, t => spec(d, t, 'screen'));
+  const reach = (v, top) => v == null ? undefined : v >= top ? 'standard' : 'none', four = d => sale(d).some(t => t.drive === '4WD'), tow = d => most(d, t => t.tow), wide = d => most(d, t => spec(d, t, 'screen'));
+  // Some files price each trim with one way of driving only, and say so. There, a trim without four-wheel drive may still offer it.
+  const loose = d => (d.gaps || []).some(g => /^prices? of .*(4WD|four-wheel drive|drive combination)/i.test(g));
+  // Towing limits are worth sorting by only where most of the trims have one.
+  const pulls = d => { const l = sale(d), n = l.filter(t => t.tow).length; return n === l.length || (!loose(d) && n >= l.length * .6); };
   // Each wish: its button, how it reads in a sentence, and what a version offers.
   const WISHES = {
-    awd: [() => 'All-wheel drive', () => 'all-wheel drive', (d, t) => t.drive && (/AWD|4WD/.test(t.drive) ? 'standard' : 'none')],
+    awd: [d => four(d) ? 'Four-wheel drive' : 'All-wheel drive', d => four(d) ? 'four-wheel drive' : 'all-wheel drive', (d, t) => /AWD|4WD/.test(t.drive) ? 'standard' : t.drive && !loose(d) ? 'none' : undefined],
     plug: [() => 'Plugs in at home', () => 'a plug', (d, t) => plug(t) ? 'standard' : 'none'],
-    tow: [(d, U) => `Tows ${U.lb(tow(d))}`, (d, U) => `${U.lb(tow(d))} of towing`, (d, t) => reach(t.tow, tow(d))],
+    tow: [(d, U) => `Tows ${U.lb(tow(d))}`, (d, U) => `${U.lb(tow(d))} of towing`, (d, t) => pulls(d) ? reach(t.tow, tow(d)) : undefined],
     warm: [() => 'Heated front seats', () => 'heated front seats', has(/^Heated front seats/)],
     rear: [() => 'Heated back seats', () => 'heated back seats', has(/^Heated rear seats/)],
     cool: [() => 'Cooled front seats', () => 'cooled front seats', has(/^Cooled front seats/)],
@@ -35,7 +43,7 @@ globalThis.Versions = (() => {
 
   // The range as a table: one row per line, one column per way of driving.
   function table(d) {
-    const all = sale(d), kinds = new Set(all.filter(t => !plug(t)).map(t => t.powertrain)).size > 1, col = t => plug(t) ? 'Plug-in hybrid' : (kinds ? `${t.powertrain[0].toUpperCase()}${t.powertrain.slice(1)}, ` : '') + ({ FWD: 'Front-wheel drive', RWD: 'Rear-wheel drive', AWD: 'All-wheel drive', '4WD': 'Four-wheel drive' }[t.drive] || 'Price');
+    const all = sale(d), kinds = new Set(all.filter(t => !plug(t)).map(t => t.powertrain)).size > 1, col = t => plug(t) ? 'Plug-in hybrid' : kinds ? `${t.powertrain[0].toUpperCase()}${t.powertrain.slice(1)} ${t.drive || ''}`.trim() : { FWD: 'Front-wheel drive', RWD: 'Rear-wheel drive', AWD: 'All-wheel drive', '4WD': 'Four-wheel drive' }[t.drive] || 'Price';
     const cols = [...new Set(all.map(col))]; return { cols, rows: [...new Set(all.map(line))].map(n => ({ name: n, adds: all.find(t => line(t) === n).adds, cells: cols.map(k => all.find(t => line(t) === n && col(t) === k)) })) };
   }
 
@@ -46,7 +54,7 @@ globalThis.Versions = (() => {
   // What the extra money buys over another version, and what it takes away. Nothing unconfirmed is counted.
   function gains(d, t, from, U) {
     const get = [], lose = [], not = (f, a, b) => { const x = f(a), y = f(b), unit = x.replace(/^[\d.,]+/, ''); return `${x}, not ${unit && y.endsWith(unit) ? y.slice(0, -unit.length) : y}`; }, both = (key, f) => { const a = t[key] ?? spec(d, t, key), b = from[key] ?? spec(d, from, key); if (typeof a === 'number' && typeof b === 'number' && a !== b) f(a, b); };
-    if (t.drive !== from.drive && /AWD|4WD/.test(t.drive)) get.push('All-wheel drive'); if (t.evRange) get.push(`About ${U.dist(t.evRange)} on electricity alone`);
+    if (t.drive !== from.drive && /AWD|4WD/.test(t.drive)) get.push(t.drive === '4WD' ? 'Four-wheel drive' : 'All-wheel drive'); if (t.evRange && !from.evRange) get.push(`About ${U.dist(t.evRange)} on electricity alone`); if (from.evRange) both('evRange', (a, b) => (a > b ? get : lose).push(`${/^electric/.test(t.powertrain) ? 'Range' : 'On electricity alone'}: ${not(U.dist, a, b)}`));
     both('tow', (a, b) => a > b ? get.push(`Tows ${not(U.lb, a, b)}`) : lose.push(`Towing: ${not(U.lb, a, b)}`)); both('hp', (a, b) => (a > b ? get : lose).push(not(n => n + ' hp', a, b)));
     const more = (d.features || []).filter(f => at(f.trims, t.id) === 'standard' && ['none', 'option'].includes(at(f.trims, from.id))); get.push(...names(more.filter(f => f.name !== 'Power tailgate' || !more.some(o => /^Hands-free tailgate/.test(o.name)))));
     both('screen', (a, b) => a > b && get.push(not(n => n + '-inch screen', a, b))); both('clearance', (a, b) => a > b ? get.push(`Sits higher: ${not(U.len, a, b)}`) : lose.push(`Sits lower: ${not(U.len, a, b)}`)); both('wheelIn', (a, b) => a > b && get.push(not(n => n + '-inch wheels', a, b)));
@@ -66,7 +74,7 @@ globalThis.Versions = (() => {
     const answer = (d, r, c, U) => {
       const want = x.want().filter(k => wishes(d).includes(k)), words = s => want.filter((k, i) => r.now.got[i] === s).map(k => WISHES[k][1](d, U)), t = r.now.t, first = r.all[0].t, more = t.price - first.price;
       if (!want.length) return more ? `${usd(more)} more than the ${called(first)}, the cheapest one.` : `The cheapest ${short(c)}.`;
-      if (t === r.hit?.t) return `The cheapest ${short(c)} with ${and(want.map(k => WISHES[k][1](d, U)))}.${r.extra ? ` The ${called(r.extra.t)} starts at ${usd(r.extra.t.price)}, but charges extra for ${and(want.filter((k, i) => r.extra.got[i] === 'option').map(k => WISHES[k][1](d, U)))}.` : ''}`;
+      if (t === r.hit?.t) return `The cheapest ${short(c)} ${r.all.some(o => o.t.price < t.price && o.got.includes(undefined) && !o.got.includes('none')) ? 'we can confirm ' : ''}with ${and(want.map(k => WISHES[k][1](d, U)))}.${r.extra ? ` The ${called(r.extra.t)} starts at ${usd(r.extra.t.price)}, but charges extra for ${and(want.filter((k, i) => r.extra.got[i] === 'option').map(k => WISHES[k][1](d, U)))}.` : ''}`;
       const no = words('none'), pays = words('option'), unsure = words(undefined), said = [no.length && `doesn’t have ${and(no)}`, pays.length && `charges extra for ${and(pays)}`].filter(Boolean).join(' and '), close = !r.hit && t === r.near.t;
       return `${close ? no.length ? `No ${short(c)} has all of that. This one comes closest.` : 'This one comes closest.' : ''} ${said ? `It ${said}.` : !unsure.length ? `It has all of that, for ${usd(t.price - r.hit.t.price)} more than the ${called(r.hit.t)}.` : ''} ${unsure.length ? `Nobody has confirmed ${and(unsure)} on it yet.` : ''}`.trim();
     };
@@ -74,7 +82,7 @@ globalThis.Versions = (() => {
       const c = x.car(), d = c && x.deep(c.id); box.hidden = !d; document.querySelectorAll('[data-go=which]').forEach(b => { b.hidden = !d; }); if (!d) return;
       const U = x.units(), ks = wishes(d), want = x.want().filter(k => ks.includes(k)), r = find(d, want), T = table(d), state = o => o.got.every(s => s === 'standard') ? '' : o.got.includes('none') ? 'no' : o.got.includes(undefined) ? 'ask' : 'pay'; r.now = r.all.find(o => o.t.id === c.version) || r.all[0];
       const t = r.now.t, first = r.all[0].t, g = gains(d, t, first, U), m = x.money(), list = (l, n) => `<ul>${l.slice(0, n).map(s => `<li>${esc(s)}</li>`).join('')}</ul>${l.length > n ? `<details><summary>${l.length - n} more</summary><ul>${l.slice(n).map(s => `<li>${esc(s)}</li>`).join('')}</ul></details>` : ''}`;
-      $('whichH').textContent = `Which ${short(c)}?`; $('whichP').textContent = `${r.all.length} versions, from ${usd(first.price)} to ${usd(r.all.at(-1).t.price)}. Tap what you want, and the cheapest one that has it comes up.`;
+      $('whichH').textContent = `Which ${short(c)}?`; $('whichP').textContent = `${r.all.length} trims, from ${usd(first.price)} to ${usd(r.all.at(-1).t.price)}. Tap what you want, and the cheapest one that has it comes up.`;
       $('wants').innerHTML = ks.map(k => `<button type="button" id="want-${k}" data-want="${k}" aria-pressed="${want.includes(k)}">${esc(WISHES[k][0](d, U))}</button>`).join('');
       const cell = v => { if (!v) return '<td></td>'; const o = r.all.find(o => o.t === v), s = want.length ? state(o) : ''; return `<td><button type="button" id="ver-${esc(v.id)}" data-trim="${esc(v.id)}" data-s="${s}" aria-pressed="${v === t}" aria-label="${esc(`${called(v)}, ${usd(v.price)}${{ no: ', does not have everything you picked', pay: ', charges extra for some of it', ask: ', not all of it is confirmed' }[s] || ''}`)}">${usd(v.price)}${{ pay: '<i>+</i>', ask: '<i>?</i>' }[s] || ''}</button></td>`; };
       $('lineup').innerHTML = `<thead><tr><td></td>${T.cols.map(k => `<th scope="col">${esc(k).replace(/^\S+/, '<span>$&</span>')}</th>`).join('')}</tr></thead><tbody>${T.rows.map(o => `<tr><th scope="row">${esc(o.name)}</th>${o.cells.map(cell).join('')}</tr>`).join('')}</tbody>`;
@@ -82,8 +90,8 @@ globalThis.Versions = (() => {
       const said = answer(d, r, c, U), fresh = (el, html, key) => { const old = el.dataset.v; el.innerHTML = html; el.dataset.v = key; if (old && old !== key) { el.classList.remove('fresh'); void el.offsetWidth; el.classList.add('fresh'); } };
       fresh($('verdict'), `<p>${esc(said)}</p><h3>${esc(called(t))}</h3><p class="cash"><b>${usd(t.price)}</b> before delivery, about ${usd(x.pay(c))} a month</p>`, t.id + said);
       fresh($('mine'), (t === first ? `<div class="gets"><div><h4>In every ${esc(short(c))}</h4>${list(common(d), 8)}</div></div>` : `<div class="gets"><div><h4>You get, over the ${esc(called(first))}</h4>${list(g.get, 8)}</div>${g.lose.length ? `<div><h4>You give up</h4>${list(g.lose, 4)}</div>` : ''}</div>`) +
-        (g.extra.length ? `<p class="soft">Costs extra on this one: ${esc(and(g.extra.map(low)))}.</p>` : '') + `<p class="next"><button type="button" class="play" data-go="money">What it costs to own</button><button type="button" class="play" data-duel="">Compare it<span> with another car</span></button></p>`, t.id);
-      $('whichN').innerHTML = `Monthly: price and delivery${m.tax ? ', your sales tax' : ''}, ${usd(m.down)} down, ${m.months} months at ${m.apr}%. ${m.tax ? 'Insurance' : 'Tax and insurance'} not included. Checked ${esc(Facts.day(d.checked))}. Source: ${links(d, t.src).map(([h, u]) => `<a href="${esc(u)}">${esc(h)}</a>`).join(', ')}`;
+        (g.extra.length ? `<p class="soft">Costs extra on this one: ${esc(and(g.extra.map(low)))}.</p>` : '') + `<p class="next"><button type="button" class="play" data-go="money">What it costs to own</button><a class="play" href="cars/${c.id}/trims/">Every spec, trim by trim</a><button type="button" class="play" data-duel="">Compare it<span> with another car</span></button></p>`, t.id);
+      $('whichN').innerHTML = `${c.cabOf ? `The car above and its sizes are the ${esc(c.cabOf)}. ` : ''}${loose(d) ? 'We don’t have the price of every cab and drive yet. ' : ''}Monthly: price and delivery${m.tax ? ', your sales tax' : ''}, ${usd(m.down)} down, ${m.months} months at ${m.apr}%. ${m.tax ? 'Insurance' : 'Tax and insurance'} not included. Checked ${esc(Facts.day(d.checked))}. Source: ${links(d, t.src).map(([h, u]) => `<a href="${esc(u)}">${esc(h)}</a>`).join(', ')}`;
       glide();
     }
     // One white marker slides to the version on show.
@@ -96,5 +104,5 @@ globalThis.Versions = (() => {
     });
     return { draw };
   }
-  return { sale, called, line, table, gains, common, find, wishes, WISHES, rank, and, links, told, open };
+  return { sale, match, loose, pulls, cab, called, line, table, gains, common, find, wishes, WISHES, rank, and, links, told, open };
 })();

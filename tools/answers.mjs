@@ -29,7 +29,7 @@ export function answers(c, { cars, recalls, deep }) {
   else if (c.mpg) add('mpg', `${c.mpg} mpg, city and highway together.`, say(c.city && c.hwy && `${c.city} in the city and ${c.hwy} on the highway.`, `That’s about ${usd(year)} of gas a year at ${miles} miles.`, among(o => o.fuel === 'Electric' ? null : o.mpg, 'better gas mileage')), 'cost');
   else add('mpg', ...none('its gas mileage', note(/fuel economy/i)), 'cost');
   if (c.range) add('range', `${c.range} miles on a full charge.`, `For the ${v}.`);
-  else if (c.mpg && c.tank) { const ev = all.map(t => t.evRange).filter(Boolean); add('range', `About ${Math.round(c.tank * c.mpg / 10) * 10} miles on a full tank.`, say(`Our own math: ${c.tank} gallons at ${c.mpg} mpg.`, ev.length && `The plug-in versions also go ${Math.min(...ev)} to ${Math.max(...ev)} miles on electricity alone.`)); }
+  else if (c.mpg && c.tank) { const ev = all.map(t => t.evRange).filter(Boolean); add('range', `About ${Math.round(c.tank * c.mpg / 10) * 10} miles on a full tank.`, say(`Our own math: ${c.tank} gallons at ${c.mpg} mpg.`, ev.length && `The plug-in trims also go ${Math.min(...ev)} to ${Math.max(...ev)} miles on electricity alone.`)); }
   else add('range', 'We can’t work that out yet.', `Its ${c.mpg ? 'tank size' : 'gas mileage'} isn’t published.`);
   const spec = key => plug && deep.specs.find(s => s.key === key)?.values?.[plug.id], kw = spec('chargeKw'), kwh = spec('battery');
   if (c.fuel === 'Electric') add('charge', 'We don’t have its charging time yet.', c.range ? `It goes ${c.range} miles on a full charge.` : '');
@@ -39,17 +39,21 @@ export function answers(c, { cars, recalls, deep }) {
   if (c.fuel === 'Electric') add('fuel', 'It’s fully electric.', c.range ? `It goes ${c.range} miles on a full charge.` : '');
   else if (c.fuel === 'Hybrid') add('fuel', all.length && [...parts].every(p => /hybrid/i.test(p)) ? `Every ${n} is a hybrid.` : 'It’s a hybrid.', plug ? `The ones you can also plug in start at ${usd(plug.price)}. The rest never need a plug.` : 'You never plug it in.', plug ? 'versions' : 'facts');
   else if (c.fuel === 'Mild hybrid') add('fuel', 'It’s a mild hybrid.', 'A small electric motor helps the engine. You never plug it in.');
-  else add('fuel', 'The version we list runs on gas.', /hybrid/i.test(c.note) ? 'A hybrid is sold too, but we don’t have it yet.' : 'We don’t have its other versions yet.');
+  else if (first(t => t.powertrain === 'hybrid')) add('fuel', `The hybrid starts with the ${at(first(t => t.powertrain === 'hybrid'))}.`, `The cheapest one, the ${v}, runs on gas.`, 'versions');
+  else add('fuel', 'It runs on gas.', all.length ? `None of the ${all.length} trims we list is a hybrid.${V.loose(deep) ? ' Other engines cost extra, and we don’t have their prices yet.' : ''}` : /hybrid/i.test(c.note) ? 'A hybrid is sold too, but we don’t have it yet.' : 'We don’t have its other trims yet.');
 
   const pull = Math.max(0, ...all.map(t => t.tow || 0));
-  if (pull > (c.tow || 0)) add('tow', `Up to ${U.lb(pull)}, from the ${at(first(t => t.tow === pull))}.`, c.tow ? `The cheapest one, the ${v}, tows ${U.lb(c.tow)}.` : '', 'versions');
+  const most = first(t => t.tow === pull), weighed = all.filter(t => t.tow).length;
+  if (pull && !V.pulls(deep)) add('tow', `At least ${U.lb(pull)}, on the ${V.called(most)}.`, `We have confirmed a limit for ${weighed} of the ${all.length} trims so far. The right engine and equipment can raise it.`, 'versions');
+  else if (pull > (c.tow || 0)) add('tow', `Up to ${U.lb(pull)}, from the ${at(first(t => t.tow === pull))}.`, c.tow ? `The cheapest one, the ${v}, tows ${U.lb(c.tow)}.` : '', 'versions');
   else if (c.tow) add('tow', `Up to ${U.lb(c.tow)}.`, say(note(/towing/i) || `For the ${v}.`, among(o => o.tow, 'a higher limit'))); else add('tow', ...none('a towing limit for it', 'Check the owner’s manual before you tow anything.'));
   const same = o => F.cargoKind(o) === F.cargoKind(c), bed = /(\d[\d.]*) ft bed|(\d)'(\d+)" bed/.exec(v), mid = /(\d+) cu ft behind the second/.exec(c.note || '');
   if (c.type === 'Truck') add('trunk', bed ? `The bed is ${bed[1] ? `${bed[1]} feet` : `${bed[2]} feet ${bed[3]} inches`} long.` : 'It has an open bed, not a trunk.', say(bed && 'It’s open, not a closed trunk.', c.payload && `It carries up to ${U.lb(c.payload)}.`));
   else if (c.cargo) add('trunk', `${U.vol(c.cargo)} ${c.type === 'Sedan' ? 'of trunk space' : F.cargoKind(c).replace('behind ', 'behind the ')}.`, say(mid ? `${mid[0]} row${c.cargoMax ? `, and ${U.vol(c.cargoMax)} with all of them folded` : ''}.` : c.cargoMax && `${U.vol(c.cargoMax)} with ${/third/.test(F.cargoKind(c)) ? 'both back rows' : 'the back seats'} folded.`, among(o => o.cargo, 'more', same)));
   else add('trunk', ...none('its trunk size'));
   add('legs', `${U.len(c.legR)} of legroom in the back.`, say(c.legF && `The front seats have ${U.len(c.legF)}.`, among(o => o.legR, 'more')));
-  if (c.legF) add('front', `${U.len(c.legF)} of legroom in the front.`, say(deep && `${U.len(deep.specs.find(s => s.key === 'frontHead')?.values.all)} from the seat to the roof.`, among(o => o.legF, 'more'))); else add('front', ...none('its front legroom'));
+  const tall = deep?.specs.find(s => s.key === 'frontHead')?.values, head = tall && (typeof tall === 'object' ? tall[c.version] ?? tall.all : tall);
+  if (c.legF) add('front', `${U.len(c.legF)} of legroom in the front.`, say(head && `${U.len(head)} from the seat to the roof.`, among(o => o.legF, 'more'))); else add('front', ...none('its front legroom'));
   const coat = t => (deep?.interiors || []).find(s => s.country !== 'CA' && s.trims.includes(t.id))?.material, soft = first(t => coat(t) && !/fabric|cloth/i.test(coat(t)));
   if (soft) add('leather', `${coat(soft)} starts with the ${at(soft)}.`, coat(all[0]) ? `The cheapest one, the ${v}, has ${low(coat(all[0]))} seats.` : '', 'versions'); else add('leather', ...none('what its seats are made of'));
   if (c.payload) add('payload', `It carries up to ${U.lb(c.payload)}.`, note(/payload/i) || `For the ${v}, people included.`); else add('payload', ...none('how much weight it can carry'));
@@ -67,13 +71,13 @@ export function answers(c, { cars, recalls, deep }) {
   if (c.engine) add('engine', `${c.engine}.`, `${[`${c.hp} hp`, c.trans && low(c.trans), F.DRIVE[c.drive]].filter(Boolean).join(', ')}.`); else add('engine', ...none('its engine details', `It has ${c.hp} hp.`));
   const four = first(t => /AWD|4WD/.test(t.drive || ''));
   if (/All|Four/.test(c.drive)) add('awd', `${c.drive === 'Four' ? 'Four' : 'All'}-wheel drive is standard.`, say(`Even the cheapest one we list, the ${v}, has it.`, note(/AWD price/)));
-  else if (four) add('awd', `All-wheel drive starts with the ${at(four)}.`, `The cheapest one, the ${v}, has ${F.DRIVE[c.drive]}.`, 'versions');
-  else add('awd', `The version we list has ${F.DRIVE[c.drive]}.`, `That’s the ${v}. We don’t have prices for its other versions yet.`);
+  else if (four) add('awd', V.loose(deep) ? `The cheapest one we can confirm is the ${at(four)}.` : `${V.WISHES.awd[0](deep)} starts with the ${at(four)}.`, `The cheapest one, the ${v}, has ${F.DRIVE[c.drive]}.`, 'versions');
+  else add('awd', `The version we list has ${F.DRIVE[c.drive]}.`, `That’s the ${v}. We don’t have prices for its other trims yet.`);
   if (c.weight) add('weight', `${U.lb(c.weight)}.`, `For the ${v}, empty.`); else add('weight', ...none('its weight'));
 
   const l = recalls.cars[c.id], tests = [['front crash', c.crash?.frontal], ['side crash', c.crash?.side], ['rollover', c.crash?.rollover]].filter(t => t[1]).map(([t, s]) => `${t} ${s} of 5`), found = !l ? 'We haven’t checked its recalls yet.' : l.length ? `${F.recallLine(c, recalls)}.` : 'No recalls found so far.';
   const other = (deep?.safety || []).find(s => s.source === 'NHTSA' && s.overall && all.some(t => s.trims.includes(t.id)) && !s.trims.includes(c.version || all[0]?.id));
-  add('safe', c.stars ? `${c.stars} of 5 stars overall.` : tests.length ? 'No overall crash rating yet.' : `No US crash rating for the ${c.year} yet.`, say(c.stars ? 'From the US government’s crash tests.' : tests.length && `So far the US government gives it ${list(tests)}.`, other && `The plug-in versions have ${other.overall} of 5 overall.`, c.iihs && `The insurance industry’s own testers named it a ${c.iihs}.`, found), 'safety');
+  add('safe', c.stars ? `${c.stars} of 5 stars overall.` : tests.length ? 'No overall crash rating yet.' : `No US crash rating for the ${c.year} yet.`, say(c.stars ? 'From the US government’s crash tests.' : tests.length && `So far the US government gives it ${list(tests)}.`, other && `The plug-in trims have ${other.overall} of 5 overall.`, c.iihs && `The insurance industry’s own testers named it a ${c.iihs}.`, found), 'safety');
   add('recall', !l ? found : l.length ? `Yes, ${l.length} so far.` : 'None found so far.', say(l?.length && `They cover some ${c.year} ${n}s, not all of them.`, `Checked ${F.day(recalls.checked)}. A recall is a free repair, and nhtsa.gov can check one exact car by its VIN.`), 'safety');
   const words = s => s.replace(/ \(.*\)/, '').replace(' yr / ', ' years or ').replace(/ mi\b/, ' miles'), part = /battery/.test(c.warrantyPower || '') ? 'the battery and motor' : 'the engine and transmission';
   if (c.warrantyBasic) add('warranty', `${words(c.warrantyBasic)} on the whole car.`, c.warrantyPower ? `${words(c.warrantyPower)} on ${part}.` : ''); else add('warranty', ...none('its warranty'));
@@ -81,8 +85,8 @@ export function answers(c, { cars, recalls, deep }) {
   add('review', 'We don’t have reviews yet.', 'We only show figures we can point to a source for. Owners and road tests are not in here so far.');
 
   const paints = [...new Set((deep?.colors || []).filter(p => p.country !== 'CA').map(p => p.name))];
-  const plain = paints.filter(p => !/ with black roof$/.test(p)); if (paints.length) add('colors', `${plain.length} colors in the US${paints.length > plain.length ? `, and ${paints.length - plain.length} with a black roof` : ''}.`, `${list(plain)}. Not every version comes in all of them.`, 'room'); else add('colors', ...none('its colors'));
-  if (all.length) add('versions', `${all.length} versions, from ${usd(all[0].price)} to ${usd(all.at(-1).price)}.`, `${list([...new Set(all.map(V.line))])}.`, 'versions'); else add('versions', 'We only have one version so far.', `The ${v}, at ${usd(c.price)}.`);
+  const plain = paints.filter(p => !/ with black roof$/.test(p)); if (paints.length) add('colors', `${plain.length} colors in the US${paints.length > plain.length ? `, and ${paints.length - plain.length} with a black roof` : ''}.`, `${list(plain)}. Not every trim comes in all of them.`, 'room'); else add('colors', ...none('its colors'));
+  if (all.length) add('versions', `${all.length} trims, from ${usd(all[0].price)} to ${usd(all.at(-1).price)}.`, `${list([...new Set(all.map(V.line))])}.`, 'versions'); else add('versions', 'We only have one trim so far.', `The ${v}, at ${usd(c.price)}.`);
   const near = F.rivals(c, cars); if (near[0]) add('rival', `The ${F.name(near[0])} is the closest match.`, near[2] ? `Then the ${F.name(near[1])} and the ${F.name(near[2])}. We go by type, price and length.` : 'We go by type, price and length.', 'compare:' + near[0].id);
   const [{ good, bad }] = F.gaps([c], cars), few = (g, m) => list(g.slice(0, m).map(x => `${x[0]} ${x[1]}`));
   add('good', good.length ? `Better than the average ${kind}: ${few(good, 2)}.` : `It’s close to the average ${kind} here.`, say(bad.length ? `Not as good: ${few(bad, 3)}.` : 'Nothing here is much worse.', 'We compare figures, not how it drives.'));
@@ -92,6 +96,6 @@ export function answers(c, { cars, recalls, deep }) {
 // The versions of a car with a deep file: what each one costs and what it has, for questions like "RAV4 with heated seats".
 export function range(d) {
   const V = globalThis.Versions, U = globalThis.Facts.units(false), all = V.sale(d), ks = V.wishes(d), code = s => ({ standard: 's', option: 'o', none: 'n' })[s] || '?';
-  return { wants: Object.fromEntries(ks.map(k => [k, V.WISHES[k][1](d, U)])), list: all.map(t => ({ id: t.id, n: V.called(t), line: V.line(t), p: t.price, w: t.tow || 0, has: ks.map(k => code(V.WISHES[k][2](d, t))).join('') })),
+  return { wants: Object.fromEntries(ks.map(k => [k, V.WISHES[k][1](d, U)])), list: all.map(t => ({ id: t.id, n: V.called(t), line: V.line(t), f: t.powertrain, p: t.price, w: t.tow || 0, has: ks.map(k => code(V.WISHES[k][2](d, t))).join('') })),
     adds: Object.fromEntries(V.table(d).rows.map(r => [r.name, r.adds])), parts: [...d.features].sort((a, b) => V.rank(a) - V.rank(b)).map(f => [f.name, all.map(t => code(typeof f.trims === 'object' ? f.trims[t.id] ?? f.trims.all : f.trims)).join('')]) };
 }
