@@ -16,7 +16,7 @@ globalThis.Trims = (() => {
   }
 
   // Which way is better, where one clearly is. Everything else is only stated.
-  const UP = 'hp torque mpg mpgCity mpgHwy evRange range mpge clearance tow payload cargo cargoMax cargo3 frontLeg rearLeg thirdLeg frontHead rearHead screen'.split(' '), DOWN = ['l100km', 'turning', 'zero60', 'kwh100'];
+  const UP = 'hp torque mpg mpgCity mpgHwy evRange range mpge clearance tow payload cargo cargoMax cargo3 frontLeg rearLeg thirdLeg frontHead rearHead screen bedVol passengerVol approach departure'.split(' '), DOWN = ['l100km', 'turning', 'zero60', 'kwh100'];
   const METRIC = { in: [2.54, 'cm', 0], lb: [.4536, 'kg', 0], 'cu ft': [28.3168, 'L', 0], miles: [1.609, 'km', 0], gal: [3.785, 'L', 1], ft: [.3048, 'm', 1] };
   const HAS = { standard: 'Included', option: 'Costs extra', none: 'Not offered' }, SHORT = { option: 'Extra', none: 'No' };
 
@@ -65,7 +65,7 @@ ${cs.some(c => c.cab) ? `<div class="tr cabs" role="row"><span role="cell"></spa
     const label = r => { const t = `${dot(r.dot)}${esc(r.label)}${r.unit ? ` <small>(${esc(r.unit)})</small>` : ''}${r.extra ? ` <small>+${$(r.extra)}${r.most ? ` to ${$(r.most)}` : ''}</small>` : ''}`; return r.plain || r.src?.length ? `<details><summary>${t}</summary><p>${esc(r.plain || '')}${site(r.src)}</p></details>` : `<span>${t}</span>`; };
     const cell = r => ({ c, n: w, edge: e }) => {
       const known = c && c.s !== '?', text = !known ? 'Not confirmed' : r.offered && c.s === 'standard' ? 'Offered' : c.text, brief = w > 1 || n < 6 ? null : known ? r.has && SHORT[c.s] : '?';
-      return `<div role="cell" class="td${edge(e)}${known ? c.s ? ` ${{ standard: 'yes', option: 'pay', none: 'no' }[c.s]}` : c.good ? ' good' : '' : ' unsure'}" style="grid-column:span ${w}"><span>${brief ? `<abbr title="${esc(text)}">${brief}</abbr>` : esc(text).replace(/\//g, '/<wbr>')}</span></div>`;
+      return `<div role="cell" class="td${edge(e)}${known ? c.s ? ` ${{ standard: 'yes', option: 'pay', none: 'no' }[c.s]}` : c.good ? ' good' : '' : ' unsure'}" style="grid-column:span ${w}"><span>${brief ? `<abbr title="${esc(text)}">${brief}</abbr>` : esc(text).replace(/\//g, '/<wbr>').replace(/(?:super|turbo)(?=charged)/gi, '$&&shy;')}</span></div>`;
     };
     const body = list.map(g => {
       const yes = g.same.filter(r => r.has && r.cells[0].s === 'standard'), pays = g.same.filter(r => r.has && r.cells[0].s === 'option'), facts = g.same.filter(r => !r.has), says = r => `${dot(r.dot)}${esc(r.label)} <b>${esc(r.cells[0].text).replace(/[\d.]+-[a-z]+/g, '<span class="whole">$&</span>')}${r.unit ? ` ${esc(r.unit)}` : ''}</b>`;

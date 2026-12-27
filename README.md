@@ -1,15 +1,17 @@
 # GoodMile
 
-Research new cars before you buy: ask for what you need in your own words, walk around one car in a 3D showroom, compare two side by side, read the safety record, check your garage and add up the cost. Every number opens its source.
+Research new cars before you buy: ask for what you need in your own words, walk around one car in a 3D showroom, compare two side by side, see which cars suit someone like you, read the safety record, check your garage and add up the cost. Keep a shortlist and send it to whoever is choosing with you. Every number opens its source.
 It is a plain website: no build step, no server code and no database. Any web host that serves files can run it.
 
 ## The pages
 
-1. **Home** (`index.html`): the wall of brands with their cars, a box that answers plain questions about one car or finds a list (fixed rules, no AI; it says which words it did not use), cars under a price you set, two cars side by side, the ten best sellers, and where the numbers come from.
+1. **Home** (`index.html`): the wall of brands with their cars, a box that answers plain questions about one car or finds a list (fixed rules, no AI; it says which words it did not use), the nine kinds of buyer we rank cars for, cars under a price you set, two cars side by side, the ten best sellers, and where the numbers come from.
 2. **Showroom** (`showroom.html`): one car. A picture of it shows at once, then the 3D car takes over. Tap a part, or scroll to ride through every part. Below: side by side, safety, garage and cost. `showroom.html#honda-cr-v` opens another car, `#toyota-rav4--honda-cr-v` puts two next to each other, `#toyota-rav4/wheels` opens a part and `#toyota-rav4/garage` a section. `#toyota-rav4/which/awd.warm.us-se-awd` opens the version finder with all-wheel drive and heated seats ticked, and that version on the page.
 3. **Every car** (`cars/`), a fact page for each car (`cars/<id>/`), every trim of it with every spec (`cars/<id>/trims/`), and a page for each popular matchup (`compare/<id>-vs-<id>/`).
+4. **Best for you** (`best/`): a ranking for each kind of buyer (`best/families/`, `best/taxi-and-ride-share/` and seven more). A page shows its rules, how many cars each rule leaves, the cars that just miss, and a dial that changes the ranking. `best/towing/#at-7000` opens it at that figure.
+5. **Shortlist** (`shortlist/`): up to six cars, side by side, with a note for each and one favorite. The list stays in the visitor's browser. Sending it makes a link that holds the whole list, so there is no account and nothing is stored on a server; the other person can mark a pick and send it back the same way.
 
-Cost is one part among the others. It does not lead a page, and no list is sorted by it unless the visitor asks.
+Cost is one part among the others, and it leads no car's page. The best-pick pages are the exception: among the cars that have everything asked for, the one that costs the least to own comes first, and the page says so.
 
 ## Run it on your computer
 
@@ -25,7 +27,11 @@ Then open the address it prints. Opening `index.html` directly will not work, be
 | `pages/showroom.html`, `css/site.css` | The showroom page, written to `showroom.html`, and its look |
 | `js/ask.js`, `tools/answers.mjs` | The question box: which car, versions and topic a question is about (fixed rules, no AI), and the answers about each car. The page builder writes them to `cars/<id>/answers.json` from the same data as the fact page |
 | `css/page.css`, `js/cars.js` | The fact, matchup and list pages, and the filters on the list |
-| `css/brand.css` | The shared header and footer |
+| `js/best.js` | The nine rankings: each one's rules, its dial, what it is sorted by, and the reasons it gives. Shared by the page builder, the pages and the question box. A car with a figure missing is left out and named, never guessed |
+| `js/guide.js`, `css/best.css` | The dial, the rules and the moving cars on a best-pick page |
+| `js/who.js`, `css/who.css` | "Who's it for?", the list of buyers on the home page and `best/` |
+| `js/list.js`, `js/shortlist.js`, `css/list.css` | The shortlist: hearts and the count in the header on every page, and the page itself |
+| `css/brand.css` | The shared header, menu, hearts and footer |
 | `js/app.js` | The showroom page: choosing cars, side by side, the numbers, cost, safety, sources, sharing and saved settings |
 | `js/facts.js` | The sums and wording: cost, differences, garage fit. Shared with the fact pages |
 | `js/versions.js` | Which version to buy: what people want, which versions have it and the cheapest that has it all. Works for every car with a file in `data/deep/`; the page builder writes the same table on the car's page |
@@ -42,7 +48,7 @@ Then open the address it prints. Opening `index.html` directly will not work, be
 | `data/brands.json`, `data/best.json` | The brands on the wall, and the ten best sellers with their source |
 | `pictures/cars/`, `pictures/room/`, `pictures/first/` | Our own renders: each car at real size on one canvas (generic shapes, not the real styling), the empty rooms, and the picture the showroom shows before the 3D car is ready |
 | `cars/`, `compare/`, `pictures/share/` | Pages and link pictures made by the tools below. Don't edit them by hand |
-| `data/media.json` | Real photos or 3D models, per car |
+| `data/media.json` | Real photos or 3D models, per car, and who made them |
 | `vendor/` | three.js r147 (MIT license) |
 
 ## Add or update cars
@@ -81,6 +87,7 @@ Add an entry to `data/media.json` under the car's id, which is its make and mode
 - `spin`: photos taken all the way around, in order, starting from the driver side. Dragging turns the car. Shown when one car is on display.
 - `solid`: a folder with `car.json` (sizes, paints, points), `mesh.json` (the shape, base64) and its textures, for a car built from licensed photos: a closed shape the car's size, colored from the photos with the studio light taken out, so it can be lit and repainted live. It stands in the studio instead of the hall. `paint` names the color it wears first and `credit` is the line shown with it.
 - `model`: a 3D model that replaces the generic one, including in comparisons.
+- `photo`: says that the car's picture in `pictures/cars/` is a real photo: `shows` (the year and version in it), `by`, `link`, `license` and `terms`. The credit stands beside the picture on every page and on `credits/`. `big` says there is a larger one in `pictures/cars/big/`.
 
 Only use pictures and models licensed for a public commercial website. Manufacturer press photos are usually for editorial use only.
 

@@ -1,6 +1,6 @@
 // The list of every car: filters by type and power source, and sorts by one figure. The cars are already on the page, so it works without this too.
 {
-  const $ = i => document.getElementById(i), items = [...$('grid').children].map(el => ({ el, t: el.dataset.t, f: el.dataset.f, n: el.dataset.n, v: JSON.parse(el.dataset.v), fact: el.querySelector('.fact'), usual: el.querySelector('.fact').innerHTML }));
+  const $ = i => document.getElementById(i), items = [...$('grid').children].map(el => ({ el, t: el.dataset.t, f: el.dataset.f, n: el.dataset.n, v: JSON.parse(el.dataset.v), fact: el.querySelector('.know'), usual: el.querySelector('.know').innerHTML }));
   const SAY = { leg: v => `${v} in of rear legroom`, cargo: v => `${v} cu ft of trunk space`, hp: v => `${v} hp`, tow: v => `Tows ${v.toLocaleString('en-US')} lb`, clear: v => `${v} in off the ground`, own: v => `$${(-v).toLocaleString('en-US')} to own for 5 years` };
   let type = '', fuel = '';
   function draw() {

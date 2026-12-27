@@ -15,7 +15,9 @@ globalThis.Facts = (() => {
     room: n => { if (metric) return (n * .0254).toFixed(2) + ' m'; const r = Math.round(n), f = Math.floor(r / 12), i = r % 12; return [f && f + ' ft', (i || !f) && i + ' in'].filter(Boolean).join(' '); },
   });
   const fuelCost = (c, a = BASE) => c.kwh ? a.miles * c.kwh / 100 * a.power / 100 : c.mpg ? a.miles / c.mpg * a.gas : null;
-  const cargoKind = c => c.type === 'Truck' ? 'open bed' : c.type === 'Sedan' ? 'trunk' : /third row/i.test(c.note) ? 'behind third row' : 'behind rear seats';
+  // Where the trunk figure is measured: 0 an open bed, 1 a sedan's trunk, 2 behind the second row, 3 behind the third. Only the same kinds compare.
+  const cargoRow = c => c.type === 'Truck' ? 0 : c.type === 'Sedan' ? 1 : !c.cargoMid && /third row/i.test(c.note) ? 3 : 2;
+  const cargoKind = c => ['open bed', 'trunk', c.seats > 5 ? 'behind second row' : 'behind rear seats', 'behind third row'][cargoRow(c)];
 
   const hasFuel = c => c.fuel === 'Electric' ? 'charging' : 'fuel';
 
@@ -63,7 +65,7 @@ globalThis.Facts = (() => {
     [c => c.hp, 1, 8, d => Math.round(d) + ' hp', ['more power', 'less power'], 'you want more power'],
     [c => c.seats, 1, 1, d => { const n = Math.round(d); return n + (n > 1 ? ' seats' : ' seat'); }, ['more', 'fewer'], 'you need more seats'],
     [c => c.legR, 1, 1, (d, U) => U.len(+d.toFixed(1)), ['more rear legroom', 'less rear legroom'], 'adults ride in the back'],
-    [c => c.cargo, 1, 2, (d, U) => U.vol(+d.toFixed(1)), ['more cargo space', 'less cargo space'], 'you carry a lot', cs => new Set(cs.map(cargoKind)).size === 1],
+    [c => c.cargo, 1, 2, (d, U) => U.vol(+d.toFixed(1)), ['more cargo space', 'less cargo space'], 'you carry a lot', cs => new Set(cs.map(cargoRow)).size === 1],
     [c => c.tow, 1, 250, (d, U) => U.lb(Math.round(d / 50) * 50), ['more towing', 'less towing'], 'you tow a trailer'],
     [c => c.len, -1, 3, (d, U) => U.len(+d.toFixed(1)), ['shorter to park', 'longer to park'], 'you park in tight spaces'],
   ];
@@ -108,5 +110,5 @@ globalThis.Facts = (() => {
   const recallLine = (c, r) => { const l = r?.cars?.[c.id]; return !l ? 'Recalls not checked yet' : l.length ? `${l.length} ${l.length > 1 ? 'recalls cover' : 'recall covers'} some ${c.year} ${short(c)}s` : 'Recalls: none found, check your VIN'; };
   const day = s => { const [y, m, d] = String(s).split('-').map(Number); return y && m && d ? `${['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][m - 1]} ${d}, ${y}` : ''; };
   const VERDICT = ['Doesn’t fit', 'Tight fit', 'Fits with room'];
-  return { usd, name, short, DRIVE, KINDS, BASE, units, cost, costs, perMile, KEEP, why, GUESSED, cents: cents1, absent, fuelCost, cargoKind, hasFuel, mates, gaps, rivals, MIRRORS, GARAGES, fit, VERDICT, recallLine, day, shipping };
+  return { usd, name, short, DRIVE, KINDS, BASE, units, cost, costs, perMile, KEEP, why, GUESSED, cents: cents1, absent, fuelCost, cargoKind, cargoRow, hasFuel, mates, gaps, rivals, MIRRORS, GARAGES, fit, VERDICT, recallLine, day, shipping };
 })();

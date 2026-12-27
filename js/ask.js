@@ -15,6 +15,8 @@ globalThis.Ask = (cars, brands, pay) => {
   };
   const WISH = [['own', /\b(?:costs?|cheap\w*|expensive)(?: \w+)? to (?:own|run|maintain|keep)\b|\b(?:ownership|running costs?|upkeep|maintenance)\b/], ['ins', /\b(?:(?:cheap\w*|lowest)(?: \w+)? )?(?:to )?insur\w*/], ['kv', /\b(?:resale(?: value)?|depreciat\w*|(?:hold|keep)s? (?:its|their)? ?value(?: best)?)\b/], ['safe', /\b(?:safe|safest|safer|safety|crash\w*)\b/], ['mi', /\b(?:longest |most |best )?range\b/], ['c', /\b(?:trunks?|cargo|luggage|strollers?|storage|dogs?|carry)\b/], ['l', /\b(?:leg\s?room|back seats?|rear seats?|tall|adults)\b/], ['gas', /\b(?:gas mileage|mileage|mpg|fuel economy|fuel|gas|efficient)\b/], ['tow', /\b(?:tow|tows|towing|trailers?|boats?|campers?|haul|hauling)\b/], ['len', /\b(?:park|parking|city|small|smallest|compact|short)\b/], ['hp', /\b(?:power|powerful|fast|fastest|quick|quickest|horsepower)\b/], ['cl', /\b(?:off[\s-]?road(?:ing)?|rough|dirt|trails?|clearance)\b/], ['p', /\b(?:cheap|cheapest|affordable|lowest price|low price|inexpensive)\b/]];
   const STOP = new Set('a an the with and for i im id want wants need needs looking look my me we our us best good great better big biggest large largest new next car cars vehicle vehicles that which what whats is are can to in of on or vs versus against under below less than up max maximum around about over dollars month most more much lots lot very really should buy get find show have has be it s do does you your any some one at room space easy roads road low high price priced cost compare comparison between something how who value first fit fits pay down afford will would could come comes got gets take takes go goes use make makes there when then many long far kind type also just me every all still ever good trim trims version versions difference differences level levels'.split(' '));
+  // Kinds of buyers with a ranking of their own, see js/best.js, and the wishes each ranking already covers.
+  const BUYERS = [['taxi-and-ride-share', /\b(?:taxis?|(?<!(?:crew|regular|double|quad|extended)[\s-])cabs?|uber|lyft|ride[\s-]?shar\w*|couriers?|deliver(?:y|ies|ing) (?:driver|job|work)s?)\b/, 'p own gas l c safe mi'], ['three-kids', /\b(?:3|4|5|three|four|five) (?:kids|children|(?:car|child|baby|booster)\s?seats?)\b|\b(?:big|large) family\b/, 'p own safe l c'], ['families', /\bfamil(?:y|ies)\b(?! (?:of|for) )|\b(?:kids?|child(?:ren)?|bab(?:y|ies)|toddlers?|car\s?seats?)\b/, 'p own safe l c'], ['first-car', /\bfirst[\s-](?:cars?|time)\b|\b(?:teen\w*|students?|college|new drivers?|learners?)\b/, 'p own safe ins gas'], ['long-commutes', /\bcommut\w*|\blong[\s-](?:drives?|distances?)\b|\bhighway (?:driving|miles)\b|\bdrive (?:a lot|far)\b/, 'p own gas safe mi'], ['snow-and-dirt-roads', /\b(?:snow\w*|winters?|ic[ey]|dirt roads?|gravel)\b/, 'p safe cl'], ['towing', /\b(?:boats?|campers?|trailers?|caravans?)\b/, 'p tow'], ['city-parking', /\b(?:city|downtown|tight (?:spots?|spaces?)|parallel park\w*)\b/, 'p own len safe gas'], ['tall-drivers', /\btall(?: (?:drivers?|person|guy|man|woman))?\b(?! (?:adults|people|passengers|kids))/, 'p own l safe']];
   const AWD = /\b(?:awd|4wd|4x4|(?:all|four|4)[\s-]wheels?(?:[\s-]drive)?|snow\w*|winters?|ic[ey])\b/, FWD = /\b(?:fwd|2wd|front[\s-]wheels?(?:[\s-]drive)?)\b/;
 
   // What a version of one car can have. The names are those of js/versions.js.
@@ -57,6 +59,7 @@ globalThis.Ask = (cars, brands, pay) => {
     for (const [n, re] of GONE) if (!r.gone && re.test(s)) { r.gone = n; s = s.replace(re, ' '); }
     for (const b of brands.map(b => b.name)) take(new RegExp('\\s' + b.toLowerCase().replace('-', '[\\s-]?') + 's?(?=\\s)'), () => r.brands.push(b)); take(/\schevy(?=\s)/, () => r.brands.push('Chevrolet')); take(/\s(?:mercedes|benz)(?=\s)/, () => r.brands.push('Mercedes-Benz')); take(/\s(?:vw)(?=\s)/, () => r.brands.push('Volkswagen'));
     take(/\$?\s?(\d{3,4})\s*(?:dollars\s*)?(?:a|per|\/|each)\s*mo(?:nth)?\b/, m => { r.mo = +m[1]; });
+    if (!r.cars.length) for (const [id, re, has] of BUYERS) if (!r.who && re.test(s)) { r.who = id; r.has = has.split(' '); s = s.replace(new RegExp(re, 'g'), ' '); }
     const seats = () => { take(/\b(\d|five|six|seven|eight)\s*-?\s*(?:seats?|seaters?|people|passengers?|kids)\b|\b(?:family|seats?)\s*(?:of|for)?\s*(\d|five|six|seven|eight)\b/, m => { const n = m[1] || m[2]; r.seats = (NUM[n] || +n) + (/kids/.test(m[0]) ? 1 : 0); }); take(/\b(?:third|3rd|three|3)[\s-]rows?\b|\b(?:big|large) family\b/, () => { r.seats = 7; }); };
     if (r.cars.length !== 1) seats();
     take(/(?:\$\s?(\d{2,3})(?:\s?k|000)?\b|\b(\d{2,3})\s?(?:k|000|thousand|grand)\b|\b(?:under|below|than|max)\s(\d{2})(?=\s))(?!\s*(?:lbs?|pounds?|miles?|mi)\b)/, m => { r.max = +(m[1] || m[2] || m[3]) * 1000; });
@@ -65,7 +68,7 @@ globalThis.Ask = (cars, brands, pay) => {
     take(/\b(?:electric|evs?)\b/, () => { r.fuel = 'Electric'; }); take(/\bhybrids?\b/, () => { r.fuel = 'Hybrid'; }); take(AWD, () => { r.awd = true; });
     const need = k => r.needs.includes(k) || r.needs.push(k); for (const [k, re] of WISH.slice(0, 2)) take(re, () => need(k));
     WISH.map(([k, re]) => [k, re, s.search(re)]).filter(x => x[2] >= 0).sort((a, b) => a[2] - b[2]).forEach(([k, re]) => take(re, () => need(k)));
-    if (r.needs.includes('mi')) r.fuel ??= 'Electric';
+    if (r.who) { r.needs = r.needs.filter(k => !r.has.includes(k)); delete r.has; } if (r.needs.includes('mi')) r.fuel ??= 'Electric';
     r.part = HAS.slice(0, 9).some(([, re]) => re.test(s)) || PARTS.some(([re]) => re.test(s)); r.left = s.split(/[^a-z0-9]+/).filter(w => w && !STOP.has(w)); return r;
   }
 
@@ -130,6 +133,8 @@ globalThis.Ask = (cars, brands, pay) => {
     if (keys.includes('octane')) keys = keys.filter(k => k !== 'mpg');
     // "Trunk size" is about the trunk, and "price in Canada" about Canada: the vaguer word gives way.
     for (const k of [...WEAK, 'price']) if (keys.length > 1 && keys.includes(k) && (k !== 'price' || keys.some(o => ['own', 'month', 'insure', 'canada', 'value', 'delivery'].includes(o)))) keys = keys.filter(o => o !== k);
+    // "Is it good for a family?": the car's place in that ranking.
+    const buyer = keys.every(k => WEAK.includes(k) || k === 'legs') && BUYERS.find(([, re]) => re.test(r.rest)); if (buyer && a.say[`for ${buyer[0]}`]) return topic([`for ${buyer[0]}`]);
     if (keys.length && !(odd.length && keys.every(k => WEAK.includes(k)))) return topic(keys);
     if (part || wants.length) return say('We don’t know that yet.', V ? `Our list for the ${n} doesn’t say. Here is what we can tell you about it.` : `We don’t have the trims of the ${n} yet. Here is what we can tell you about it.`);
     return say('I can’t answer that one yet.', lost);

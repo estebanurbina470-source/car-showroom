@@ -191,41 +191,7 @@
     "fix": "Dealers will inspect and replace the anchor buckle assembly, as necessary, free of charge. Owner notification letters were mailed May 5, 2026. Owners may contact Kia at 1-800-333-4542. Kia's number for this recall is SC364. Vehicle Identification Numbers (VINs) involved in this recall will become searchable on NHTSA.gov beginning March 20, 2026."
    }
   ],
-  "hyundai-ioniq-5": [
-   {
-    "id": "26V068000",
-    "date": "2026-02-06",
-    "part": "ELECTRICAL SYSTEM:PROPULSION SYSTEM:TRACTION BATTERY",
-    "summary": "Hyundai Motor America (Hyundai) is recalling certain 2025-2026 IONIQ 5 and 2026 IONIQ 9 vehicles. The high voltage battery system may contain an improperly tightened bus bar, which can cause a short-circuit.",
-    "risk": "An electrical short in the high voltage battery system increases the risk of a fire.",
-    "fix": "Dealers will inspect and tighten the bus bar retention bolts and replace the battery system assembly, as necessary, free of charge. Owner notification letters were mailed April 3, 2026. Owners may contact Hyundai customer service at 1-855-371-9460. Hyundai's number for this recall is 294.  Vehicle Identification Numbers (VINs) involved in this recall became searchable on NHTSA.gov on February 7, 2026."
-   },
-   {
-    "id": "26V047000",
-    "date": "2026-01-27",
-    "part": "ELECTRICAL SYSTEM: INSTRUMENT CLUSTER/PANEL",
-    "summary": "Hyundai Motor America (Hyundai) is recalling certain 2025-2026 Tucson Hybrid, Tucson Plug-In Hybrid Electric (PHEV), 2026 IONIQ 5, Santa Cruz, Kona, Palisade, Palisade Hybrid, Santa Fe, Santa Fe Hybrid, Sonata, Sonata Hybrid, and Tucson vehicles. Due to a software error, the instrument panel display may fail. As such, these vehicles fail to comply with the requirements of Federal Motor Vehicle Safety Standard (FMVSS) number 101, \"Controls and Displays.\"",
-    "risk": "An instrument panel display that fails to show critical safety information, such as the speedometer or warning lights, increases the risk of a crash.",
-    "fix": "The instrument panel display software will be updated over-the-air (OTA) or by a dealer, free of charge. Owner notification letters were mailed March 24, 2026. Owners may contact Hyundai's customer service at 855-371-9460. Hyundai's number for this recall is 293. Vehicle Identification Numbers (VINs) involved in this recall became searchable on NHTSA.gov on January 28, 2026."
-   }
-  ],
-  "honda-accord": [
-   {
-    "id": "26V663000",
-    "date": "2026-10-08",
-    "part": "TIRES:TEMPORARY/EMERGENCY SPARE TIRE",
-    "summary": "Honda (American Honda Motor Co.) is recalling certain 2023-2026 CR-V Hybrid, Accord Hybrid, and 2025 CR-V Fuel Cell EV vehicles that were previously remedied under NHTSA recall number 26V366. When using the tire repair kit, pressure may build within the sealant bottle, causing the bottle cap to detach.",
-    "risk": "A detached bottle cap can become a projectile and strike the user or others nearby, increasing the risk of injury.",
-    "fix": "Dealers will inspect and replace the tire repair kit nozzle, as necessary, free of charge. Owner notification letters were mailed November 17, 2026. Owners may contact Honda's customer service at 1-866-784-1870. Honda's number for this recall is PPW. Vehicle Identification Numbers (VINs) involved in this recall will be searchable on NHTSA.gov beginning October 17, 2026. Vehicles previously repaired under recall 26V366 will need to have the new remedy completed."
-   },
-   {
-    "id": "26V366000",
-    "date": "2026-06-04",
-    "part": "TIRES:TEMPORARY/EMERGENCY SPARE TIRE",
-    "summary": "Honda (American Honda Motor Co.) is recalling certain 2023-2026 CR-V Hybrid, Accord Hybrid, and 2025-2026 CR-V Fuel Cell EV vehicles. When using the tire repair kit, pressure may build within the sealant bottle, causing the bottle cap to detach.",
-    "risk": "A detached bottle cap can become a projectile and strike the user or others nearby, increasing the risk of injury.",
-    "fix": "Dealers will replace the tire repair kit nozzle or sealant bottle, free of charge. Owner letters were mailed November 11, 2026. Owners may contact Honda's customer service at 1-866-784-1870. Honda's number for this recall is DOV. Vehicle Identification Numbers (VINs) involved in this recall will be searchable on NHTSA.gov beginning June 11, 2026."
-   }
-  ]
+  "hyundai-ioniq-5": [],
+  "honda-accord": []
  }
 }
