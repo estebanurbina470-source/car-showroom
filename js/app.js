@@ -105,7 +105,7 @@
   // The first screen is the car itself.
   function hello() {
     const cs = st.cars.map(byId), c = cs[0], solo = cs.length === 1; $('hi').textContent = solo ? `${c.year} ${name(c)}` : cs.map(short).join(' and ');
-    $('lead').innerHTML = !solo ? 'Shown side by side at their real size. Drag to turn them.' : `${esc(c.trim)}, <b>${usd(c.price)}</b> before delivery`; $('hint').textContent = !solo ? '' : hall && !calm.matches ? 'Drag to turn it. Tap a part to see its facts.' : 'Every part, explained, with a source behind every number.';
+    $('lead').innerHTML = !solo ? 'Shown side by side at their real size.' + (hall ? ' Drag to turn them.' : '') : `${esc(c.trim)}, <b>${usd(c.price)}</b> before delivery`; $('hint').textContent = !solo ? '' : hall ? 'Drag to turn it. Tap a part to see its facts.' : 'This device can’t show the car in 3D. Every fact and comparison still works.';
     $('versusHim').innerHTML = `Compare<span> with the ${esc(short(pair()[1]))}</span>`;
   }
   const paintChips = () => { const c = byId(st.cars[0]); return '<div>' + paintsOf(c).map((p, i) => `<button type="button" data-paint="${i}" aria-pressed="${st.paint[c.id] === i}" style="--c:${esc(p[1])}" title="${esc(p[0])}" aria-label="${esc(p[0])}"></button>`).join('') + `</div><span>${esc(paintsOf(c)[st.paint[c.id]][0])}${paintsOf(c)[st.paint[c.id]][2] ? `, adds ${usd(paintsOf(c)[st.paint[c.id]][2])}` : ''}</span>`; };
@@ -276,7 +276,7 @@
       const list = await Promise.all(st.cars.map(async id => { const s = byId(id), url = !models[id] && MEDIA[id]?.model; let model = null; if (url) try { model = await Showroom.model(url, s); } catch { console.warn('Could not load the 3D model for ' + id); } return { id, spec: s, ...coat(id), model }; }));
       if (list.map(l => l.id).join() !== st.cars.join()) return;
       hall.name(st.cars.length > 1 ? '' : short(c)); apply(); await hall.cars(list); $('stage').classList.toggle('real', !!spin?.length); park(true); trip?.set(); partPhoto(); if (moved) hall.start(true);
-    }
+    } else { $('flatPic')?.remove(); if (!spin?.length) $('stage').insertAdjacentHTML('afterbegin', `<div id="flatPic">${st.cars.map(id => `<span><img src="pictures/cars/${id}.webp" alt="${esc(name(byId(id)))}"></span>`).join('')}</div>`); } // Without 3D the car's picture stands in the same room
   }
   function apply() { if (ex?.part) return; hall?.set({ open: !!st.on.open, lights: !!st.on.lights, spin: !!st.on.spin, overlay: !!st.on.overlay && st.cars.length > 1, row: !!st.on.line && st.cars.length > 1 }); }
   // Puts labels at their points without letting them overlap. A label with no name is hidden.
@@ -411,7 +411,7 @@
     st.cars = clean(st.cars); if (!st.cars.length) st.cars = [byId('toyota-rav4')?.id || CARS[0].id];
     await Promise.all(st.cars.map(load));
     $('src').innerHTML = CARS.map(c => `<li>${esc(name(c))}: ${c.src.filter(u => /^https:\/\//.test(u)).map(u => `<a href="${esc(u)}">${esc(new URL(u).hostname.replace('www.', ''))}</a>`).join(', ')}</li>`).join('');
-    enter(); if (!hall) { document.documentElement.classList.add('flat'); $('stage').insertAdjacentHTML('beforeend', '<p class="no3d">This device can’t show the 3D view. All the facts, costs and comparisons below still work.</p>'); }
+    enter(); if (!hall) { document.documentElement.classList.add('flat'); $('first')?.remove(); }
     if (hall) bay = Garage.open($('gStage'), { stage: (...a) => hall?.stage(...a) }, gLabels);
     ex = Explore.open({ $, esc, hall: () => hall, car: () => byId(st.cars[st.slot]), cars: () => CARS, deep, units: () => U, fuel: fuelCost, mile: perMile, years: () => st.years, recalls: c => F.recallLine(c, RECALLS), say: id => st.cars.length === 1 && MEDIA[st.cars[0]]?.ride?.[id]?.say, photo: id => st.cars.length === 1 && MEDIA[st.cars[0]]?.ride?.[id], calm, eyes: () => null, only: () => trip?.on && !ex.part ? trip.parts || [] : null,
       paints: paintsOf, paint: c => st.paint[c.id], seats: seatsOf, seat: c => st.seat[c.id] || 0, pickSeat(i) { const id = st.cars[0]; st.seat[id] = i; save(); display(); ex.draw(); hall?.view(-.75, .42); $('seat' + i)?.focus({ preventScroll: true }); },

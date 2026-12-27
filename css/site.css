@@ -74,8 +74,8 @@ footer{padding-bottom:60px!important}summary{cursor:pointer;min-height:44px;font
 #trio{margin-bottom:28px}
 @media(max-width:759px){.bar nav{margin-left:0}.bar nav button{padding-inline:10px}.cap{position:relative;order:2;left:0;bottom:auto;padding:14px 16px 0;min-height:120px}.film .dock,.film .card{display:none}.cost label{width:calc(50% - 6px)}}
 
-h1 a{color:inherit;text-decoration:none}#stage.real canvas{visibility:hidden}.no3d{position:absolute;inset:auto 24px 45%;text-align:center;color:var(--soft)}
-.flat .tools,.flat #angles,.flat #gStage,.flat .view,.flat .sw{display:none}
+h1 a{color:inherit;text-decoration:none}#stage.real canvas{visibility:hidden}
+.flat :is(.tools,#gStage,.sw,#swatches,#back){display:none}
 
 .jump{position:sticky;top:0;z-index:3;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;background:var(--bg);border-block:1px solid var(--line);padding:7px max(16px,2.4vw)}.jump::-webkit-scrollbar{display:none}
 .jump button,.jump a{flex:none;min-height:44px;border:0;background:none;padding:10px 14px;line-height:24px;text-decoration:none;color:var(--ink)}.jump button{border-radius:0;color:#c8ccca}.jump [aria-current]{color:#fff;font-weight:700;text-decoration:underline 3px var(--go);text-underline-offset:9px}.jump button:hover,.jump a:hover{color:var(--ice)}.jump a{margin-left:auto;color:var(--ice)}
@@ -110,7 +110,9 @@ dialog h2{font-size:24px;padding-right:40px}dialog h3{font-size:15px;font-weight
 .jump a{margin-left:0}
  .cols{column-gap:14px}.cols dl div{display:block;padding:7px 0;line-height:1.3}.cols dd .num{padding:10px 0}#gStage{aspect-ratio:1/1;margin-inline:-16px}.val .num,.val b{overflow-wrap:anywhere}.cols h3,.glance h3{font-size:17px}
 }
-.flat .hall{height:auto;min-height:0;display:flex;flex-direction:column}.flat #stage{position:relative;height:170px!important;min-height:0!important}.flat :is(.bar,.card,.dock){position:relative;inset:auto}.flat .card{width:auto;padding:0 max(16px,2.4vw)}.flat .no3d{inset:auto 24px 40%}
+.flat .exploring.hall{height:auto;min-height:0;max-height:none;display:flex;flex-direction:column}.flat .exploring #stage{position:relative;height:clamp(200px,30vw,340px)!important;min-height:0!important}
+/* Without 3D: the cars' pictures in the same room. */
+#flatPic{position:absolute;inset:0;overflow:hidden;display:flex;justify-content:center;background:linear-gradient(#0b0c0c,#0b0c0c00 16%,#0b0c0c00 74%,#0b0c0c),url(../pictures/room/hall-wide.webp) 50% 56%/max(100%,176svh) auto}#flatPic span{position:relative;flex:0 1 46%}#flatPic img{position:absolute;left:50%;bottom:8%;width:min(150%,140svh);max-width:none;height:auto;transform:translateX(-46.5%)}:root[data-n="1"] #flatPic span{flex:none;width:min(52vw,104svh);margin-left:min(34vw,60svh)}@media(min-width:760px){:root:not([data-n="1"]) #flatPic{padding-left:min(24vw,300px)}}@media(max-width:759px){#flatPic{background-size:100% 100%,auto 178%;background-position:0 0,50% 58%}#flatPic img{bottom:12%;width:168%}:root[data-n="1"] #flatPic span{width:100%;margin:0}:root[data-n="1"] #flatPic img{width:112%;bottom:4%}}
 @media(max-width:759px){
  .bar{gap:8px 10px}.bar h1{margin-right:auto}.bar nav button[data-go=garage],.bar nav span{display:none}#slots{order:3;width:100%}.cols h3{min-height:2.4em}
  :root[data-n="2"] .sum{font-size:30px}:root[data-n="3"] .sum{font-size:21px}:root[data-n="2"] .stars>span{font-size:24px;letter-spacing:0}:root[data-n="3"] .stars>span{font-size:19px;letter-spacing:0}:root[data-n="3"] :is(.stars,.iihs) .num{font-size:17px}:root[data-n="3"] .glance h3{font-size:16px}
@@ -148,7 +150,7 @@ button{line-height:1.25;padding-top:9px;border-radius:999px}select,input[type=nu
 }
 @media(prefers-reduced-motion:reduce){.dot i::after{animation:none;display:none}}
 .flat .exploring :is(.exHead,.exRail,.exPanel){position:relative;inset:auto;width:auto;order:3}.flat .exploring .exHead{order:4;padding:0 max(16px,2.4vw) 28px}.flat .exploring .exPanel{padding-top:20px;overflow:visible}.flat .exHead .sw{display:none}.exHead .sw{margin-left:-6px}.exHead .sw button{width:42px;padding-inline:7px}
-.flat .no3d{inset:auto 24px 14px!important}.flat .exRail{flex:none}
+.flat .exRail{flex:none}
 
 /* The ride: the hall stays put while the page scrolls past it, one card at a time. */
 .trip.long{height:calc(var(--stops,12)*90svh)}.trip.long .hall{position:sticky;top:0;max-height:none;min-height:0}
@@ -234,7 +236,9 @@ dialog{border-radius:18px;transition:opacity .2s var(--ease),transform .2s var(-
  .later{grid-template-columns:minmax(0,1fr)}.later article{padding:0 0 28px 44px;border-top:0}.later article::before{top:0}.later article:not(:last-child)::after{content:"";position:absolute;left:10px;top:28px;bottom:4px;width:4px;background:#56605d}
 }
 /* First screen: the car, points on it, and one row of its parts. */
-:root[data-n="1"] .slot{display:none}.hello{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.hello .play{background:#0b0c0cb3}.opening .say p{margin-bottom:18px}.long .hall:not(.riding) .say :is(h1,p,.hello,.paints),:root:not([data-n="1"]) :is(.hello,#swatches),.trip:not(.long) #back{display:none}:root[data-n="1"] .trip:not(.long) .card h2{display:none}
+:root[data-n="1"] .slot{display:none}.hello{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.hello .play{background:#0b0c0cb3}.opening .say p{margin-bottom:18px}.long .hall:not(.riding) .say :is(h1,p,.hello,.paints),:root:not([data-n="1"]) :is(.hello,#swatches){display:none}
+/* One car without motion or without 3D: the same first screen as the ride, standing still. */
+.opening :is(.card,#slots),.still :is(#tour,#spin){display:none}@media(max-width:759px){.trip:not(.long) .opening #stage{order:-1;height:54svh}.trip:not(.long) .opening .say{bottom:auto;width:auto;padding-top:4px}}
 .opening .dot:not(.mute) span{opacity:1}@media(max-width:759px){.opening .dot:not(.mute) span{opacity:0}}#scene canvas{left:auto;right:0;width:72%;-webkit-mask:linear-gradient(90deg,transparent,#000 34%);mask:linear-gradient(90deg,transparent,#000 34%)}
 .path{position:absolute;z-index:2;left:0;right:0;bottom:12px;gap:8px;overflow-x:auto;scrollbar-width:none;padding:4px max(16px,2.4vw)}.path::-webkit-scrollbar{display:none}.long .path{display:flex}.path::before,.path::after{content:"";margin:auto}.path button{flex:none;border-color:#69736f;background:#141716e6;padding:8px clamp(10px,1.2vw,17px) 5px;font-size:clamp(14px,1.1vw,16px);font-weight:600}.path button[aria-current]{background:#fff;color:#111;border-color:#fff}.path .next{border-color:var(--go);color:var(--go)}.path .next::after{content:"";display:inline-block;width:7px;height:7px;margin:0 0 4px 10px;border:solid;border-width:0 2px 2px 0;transform:rotate(45deg)}
 /* What should your next car be good at? */
