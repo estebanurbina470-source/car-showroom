@@ -1,7 +1,8 @@
 // Turns the car table into data/cars.json and data/recalls.json, the files the site reads.
-// Usage: node tools/import-cars.mjs path/to/table.psv [path/to/recalls.json]
+// Usage: node tools/import-cars.mjs path/to/table.psv [path/to/recalls.json]   (a recalls-canada.json next to it is read as well)
 // A table is text with one car per line and columns split by |. Blank cells show as "Not listed".
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import '../js/facts.js';
 import '../js/versions.js';
 const here = new URL('../data/', import.meta.url);
@@ -42,6 +43,9 @@ console.log(`${cars.length} cars written`);
 if (process.argv[3]) {
   const r = JSON.parse(readFileSync(process.argv[3], 'utf8')), out = {};
   for (const c of cars) { const l = r.cars[c.id]?.[c.year]; if (l) out[c.id] = l.map(({ id, date, part, summary, risk, fix, doNotDrive, parkOutside }) => ({ id, date, part, summary, risk, fix, ...(doNotDrive && { doNotDrive }), ...(parkOutside && { parkOutside }) })); }
-  writeFileSync(new URL('recalls.json', here), JSON.stringify({ checked: r.retrieved, source: r.source, vinCheck: r.vinCheck, cars: out }, null, 1) + '\n');
+  // Transport Canada's list, when it lies next to the American one. Its license asks for a sentence wherever the list is shown.
+  const f = join(dirname(process.argv[3]), 'recalls-canada.json'), n = existsSync(f) && JSON.parse(readFileSync(f, 'utf8')), north = {};
+  if (n) for (const c of cars) { const l = n.cars[c.id]?.[c.year]; if (l) north[c.id] = l.map(({ id, date, issue, risk, fix, text }) => ({ id, date, summary: issue || text, risk: risk || '', fix: fix || '' })); }
+  writeFileSync(new URL('recalls.json', here), JSON.stringify({ checked: r.retrieved, source: r.source, vinCheck: r.vinCheck, cars: out, ...(n && { canada: { checked: n.retrieved, source: n.source, url: n.url, licence: /Say: (.*)$/.exec(n.licence)[1], vinCheck: n.checkVin, cars: north } }) }, null, 1) + '\n');
   console.log(`Recalls written for ${Object.keys(out).length} cars`);
 }

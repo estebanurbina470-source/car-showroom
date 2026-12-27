@@ -1,0 +1,39 @@
+// Pieces that the car pages, the side by side pages and the trims pages share: features as signs, a car in a garage from above, and the scales with a mark for every car.
+export function pieces(kit) {
+  const { F, S, Signs, U, CARS, esc, usd, name, short, top, versus } = kit;
+  const text = s => esc(s).replace(/&#39;/g, '’'), icons = l => `<ul class="signs">${l.map(i => `<li>${Signs.icon(i.icon)}<span>${text(i.text)}</span></li>`).join('')}</ul>`, sign = f => ({ icon: Signs.of(f.name)[0], text: S.plain(f) });
+  // Estimated totals are rounded: a dollar more or less would promise what nobody can know.
+  const near$ = n => usd(Math.round(n / 100) * 100), nth = n => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
+  // The number large and its unit small.
+  const num = s => String(s).replace(/^([\d.,$]+) (.+)$/, '$1<small> $2</small>'), star = n => `<span class="stars" aria-hidden="true">${'★'.repeat(n)}<i>${'★'.repeat(5 - n)}</i></span>`;
+  // Another car named in our words leads to the page that puts the two next to each other. Only the first one becomes a link.
+  const linked = (c, s, root) => { let t = text(s); for (const o of CARS.filter(o => o !== c).sort((a, b) => name(b).length - name(a).length)) for (const n of [name(o), short(o)]) { const at = t.indexOf(text(n)); if (at >= 0 && !/<a /.test(t) && !/[\w-]/.test(t[at + text(n).length] || '')) return t.slice(0, at) + `<a href="${versus(c, o, root)}">${text(n)}</a>` + t.slice(at + text(n).length); } return t; };
+
+  // What cars of one kind are held against each other on: its name, the word for it in a sentence, the figure, which way is better, how it reads, a word for either end, and how a lead reads.
+  const measures = c => [['Price', 'price', o => o.price, -1, usd, ['lowest', 'highest'], n => `${usd(n)} less`], c.fuel === 'Electric' ? ['Range', 'range', o => o.range, 1, U.dist, ['longest', 'shortest'], n => `${U.dist(n)} further`] : ['Gas mileage', 'gas mileage', o => o.fuel === 'Electric' ? null : o.mpg, 1, U.mpg, ['best', 'worst'], n => `${U.mpg(n)} better`],
+    ['Five years to own', 'five-year cost', o => F.perMile(o)?.all, -1, near$, ['lowest', 'highest'], n => `about ${near$(n)} less`], ['Back seat legroom', 'back seat room', o => o.legR, 1, U.len, ['roomiest', 'tightest'], n => `${U.len(+n.toFixed(1))} more`], c.type === 'Truck' ? ['Towing', 'towing', o => o.tow, 1, U.lb, ['highest', 'lowest'], n => `${U.lb(n)} more`] : ['Trunk', 'trunk space', o => F.cargoRow(o) === F.cargoRow(c) ? o.cargo : null, 1, U.vol, ['largest', 'smallest'], n => `${U.vol(+n.toFixed(1))} more`],
+    ['Power', 'power', o => o.hp, 1, n => `${n} hp`, ['strongest', 'weakest'], n => `${n} hp more`], ['Length', 'easy parking', o => o.len, -1, U.len, ['shortest', 'longest'], n => `${U.len(+n.toFixed(1))} shorter`]];
+  // One line with a mark for every car of the kind and a dot for each car this page is about. The better end is always on the right. Null when too few have the figure.
+  function scale(cs, [, , get, dir, f], group) {
+    const l = group.map(o => [o, get(o)]).filter(x => x[1] != null); if (l.length < 5 || cs.some(c => get(c) == null)) return null; const all = l.map(x => x[1]), lo = Math.min(...all), hi = Math.max(...all), x = n => ((dir > 0 ? n - lo : hi - n) / (hi - lo || 1)).toFixed(3);
+    return { l, best: l.reduce((a, b) => (b[1] - a[1]) * dir > 0 ? b : a), html: `<div class="strip" aria-hidden="true">${l.filter(o => !cs.includes(o[0])).map(([o, n]) => `<i style="--x:${x(n)}" data-n="${esc(name(o))}" data-v="${esc(f(n))}"></i>`).join('')}${cs.map((c, i) => `<b${i ? ' class="b"' : ''} style="--x:${x(get(c))}"></b>`).join('')}</div>` };
+  }
+
+  // A common garage from above with the car in it, everything at one scale. The nose stands at the wall, so what is left is behind the car.
+  const WALL = 4.5, r1 = n => +n.toFixed(1);
+  function garage(c, [t, g], root, head = `${t}<small>${U.room(g.wid)} by ${U.room(g.len)} inside</small>`) {
+    const pic = top[c.id]; if (!pic) return ''; const [pl, pw] = pic.size.map(n => n / .0254), r = F.fit([c], g), w = g.len + WALL * 2, h = g.wid + WALL * 2, free = g.len - c.len, side = (g.wid - c.wid) / 2, y0 = (h - g.doorW) / 2, mid = h / 2, x = WALL + c.len / 2, gap = (WALL + mid - c.wid / 2) / 2;
+    const tag = (tx, ty, s, bad) => `<text x="${r1(tx)}" y="${r1(ty)}"${bad ? ' class="bad"' : ''}>${s}</text>`, words = r.checks.filter(q => q[0] === r.level).slice(0, r.level === 2 ? 2 : 3).map(q => q[1]);
+    const back = free < 0 ? tag(x + c.len / 4, h - gap + 3, `${U.room(-free)} too long`, 1) : free < 12 ? '' : free < 48 ? `<text class="up" transform="translate(${r1(WALL + c.len + free / 2 + 3.4)} ${r1(mid)}) rotate(-90)">${U.room(free)}</text>` : tag(WALL + c.len + free / 2, mid + 3.4, U.room(free));
+    return `<li><svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(`${t} garage from above with the ${name(c)} in it. ${F.VERDICT[r.level]}.`)}" style="--w:${w}"><path class="floor" d="M${WALL} ${WALL}H${w}V${h - WALL}H${WALL}Z"/><path class="wall" d="M${w - WALL / 2} ${r1(y0)}V${WALL / 2}H${WALL / 2}V${h - WALL / 2}H${w - WALL / 2}V${r1(y0 + g.doorW)}"/><path class="door" d="M${w - WALL / 2} ${r1(y0)}V${r1(y0 + g.doorW)}"/><image href="${root}${pic.src || `pictures/top/${c.id}.webp`}" x="${r1(x - pl / 2)}" y="${r1(mid - pw / 2)}" width="${r1(pl)}" height="${r1(pw)}"/>${back}${side > 15 ? tag(x, gap + 5, U.room(side)) : ''}</svg><h3>${head}</h3><p data-level="${r.level}"><b>${F.VERDICT[r.level]}</b>${esc(words.join('. '))}.</p></li>`;
+  }
+
+  // A list of recalls behind its title, or a plain line when none were found. `to` is where one car can be checked.
+  const cut = s => esc(String(s).split(/\.\s*Owner notification/)[0].replace(/\.?$/, '.'));
+  const recalls = (l, where, to) => l == null ? '' : l.length ? `<details class="more"><summary>${l.length} ${l.length > 1 ? 'recalls' : 'recall'} in ${where}</summary><ul class="why">${l.map(r => `<li>${esc(r.summary)}<span>${esc(r.risk)} ${cut(r.fix)} ${esc(F.day(r.date))}, recall ${esc(r.id)}.</span></li>`).join('')}</ul></details>` : `<p class="r-none"><b>Recalls in ${where}</b><span>None found when we checked. <a href="${to}">Check one car by its VIN</a></span></p>`;
+  const tests = c => [['Front crash', c.crash?.frontal], ['Side crash', c.crash?.side], ['Rollover', c.crash?.rollover]].filter(x => x[1]);
+  const rated = c => `<div><p class="s-big">${c.stars ? `${star(c.stars)}<b>${c.stars} of 5 stars overall</b>` : `<b>No overall crash rating yet</b>`}</p><p class="s-who">${c.stars ? 'From the US government’s crash tests.' : tests(c).length ? 'The US government has finished only some of its tests.' : `The US government has not rated this ${c.year} version.`}</p></div>`;
+  const tested = c => tests(c).length ? `<dl class="tests">${tests(c).map(([t, n]) => `<div><dt>${t}</dt><dd>${star(n)}${n} of 5</dd></div>`).join('')}</dl>` : '';
+  const award = c => `<div class="s-iihs">${c.iihs ? `<b>${esc(c.iihs)}</b><p>Award from the Insurance Institute for Highway Safety.</p>` : `<b>No Insurance Institute award</b><p>We found none listed for this ${c.year} version. The Insurance Institute for Highway Safety gives them to cars that do well in its own tests.</p>`}</div>`;
+  return { text, icons, sign, near$, nth, num, star, linked, measures, scale, garage, recalls, rated, tested, award };
+}

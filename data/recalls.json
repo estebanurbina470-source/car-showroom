@@ -193,5 +193,108 @@
   ],
   "hyundai-ioniq-5": [],
   "honda-accord": []
+ },
+ "canada": {
+  "checked": "2026-12-27",
+  "source": "Transport Canada, Vehicle Recalls Database",
+  "url": "https://open.canada.ca/data/en/dataset/1ec92326-47ef-4110-b7ca-959fab03f96d",
+  "licence": "Contains information licensed under the Open Government Licence - Canada.",
+  "vinCheck": "https://recalls-rappels.canada.ca/en",
+  "cars": {
+   "ford-f-150": [],
+   "chevrolet-silverado-1500": [],
+   "toyota-rav4": [],
+   "honda-cr-v": [],
+   "ram-1500": [],
+   "gmc-sierra-1500": [],
+   "tesla-model-y": [],
+   "toyota-camry": [],
+   "toyota-tacoma": [],
+   "chevrolet-equinox": [],
+   "hyundai-tucson": [
+    {
+     "id": "2026308",
+     "date": "2026-06-24",
+     "summary": "On certain vehicles, a software problem could cause the instrument panel cluster to reboot while driving. As a result, you may not be able to see certain information about the vehicle, including the speedometer, fuel gauge, warning lights and malfunction tell-tales. Note: This recall only affects hybrid (HEV) and plug-in hybrid (PHEV) models equipped with a heads-up display.",
+     "risk": "Warnings, tell-tales and gauges that don't display could increase the risk of a crash.",
+     "fix": "Hyundai will notify owners in writing and send a wireless over-the-air software update to eligible vehicles to update the instrument panel cluster software. Alternatively, you may schedule an appointment to have the update performed at a Hyundai dealership."
+    },
+    {
+     "id": "2026238",
+     "date": "2026-05-19",
+     "summary": "On certain vehicles, a software problem with the front camera could cause the forward collision avoidance (FCA) system to apply the vehicle's brakes suddenly. Note: For the Tucson model, this recall affects gas, hybrid (HEV) and plug-in hybrid (PHEV) models.",
+     "risk": "A vehicle that brakes suddenly when there's no risk of a collision could increase the risk of a crash.",
+     "fix": "Hyundai will notify owners in writing and advise you to take your vehicle to a dealership to update the front camera software."
+    },
+    {
+     "id": "2026199",
+     "date": "2026-04-20",
+     "summary": "On certain vehicles, the side-impact sensors may not have been manufactured properly. As a result, the driver-front and passenger-front airbags may not work properly in a crash. Note: This recall also affects hybrid (HEV) and plug-in hybrid (PHEV) models.",
+     "risk": "Airbags that don't work properly could increase the risk of injury in a crash.",
+     "fix": "Hyundai will notify owners in writing and advise you to take your vehicle to a dealership to inspect and, if necessary, replace the side-impact sensors."
+    },
+    {
+     "id": "2026033",
+     "date": "2026-01-27",
+     "summary": "On certain vehicles, a software problem could cause the instrument panel cluster to reboot while driving. As a result, you may not be able to see certain information about the vehicle, including the speedometer, fuel gauge, tire pressure monitoring system (TPMS), warning lights and malfunction tell-tales. Note : For the Santa Fe model, this recall only affects the hybrid model. For the Palisade model, both gas and hybrid models are affected. For the Tucson model, gas, hybrid and plug-in hybrid (PHEV) models are affected.",
+     "risk": "Warnings, tell-tales and gauges that don't display could increase the risk of a crash.",
+     "fix": "Hyundai will notify owners in writing and send a wireless over-the-air software update to eligible vehicles to update the instrument panel cluster software. Alternatively, you may schedule an appointment to have the update performed at a Hyundai dealership."
+    }
+   ],
+   "toyota-corolla": [],
+   "honda-civic": [],
+   "nissan-rogue": [],
+   "ford-explorer": [
+    {
+     "id": "2026340",
+     "date": "2026-07-14",
+     "summary": "On certain vehicles, the driver's seat could recline on its own when using certain remote features including remote door unlocking, remote start and/or approaching the vehicle with the key fob. As a result, the second-row passenger could become trapped between the seat and the seatback. Note: This recall only affects certain vehicles equipped with memory seats.",
+     "risk": "A seat that reclines on its own could increase the risk of injury and/or entrapment.",
+     "fix": "Ford will notify owners by mail. The corrective actions for this recall are under development."
+    }
+   ],
+   "chevrolet-trax": [],
+   "subaru-crosstrek": [],
+   "jeep-grand-cherokee": [],
+   "kia-sportage": [],
+   "subaru-forester": [],
+   "jeep-wrangler": [
+    {
+     "id": "2026564",
+     "date": "2026-11-19",
+     "summary": "On certain vehicles, the wrong instrument panel cluster may have been installed during production. As a result, the brake system malfunction and parking brake indicators would display as text instead of symbols. Canadian regulations require certain symbols to be used.",
+     "risk": "Incorrect indicators could create confusion and increase the risk of a crash.",
+     "fix": "FCA Canada will notify owners in writing and advise you to take your vehicle to a dealership to replace the instrument panel cluster."
+    }
+   ],
+   "tesla-model-3": [],
+   "hyundai-elantra": [
+    {
+     "id": "2026508",
+     "date": "2026-10-20",
+     "summary": "On a small number of vehicles, the bolts that attach the front struts to the steering knuckles may not have been tightened properly. As a result, the bolts could loosen or separate and cause a change in vehicle stability and/or a loss of steering control.",
+     "risk": "A loss of steering could create the risk of a crash. A change in vehicle stability could cause a loss of control and increase the risk of a crash.",
+     "fix": "Hyundai will notify owners in writing and advise you to take your vehicle to a dealership to inspect and, if necessary, tighten or replace the bolts on the front strut assemblies. The dealer will also perform a wheel alignment, as necessary."
+    },
+    {
+     "id": "2026235",
+     "date": "2026-05-14",
+     "summary": "On certain hybrid vehicles, a problem in the hybrid power control unit (HPCU) could cause it to overheat. Note: This problem could cause the vehicle not to start or to enter a reduced power mode and the malfunction indicator lamp to display.",
+     "risk": "An HPCU that overheats can create a fire risk.",
+     "fix": "Hyundai will notify owners in writing and advise you to take your vehicle to a dealership to update the HPCU software."
+    }
+   ],
+   "ford-maverick": [],
+   "honda-hr-v": [],
+   "mazda-cx-5": [],
+   "subaru-outback": [],
+   "toyota-tundra": [],
+   "nissan-sentra": [],
+   "chevrolet-traverse": [],
+   "toyota-grand-highlander": [],
+   "kia-telluride": [],
+   "hyundai-ioniq-5": [],
+   "honda-accord": []
+  }
  }
 }

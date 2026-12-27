@@ -1,32 +1,9 @@
 // "Every feature, trim by trim": pick a trim and its extras are pointed out on the car; tap one and see what it does, on the car seen from above.
 globalThis.Gets = (() => {
-  const { usd, short } = Facts, at = (v, id) => v[id] ?? v.all, V = Versions, SMALL = matchMedia('(max-width:899px)');
-  // What a trim can have more of. How the difference is written comes from versions.js; the key is its icon and its place on the car, and what a tap explains, if a scene shows it.
-  const MORE = [[/^(All|Four)-wheel drive$/, 'drive', 'All four wheels can push, so the car pulls away better on snow, ice and dirt. It does not make the car stop any sooner.'], [/electricity alone|^Range/, 'volt', 'Charge it at home and the day starts on electricity. A plug-in hybrid goes on as a normal hybrid once that is used up.'], [/-inch screen/, 'display', 'The screen in the middle of the dashboard is bigger, so maps and buttons are easier to see and to tap.'], [/^Tows/, 'tow', 'The most this version may pull, trailer and load together. It needs a tow hitch, and not every version comes with one.'], [/ hp/, 'power'], [/^Sits higher/, 'height'], [/-inch wheels/, 'rims'], [/^Gas mileage/, 'fuel'], [/^Trunk/, 'space']];
+  const { usd, short } = Facts, at = (v, id) => v[id] ?? v.all, V = Versions, SMALL = matchMedia('(max-width:899px)'), { plain, kind, low, and, sorted, pack, called, cost, cab, below, above, drives, step } = Steps;
   // x: { $, esc, calm, car, deep, units, use, top }. `top` gives the car's picture from above, or nothing.
   function open(x) {
-    const { $, esc } = x, box = $('features'), ORDER = Object.keys(Signs.NAMES); let group = 'safety', on = null, scenes = null, tags = null, sizes = null, was = '', seen = '';
-    const plain = f => Signs.of(f.name)[1], kind = f => Signs.of(f.name)[2], low = s => /^(LED|JBL|Google|\d)/.test(s) ? s : s[0].toLowerCase() + s.slice(1), and = l => l.length > 1 ? `${l.slice(0, -1).join(', ')} and ${l.at(-1)}` : l[0] || '';
-    const sorted = d => [...d.features].sort((a, b) => (ORDER.indexOf(a.name) + 1 || 99) - (ORDER.indexOf(b.name) + 1 || 99));
-    // Which package brings a feature that costs extra, and for how much on this trim.
-    const words = s => s.toLowerCase().replace(/wireless apple |leather-trimmed |automatic |warning|alert|monitor|power |glass /g, '').split(/[^a-z0-9]+/).filter(w => w.length > 3);
-    function pack(d, f, t) { const w = words(f.name); return (d.packages || []).find(p => p.trims.includes(t.id) && p.includes.some(i => { const l = words(i); return w.every(q => l.includes(q)) || (l.length > 1 && l.every(q => w.includes(q))); })); }
-    // A trim by its own name. The way it is driven is left out, because it hardly ever changes what comes with it.
-    const called = (d, t) => V.line(t) + (/plug/i.test(t.powertrain) && V.sale(d).some(o => o !== t && V.line(o) === V.line(t) && !/plug/i.test(o.powertrain)) ? ' plug-in' : '');
-    const cost = p => p.addsMax && p.addsMax !== p.adds ? `${usd(p.adds)} to ${usd(p.addsMax)}` : usd(p.adds);
-    // The trim a step up is measured from: the next cheaper one that is driven the same way (a pickup: with the same cab), or else the next cheaper one of the same name. `above` is the other way round: the next one to look at.
-    const cab = t => /cab|crew/i.test(t.body || '') ? t.body : '', cells = T => T.rows.flatMap((r, i) => r.cells.map((c, k) => c && { c, i, k })).filter(Boolean), dearer = (a, b) => a.c.price - b.c.price;
-    function below(T, t) { const all = cells(T), me = all.find(o => o.c === t), less = l => l.filter(o => o.c.price < t.price).sort(dearer).at(-1)?.c; const same = all.filter(o => o.k === me.k); return less(same.filter(o => cab(o.c) === cab(t))) || less(same.filter(o => o.c.name === t.name)) || less(same) || less(all.filter(o => o.i === me.i)) || less(all) || null; }
-    function above(T, t) { const all = cells(T).sort(dearer), me = all.find(o => o.c === t), more = all.filter(o => o.c.price > t.price); return (more.find(o => o.k === me.k && cab(o.c) === cab(t)) || more.find(o => o.k === me.k) || more.find(o => o.i === me.i))?.c || null; }
-    const drives = t => /plug/i.test(t.powertrain) ? 'as a plug-in hybrid' : { FWD: 'with front-wheel drive', RWD: 'with rear-wheel drive', AWD: 'with all-wheel drive', '4WD': 'with four-wheel drive' }[t.drive] || '';
-    // "7.4 in, not 7.3" is not worth a mention: a figure has to change by 3 percent.
-    const worth = s => { const q = /([\d.,]+)[^\d]*, not ([\d.,]+)/.exec(s), [a, b] = q ? [q[1], q[2]].map(n => +n.replace(/,/g, '')) : []; return !q || Math.abs(a - b) >= .03 * Math.max(a, b); };
-    // Everything a step up brings: features first, then what there is more of. `lose` is what it leaves out again.
-    function step(d, t, from, U) {
-      const fs = d.features, is = (f, o) => at(f.trims, o.id), feat = f => ({ key: Signs.scene(f.name), icon: Signs.of(f.name)[0], text: plain(f), feat: f.name, rank: V.rank(f) }); if (!from) return { add: fs.filter(f => is(f, t) === 'standard').map(feat), lose: [] };
-      const names = new Set(fs.map(f => f.name)), g = V.gains(d, t, from, U), more = g.get.filter(s => !names.has(s.replace(/, with a paid plan$/, '')) && worth(s)).map(s => { const m = MORE.find(m => m[0].test(s)); return m && { key: m[1], icon: m[1], text: s.replace(/, not (?=\S+$)/, ', not\u00a0').replace(/^About (.*) on electricity alone$/, '$1 on electricity').replace(/^On electricity alone: /, 'Electric: ').replace(/^Gas mileage: /, ''), feat: m[2] ? s : '', more: m[2], rank: { drive: 0, volt: 0, display: 7.5, tow: 9.5 }[m[1]] ?? 18 }; }).filter(Boolean);
-      return { add: [...fs.filter(f => is(f, t) === 'standard' && ['none', 'option'].includes(is(f, from))).map(feat), ...more], lose: fs.filter(f => is(f, from) === 'standard' && ['none', 'option'].includes(is(f, t))) };
-    }
+    const { $, esc } = x, box = $('features'); let group = 'safety', on = null, scenes = null, tags = null, sizes = null, was = '', seen = '';
     function said(d, f, t, c) {
       const s = at(f.trims, t.id), all = V.sale(d), first = all.find(o => at(f.trims, o.id) === 'standard'), extra = all.find(o => at(f.trims, o.id) === 'option'), name = called(d, t), p = s === 'option' && pack(d, f, t);
       if (s === 'standard') return [`Comes with the ${name}.`, all.every(o => at(f.trims, o.id) === 'standard') ? `Every ${short(c)} has it.` : ''];

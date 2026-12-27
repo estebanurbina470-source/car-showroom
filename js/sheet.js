@@ -1,0 +1,19 @@
+// The reading pages: marks the part you are reading in the bar, switches the trim we would get between countries, and names the marks on the scales.
+{
+  const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, bar = document.querySelector('.jump'), links = bar ? [...bar.querySelectorAll('a[href^="#"]')] : [], parts = links.map(a => document.getElementById(a.hash.slice(1)));
+  // The last part whose top has passed the upper third of the window is the one being read.
+  let now = null; const mark = () => { const i = parts.reduce((n, p, k) => p && p.getBoundingClientRect().top < innerHeight * .34 ? k : n, 0); if (i === now) return; now = i; links.forEach((a, k) => k === i && k ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')); const a = links[i]; if (a && bar.scrollWidth > bar.clientWidth) bar.scrollTo({ left: a.offsetLeft - bar.clientWidth / 2 + a.offsetWidth / 2, behavior: calm ? 'instant' : 'smooth' }); };
+  if (bar) { addEventListener('scroll', mark, { passive: true }); addEventListener('resize', mark); mark(); }
+
+  document.addEventListener('click', e => { const b = e.target.closest('[data-to]'); if (!b) return; for (const o of b.parentNode.children) o.setAttribute('aria-pressed', o === b); for (const p of b.closest('section').querySelectorAll('[data-land]')) p.hidden = p.dataset.land !== b.dataset.to; });
+
+  // The nearest mark under the pointer says which car it is.
+  for (const s of document.querySelectorAll('.strip')) {
+    let tip = null, on = null; const marks = [...s.querySelectorAll('i')], off = () => { on?.classList.remove('on'); tip?.classList.remove('on'); on = null; };
+    const at = e => {
+      const r = s.getBoundingClientRect(), x = e.clientX - r.left, m = marks.map(i => [i, Math.abs(i.offsetLeft - x)]).sort((a, b) => a[1] - b[1])[0]; if (!m || m[1] > 40) return off(); if (m[0] === on) return; off(); on = m[0]; on.classList.add('on');
+      tip ??= s.appendChild(document.createElement('span')); tip.textContent = `${on.dataset.n}, ${on.dataset.v}`; tip.style.left = Math.min(r.width + 9 - tip.offsetWidth, Math.max(-9, on.offsetLeft - tip.offsetWidth / 2)) + 'px'; tip.classList.add('on');
+    };
+    s.addEventListener('pointermove', at); s.addEventListener('pointerdown', at); s.addEventListener('pointerleave', off);
+  }
+}
