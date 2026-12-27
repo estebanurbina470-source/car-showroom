@@ -19,7 +19,7 @@ const Relief = (() => {
       gl_FragColor = vec4(c.rgb * mix(1., .86 * (1. - g), shade) * level, c.a * alpha);
     }`;
   // The same car seen in the polished floor. It is drawn inside the hall, so its color goes back to real light levels first.
-  const UNDER = `uniform sampler2D depth; varying vec2 v; varying float up; ${PLACE} void main() { v = uv; vec3 p = stand(uv, texture2D(depth, uv).r); up = p.y; gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.); }`;
+  const UNDER = `uniform sampler2D depth; varying vec2 v; varying float up; ${PLACE} void main() { v = uv; vec3 p = stand(uv, texture2D(depth, uv).r); up = p.y; gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.); }`;
   const LIGHT = `uniform sampler2D photo; uniform float alpha, level; varying vec2 v; varying float up; void main() { vec4 c = texture2D(photo, v); if (c.a < .5 || up < -.05) discard; gl_FragColor = vec4(pow(c.rgb, vec3(2.2)) * .8 * level, alpha); }`;
   // Turns `cam` from data/media.json into the camera's spot and directions. The car stands at 0, nose toward -x.
   function spot(c) {
@@ -46,6 +46,7 @@ const Relief = (() => {
       keep(list) { for (const [k, r] of ready) if (!list.includes(k)) { r.drop(); ready.delete(k); } },
       // Draws { p, view, spin, level, alpha } for a photo standing in the hall, or { p, box: [middle x, middle y, width, height] in pixels, turn: [side, up], dolly, alpha } from back to front.
       draw(list) {
+        const any = list.some(o => ready.has(o.p.src) && o.alpha > .004); canvas.style.visibility = any ? '' : 'hidden'; if (!any) return; // With nothing to show it gets out of the way
         const w = canvas.clientWidth, h = canvas.clientHeight; if (!w) return; const dpr = Math.min(devicePixelRatio || 1, 2); if (w !== W || h !== H || gl.getPixelRatio() !== dpr) { W = w; H = h; gl.setPixelRatio(dpr); gl.setSize(w, h, false); } gl.clear();
         for (const o of list) { const r = ready.get(o.p.src); if (!r || o.alpha <= .004) continue; const u = r.m.uniforms; if (o.view) { const c = o.p.cam; u.lens.value.set(c.f, c.cx, c.cy, 0); u.view.value.copy(o.view); u.spin.value = o.spin; } else { u.lens.value.x = 0; u.box.value.set(...o.box); u.turn.value.set(...o.turn); u.dolly.value = o.dolly; } u.level.value = o.level ?? 1; u.alpha.value = o.alpha; u.screen.value.set(W, H); u.ratio.value = dpr; r.net.visible = true; gl.clearDepth(); gl.render(scene, cam); r.net.visible = false; }
       },

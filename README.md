@@ -1,14 +1,13 @@
 # GoodMile
 
-Research new cars in 3D: open one and tap any part, say what your next car should be good at, compare two side by side at true size, read the safety record, check your garage and add up the cost. Every number opens its source.
+Research new cars before you buy: ask for what you need in your own words, walk around one car in a 3D showroom, compare two side by side, read the safety record, check your garage and add up the cost. Every number opens its source.
 It is a plain website: no build step, no server code and no database. Any web host that serves files can run it.
 
-## The order of the home page
+## The pages
 
-1. The car fills the first screen. Tap a part on it, or a name in the row below, to go there. Scrolling rides through every part.
-2. "What should your next car be good at?" ranks the cars for up to three wishes. Every wish counts the same (the place among the cars left by the filters), ties go to the lower price, and a car without a listed figure for a wish is not ranked. Until a visitor picks, the wishes fit the kind of car on display (`GOOD` in `js/app.js`).
-3. Side by side compares two cars, one topic at a time (`TOPICS` in `js/app.js`), with the answer in a sentence. It opens from any car.
-4. Safety, garage, every angle, cost, and the list of every car.
+1. **Home** (`index.html`): the wall of brands with their cars, a box that answers plain questions with fixed rules (no AI; it says which words it did not use), cars under a price you set, two cars side by side, the ten best sellers, and where the numbers come from.
+2. **Showroom** (`showroom.html`): one car. A picture of it shows at once, then the 3D car takes over. Tap a part, or scroll to ride through every part. Below: side by side, safety, garage and cost. `showroom.html#honda-cr-v` opens another car, `#toyota-rav4--honda-cr-v` puts two next to each other, `#toyota-rav4/wheels` opens a part and `#toyota-rav4/garage` a section.
+3. **Every car** (`cars/`), a fact page for each car (`cars/<id>/`) and a page for each popular matchup (`compare/<id>-vs-<id>/`).
 
 Cost is one part among the others. It does not lead a page, and no list is sorted by it unless the visitor asks.
 
@@ -22,21 +21,25 @@ Then open the address it prints. Opening `index.html` directly will not work, be
 
 | Path | What it holds |
 | --- | --- |
-| `pages/home.html`, `css/site.css` | The home page (the builder adds the header and footer and writes `index.html`; edit the source, not the result) and its look |
+| `pages/home.html`, `css/front.css`, `js/front.js` | The home page (the builder adds the menu and footer and writes `index.html`; edit the source, not the result), its look, and the brand wall, question box and lists |
+| `pages/showroom.html`, `css/site.css` | The showroom page, written to `showroom.html`, and its look |
+| `css/page.css`, `js/cars.js` | The fact, matchup and list pages, and the filters on the list |
 | `css/brand.css` | The shared header and footer |
 | `pictures/place/` | Public-domain photographs by Poly Haven (CC0, via the `@pmndrs/assets` package) that light the cars |
-| `js/app.js` | Choosing cars, your needs, side by side, the numbers, cost, safety, sources, sharing and saved settings |
+| `js/app.js` | The showroom page: choosing cars, side by side, the numbers, cost, safety, sources, sharing and saved settings |
 | `js/facts.js` | The sums and wording: cost, differences, garage fit. Shared with the fact pages |
 | `js/trip.js`, `js/garage.js`, `js/card.js` | The scroll-driven ride through the car, the garage check and the share picture |
 | `js/explore.js`, `js/panels.js`, `js/relief.js` | Every spec on the part it describes, the drawing for each part, and photos in 3D |
-| `js/duel.js` | The two outlines in "Side by side" |
-| `js/showroom.js` | The hall: lights, floor, camera and animations |
+| `js/showroom.js` | The hall for drawn cars, alone or next to each other: lights, floor, camera and animations |
+| `js/studio.js`, `js/solid.js` | The studio for a solid car made from photos (`solid` in `data/media.json`): the car, its paint, the ribbed room, reflection and shadow. Both rooms answer to the same calls, and `enter()` in `js/app.js` picks one |
 | `js/body.js` | The 3D cars: our own design per body type, sized from each car's measurements |
 | `data/cars.json` | Every car on the site, made by the import tool |
 | `data/recalls.json` | US recalls for each car's model year, made by the import tool |
 | `data/site.json` | The site's name and web address |
 | `data/pairs.json` | Popular matchups that get their own page |
-| `cars/`, `compare/`, `pictures/` | Fact pages and their pictures, made by the tools below. Don't edit them by hand |
+| `data/brands.json`, `data/best.json` | The brands on the wall, and the ten best sellers with their source |
+| `pictures/cars/`, `pictures/room/`, `pictures/first/` | Our own renders: each car at real size on one canvas (generic shapes, not the real styling), the empty rooms, and the picture the showroom shows before the 3D car is ready |
+| `cars/`, `compare/`, `pictures/share/` | Pages and link pictures made by the tools below. Don't edit them by hand |
 | `data/media.json` | Real photos or 3D models, per car |
 | `vendor/` | three.js r147 (MIT license) |
 
@@ -47,8 +50,8 @@ Put the cars in a table with one car per line and columns split by `|`, then run
     node tools/import-cars.mjs path/to/table.psv path/to/recalls.json
     node tools/build-pages.mjs
 
-The second command writes a page for every car and popular matchup, and the lists on the front page.
-If a car's size or price changed, retake the pictures first (needs Playwright):
+The second command writes every page.
+If a car's size or price changed, retake the link pictures first (needs Playwright):
 
     npx serve . &
     node tools/make-pictures.mjs http://localhost:3000/
@@ -69,18 +72,17 @@ Add an entry to `data/media.json` under the car's id, which is its make and mode
     {
       "toyota-rav4": {
         "spin": ["media/rav4/01.jpg", "media/rav4/02.jpg"],
-        "stills": [["Front", "media/rav4/front.jpg"]],
         "model": "media/rav4/car.glb"
       }
     }
 
 - `spin`: photos taken all the way around, in order, starting from the driver side. Dragging turns the car. Shown when one car is on display.
-- `stills`: pictures for the "Every angle" section.
+- `solid`: a folder with `car.json` and its textures, for a car built from licensed photos: a closed shape the car's size, colored from the photos with the studio light taken out, so it can be lit and repainted live. It stands in the studio instead of the hall. `paint` names the color it wears first and `credit` is the line shown with it.
 - `model`: a 3D model that replaces the generic one, including in comparisons.
 
 Only use pictures and models licensed for a public commercial website. Manufacturer press photos are usually for editorial use only.
 
-`ride` puts real photos on the scroll ride, one per stop (`start`, `size`, `power`, `lights`, `wheels`, `front-seats`, `screen`, `rear-seats`, `cargo`, `underneath`, `safety`, `end`). A stop without a photo keeps the drawn car. Each photo has `src`, `alt`, `by`, `license`, `link` (its source page), and `cut: true` when the background was removed. `x`, `y` place it, `zx`, `zy` are the point the camera moves toward, `tx`, `ty` place the big number (all in percent), and `phone` holds different values for phones. `zoom` and `w` make it larger, `say` replaces the card's sentence, and `credit` replaces the credit line. `ride.colors` is a list of `name`, `hex` and `src`: cut-outs of the same view in other paint, used by every stop marked `colors: true`. `depth` is a gray picture of the same shape saying how near each point is (white is nearest); with it the photo is drawn in 3D (`js/relief.js`), and `range` sets the nearest and farthest distance. `cam` puts a cut-out on the hall's own floor, with a true reflection and shadow, inside the ribbed room with the light frame: it says where the photo's camera stood around the car (`yaw`, `pitch`, `away` in meters), its lens (`f`, `cx`, `cy` in pixels of a `w` by `h` picture) and the `near` and `far` distances of the depth picture. Work these out by matching the wheels, whose real size and spacing are known. `sun` (0.2 to 1) sets how bright the room is at that stop. `frames` is a list of cut-outs taken all the way around, for a car that turns fully, and `from` is where the turn starts (0 to 1). A `model` needs no photos: the ride uses it directly. `ride.parts` adds photos for the panels that open from a part (`fuel`, `lights`, `wheels`, `towing`, `outside`, `versions`); `lights` and `wheels` also serve their stops. `ride.needs` sets the picture behind each wish in "What should your next car be good at?" (`leg`, `cargo`, `fuel`, `clear`, `park`, `hp`, `tow`, `price`, `mile`), each with `src`, `x`, `y` and `credit`; without it the closest stop is used, or the drawn car. Only add photos whose license allows it: this repository is public.
+`ride` puts real photos on the scroll ride, one per stop (`start`, `size`, `power`, `lights`, `wheels`, `front-seats`, `screen`, `rear-seats`, `cargo`, `underneath`, `safety`, `end`). A stop without a photo keeps the drawn car. Each photo has `src`, `alt`, `by`, `license`, `link` (its source page), and `cut: true` when the background was removed. `x`, `y` place it, `zx`, `zy` are the point the camera moves toward, `tx`, `ty` place the big number (all in percent), and `phone` holds different values for phones. `zoom` and `w` make it larger, `say` replaces the card's sentence, and `credit` replaces the credit line. `ride.colors` is a list of `name`, `hex` and `src`: cut-outs of the same view in other paint, used by every stop marked `colors: true`. `depth` is a gray picture of the same shape saying how near each point is (white is nearest); with it the photo is drawn in 3D (`js/relief.js`), and `range` sets the nearest and farthest distance. `cam` puts a cut-out on the hall's own floor, with a true reflection and shadow, inside the ribbed room with the light frame: it says where the photo's camera stood around the car (`yaw`, `pitch`, `away` in meters), its lens (`f`, `cx`, `cy` in pixels of a `w` by `h` picture) and the `near` and `far` distances of the depth picture. Work these out by matching the wheels, whose real size and spacing are known. `sun` (0.2 to 1) sets how bright the room is at that stop. `frames` is a list of cut-outs taken all the way around, for a car that turns fully, and `from` is where the turn starts (0 to 1). A `model` needs no photos: the ride uses it directly. `ride.parts` adds photos for the panels that open from a part (`fuel`, `lights`, `wheels`, `towing`, `outside`, `versions`); `lights` and `wheels` also serve their stops. Only add photos whose license allows it: this repository is public.
 
 ## Exploring one car
 

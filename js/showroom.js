@@ -149,10 +149,10 @@ const Showroom = (() => {
     const LENS = 28; let trip = null, from = null, look = 0, lean = [0, 0, 0];
     let items = [], opt = { overlay: false, open: false, lights: false, measure: false, spin: true, row: false, xray: false, aid: '', side: 0, seat: '' };
     let yaw = -.9, pitch = .06, zoom = 1, goal = { yaw: .72, pitch: .085 }, power = calm.matches ? 1 : 0, sun0 = 1, shift = 0, wide = 3.2, far = 14, lift = 0, target = new T.Vector3(0, .7, 0), closeUp = 1, focus = new T.Vector3(), aim = new T.Vector3();
-    let turned = 0, raf = 0, last = 0, visible = true, dirty = true, rest = 0, slow = 0, tweens = [], label = '', drag = null;
+    let turned = 0, raf = 0, last = 0, visible = true, idle = false, dirty = true, rest = 0, slow = 0, tweens = [], label = '', drag = null;
     const v = new T.Vector3();
 
-    const wake = () => { dirty = true; if (!raf && visible && !document.hidden) { last = 0; raf = requestAnimationFrame(tick); } };
+    const wake = () => { dirty = true; if (!raf && visible && !idle && !document.hidden) { last = 0; raf = requestAnimationFrame(tick); } };
     const tween = (sec, fn, curve = ease, wait = 0) => new Promise(done => { if (calm.matches || !visible) { fn(1); done(); wake(); return; } tweens.push({ at: -wait, sec, fn, curve, done }); wake(); });
 
     function place(jump) {
@@ -190,7 +190,7 @@ const Showroom = (() => {
       onFrame(project, items, { yaw, busy, eye: cam.position });
       // Drop resolution on devices that can't keep up.
       if (gapMs > 45 && gapMs < 400) { if (++slow > 24 && ratio > 1) { ratio = Math.max(1, ratio * .75); slow = 0; gl.setPixelRatio(ratio); size(); } } else slow = Math.max(0, slow - 1);
-      if ((busy || dirty) && visible && !document.hidden) raf = requestAnimationFrame(tick);
+      if ((busy || dirty) && !raf && visible && !idle && !document.hidden) raf = requestAnimationFrame(tick);
     }
     // Sitting inside: the camera stays at the driver's or a passenger's eyes and only turns.
     let sit = 0;
@@ -239,10 +239,10 @@ const Showroom = (() => {
     const watcher = new IntersectionObserver(e => { visible = e.at(-1).intersectionRatio > .01; if (!visible) { tweens.forEach(w => { w.fn(1); w.done(); }); tweens = []; } wake(); }, { threshold: [0, .011] }); watcher.observe(host);
     document.addEventListener('visibilitychange', wake);
 
-    host.addEventListener('pointerdown', e => { if (e.target.closest('button,a,select,input')) return; drag = [e.clientX, e.clientY]; host.setPointerCapture(e.pointerId); });
+    host.addEventListener('pointerdown', e => { if (idle || e.target.closest('button,a,select,input')) return; drag = [e.clientX, e.clientY]; host.setPointerCapture(e.pointerId); });
     host.addEventListener('pointermove', e => { if (!drag) return; if (trip) { look = clamp(look + (e.clientX - drag[0]) * (trip.inside ? .003 : -.005), -1.2, 1.2); drag = [e.clientX, e.clientY]; wake(); return; } goal.yaw -= (e.clientX - drag[0]) * (opt.seat ? .004 : .007); goal.pitch = clamp(goal.pitch + (e.clientY - drag[1]) * .004 * (opt.seat ? -1 : 1), opt.seat ? -.6 : .015, opt.seat ? .9 : 1.45); drag = [e.clientX, e.clientY]; rest = 5; onTurn(); wake(); });
     for (const n of ['pointerup', 'pointercancel']) host.addEventListener(n, () => { drag = null; });
-    host.addEventListener('keydown', e => { if (e.target !== host) return; const m = { ArrowLeft: [-.25, 0], ArrowRight: [.25, 0], ArrowUp: [0, .12], ArrowDown: [0, -.12] }[e.key]; if (!m) return; e.preventDefault(); goal.yaw += m[0]; goal.pitch = clamp(goal.pitch + m[1], .015, 1.45); rest = 5; onTurn(); wake(); });
+    host.addEventListener('keydown', e => { if (idle || e.target !== host) return; const m = { ArrowLeft: [-.25, 0], ArrowRight: [.25, 0], ArrowUp: [0, .12], ArrowDown: [0, -.12] }[e.key]; if (!m) return; e.preventDefault(); goal.yaw += m[0]; goal.pitch = clamp(goal.pitch + m[1], .015, 1.45); rest = 5; onTurn(); wake(); });
 
     // A new car drives in with its headlights on and brakes to a stop.
     function arrive(it, wait) {
@@ -289,7 +289,10 @@ const Showroom = (() => {
       view(y, p) { const turn = Math.PI * 2; goal.yaw = y + Math.round((goal.yaw - y) / turn) * turn; goal.pitch = p; zoom = 1; aim.set(0, 0, 0); rest = 7; wake(); },
       // Close-up: x runs from nose (-1) to tail (1), up is in meters.
       shot(y, p, close = 1, x = 0, up = 0) { this.view(y, p); zoom = close; aim.set(x * (items[0]?.car.L || 4) / 2, up, 0); rest = 60; wake(); },
-      start() { return tween(2.1, k => { power = k; }, t => t); },
+      // The lights come up, unless a picture of the lit hall was on the screen already.
+      start(lit) { if (lit) { power = 1; this.settle(); requestAnimationFrame(() => requestAnimationFrame(() => host.classList.add('live'))); return Promise.resolve(); } host.classList.add('live'); return tween(2.1, k => { power = k; }, t => t); },
+      // Steps aside for the studio, or takes over again.
+      rest(on) { idle = on; gl.domElement.hidden = on; if (on) { cancelAnimationFrame(raf); raf = 0; drag = null; } else wake(); },
       get options() { return opt; },
       // Small still of one car from one angle, drawn off screen.
       still(id, y, p, canvas, scale = 1) {

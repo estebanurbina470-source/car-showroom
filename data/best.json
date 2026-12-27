@@ -1,0 +1,12 @@
+[
+{"name": "Ford F-Series", "id": "ford-f-150", "sold": "967,000"},
+{"name": "Chevrolet Silverado", "id": "chevrolet-silverado-1500", "sold": "643,000"},
+{"name": "Toyota RAV4", "id": "toyota-rav4", "sold": "555,000"},
+{"name": "Honda CR-V", "id": "honda-cr-v", "sold": "460,000"},
+{"name": "Ram pickup", "id": "ram-1500", "sold": "417,000"},
+{"name": "GMC Sierra", "id": "gmc-sierra-1500", "sold": "416,000"},
+{"name": "Tesla Model Y", "id": "tesla-model-y", "sold": "About 331,000"},
+{"name": "Toyota Camry", "id": "toyota-camry", "sold": "324,000"},
+{"name": "Toyota Tacoma", "id": "toyota-tacoma", "sold": "291,000"},
+{"name": "Chevrolet Equinox", "id": "chevrolet-equinox", "sold": "289,000"}
+]
