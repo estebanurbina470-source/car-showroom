@@ -1,6 +1,6 @@
 // Exploring one car: every spec sits on the part of the car it describes.
 // Works for any car from data/cars.json, and goes deeper when data/deep/<id>.json exists.
-const Explore = (() => {
+globalThis.Explore = (() => {
   const F = Facts, { usd } = F;
   // shot: turn, tilt, closeness, place along the car (-1 nose, 1 tail), height in meters. `on` holds the hall's options.
   // big: the headline figure. bar: a field of cars.json to compare with similar cars. fields: rows for cars without a deep file.
@@ -76,7 +76,7 @@ const Explore = (() => {
     function bar(p, c) {
       const key = typeof p.bar === 'function' ? p.bar(c) : p.bar; if (!key || c[key] == null) return ''; const l = [c, ...F.mates(c, x.cars()).filter(o => !(key === 'cargo' && F.cargoKind(o) !== F.cargoKind(c)))].map(o => o[key]).filter(v => typeof v === 'number').sort((a, b) => a - b); if (l.length < 4 || l[0] === l.at(-1)) return '';
       const kind = { len: 'len', legR: 'len', clearance: 'len', cargo: 'vol', tow: 'lb', hp: 'hp', mpg: 'mpg', range: 'dist' }[key], lo = Math.min(l[0], c[key]), hi = Math.max(l.at(-1), c[key]), mid = l[l.length >> 1], k = v => ((v - lo) / (hi - lo) * 100).toFixed(1);
-      return `<div class="scale" role="img" aria-label="${esc(`${show(c[key], kind)}. The ${l.length} ${F.KINDS[c.type] || 'cars'} here run from ${show(lo, kind)} to ${show(hi, kind)}, and the middle one is ${show(mid, kind)}.`)}"><div><u style="left:${k(mid)}%"></u><i style="left:${k(c[key])}%"></i></div><p><span>${show(lo, kind)}</span><span>${show(hi, kind)}</span></p><p>The line marks the middle of ${l.length} ${F.KINDS[c.type] || 'cars'} here: ${show(mid, kind)}</p></div>`;
+      return `<div class="scale" role="img" aria-label="${esc(`${show(c[key], kind)}. The ${l.length} ${F.KINDS[c.type] || 'cars'} here run from ${show(lo, kind)} to ${show(hi, kind)}, and the middle one is ${show(mid, kind)}.`)}"><div><u style="left:${k(mid)}%"></u><i style="transform:translate(calc(${k(c[key])}cqi - 50%),-50%)"></i></div><p><span>${show(lo, kind)}</span><span>${show(hi, kind)}</span></p><p>The line marks the middle of ${l.length} ${F.KINDS[c.type] || 'cars'} here: ${show(mid, kind)}</p></div>`;
     }
     // Things to choose: the version, and the color of the seats.
     function choices(p, c) {

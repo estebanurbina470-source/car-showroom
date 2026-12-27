@@ -249,7 +249,7 @@ const Showroom = (() => {
     const project = (x, y, z) => { v.set(x, y, z).project(cam); return [(v.x + 1) / 2 * host.clientWidth, (1 - v.y) / 2 * host.clientHeight, v.z < 1]; };
     function size() { const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return; gl.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); wake(); }
     const sizer = new ResizeObserver(size); sizer.observe(host);
-    const watcher = new IntersectionObserver(e => { visible = e[0].isIntersecting; if (!visible) { tweens.forEach(w => { w.fn(1); w.done(); }); tweens = []; } wake(); }); watcher.observe(host);
+    const watcher = new IntersectionObserver(e => { visible = e.at(-1).intersectionRatio > .01; if (!visible) { tweens.forEach(w => { w.fn(1); w.done(); }); tweens = []; } wake(); }, { threshold: [0, .011] }); watcher.observe(host);
     document.addEventListener('visibilitychange', wake);
 
     host.addEventListener('pointerdown', e => { if (e.target.closest('button,a,select,input')) return; drag = [e.clientX, e.clientY]; host.setPointerCapture(e.pointerId); });

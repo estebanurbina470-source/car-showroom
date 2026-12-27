@@ -83,10 +83,19 @@
     const c = byId(st.cars[st.slot]), k = perMile(c), n = short(c), unit = st.metric ? 'a km' : 'a mile', say = k && (st.metric ? F.cents(k.all / k.driven / 1.609) : k.text), dist = st.metric ? Math.round(miles() * 1.609) : miles(), span = st.metric ? 'kilometers' : 'miles';
     hall?.sign(k ? { name: name(c), value: say, unit, side: 1 } : null); $('perMile').textContent = k ? `${name(c)}: ${say} ${unit}` : `No cost per mile for the ${n} yet`;
     for (const y of F.KEEP) $('y' + y).setAttribute('aria-pressed', st.years === y); $('rideMiles').value = miles(); $('rideText').textContent = `${whole(dist)} ${span} a year`;
-    const why = c.dest == null ? 'its delivery charge' : 'its fuel use';
-    $('road').innerHTML = k ? `<div class="lane" aria-hidden="true">${k.parts.filter(p => p[2]).map(([p, , v]) => `<i class="p-${p}" style="flex:${v.toFixed(0)}"></i>`).join('')}</div><div class="parts"><div class="lead"><b>${say} ${unit}</b><span>${esc(n)}, ${c.year} ${esc(c.trim)}</span></div>${k.parts.map(([p, t, v]) => `<div><i class="p-${p}"></i>${proof('o-' + p, `data-own="${p}" data-car="${c.id}"`, usd(v), t[0].toUpperCase() + t.slice(1))}<span>${t}${F.GUESSED.includes(p) && !(p === 'insurance' && money().insurance != null) ? '<small>Estimate</small>' : ''}</span></div>`).join('')}</div>
-      <p>${usd(k.all)} to have it for ${st.years} years and ${whole(dist * st.years)} ${span}, after selling it for about ${usd(k.worth)}. Tap any part to see how we got it. Not counted: ${k.tax == null ? 'sales tax, ' : ''}registration, parking and dealer fees. <button type="button" class="num" data-go="money">Use your own numbers</button></p>`
-      : `<div class="lane none" aria-hidden="true"><i></i></div><p>No cost per mile for the ${esc(n)} yet, because ${why} isn’t listed. We leave the number out rather than guess.</p>`;
+    const cs = st.cars.map(byId), ks = cs.map(perMile), many = cs.length > 1, known = ks.filter(Boolean), most = Math.max(...known.flatMap(k => k.parts.map(p => p[2]))), rough = p => F.GUESSED.includes(p) && !(p === 'insurance' && money().insurance != null), was = [...document.querySelectorAll('#road .bar i')].map(b => b.style.transform);
+    const up = t => t[0].toUpperCase() + t.slice(1), cost = k => k ? st.metric ? F.cents(k.all / k.driven / 1.609) : k.text : '?', board = k => `<div class="board${k ? '' : ' none'}"><b>${cost(k)}</b><span>${unit}</span></div>`, story = (c, k) => k ? `${usd(k.all)} to have it for ${st.years} years and ${whole(dist * st.years)} ${span}, after selling it for about ${usd(k.worth)}.` : `No cost per mile yet, because ${c.dest == null ? 'its delivery charge' : 'its fuel use'} isn’t listed.`;
+    const bar = (c, i, p) => { const at = ks[i].parts.find(x => x[0] === p); return `${many ? `<small>${esc(short(c))}</small>` : ''}<div class="bar${rough(p) ? ' rough' : ''}"><i style="transform:scaleX(${(at[2] / most).toFixed(4)})"></i></div>${proof(`o-${p}-${i}`, `data-own="${p}" data-car="${c.id}"`, usd(at[2]), up(at[1]) + (many ? `, ${name(c)}` : ''))}`; };
+    const parts = known[0]?.parts.map(([p]) => [p, [...new Set(known.map(k => k.parts.find(x => x[0] === p)?.[1]).filter(Boolean))].join(' or ')]) || [];
+    $('road').innerHTML = `<div class="lead">${cs.map((c, i) => `<div>${board(ks[i])}<p><strong>${esc(name(c))}</strong> ${esc(`${c.year} ${c.trim}`)}. ${story(c, ks[i])}</p></div>`).join('')}<button type="button" class="play" data-go="money">Use your own numbers</button></div>
+      <div class="split${many ? ' many' : ''}">${known.length ? `<h2>Where the money goes</h2><ul>${parts.map(([p, t]) => `<li><span>${up(t)}</span>${cs.map((c, i) => !ks[i] ? '' : many ? `<div class="each">${bar(c, i, p)}</div>` : bar(c, i, p)).join('')}</li>`).join('')}</ul>
+      <p>Striped bars are estimates. Tap an amount to see how we got it. Not counted: ${known[0].tax == null ? 'sales tax, ' : ''}registration, parking and dealer fees.</p>` : `<h2>No cost per mile for the ${esc(n)} yet</h2><p>We leave the number out rather than guess.</p>`}</div>`;
+    glide('#road .bar i', was);
+  }
+  // Bars drawn again start from where they were, so a change shows as movement.
+  function glide(where, was) {
+    const bars = [...document.querySelectorAll(where)]; if (was.length !== bars.length || calm.matches) return;
+    const to = bars.map(b => b.style.transform); bars.forEach((b, i) => { if (was[i] !== to[i]) { b.style.transition = 'none'; b.style.transform = was[i]; } }); document.body.offsetWidth; bars.forEach((b, i) => { b.style.transition = ''; b.style.transform = to[i]; });
   }
   function card(fresh) {
     const c = byId(st.cars[st.slot]), keys = [[c.hp, 'horsepower'], c.range ? st.metric ? [Math.round(c.range * 1.609), 'km range'] : [c.range, 'mile range'] : c.mpg ? st.metric ? [+(235.215 / c.mpg).toFixed(1), 'L/100 km'] : [c.mpg, 'mpg combined'] : null, [c.seats, 'seats']].filter(Boolean), real = MEDIA[c.id];
@@ -115,21 +124,21 @@
     const cs = st.cars.map(byId), n = cs.length; document.documentElement.style.setProperty('--n', n); document.documentElement.dataset.n = n;
     $('cmpTitle').textContent = n > 1 ? 'Side by side' : 'The numbers'; $('rows').className = n > 1 ? '' : 'one'; $('names').hidden = n < 2;
     $('names').innerHTML = cs.map(c => `<div><b>${esc(name(c))}</b><span>${esc(c.year + ' ' + c.trim)}</span></div>`).join('');
-    const old = [...document.querySelectorAll('#rows .track i')].map(e => e.style.width);
+    const old = [...document.querySelectorAll('#rows .track i')].map(e => e.style.transform), mates = n === 1 ? F.mates(cs[0], CARS) : [];
     $('rows').innerHTML = ROWS.map((r, k) => {
       if (r.show && !cs.some(r.show)) return ''; const { t, get, f, best, sub, none } = r;
-      const vals = cs.map(get), real = vals.filter(v => v != null), top = Math.max(...CARS.map(get).filter(v => typeof v === 'number'), 1), kinds = r.field === 'cargo' ? new Set(cs.map(sub)).size : 1;
+      const like = r.field === 'cargo' ? mates.filter(o => sub(o) === sub(cs[0])) : mates, usual = like.map(get).filter(v => typeof v === 'number'), mid = usual.length > 3 ? usual.reduce((a, b) => a + b, 0) / usual.length : null, vals = cs.map(get), real = vals.filter(v => v != null), top = Math.max(...CARS.map(get).filter(v => typeof v === 'number'), 1), kinds = r.field === 'cargo' ? new Set(cs.map(sub)).size : 1;
       const win = best && real.length > 1 && kinds === 1 && new Set(real.map(f)).size > 1 ? f(Math[best === 'low' ? 'min' : 'max'](...real)) : null;
-      return `<div class="row"><h3>${t}</h3><div>${cs.map((c, i) => { const v = vals[i]; if (v == null) return `<div class="val"><b class="none">${none ? none(c) : 'Not listed'}</b></div>`; const w = f(v) === win, note = [w ? 'Best here' : '', sub ? sub(c) : ''].filter(Boolean).join(', '); return `<div class="val${w ? ' best' : ''}">${proof(`${k}-${i}`, `data-row="${k}" data-car="${c.id}"`, esc(f(v)), `${t}, ${name(c)}`)}${note ? `<small>${esc(note)}</small>` : ''}${typeof v === 'number' && r.field !== 'priceCA' ? `<div class="track"><i style="width:${(v / top * 100).toFixed(1)}%"></i></div>` : ''}</div>`; }).join('')}</div></div>`;
+      return `<div class="row"><h3>${t}</h3><div>${cs.map((c, i) => { const v = vals[i]; if (v == null) return `<div class="val"><b class="none">${none ? none(c) : 'Not listed'}</b></div>`; const w = f(v) === win, note = [w ? 'Best here' : '', sub ? sub(c) : ''].filter(Boolean).join(', '); return `<div class="val${w ? ' best' : ''}">${proof(`${k}-${i}`, `data-row="${k}" data-car="${c.id}"`, esc(f(v)), `${t}, ${name(c)}`)}${note ? `<small>${esc(note)}</small>` : ''}${typeof v === 'number' && r.field !== 'priceCA' ? `<div class="track"><i style="transform:scaleX(${(v / top).toFixed(4)})"></i>${mid == null ? '' : `<u style="left:${(mid / top * 100).toFixed(1)}%"></u>`}</div>` : ''}</div>`; }).join('')}</div></div>`;
     }).join('');
-    const bars = [...document.querySelectorAll('#rows .track i')]; if (old.length === bars.length && !calm.matches) bars.forEach((b, i) => { const to = b.style.width; if (old[i] === to) return; b.style.width = old[i]; b.offsetWidth; b.style.width = to; });
+    glide('#rows .track i', old);
   }
   // A number that opens its receipt.
   const proof = (id, data, text, label) => `<button type="button" class="num" id="n${id}" ${data} aria-haspopup="dialog" aria-label="${esc(label)}: ${text}. Show the source">${text}</button>`;
 
   function glance() {
     const cs = st.cars.map(byId), solo = cs.length === 1, mates = F.mates(cs[0], CARS), out = F.gaps(cs, CARS, money(), U), li = (l, k) => l.map(x => `<li class="${k}"><b>${esc(x[0])}</b> ${x[1]}</li>`).join('');
-    $('cmpNote').textContent = solo ? mates.length ? `Against the average of the other ${mates.length} ${F.KINDS[cs[0].type] || 'cars'} here. Tap any number for its source.` : 'Tap any number for its source.' : 'Tap any number for its source.';
+    $('cmpNote').textContent = solo ? mates.length ? `Against the average of the other ${mates.length} ${F.KINDS[cs[0].type] || 'cars'} here, marked on each bar. Tap any number for its source.` : 'Tap any number for its source.' : 'Tap any number for its source.';
     $('glance').innerHTML = cs.map((c, i) => {
       const { good, bad } = out[i];
       if (solo) return `<div><ul>${li(good, 'up')}${li(bad, 'down')}${good.length + bad.length ? '' : '<li>No large differences in the listed figures</li>'}</ul></div>`;
@@ -157,13 +166,13 @@
     const cs = st.cars.map(byId);
     $('safe').innerHTML = cs.map((c, i) => {
       const l = RECALLS?.cars?.[c.id], urgent = l?.some(r => r.doNotDrive || r.parkOutside), crash = !c.stars && [['Front crash', c.crash?.frontal], ['Side crash', c.crash?.side], ['Rollover', c.crash?.rollover]].filter(t => t[1]), tests = c.version && deep(c.id)?.safety?.find(s => s.source === 'IIHS' && s.trims.includes(c.version));
-      return `<article><h3>${esc(name(c))}</h3>
+      return `<article><h3>${esc(name(c))}</h3><div>
       <p class="stars">${c.stars ? `<span aria-hidden="true">${'★'.repeat(c.stars)}<i>${'★'.repeat(5 - c.stars)}</i></span>${proof('s-' + i, `data-safe="stars" data-car="${c.id}"`, `${c.stars} of 5 stars`, 'Government crash rating, ' + name(c))}` : crash?.length ? `<b class="none">Government crash tests. No overall score yet</b>` : `<b class="none">No overall government rating for the ${c.year}${c.type === 'Truck' ? ' in this cab' : ''} yet</b>`}</p>
       ${crash?.length ? `<dl class="tests">${crash.map(([t, n]) => `<div><dt>${t}</dt><dd><span class="stars" aria-hidden="true">${'★'.repeat(n)}<i>${'★'.repeat(5 - n)}</i></span>${proof(`c-${t[0]}-${i}`, `data-safe="crash" data-car="${c.id}"`, `${n} of 5`, `${t}, ${name(c)}`)}</dd></div>`).join('')}</dl>` : ''}
-      <p class="iihs">${tests && !c.iihs ? `<b>${esc(tests.award || 'No award for ' + (/\d{4}/.exec(tests.year)?.[0] || c.year))}</b><small>Insurance Institute for Highway Safety. ${esc(tests.plain)}</small>` : c.iihs ? `${proof('i-' + i, `data-safe="iihs" data-car="${c.id}"`, esc(c.iihs), 'Insurance institute award, ' + name(c))}<small>Insurance Institute for Highway Safety</small>` : '<span>No Insurance Institute award found</span>'}</p>
+      </div><div><p class="iihs">${tests && !c.iihs ? `<b>${esc(tests.award || 'No award for ' + (/\d{4}/.exec(tests.year)?.[0] || c.year))}</b><small>Insurance Institute for Highway Safety. ${esc(tests.plain)}</small>` : c.iihs ? `${proof('i-' + i, `data-safe="iihs" data-car="${c.id}"`, esc(c.iihs), 'Insurance institute award, ' + name(c))}<small>Insurance Institute for Highway Safety</small>` : '<span>No Insurance Institute award found</span>'}</p>
       ${tests ? `<dl class="tests">${Object.entries(tests.ratings).map(([t, v], j) => `<div><dt>${esc(t)}</dt><dd>${proof(`t-${j}-${i}`, `data-safe="tests" data-car="${c.id}"`, esc(v), `${t}, ${name(c)}`)}</dd></div>`).join('')}</dl>` : ''}
-      <p class="rec"><b>${esc(F.recallLine(c, RECALLS))}</b>${urgent ? ' <strong>Includes a warning not to drive or to park outside.</strong>' : ''}</p>
-      ${l?.length ? l.map(r => `<details><summary>${esc(sentence(String(r.part || 'Recall').split(':').slice(0, 2).join(', ')))}<small>${esc(F.day(r.date))}</small></summary><p>${esc(r.summary)}</p><p>${esc(r.risk)}</p><p>${esc(r.fix)}</p><p>Recall number ${esc(r.id)}</p></details>`).join('') : ''}</article>`;
+      </div><div><p class="rec"><b>${esc(F.recallLine(c, RECALLS))}</b>${urgent ? ' <strong>Includes a warning not to drive or to park outside.</strong>' : ''}</p>
+      ${l?.length ? l.map(r => `<details><summary>${esc(sentence(String(r.part || 'Recall').split(':').slice(0, 2).join(', ')))}<small>${esc(F.day(r.date))}</small></summary><p>${esc(r.summary)}</p><p>${esc(r.risk)}</p><p>${esc(r.fix)}</p><p>Recall number ${esc(r.id)}</p></details>`).join('') : ''}</div></article>`;
     }).join('');
     $('safeNote').innerHTML = `A recall covers some cars of a model, not all of them, and more recalls doesn’t mean a less safe car. <a href="${esc(/^https:/.test(RECALLS?.vinCheck) ? RECALLS.vinCheck : 'https://www.nhtsa.gov/recalls')}">Check one car by its VIN</a>.`;
   }
@@ -195,13 +204,15 @@
     // Without a figure for every wish there is no score, because it would look better than it is. Those cars go last, and the card says what is missing.
     return pool.map(c => { let sum = 0, all = 0, gone = false; st.wants.forEach((w, i) => { if (WANTS[w][1](c) == null) { gone = true; return; } all += 3 - i; sum += (3 - i) * rank(c, WANTS[w][1]); }); return { c, score: all && !gone ? sum / all : -1 }; }).sort((a, b) => b.score - a.score || a.c.price - b.c.price);
   }
+  let longList = false; // The other cars stay folded until asked for.
   function lineup() {
     $('maxOut').textContent = usd($('max').value);
     $('wants').innerHTML = Object.entries(WANTS).map(([k, w]) => { const i = st.wants.indexOf(k); return `<button type="button" id="want-${k}" data-want="${k}" aria-pressed="${i >= 0}">${i >= 0 ? `<i>${i + 1}</i>` : ''}${w[0]}</button>`; }).join('');
     $('fits').checked = st.fits; const out = match(), ranked = st.wants.length > 0 && out.length > 0; $('count').textContent = `${out.length} of ${CARS.length} cars fit`;
     const top = ranked ? out.slice(0, 3) : [];
-    $('top3').innerHTML = top.length ? `<div class="podium">${top.map(({ c, score }, i) => `<article class="${i ? '' : 'first'}"><p class="pct"><b>${score < 0 ? '–' : Math.round(score * 100)}</b> match</p><h3>${esc(name(c))}</h3><p>${esc(`${c.year} ${c.trim}`)}</p><ul>${st.wants.map(w => `<li>${WANTS[w][1](c) == null ? WANTS[w][0] + ' not listed, so no score' : WANTS[w][2](c)}</li>`).join('')}</ul><button type="button" id="see-${c.id}" data-see="${c.id}">View in showroom</button></article>`).join('')}</div>${top.length > 1 ? `<button type="button" id="trio" class="play">Compare these ${top.length === 3 ? 'three' : 'two'}</button>` : ''}` : '';
-    $('list').innerHTML = out.slice(top.length).map(({ c, score }) => { const f = fuelCost(c), on = st.cars.includes(c.id); return `<li><div><strong>${esc(name(c))}</strong><small>${esc(`${c.year} ${c.trim}`)}</small></div><span>${ranked && score >= 0 ? Math.round(score * 100) : '–'}<small>match</small></span><span>${usd(c.price)}<small>price</small></span><span>${f == null ? '–' : usd(f)}<small>fuel a year</small></span><span>${c.hp} hp<small>power</small></span><div class="go"><button type="button" id="see-${c.id}" data-see="${c.id}" aria-label="View ${esc(name(c))}">View</button><button type="button" id="cmp-${c.id}" data-cmp="${c.id}" aria-pressed="${on}" aria-label="Compare ${esc(name(c))}">${on ? 'On display' : 'Compare'}</button></div></li>`; }).join('') || (out.length ? '' : '<li><div><strong>No cars match</strong><small>Raise the price or loosen a filter.</small></div></li>');
+    $('top3').innerHTML = top.length ? `<div class="podium">${top.map(({ c, score }, i) => `<article class="${i ? '' : 'first'}"><h3>${esc(name(c))}</h3><p>${esc(`${c.year} ${c.trim}`)}</p><p class="pct">${score < 0 ? 'No score' : `<b>${Math.round(score * 100)}</b> of 100 match`}</p><ul>${st.wants.map(w => `<li>${WANTS[w][1](c) == null ? WANTS[w][0] + ' not listed, so no score' : WANTS[w][2](c)}</li>`).join('')}</ul><button type="button" id="see-${c.id}" data-see="${c.id}">View in showroom</button></article>`).join('')}</div>${top.length > 1 ? `<button type="button" id="trio" class="play">Compare these ${top.length === 3 ? 'three' : 'two'}</button>` : ''}` : '';
+    const rest = out.slice(top.length), few = !longList && rest.length > 7 ? rest.slice(0, 5) : rest;
+    $('list').innerHTML = few.map(({ c, score }) => { const f = fuelCost(c), on = st.cars.includes(c.id); return `<li><div><strong>${esc(name(c))}</strong><small>${esc(`${c.year} ${c.trim}`)}</small></div><span>${ranked && score >= 0 ? Math.round(score * 100) : '–'}<small>match</small></span><span>${usd(c.price)}<small>price</small></span><span>${f == null ? '–' : usd(f)}<small>fuel a year</small></span><span>${c.hp} hp<small>power</small></span><div class="go"><button type="button" id="see-${c.id}" data-see="${c.id}" aria-label="View ${esc(name(c))}">View</button><button type="button" id="cmp-${c.id}" data-cmp="${c.id}" aria-pressed="${on}" aria-label="Compare ${esc(name(c))}">${on ? 'On display' : 'Compare'}</button></div></li>`; }).join('') || (out.length ? '' : '<li><div><strong>No cars match</strong><small>Raise the price or loosen a filter.</small></div></li>'); $('more').hidden = few === rest; $('more').textContent = `Show all ${rest.length} other cars`;
   }
   function units() {
     U = F.units(st.metric);
@@ -350,6 +361,8 @@
     else if (d.go === 'hall') toHall();
     else if (d.go) $(d.go).scrollIntoView({ behavior: smooth });
     else if (d.want) { st.wants = st.wants.includes(d.want) ? st.wants.filter(w => w !== d.want) : [...st.wants.slice(0, 2), d.want]; lineup(); save(); }
+    else if (id === 'more') { const at = $('list').children.length; longList = true; lineup(); $('list').children[at]?.querySelector('button')?.focus({ preventScroll: true }); return; }
+    else if (id === 'allCars') { $('ranked').classList.remove('short'); b.hidden = true; $('ranked').querySelectorAll('a')[10]?.focus({ preventScroll: true }); return; }
     else if (id === 'trio') { change(match().slice(0, 3).map(m => m.c.id), 0); toHall(); }
     else if (id === 'tour') film ? endTour() : tour();
     else if (id === 'metric') { const m = miles(), g = gallon(); st.metric = !st.metric; $('miles').value = Math.round(st.metric ? m * 1.609 : m); $('gas').value = (st.metric ? g / 3.785 : g).toFixed(2); all(); apply(); }
@@ -368,6 +381,10 @@
   addEventListener('hashchange', () => { const [h, p] = location.hash.slice(1).split('/'), l = clean(h.split('--')); if (l.length && l.join() !== st.cars.join()) change(l, 0); if (p && p !== ex.part) explore(p); });
 
   const quiet = () => document.documentElement.classList.toggle('still', calm.matches); quiet(); calm.addEventListener('change', quiet);
+
+  // The section bar marks where you are.
+  const tabs = [...document.querySelectorAll('.jump [data-go]')], spy = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) tabs.forEach(t => { const on = t.dataset.go === (e.target.id === 'track' ? 'hall' : e.target.id); on ? t.setAttribute('aria-current', 'true') : t.removeAttribute('aria-current'); if (on) { const bar = t.parentNode; bar.scrollTo({ left: t.offsetLeft - bar.clientWidth / 2 + t.offsetWidth / 2, behavior: calm.matches ? 'auto' : 'smooth' }); } }); }, { rootMargin: '-45% 0px -54%' });
+  for (const id of ['track', 'compare', 'money', 'safety', 'garage', 'find']) spy.observe($(id));
 
   // Exploring needs one car in the hall, so the others step out.
   async function explore(id, keep) { endTour(); if (st.cars.length > 1) await change([st.cars[st.slot]], 0); ex.go(id, keep); }

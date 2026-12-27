@@ -1,7 +1,7 @@
 /* Shared header and footer. */
 .site-head,.site-foot {font-family:Overpass,"Trebuchet MS",Arial,sans-serif}
 .site-head *,.site-foot *{box-sizing:border-box}
-.in{max-width:1240px;margin:auto;padding-inline:24px}
+.in{max-width:1320px;margin:auto;padding-inline:max(16px,2.4vw)}
 .site-head{background:#111;color:#fff;border-bottom:1px solid #2f3432}.site-head .in{display:flex;flex-wrap:wrap;align-items:center;gap:4px 26px;padding-block:14px}
 .brand{display:block;margin-right:auto}.brand img{display:block;width:auto;height:50px}
 .site-head nav{display:flex;flex-wrap:wrap;gap:0 26px}.site-head nav a{display:flex;align-items:center;min-height:44px;padding-top:4px;color:inherit;text-decoration:none;font-size:17px;font-weight:600}.site-head nav a:hover,.site-head nav a[aria-current]{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:7px;text-decoration-color:#ff5a36}
@@ -11,3 +11,4 @@
 .site-head nav button{min-height:44px;padding:4px 0 0;border:0;background:none;font-size:17px;font-weight:600;color:inherit}
 @media(max-width:759px){.site-head .in{padding-block:8px 4px;gap:0 18px}.site-head .brand img{height:42px}.site-head nav{gap:0 20px;width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.site-head nav>*{flex:none;font-size:16px}.over .site-head{position:relative;background:#111}}
 @media print{.site-head nav,.site-foot{display:none}}
+.site-foot p{max-width:72ch}
