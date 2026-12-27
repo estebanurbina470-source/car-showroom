@@ -27,7 +27,7 @@ const Studio = (() => {
         vec3 v = normalize(eye - at); float f = .04 + .96 * pow(1. - clamp(v.y, 0., 1.), 5.);
         vec2 uv = scr.xy / scr.w * .5 + .5; float a0 = rnd(gl_FragCoord.xy) * 6.2832, h = 0.; for (int i = 0; i < 5; i++) h = max(h, texture2D(mir, uv + vec2(0., float(i) * .010)).a); h = max(0., h - .05) * 2.1; vec4 m = vec4(0.); float n = 0.; vec2 r = vec2(.0010 + .0085 * h, .0016 + .026 * h) * vec2(px.y / px.x, 1.); float lod = max(0., log2(r.y * px.y * .5 / 3.));
         for (int i = 0; i < 14; i++) { float k = (float(i) + .5) / 14., t = a0 + float(i) * 2.39996; vec4 q = texture2DLodEXT(mir, uv + vec2(cos(t), sin(t)) * sqrt(k) * r, lod); float w = 1.25 - k; q.a = min(1., q.a * 18.); m += vec4(min(q.rgb, vec3(4.)), q.a) * w; n += w; } m /= n;
-        float held = m.a; c = c * (1. - held * mix(.42, .16, day) * hold) + m.rgb * f * hold * mix(.5, .8, day); c *= 1. - dark * mix(.94, .72, day) * hold;
+        float held = m.a; c = c * (1. - held * mix(.42, .16, day) * hold) + m.rgb * f * hold * mix(.5, .8, day); c *= 1. - mix(dark * .94, min(1., dark * 1.25) * .96, day) * hold;
         // light from the headlights, lying on the floor ahead of the nose
         vec2 b = vec2(-car.x - 2.35, car.y); if (beam > .001 && b.x > -.4) { float w = .75 + max(b.x, 0.) * .32, g = exp(-pow((abs(b.y) - .42) / w, 2.)) * smoothstep(-.3, 1.3, b.x) * exp(-max(b.x - .8, 0.) * .42); c += vec3(.62, .72, .80) * g * beam * .34; }
         gl_FragColor = vec4(c, 1.); }` }));
@@ -41,7 +41,7 @@ const Studio = (() => {
     function measure() {
       const { L, W: B, H: C } = it.car, t = .011, s = Math.cos(yaw) >= 0 ? 1 : -1, e = Math.sin(yaw) >= 0 ? -1 : 1, z = s * (B / 2 + .3), x = e * (L / 2 + .3), q = -e * (L / 2 + .22), k = .09;
       [[0, .01, z, L, t, t], [-L / 2, .01, z, t, t, k * 2], [L / 2, .01, z, t, t, k * 2], [x, .01, 0, t, t, B], [x, .01, -B / 2, k * 2, t, t], [x, .01, B / 2, k * 2, t, t], [q, C / 2, 0, t, C, t], [q, C, 0, k * 2, t, t], [q, .01, 0, k * 2, t, t]].forEach(([a, b, c, l, h, w], i) => { rods[i].position.set(a, b, c); rods[i].scale.set(l, h, w); });
-      rule.rotation.y = yaw; rule.visible = ruled > .01; ink.opacity = ruled;
+      for (const i of [3, 4, 5]) rods[i].visible = Math.abs(Math.sin(yaw)) >= .3; /* seen from straight aside the width tells nothing */ rule.rotation.y = yaw; rule.visible = ruled > .01; ink.opacity = ruled; ink.color.setRGB(...[.55, .60, .575].map((v, i) => v + ([.005, .006, .007][i] - v) * noon)); // dark lines by day
     }
 
     // The picture is made with real light levels, then bright parts spill over a little and the whole is developed like film.

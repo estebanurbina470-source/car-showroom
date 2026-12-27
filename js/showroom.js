@@ -146,7 +146,7 @@ const Showroom = (() => {
     // Thin lines that measure each car: along its side, across its end and up to its roof.
     const ink = new T.MeshBasicMaterial({ color: new T.Color(.55, .60, .575), transparent: true, depthWrite: false }), rule = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1), ink, 36); let ruled = 0; rule.frustumCulled = rule.visible = false; scene.add(rule);
     function measure(list) {
-      rule.visible = ruled > .01; ink.opacity = ruled; if (!rule.visible) return; let n = 0; const t = .011, k = .18, s = Math.cos(yaw) >= 0 ? 1 : -1, e = Math.sin(yaw) >= 0 ? -1 : 1;
+      rule.visible = ruled > .01; ink.opacity = ruled; ink.color.setRGB(...[.55, .60, .575].map((v, q) => v + ([.005, .006, .007][q] - v) * noon)); if (!rule.visible) return; let n = 0; const t = .011, k = .18, s = Math.cos(yaw) >= 0 ? 1 : -1, e = Math.sin(yaw) >= 0 ? -1 : 1;
       for (const { car: { L, W, H, root: { position: p } } } of list) { const z = s * (W / 2 + .3), x = e * (L / 2 + .3), q = -e * (L / 2 + .22);
         for (const [a, b, c, l, h, w] of [[0, .01, z, L, t, t], [-L / 2, .01, z, t, t, k], [L / 2, .01, z, t, t, k], [x, .01, 0, t, t, W], [x, .01, -W / 2, k, t, t], [x, .01, W / 2, k, t, t], [q, H / 2, 0, t, H, t], [q, H, 0, k, t, t], [q, .01, 0, k, t, t]]) rule.setMatrixAt(n++, sm.makeScale(l, h, w).setPosition(p.x + a, b, p.z + c)); }
       rule.count = n; rule.instanceMatrix.needsUpdate = true;

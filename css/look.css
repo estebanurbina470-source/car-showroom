@@ -28,7 +28,7 @@ img,svg{display:block}img{max-width:100%;height:auto}[hidden]{display:none!impor
 @media(hover:hover){.btn:not(.main):hover{text-decoration-color:currentColor}.btn.main:hover{background:color-mix(in srgb,var(--ink) 84%,var(--paper))}}
 .acts{display:flex;flex-wrap:wrap;align-items:center;gap:6px 28px}
 .tabs{display:flex;gap:clamp(20px,2.1vw,34px);overflow-x:auto;scrollbar-width:none;margin-inline:calc(var(--g)*-1);padding-inline:var(--g)}.tabs::-webkit-scrollbar{display:none}
-.tabs button{flex:none;min-height:46px;color:var(--soft);font-weight:500;border-bottom:2px solid #0000;transition:color .2s}.tabs [aria-pressed=true]{color:var(--ink);border-color:currentColor}@media(hover:hover){.tabs button:hover{color:var(--ink)}}
+.tabs button{flex:none;min-height:46px;margin-inline:-9px;padding-inline:9px;color:var(--soft);font-weight:500;background:linear-gradient(currentColor,currentColor) 9px 100%/0 2px no-repeat;transition:color .2s}.tabs [aria-pressed=true]{color:var(--ink);background-size:calc(100% - 18px) 2px}@media(hover:hover){.tabs button:hover{color:var(--ink)}}
 /* Large figures: the better one in ink, the other in grey */
 .fig{font-size:clamp(24px,2.35vw,38px);font-weight:560;font-stretch:108%;letter-spacing:-.025em;line-height:1.1}.fig.n{color:var(--lose);font-weight:420}.fig small{font-size:.52em;font-weight:500;letter-spacing:0;margin-left:.12em}
 
