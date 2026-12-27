@@ -1,6 +1,6 @@
-# Car showroom
+# GoodMile
 
-A virtual showroom for walking around new cars in 3D and comparing them side by side.
+Research new cars in 3D: walk around them, compare them at true size, add up the real cost, read the safety record and check your garage. Every number opens its source.
 It is a plain website: no build step, no server code and no database. Any web host that serves files can run it.
 
 ## Run it on your computer
@@ -14,10 +14,16 @@ Then open the address it prints. Opening `index.html` directly will not work, be
 | Path | What it holds |
 | --- | --- |
 | `index.html`, `css/site.css` | The page and its look |
-| `js/app.js` | Choosing cars, the numbers, filters and saved settings |
+| `js/app.js` | Choosing cars, the numbers, real cost, safety, sources, sharing and saved settings |
+| `js/facts.js` | The sums and wording: real cost, differences, garage fit. Shared with the fact pages |
+| `js/story.js`, `js/garage.js`, `js/card.js` | The scroll walk-around, the garage check and the share picture |
 | `js/showroom.js` | The hall: lights, floor, camera and animations |
 | `js/body.js` | The generic 3D car, sized from each car's measurements |
 | `data/cars.json` | Every car on the site, made by the import tool |
+| `data/recalls.json` | US recalls for each car's model year, made by the import tool |
+| `data/site.json` | The site's name and web address |
+| `data/pairs.json` | Popular matchups that get their own page |
+| `cars/`, `compare/`, `pictures/` | Fact pages and their pictures, made by the tools below. Don't edit them by hand |
 | `data/media.json` | Real photos or 3D models, per car |
 | `vendor/` | three.js r147 (MIT license) |
 
@@ -25,10 +31,22 @@ Then open the address it prints. Opening `index.html` directly will not work, be
 
 Put the cars in a table with one car per line and columns split by `|`, then run:
 
-    node tools/import-cars.mjs path/to/table.psv
+    node tools/import-cars.mjs path/to/table.psv path/to/recalls.json
+    node tools/build-pages.mjs
+
+The second command writes a page for every car and popular matchup, and the lists on the front page.
+If a car's size or price changed, retake the pictures first (needs Playwright):
+
+    npx serve . &
+    node tools/make-pictures.mjs http://localhost:3000/
+
+## Change the name or web address
+
+Edit `data/site.json` and run `build-pages.mjs`, then `make-pictures.mjs`, because shared pictures carry the name.
+Once `url` is filled in, the pages also get their preview pictures, and a site map is written for search engines.
 
 Required columns: make, model, type (SUV, Sedan or Truck), fuel, price, hp, len, wid, hgt, seats. Sizes are in inches.
-Optional: year, trim, engine, drive, mpg, range, kwh, wb, legR, cargo, tow, stars, priceCA, warrantyBasic, note, src.
+Optional: year, trim, engine, drive, mpg, range, kwh, wb, legR, cargo, tow, stars, priceCA, dest (delivery charge), warrantyBasic, note, src, and the source pages destSrc, priceCASrc and warrantySrc.
 Blank cells show as "Not listed". `data/extra-cars.psv` adds cars and fills blanks the main table leaves.
 
 ## Use real pictures

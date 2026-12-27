@@ -1,24 +1,20 @@
+// The showroom page: choosing cars, the numbers, garage check, sharing and saved settings.
 {
-  const $ = id => document.getElementById(id), KEY = 'car-showroom-v1';
+  const F = Facts, { usd, name, short, DRIVE } = F, $ = id => document.getElementById(id), KEY = 'car-showroom-v1';
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const PAINTS = [['Glacier white', '#eef1f2'], ['Liquid silver', '#8d979e'], ['Deep black', '#0c0e11'], ['Signal red', '#c20d18'], ['Electric blue', '#0b4fd0'], ['Copper', '#b3541e']];
   const VIEWS = [['Front quarter', .72, .14], ['Front', Math.PI / 2, .06], ['Driver side', 0, .04], ['Rear quarter', -.75, .16], ['Rear', -Math.PI / 2, .08], ['Passenger side', Math.PI, .04], ['Low front', 1.02, .012], ['Overhead', .001, 1.42]];
-  const FIELDS = ['miles', 'gas', 'power', 'down', 'apr', 'months', 'max', 'type', 'fuel', 'seats'], TOOLS = ['open', 'lights', 'measure', 'spin', 'line', 'overlay'];
+  const FIELDS = ['miles', 'gas', 'power', 'down', 'apr', 'months', 'tax', 'max', 'type', 'fuel', 'seats'], TOOLS = ['open', 'lights', 'measure', 'spin', 'line', 'overlay'];
   let film = 0, before = null; // Tour in progress, and the tools to restore after it
-  let CARS = [], MEDIA = {}, hall = null, tags = [], shotJob = 0, photo = null;
-  let st = { cars: [], slot: 0, paint: {}, on: { spin: true }, f: {}, view: 0, wants: ['price', 'fuel'], metric: false };
+  let CARS = [], MEDIA = {}, RECALLS = null, PAIRS = [], hall = null, bay = null, story = null, tags = [], shotJob = 0, photo = null;
+  let st = { cars: [], slot: 0, paint: {}, on: { spin: true }, f: {}, view: 0, wants: ['price', 'fuel'], metric: false, garage: { ...F.GARAGES[1][1] }, both: false, fits: false };
 
-  const byId = id => CARS.find(c => c.id === id), usd = n => '$' + Math.round(n).toLocaleString('en-US'), name = c => `${c.make} ${c.model}`, short = c => /^\d/.test(c.model) ? name(c) : c.model;
+  const byId = id => CARS.find(c => c.id === id);
   const num = id => Math.max(0, parseFloat($(id).value) || 0);
-  // Sizes are stored in US units and shown in whichever the visitor picked.
-  const U = {
-    len: n => st.metric ? Math.round(n * 2.54) + ' cm' : n + ' in', vol: n => st.metric ? Math.round(n * 28.3168).toLocaleString('en-US') + ' L' : n + ' cu ft',
-    lb: n => st.metric ? (Math.round(n * .4536 / 5) * 5).toLocaleString('en-US') + ' kg' : n.toLocaleString('en-US') + ' lb', dist: n => st.metric ? Math.round(n * 1.609) + ' km' : n + ' mi',
-    mpg: n => st.metric ? (235.215 / n).toFixed(1) + ' L/100 km' : n + ' mpg', kwh: n => st.metric ? (n / 1.609).toFixed(1) + ' kWh per 100 km' : n + ' kWh per 100 miles',
-  };
+  let U = F.units(false);
   const miles = () => st.metric ? num('miles') / 1.609 : num('miles'), gallon = () => st.metric ? num('gas') * 3.785 : num('gas');
-  const loan = c => { const p = Math.max(0, c.price - num('down')), i = num('apr') / 1200, n = Math.max(1, num('months')); return i ? p * i / (1 - (1 + i) ** -n) : p / n; };
-  const fuelCost = c => c.kwh ? miles() * c.kwh / 100 * num('power') / 100 : c.mpg ? miles() / c.mpg * gallon() : null;
+  const money = () => ({ miles: miles(), gas: gallon(), power: num('power'), down: num('down'), apr: num('apr'), months: Math.max(1, num('months')), tax: $('tax').value.trim() === '' ? null : num('tax') });
+  const cost = c => { const i = st.cars.indexOf(c.id); return i < 0 ? F.cost(c, money()) : F.costs(st.cars.map(byId), money())[i]; }, fuelCost = c => F.fuelCost(c, money());
   const clean = l => [...new Set(l)].filter(byId).slice(0, 3);
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -28,7 +24,7 @@
   function dress() { for (const id of st.cars) if (st.paint[id] == null) st.paint[id] = [3, 4, 0, 1, 5, 2].find(k => !st.cars.some(o => st.paint[o] === k)) ?? 0; }
 
   function slots() {
-    $('slots').innerHTML = st.cars.map((id, i) => `<div class="slot"><button type="button" id="slot${i}" data-slot="${i}" aria-pressed="${i === st.slot}">${esc(short(byId(id)))}</button>${st.cars.length > 1 ? `<button type="button" id="off${i}" data-off="${i}" aria-label="Remove ${esc(name(byId(id)))}">×</button>` : ''}</div>`).join('') + (st.cars.length < 3 ? `<button type="button" id="add">+ Compare</button>` : '');
+    $('slots').innerHTML = st.cars.map((id, i) => `<div class="slot"><button type="button" id="slot${i}" data-slot="${i}" aria-pressed="${i === st.slot}">${esc(short(byId(id)))}</button>${st.cars.length > 1 ? `<button type="button" id="off${i}" data-off="${i}" aria-label="Remove ${esc(name(byId(id)))}">×</button>` : ''}</div>`).join('') + (st.cars.length < 3 ? `<button type="button" id="add" aria-haspopup="dialog">+ Compare</button>` : '');
     $('dock').innerHTML = CARS.map(c => `<button type="button" id="d-${c.id}" data-pick="${c.id}" aria-pressed="${st.cars[st.slot] === c.id}"><small>${esc(c.make)}</small><b>${esc(c.model)}</b></button>`).join('');
     for (const k of TOOLS) $(k).setAttribute('aria-pressed', !!st.on[k]);
     $('line').hidden = $('overlay').hidden = st.cars.length < 2;
@@ -50,78 +46,111 @@
     if (fresh) count($('card'));
   }
 
-  const DRIVE = { Front: 'front-wheel drive', Rear: 'rear-wheel drive', All: 'all-wheel drive', Four: 'four-wheel drive' };
+  // One line of the comparison. `field` finds the source; `calc` explains a sum.
   const ROWS = [
-    ['Price before destination', c => c.price, usd, 'low'],
-    ['Fuel or charging per year', fuelCost, usd, 'low', c => c.kwh ? U.kwh(c.kwh) : U.mpg(c.mpg) + ' combined'],
-    ['Loan payment per month', loan, usd, 'low'],
-    ['Loan plus fuel per month', c => fuelCost(c) == null ? null : loan(c) + fuelCost(c) / 12, usd, 'low'],
-    ['Electric range', c => c.range, U.dist, 'high', null, c => c.fuel === 'Electric', c => c.fuel === 'Electric' ? 'Not listed' : 'Uses gas'],
-    ['Horsepower', c => c.hp, n => n + ' hp', 'high', c => [c.engine, DRIVE[c.drive]].filter(Boolean).join(', ')],
-    ['Seats', c => c.seats, String, 'high'],
-    ['Rear legroom', c => c.legR, U.len, 'high'],
-    ['Cargo with seats up', c => c.cargo, U.vol, 'high', c => c.type === 'Truck' ? 'open bed' : c.type === 'Sedan' ? 'trunk' : /third row/i.test(c.note) ? 'behind third row' : 'behind rear seats'],
-    ['Towing, up to', c => c.tow, U.lb, 'high'],
-    ['Government crash rating', c => c.stars, n => n + ' of 5 stars', 'high', null, c => c.stars],
-    ['Length', c => c.len, U.len, null, c => `${U.len(c.wid)} wide, ${U.len(c.hgt)} tall`],
-    ['Price in Canada', c => c.priceCA, n => 'C' + usd(n), 'low', null, c => c.priceCA],
-    ['Basic warranty', c => c.warrantyBasic, String, null, null, c => c.warrantyBasic],
+    { t: 'Price before delivery', get: c => c.price, f: usd, best: 'low', field: 'price' },
+    { t: 'Loan payment per month', get: c => cost(c).pay, f: usd, best: 'low', calc: c => { const k = cost(c); return `${usd(k.drive)} (${['price', k.dest != null && 'delivery', k.tax != null && 'sales tax'].filter(Boolean).join(' + ')}) minus ${usd(num('down'))} down, over ${k.months} months at ${num('apr')}%.`; } },
+    { t: 'Fuel or charging per year', get: fuelCost, f: usd, best: 'low', sub: c => c.kwh ? U.kwh(c.kwh) : U.mpg(c.mpg) + ' combined', field: 'mpg', calc: c => c.kwh ? `${Math.round(miles()).toLocaleString('en-US')} miles a year at ${c.kwh} kWh per 100 miles and ${num('power')}¢ per kWh.` : `${Math.round(miles()).toLocaleString('en-US')} miles a year at ${c.mpg} mpg and ${'$' + gallon().toFixed(2)} a gallon.` },
+    { t: 'Electric range', get: c => c.range, f: n => U.dist(n), best: 'high', show: c => c.fuel === 'Electric', none: c => c.fuel === 'Electric' ? 'Not listed' : 'Uses gas', field: 'range' },
+    { t: 'Horsepower', get: c => c.hp, f: n => n + ' hp', best: 'high', sub: c => [c.engine, DRIVE[c.drive]].filter(Boolean).join(', '), field: 'hp' },
+    { t: 'Seats', get: c => c.seats, f: String, best: 'high', field: 'seats' },
+    { t: 'Rear legroom', get: c => c.legR, f: n => U.len(n), best: 'high', field: 'legR' },
+    { t: 'Cargo with seats up', get: c => c.cargo, f: n => U.vol(n), best: 'high', sub: F.cargoKind, field: 'cargo', show: c => c.cargo, none: c => c.type === 'Truck' ? 'Open bed, volume not listed' : 'Not listed' },
+    { t: 'Towing, up to', get: c => c.tow, f: n => U.lb(n), best: 'high', field: 'tow' },
+    { t: 'Length', get: c => c.len, f: n => U.len(n), sub: c => `${U.len(c.wid)} wide, ${U.len(c.hgt)} tall`, field: 'len' },
+    { t: 'Basic warranty', get: c => c.warrantyBasic, f: String, show: c => c.warrantyBasic, field: 'warrantyBasic' },
+    { t: 'Price in Canada', get: c => c.priceCA, f: n => 'C' + usd(n), show: c => c.priceCA, sub: c => c.priceCANote || '', field: 'priceCA' },
   ];
   function numbers() {
-    const cs = st.cars.map(byId), n = cs.length; document.documentElement.style.setProperty('--n', n);
+    const cs = st.cars.map(byId), n = cs.length; document.documentElement.style.setProperty('--n', n); document.documentElement.dataset.n = n;
     $('cmpTitle').textContent = n > 1 ? 'Side by side' : 'The numbers'; $('rows').className = n > 1 ? '' : 'one'; $('names').hidden = n < 2;
     $('names').innerHTML = cs.map(c => `<div><b>${esc(name(c))}</b><span>${esc(c.year + ' ' + c.trim)}</span></div>`).join('');
     const old = [...document.querySelectorAll('#rows .track i')].map(e => e.style.width);
-    $('rows').innerHTML = ROWS.filter(r => !r[5] || cs.some(r[5])).map(([t, get, f, best, sub, , none]) => {
-      const vals = cs.map(get), real = vals.filter(v => v != null), top = Math.max(...CARS.map(get).filter(v => typeof v === 'number'), 1), kinds = t.startsWith('Cargo') ? new Set(cs.map(sub)).size : 1;
+    $('rows').innerHTML = ROWS.map((r, k) => {
+      if (r.show && !cs.some(r.show)) return ''; const { t, get, f, best, sub, none } = r;
+      const vals = cs.map(get), real = vals.filter(v => v != null), top = Math.max(...CARS.map(get).filter(v => typeof v === 'number'), 1), kinds = r.field === 'cargo' ? new Set(cs.map(sub)).size : 1;
       const win = best && real.length > 1 && kinds === 1 && new Set(real.map(f)).size > 1 ? f(Math[best === 'low' ? 'min' : 'max'](...real)) : null;
-      return `<div class="row"><h3>${t}</h3><div>${cs.map((c, i) => { const v = vals[i]; if (v == null) return `<div class="val"><b class="none">${none ? none(c) : 'Not listed'}</b></div>`; const w = f(v) === win, note = [w ? 'Best here' : '', sub ? sub(c) : ''].filter(Boolean).join(', '); return `<div class="val${w ? ' best' : ''}"><b>${esc(f(v))}</b>${note ? `<small>${esc(note)}</small>` : ''}${typeof v === 'number' ? `<div class="track"><i style="width:${(v / top * 100).toFixed(1)}%"></i></div>` : ''}</div>`; }).join('')}</div></div>`;
+      return `<div class="row"><h3>${t}</h3><div>${cs.map((c, i) => { const v = vals[i]; if (v == null) return `<div class="val"><b class="none">${none ? none(c) : 'Not listed'}</b></div>`; const w = f(v) === win, note = [w ? 'Best here' : '', sub ? sub(c) : ''].filter(Boolean).join(', '); return `<div class="val${w ? ' best' : ''}">${proof(`${k}-${i}`, `data-row="${k}" data-car="${c.id}"`, esc(f(v)), `${t}, ${name(c)}`)}${note ? `<small>${esc(note)}</small>` : ''}${typeof v === 'number' && r.field !== 'priceCA' ? `<div class="track"><i style="width:${(v / top * 100).toFixed(1)}%"></i></div>` : ''}</div>`; }).join('')}</div></div>`;
     }).join('');
     const bars = [...document.querySelectorAll('#rows .track i')]; if (old.length === bars.length && !calm.matches) bars.forEach((b, i) => { const to = b.style.width; if (old[i] === to) return; b.style.width = old[i]; b.offsetWidth; b.style.width = to; });
   }
+  // A number that opens its receipt.
+  const proof = (id, data, text, label) => `<button type="button" class="num" id="n${id}" ${data} aria-haspopup="dialog" aria-label="${esc(label)}: ${text}. Show the source">${text}</button>`;
 
-  // Plain-language differences: against each other, or one car against the average of its type.
-  const GAPS = [
-    ['price', c => c.price, -1, 300, d => usd(d), ['less to buy', 'more to buy']],
-    ['fuel', fuelCost, -1, 40, d => usd(d), ['less fuel cost a year', 'more fuel cost a year']],
-    ['hp', c => c.hp, 1, 8, d => Math.round(d) + ' hp', ['more power', 'less power']],
-    ['seats', c => c.seats, 1, 1, d => { const n = Math.round(d); return n + (n > 1 ? ' seats' : ' seat'); }, ['more', 'fewer']],
-    ['legR', c => c.legR, 1, 1, d => U.len(+d.toFixed(1)), ['more rear legroom', 'less rear legroom']],
-    ['tow', c => c.tow, 1, 250, d => U.lb(Math.round(d / 50) * 50), ['more towing', 'less towing']],
-    ['len', c => c.len, -1, 3, d => U.len(+d.toFixed(1)), ['shorter to park', 'longer to park']],
-  ];
   function glance() {
-    const cs = st.cars.map(byId), solo = cs.length === 1, mates = CARS.filter(c => c.type === cs[0].type && c !== cs[0]), kind = { SUV: 'SUVs', Sedan: 'sedans', Truck: 'pickups' }[cs[0].type] || 'cars';
-    const mean = get => { const v = mates.map(get).filter(x => x != null); return v.length ? v.reduce((a, b) => a + b) / v.length : null; };
-    $('cmpNote').textContent = solo ? mates.length ? `Against the average of the other ${mates.length} ${kind} here` : '' : 'What sets each one apart';
-    $('glance').innerHTML = cs.map(c => {
-      const good = [], bad = [];
-      for (const [, get, dir, min, f, words] of GAPS) {
-        const v = get(c); if (v == null) continue;
-        let ref; if (solo) ref = mean(get); else { const o = cs.filter(x => x !== c).map(get); if (o.some(x => x == null)) continue; const best = dir * Math.max(...o.map(x => x * dir)), worst = dir * Math.min(...o.map(x => x * dir)); ref = (v - best) * dir > 0 ? best : (worst - v) * dir > 0 ? worst : v; }
-        if (ref == null) continue; const d = (v - ref) * dir; if (Math.abs(d) < min) continue; (d > 0 ? good : bad).push([f(Math.abs(d)), words[d > 0 ? 0 : 1]]);
-      }
-      const li = (l, k) => l.map(x => `<li class="${k}"><b>${x[0]}</b> ${x[1]}</li>`).join('');
-      return `<div><h3>${solo ? '' : esc(name(c))}</h3><ul>${li(good, 'up')}${li(bad, 'down')}${good.length + bad.length ? '' : '<li>No large differences in the listed figures</li>'}</ul></div>`;
+    const cs = st.cars.map(byId), solo = cs.length === 1, mates = F.mates(cs[0], CARS), out = F.gaps(cs, CARS, money(), U), li = (l, k) => l.map(x => `<li class="${k}"><b>${esc(x[0])}</b> ${x[1]}</li>`).join('');
+    $('cmpNote').textContent = solo ? mates.length ? `Against the average of the other ${mates.length} ${F.KINDS[cs[0].type] || 'cars'} here. Tap any number for its source.` : 'Tap any number for its source.' : 'Tap any number for its source.';
+    $('glance').innerHTML = cs.map((c, i) => {
+      const { good, bad } = out[i];
+      if (solo) return `<div><ul>${li(good, 'up')}${li(bad, 'down')}${good.length + bad.length ? '' : '<li>No large differences in the listed figures</li>'}</ul></div>`;
+      return `<div><h3>Choose the ${esc(short(c))} if…</h3>${good.length ? `<ul class="why">${good.map(g => `<li>${g[2]} <span>${esc(g[0])} ${g[1]}</span></li>`).join('')}</ul>` : `<p>Its listed figures don’t lead ${cs.length > 2 ? 'either car' : 'the other car'} by much. Choose it for how it looks and drives.</p>`}</div>`;
     }).join('');
   }
 
+  // Real cost: every part in view, and anything without a figure named as left out.
+  function bill() {
+    const cs = st.cars.map(byId), ks = cs.map(cost), most = Math.max(...ks.map(k => k.total)), yrs = +(ks[0].months / 12).toFixed(1);
+    $('costNote').textContent = `Everything paid over the ${yrs}-year loan. Change any number to match yours.`;
+    const PARTS = [['price', 'Price'], ['dest', 'Delivery charge'], ['tax', 'Sales tax'], ['interest', 'Loan interest'], ['fuel', 'Fuel']];
+    $('bill').innerHTML = cs.map((c, i) => {
+      const k = ks[i], val = (key, v) => key === 'price' || key === 'dest' ? proof(`b-${key}-${i}`, `data-bill="${key}" data-car="${c.id}"`, usd(v), `${key === 'price' ? 'Price' : 'Delivery charge'}, ${name(c)}`) : `<b>${usd(v)}</b>`;
+      return `<article><h3>${esc(name(c))}</h3><p class="sum">${usd(k.total)}</p><p class="mon">${usd(k.monthly)} a month${k.fuel == null ? ', before ' + (ks.length > 1 ? 'fuel' : F.hasFuel(c)) : ' with ' + F.hasFuel(c)}</p>
+      <div class="stack" style="width:${(k.total / most * 100).toFixed(1)}%" aria-hidden="true">${PARTS.map(([key]) => k[key] ? `<i class="p-${key}" style="flex:${k[key].toFixed(0)}"></i>` : '').join('')}</div>
+      <dl>${PARTS.map(([key, label]) => `<div><dt><i class="p-${key}"></i>${key === 'fuel' && c.kwh ? 'Charging' : label}</dt><dd>${k[key] == null ? `<span>${key === 'tax' ? 'Add your rate' : F.absent(c, k, key)}</span>` : val(key, k[key])}</dd></div>`).join('')}</dl></article>`;
+    }).join('');
+    const gaps = [...new Set(ks.flatMap(k => k.missing))].filter((g, _, l) => g !== 'charging' || !l.includes('fuel')); $('costLeft').textContent = `Not included: ${[...gaps, 'insurance', 'registration', 'dealer fees', 'repairs'].join(', ').replace(/, ([^,]*)$/, ' and $1')}. The car’s value at the end isn’t counted either.`;
+  }
+
+  // Safety: official ratings and recalls, in plain words and never as a ranking.
+  const sentence = s => s ? s[0] + s.slice(1).toLowerCase() : '';
+  function safety() {
+    const cs = st.cars.map(byId);
+    $('safe').innerHTML = cs.map((c, i) => {
+      const l = RECALLS?.cars?.[c.id], urgent = l?.some(r => r.doNotDrive || r.parkOutside);
+      return `<article><h3>${esc(name(c))}</h3>
+      <p class="stars">${c.stars ? `<span aria-hidden="true">${'★'.repeat(c.stars)}<i>${'★'.repeat(5 - c.stars)}</i></span>${proof('s-' + i, `data-safe="stars" data-car="${c.id}"`, `${c.stars} of 5 stars`, 'Government crash rating, ' + name(c))}` : `<b class="none">No overall government rating for the ${c.year}${c.type === 'Truck' ? ' in this cab' : ''} yet</b>`}</p>
+      <p class="iihs">${c.iihs ? `${proof('i-' + i, `data-safe="iihs" data-car="${c.id}"`, esc(c.iihs), 'Insurance institute award, ' + name(c))}<small>Insurance Institute for Highway Safety</small>` : '<span>No Insurance Institute award found</span>'}</p>
+      <p class="rec"><b>${esc(F.recallLine(c, RECALLS))}</b>${urgent ? ' <strong>Includes a warning not to drive or to park outside.</strong>' : ''}</p>
+      ${l?.length ? l.map(r => `<details><summary>${esc(sentence(String(r.part || 'Recall').split(':').slice(0, 2).join(', ')))}<small>${esc(F.day(r.date))}</small></summary><p>${esc(r.summary)}</p><p>${esc(r.risk)}</p><p>${esc(r.fix)}</p><p>Recall number ${esc(r.id)}</p></details>`).join('') : ''}</article>`;
+    }).join('');
+    $('safeNote').innerHTML = `A recall covers some cars of a model, not all of them, and more recalls doesn’t mean a less safe car. <a href="${esc(/^https:/.test(RECALLS?.vinCheck) ? RECALLS.vinCheck : 'https://www.nhtsa.gov/recalls')}">Check one car by its VIN</a>.`;
+  }
+
+  // Receipts: where a number comes from.
+  const link = u => { try { const l = new URL(u); return l.protocol === 'https:' ? `<li><a href="${esc(u)}">${esc(l.hostname.replace('www.', ''))}</a></li>` : ''; } catch { return ''; } };
+  function receipt(b) {
+    const d = b.dataset, c = byId(d.car), r = d.row != null ? ROWS[d.row] : null, field = r?.field ?? (d.bill || d.safe);
+    let from = c.src, how = r?.calc?.(c) || '';
+    if (field === 'dest') { from = [c.destSrc]; how = c.id === 'tesla-model-y' ? 'Includes the $250 order fee.' : 'What the maker charges to ship the car to the dealer. Every buyer pays it.'; }
+    if (field === 'priceCA') { from = [c.priceCASrc]; how = c.priceCANote ? `This price is for: ${c.priceCANote}.` : ''; }
+    if (field === 'warrantyBasic') { from = [c.warrantySrc]; how = c.warrantyPower ? `Engine and transmission: ${c.warrantyPower}.` : ''; }
+    if (field === 'stars') { from = ['https://www.nhtsa.gov/ratings']; how = 'The US government’s overall rating for this model year and body.'; }
+    if (field === 'iihs') { from = ['https://www.iihs.org/ratings']; how = 'Award from the insurance industry’s own crash tests.'; }
+    if (r && !field) from = [...c.src, c.destSrc];
+    const links = [...new Set(from.filter(Boolean))].map(link).join('');
+    $('rcp').innerHTML = `<p class="rt">${esc(r ? r.t : { price: 'Price before delivery', dest: 'Delivery charge', stars: 'Government crash rating', iihs: 'Insurance Institute award' }[field])}</p><p class="rv">${esc(b.textContent)}</p><p>${esc(`${c.year} ${name(c)} ${c.trim}`)}</p>${how ? `<p>${esc(how)}</p>` : ''}<h3>${r?.calc ? 'Figures from' : 'Source'}</h3>${links ? `<ul>${links}</ul>` : '<p>Source page not recorded yet.</p>'}<p>Checked ${esc(F.day(c.checked) || 'December 2026')}.</p>${c.note && !['dest', 'priceCA', 'warrantyBasic', 'stars', 'iihs'].includes(field) ? `<p>Note: ${esc(c.note)}.</p>` : ''}`;
+    $('receipt').showModal();
+  }
+
   const WANTS = { price: ['Low price', c => -c.price, c => usd(c.price)], fuel: ['Low fuel cost', c => fuelCost(c) == null ? null : -fuelCost(c), c => usd(fuelCost(c)) + ' fuel a year'], hp: ['Power', c => c.hp, c => c.hp + ' hp'], leg: ['Rear legroom', c => c.legR, c => U.len(c.legR) + ' rear legroom'], cargo: ['Cargo space', c => c.cargo, c => U.vol(c.cargo) + ' cargo'], tow: ['Towing', c => c.tow, c => 'tows ' + U.lb(c.tow)], park: ['Easy to park', c => -c.len, c => U.len(c.len) + ' long'] };
+  const POWER = { '': () => true, Gas: c => /Gas|Mild/.test(c.fuel), ybrid: c => /ybrid/.test(c.fuel) && !/Mild/.test(c.fuel), Electric: c => c.fuel === 'Electric' };
   function match() {
-    const pool = CARS.filter(c => c.price <= +$('max').value && (!$('type').value || c.type === $('type').value) && c.fuel.includes($('fuel').value) && c.seats >= +$('seats').value), all = st.wants.reduce((s, _, i) => s + 3 - i, 0);
+    const pool = CARS.filter(c => c.price <= +$('max').value && (!$('type').value || c.type === $('type').value) && POWER[$('fuel').value](c) && c.seats >= +$('seats').value && (!st.fits || F.fit([c], st.garage).level > 0));
     // Share of the other cars this one beats, with ties counting half.
-    const rank = (c, get) => { const v = get(c); if (v == null) return 0; if (pool.length < 2) return 1; let k = 0; for (const o of pool) if (o !== c) { const w = get(o); k += w == null || v > w ? 1 : v === w ? .5 : 0; } return k / (pool.length - 1); };
-    return pool.map(c => ({ c, score: all ? st.wants.reduce((s, w, i) => s + (3 - i) * rank(c, WANTS[w][1]), 0) / all : 0 })).sort((a, b) => b.score - a.score || a.c.price - b.c.price);
+    const rank = (c, get) => { const v = get(c), others = pool.filter(o => o !== c && get(o) != null); if (!others.length) return 1; let k = 0; for (const o of others) { const w = get(o); k += v > w ? 1 : v === w ? .5 : 0; } return k / others.length; };
+    // A figure nobody lists is left out of the score, and the card says so. A car with none of the chosen figures goes last.
+    return pool.map(c => { let sum = 0, all = 0; st.wants.forEach((w, i) => { if (WANTS[w][1](c) == null) return; all += 3 - i; sum += (3 - i) * rank(c, WANTS[w][1]); }); return { c, score: all ? sum / all : -1 }; }).sort((a, b) => b.score - a.score || a.c.price - b.c.price);
   }
   function lineup() {
     $('maxOut').textContent = usd($('max').value);
     $('wants').innerHTML = Object.entries(WANTS).map(([k, w]) => { const i = st.wants.indexOf(k); return `<button type="button" id="want-${k}" data-want="${k}" aria-pressed="${i >= 0}">${i >= 0 ? `<i>${i + 1}</i>` : ''}${w[0]}</button>`; }).join('');
-    const out = match(), ranked = st.wants.length > 0 && out.length > 0; $('count').textContent = `${out.length} of ${CARS.length} cars fit`;
+    $('fits').checked = st.fits; const out = match(), ranked = st.wants.length > 0 && out.length > 0; $('count').textContent = `${out.length} of ${CARS.length} cars fit`;
     const top = ranked ? out.slice(0, 3) : [];
-    $('top3').innerHTML = top.length ? `<div class="podium">${top.map(({ c, score }, i) => `<article class="${i ? '' : 'first'}"><p class="pct"><b>${Math.round(score * 100)}</b> match</p><h3>${esc(name(c))}</h3><p>${esc(`${c.year} ${c.trim}`)}</p><ul>${st.wants.map(w => `<li>${WANTS[w][1](c) == null ? WANTS[w][0] + ' not listed' : WANTS[w][2](c)}</li>`).join('')}</ul><button type="button" id="see-${c.id}" data-see="${c.id}">View in showroom</button></article>`).join('')}</div>${top.length > 1 ? `<button type="button" id="trio" class="play">Compare these ${top.length === 3 ? 'three' : 'two'}</button>` : ''}` : '';
-    $('list').innerHTML = out.slice(top.length).map(({ c, score }) => { const f = fuelCost(c), on = st.cars.includes(c.id); return `<li><div><strong>${esc(name(c))}</strong><small>${esc(`${c.year} ${c.trim}`)}</small></div><span>${ranked ? Math.round(score * 100) : '–'}<small>match</small></span><span>${usd(c.price)}<small>price</small></span><span>${f == null ? '–' : usd(f)}<small>fuel a year</small></span><span>${c.hp} hp<small>power</small></span><div class="go"><button type="button" id="see-${c.id}" data-see="${c.id}" aria-label="View ${esc(name(c))}">View</button><button type="button" id="cmp-${c.id}" data-cmp="${c.id}" aria-pressed="${on}" aria-label="Compare ${esc(name(c))}">${on ? 'On display' : 'Compare'}</button></div></li>`; }).join('') || (out.length ? '' : '<li><div><strong>No cars match</strong><small>Raise the price or loosen a filter.</small></div></li>');
+    $('top3').innerHTML = top.length ? `<div class="podium">${top.map(({ c, score }, i) => `<article class="${i ? '' : 'first'}"><p class="pct"><b>${score < 0 ? '–' : Math.round(score * 100)}</b> match</p><h3>${esc(name(c))}</h3><p>${esc(`${c.year} ${c.trim}`)}</p><ul>${st.wants.map(w => `<li>${WANTS[w][1](c) == null ? WANTS[w][0] + ' not listed, left out' : WANTS[w][2](c)}</li>`).join('')}</ul><button type="button" id="see-${c.id}" data-see="${c.id}">View in showroom</button></article>`).join('')}</div>${top.length > 1 ? `<button type="button" id="trio" class="play">Compare these ${top.length === 3 ? 'three' : 'two'}</button>` : ''}` : '';
+    $('list').innerHTML = out.slice(top.length).map(({ c, score }) => { const f = fuelCost(c), on = st.cars.includes(c.id); return `<li><div><strong>${esc(name(c))}</strong><small>${esc(`${c.year} ${c.trim}`)}</small></div><span>${ranked && score >= 0 ? Math.round(score * 100) : '–'}<small>match</small></span><span>${usd(c.price)}<small>price</small></span><span>${f == null ? '–' : usd(f)}<small>fuel a year</small></span><span>${c.hp} hp<small>power</small></span><div class="go"><button type="button" id="see-${c.id}" data-see="${c.id}" aria-label="View ${esc(name(c))}">View</button><button type="button" id="cmp-${c.id}" data-cmp="${c.id}" aria-pressed="${on}" aria-label="Compare ${esc(name(c))}">${on ? 'On display' : 'Compare'}</button></div></li>`; }).join('') || (out.length ? '' : '<li><div><strong>No cars match</strong><small>Raise the price or loosen a filter.</small></div></li>');
   }
   function units() {
+    U = F.units(st.metric);
     $('metric').setAttribute('aria-pressed', st.metric); $('milesL').textContent = st.metric ? 'Kilometers per year' : 'Miles per year'; $('gasL').textContent = st.metric ? 'Gas, $ per liter' : 'Gas, $ per gallon';
   }
 
@@ -135,9 +164,9 @@
       [[1.25, .03, 1.75, -.55, -.05], { lights: true }, `${c.hp} hp`, [c.engine, DRIVE[c.drive]].filter(Boolean).join(', ') || c.fuel],
       [[0, .04, 1], { measure: true }, U.len(c.len), 'from nose to tail'],
       [[.5, .3, 1.15], { open: true }, `${c.seats} seats`, c.legR ? `${U.len(c.legR)} of rear legroom` : ''],
-      c.cargo && [[-.95, .3, 1.45, .4, .1], { open: true }, U.vol(c.cargo), ROWS.find(r => r[0].startsWith('Cargo'))[4](c) + ' for cargo'],
+      c.cargo && [[-.95, .3, 1.45, .4, .1], { open: true }, U.vol(c.cargo), F.cargoKind(c) + ' for cargo'],
       c.tow && [[-1.2, .07, 1.6, .5, -.05], { lights: true }, U.lb(c.tow), 'towing, up to'],
-      [[.8, .13, 1], {}, usd(c.price), f == null ? 'before destination' : `and about ${usd(f)} a year in ${c.kwh ? 'charging' : 'fuel'}`],
+      [[.8, .13, 1], {}, usd(c.price), f == null ? 'before delivery' : `and about ${usd(f)} a year in ${c.kwh ? 'charging' : 'fuel'}`],
     ].filter(Boolean);
     $('hall').classList.add('film'); $('tour').textContent = 'Stop tour'; $('hall').scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' });
     for (const [shot, on, big, small] of scenes) {
@@ -156,7 +185,7 @@
     if (hall) {
       const list = await Promise.all(st.cars.map(async id => { const s = byId(id), url = !models[id] && MEDIA[id]?.model; let model = null; if (url) try { model = await Showroom.model(url, s); } catch { console.warn('Could not load the 3D model for ' + id); } return { id, spec: s, paint: PAINTS[st.paint[id]][1], model }; }));
       if (list.map(l => l.id).join() !== st.cars.join()) return;
-      hall.name(st.cars.map(id => short(byId(id))).join('  /  ')); apply(); await hall.cars(spin?.length ? [] : list);
+      hall.place(F.setting(c)); hall.name(st.cars.map(id => short(byId(id))).join('  /  ')); apply(); await hall.cars(list); $('stage').classList.toggle('real', !!spin?.length); park(true); story?.wake();
     }
     shots(first ? 2600 : 1900);
   }
@@ -171,6 +200,12 @@
     setTimeout(step, calm.matches ? 30 : wait);
   }
 
+  // Puts labels at their points without letting them overlap. A label with no name is hidden.
+  function layout(host, tags, want) {
+    while (tags.length < want.length) { const d = document.createElement('div'); d.className = 'tag'; host.append(d); tags.push(d); }
+    const Wd = host.clientWidth, Hd = host.clientHeight, used = [];
+    tags.forEach((t, i) => { t.hidden = !want[i]; if (!want[i]) return; const [[x0, y0], text, dy, tone = ''] = want[i]; t.dataset.tone = tone; if (t.textContent !== text) { t.textContent = text; t.w = 0; } const w = t.w ||= t.offsetWidth, x = Math.min(Wd - w - 6, Math.max(6, x0 - w / 2)); let y = Math.min(Hd - 32, Math.max(4, y0 + dy)); for (let k = 0; k < 6; k++) { const hit = used.find(u => x < u[0] + u[2] + 6 && u[0] < x + w + 6 && Math.abs(y - u[1]) < 32); if (!hit) break; y = hit[1] + (dy < 0 && hit[1] > 40 ? -33 : 33); } used.push([x, y, w]); t.style.transform = `translate(${x}px,${y}px)`; });
+  }
   function labels(project, items, { yaw }) {
     const want = [];
     for (const it of items) {
@@ -178,20 +213,71 @@
       if (items.length > 1) want.push([project(p.x, H + it.open * (it.car.lift || 0), p.z), name(c), -30]);
       if (st.on.measure) { const s = Math.cos(yaw) >= 0 ? 1 : -1, e = Math.sin(yaw) >= 0 ? -1 : 1; want.push([project(p.x, 0, p.z + s * (W / 2 + .25)), `${U.len(c.len)} long`, 4], [project(p.x + e * (L / 2 + .3), .1, p.z), `${U.len(c.wid)} wide`, 0], [project(p.x - e * L * .12, H, p.z), `${U.len(c.hgt)} tall`, items.length > 1 ? -60 : -30]); }
     }
-    while (tags.length < want.length) { const d = document.createElement('div'); d.className = 'tag'; $('stage').append(d); tags.push(d); }
-    const Wd = $('stage').clientWidth, Hd = $('stage').clientHeight, used = [];
-    tags.forEach((t, i) => { t.hidden = !want[i]; if (!want[i]) return; const [[x0, y0], text, dy] = want[i]; if (t.textContent !== text) { t.textContent = text; t.w = 0; } const w = t.w ||= t.offsetWidth, x = Math.min(Wd - w - 6, Math.max(6, x0 - w / 2)); let y = Math.min(Hd - 32, Math.max(4, y0 + dy)); for (let k = 0; k < 6; k++) { const hit = used.find(u => x < u[0] + u[2] + 6 && u[0] < x + w + 6 && Math.abs(y - u[1]) < 32); if (!hit) break; y = hit[1] + (dy < 0 && hit[1] > 40 ? -33 : 33); } used.push([x, y, w]); t.style.transform = `translate(${x}px,${y}px)`; });
+    layout($('stage'), tags, want);
     if (photo) { const s = MEDIA[st.cars[st.slot]].spin, k = ((Math.round(yaw / (Math.PI * 2) * s.length) % s.length) + s.length) % s.length; if (photo.k !== k) { photo.k = k; photo.src = s[k]; } }
   }
 
-  function all(fresh) { st.cars = clean(st.cars); st.slot = Math.min(st.slot, st.cars.length - 1); dress(); setHash(); slots(); card(fresh); units(); numbers(); glance(); lineup(); save(); }
+  // Garage check. Sizes are kept in inches.
+  const DIMS = [['len', 'Length inside', 180, 336], ['wid', 'Width inside', 102, 336], ['doorW', 'Door width', 84, 216], ['doorH', 'Door height', 72, 120]], gTags = [];
+  const parked = () => st.both && st.cars.length === 2 ? st.cars.map(byId) : [byId(st.cars[st.slot])];
+  function garage() {
+    const g = st.garage, cs = parked(), res = F.fit(cs, g, U), two = cs.length > 1;
+    for (const [k] of DIMS) { $('g-' + k).value = g[k]; $('g-' + k).setAttribute('aria-valuetext', U.room(g[k])); $('o-' + k).textContent = U.room(g[k]); }
+    $('presets').innerHTML = F.GARAGES.map(([t, p], i) => `<button type="button" id="gp${i}" data-garage="${i}" aria-pressed="${DIMS.every(([k]) => p[k] === g[k])}">${t}</button>`).join('');
+    $('bothL').hidden = st.cars.length !== 2; $('both').checked = st.both; $('bothT').textContent = 'Park both cars side by side';
+    $('gVerdict').dataset.level = res.level; $('gVerdict').innerHTML = `<b>${F.VERDICT[res.level]}</b><span>${esc(cs.map(name).join(' and '))}</span>`;
+    $('gWhy').innerHTML = res.checks.map(([l, t]) => `<li data-level="${l}">${esc(t)}</li>`).join('');
+    const by = [2, 1, 0].map(l => CARS.filter(c => F.fit([c], g).level === l));
+    $('gAll').innerHTML = ['Fit with room', 'Tight', 'Don’t fit'].map((t, i) => by[i].length ? `<div data-level="${2 - i}"><h3>${t} <span>${by[i].length}</span></h3><p>${by[i].map(c => `<button type="button" id="gc-${c.id}" data-park="${c.id}" aria-pressed="${cs.includes(c)}">${esc(short(c))}</button>`).join('')}</p></div>` : '').join('');
+    return res;
+  }
+  function park(enter) { const res = garage(); bay?.show(parked(), st.garage, res, enter && res.level >= 0); }
+  function gLabels(project, { box, cars, moving }) {
+    if (moving) { layout($('gStage'), gTags, []); return; }
+    const g = st.garage, res = F.fit(cs0(cars), g, U), want = [], last = cars[cars.length - 1], tail = Math.max(...cars.map(c => c.x + c.L / 2));
+    want.push([project((tail + box.L / 2) / 2, .02, last.z), res.back < 0 ? `${U.room(-res.back)} too long` : `${U.room(res.back)} to spare`, res.back < 0 ? 6 : 2, res.checks[0][0]]);
+    if (res.side >= 0) want.push([project(last.x - last.L * .1, .4, last.z + last.W / 2 + res.each * .0127), cars.length > 1 ? `${U.room(res.each)} beside and between` : `${U.room(res.each)} each side`, 0, res.checks[3][0]]);
+    want.push([project(box.L / 2, box.dh, 0), `Door ${U.room(g.doorW)} by ${U.room(g.doorH)}`, -30, Math.min(res.checks[1][0], res.checks[2][0])]); layout($('gStage'), gTags, want);
+  }
+  const cs0 = l => l.map(p => p.c);
+
+  // Sharing: a car or a popular pair has its own page; any other set opens in the showroom.
+  const framed = self !== top, root = new URL('./', location.href);
+  function address(ids = st.cars) {
+    if (framed) return ''; if (ids.length === 1) return new URL(`cars/${ids[0]}/`, root).href;
+    const p = PAIRS.find(p => p.length === ids.length && ids.every(i => p.includes(i))); return p ? new URL(`compare/${p.join('-vs-')}/`, root).href : new URL('#' + ids.join('--'), root).href;
+  }
+  async function picture(ids = st.cars) {
+    const cs = ids.map(byId), c = Object.assign(document.createElement('canvas'), { width: 1200, height: 630 });
+    try { await Promise.all([document.fonts.load('600 60px Saira'), document.fonts.load('400 24px Saira')]); } catch {}
+    ShareCard.draw(c, cs, { site: document.querySelector('h1').textContent.trim(), gaps: F.gaps(cs, CARS), still: (car, w, h, scale) => { const x = Object.assign(document.createElement('canvas'), { width: w, height: h }); hall?.still(car.id, .78, .1, x, scale); return x; }, accent: getComputedStyle(document.documentElement).getPropertyValue('--ice') }); return c;
+  }
+  async function share() {
+    const title = st.cars.map(id => name(byId(id))).join(' vs. '), url = address(), box = $('shareBox'); $('shareTitle').textContent = `Share ${title}`; $('link').value = url; $('linkRow').hidden = !url; $('linkNote').hidden = !!url;
+    $('sharePic').replaceChildren(); box.showModal(); const c = await picture(); c.setAttribute('role', 'img'); c.setAttribute('aria-label', 'Preview picture of ' + title); $('sharePic').replaceChildren(c);
+    const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .9)), file = new File([blob], title.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.jpg', { type: 'image/jpeg' });
+    $('send').hidden = framed || !navigator.share; $('save').hidden = framed; $('send').onclick = () => navigator.share({ title, url, ...(navigator.canShare?.({ files: [file] }) && { files: [file] }) }).catch(() => {});
+    $('save').onclick = () => { const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: file.name }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); };
+  }
+  function chooser() {
+    const c = byId(st.cars[0]), free = o => !st.cars.includes(o.id), near = F.rivals(c, CARS).filter(free).slice(0, 4), b = o => `<button type="button" id="with-${o.id}" data-with="${o.id}"><b>${esc(name(o))}</b><small>${usd(o.price)}</small></button>`;
+    $('pickFor').textContent = `Compare the ${short(c)} with`; $('pickNear').innerHTML = near.map(b).join(''); $('pickAll').innerHTML = CARS.filter(o => free(o) && !near.includes(o)).sort((x, y) => name(x).localeCompare(name(y))).map(b).join(''); $('picker').showModal();
+  }
+
+  function all(fresh) { st.cars = clean(st.cars); st.slot = Math.min(st.slot, st.cars.length - 1); dress(); setHash(); slots(); card(fresh); units(); numbers(); glance(); bill(); safety(); garage(); lineup(); save(); document.documentElement.dataset.place = F.setting(byId(st.cars[0])); $('facts').href = `cars/${st.cars[st.slot]}/`; $('facts').textContent = `${short(byId(st.cars[st.slot]))} fact page`; story?.text(byId(st.cars[st.slot])); }
   function change(list, slot) { st.cars = clean(list); st.slot = Math.max(0, Math.min(slot, st.cars.length - 1)); all(true); centre(true); display(); }
   function pick(id) { const at = st.cars.indexOf(id); if (at >= 0) { st.slot = at; all(true); centre(true); shots(100); return; } const l = [...st.cars]; l[st.slot] = id; change(l, st.slot); }
   function step(d) { let i = CARS.findIndex(c => c.id === st.cars[st.slot]); do i = (i + d + CARS.length) % CARS.length; while (st.cars.includes(CARS[i].id) && st.cars.length < CARS.length); pick(CARS[i].id); }
 
   document.addEventListener('click', e => {
+    const dlg = e.target.closest('dialog'); if (dlg && (e.target === dlg || e.target.closest('[data-close]'))) { dlg.close(); return; }
     const b = e.target.closest('button'); if (film && b?.id !== 'tour') endTour(); if (!b) return; const d = b.dataset, id = b.id, smooth = calm.matches ? 'auto' : 'smooth';
+    if (d.row != null || d.bill || d.safe) { receipt(b); return; }
     if (d.pick) pick(d.pick);
+    else if (d.with) { $('picker').close(); change([...st.cars, d.with], st.cars.length); }
+    else if (d.garage) { st.garage = { ...F.GARAGES[d.garage][1] }; park(true); lineup(); save(); }
+    else if (d.dim) { const [k, , lo, hi] = DIMS.find(x => x[0] === d.dim); st.garage[k] = Math.min(hi, Math.max(lo, st.garage[k] + +d.by)); park(); lineup(); save(); }
+    else if (d.park) { pick(d.park); }
     else if (d.slot) { st.slot = +d.slot; all(true); centre(true); shots(100); }
     else if (d.off) change(st.cars.filter((_, i) => i !== +d.off), 0);
     else if (d.paint) { const c = st.cars[st.slot]; st.paint[c] = +d.paint; card(); save(); display(); }
@@ -203,29 +289,37 @@
     else if (id === 'trio') { change(match().slice(0, 3).map(m => m.c.id), 0); $('hall').scrollIntoView({ behavior: smooth }); }
     else if (id === 'tour') film ? endTour() : tour();
     else if (id === 'metric') { const m = miles(), g = gallon(); st.metric = !st.metric; $('miles').value = Math.round(st.metric ? m * 1.609 : m); $('gas').value = (st.metric ? g / 3.785 : g).toFixed(2); all(); apply(); }
-    else if (id === 'share') { navigator.clipboard.writeText(location.href).then(() => { b.textContent = 'Link copied'; }, () => { b.textContent = 'Copy the address bar'; }); setTimeout(() => { b.textContent = 'Copy link'; }, 2500); }
-    else if (id === 'add') { const c = byId(st.cars[0]), o = CARS.filter(x => !st.cars.includes(x.id)).sort((x, y) => (y.type === c.type) - (x.type === c.type) || Math.abs(x.price - c.price) - Math.abs(y.price - c.price))[0]; change([...st.cars, o.id], st.cars.length); }
+    else if (id === 'share') { share(); return; }
+    else if (id === 'copy') { navigator.clipboard.writeText($('link').value).then(() => { b.textContent = 'Copied'; }, () => { $('link').select(); b.textContent = 'Copy it by hand'; }); setTimeout(() => { b.textContent = 'Copy link'; }, 2500); return; }
+    else if (id === 'add') { chooser(); return; }
     else if (id === 'prev') step(-1); else if (id === 'next') step(1);
     else if (TOOLS.includes(id)) { st.on[id] = !st.on[id]; if (id === 'line' && st.on.line) { st.on.overlay = false; hall?.view(0, .05); } if (id === 'overlay' && st.on.overlay) { st.on.line = false; hall?.view(0, .05); } slots(); apply(); save(); }
     if (id) $(id)?.focus({ preventScroll: true });
   });
-  for (const k of FIELDS) $(k).addEventListener('input', () => { numbers(); glance(); lineup(); save(); });
+  for (const k of FIELDS) $(k).addEventListener('input', () => { numbers(); glance(); bill(); lineup(); story?.text(byId(st.cars[st.slot])); save(); });
+  for (const [k] of DIMS) $('g-' + k).addEventListener('input', e => { st.garage[k] = +e.target.value; park(); lineup(); save(); });
+  $('both').addEventListener('input', e => { st.both = e.target.checked; park(true); save(); }); $('fits').addEventListener('input', e => { st.fits = e.target.checked; lineup(); save(); });
   $('stage').addEventListener('pointerdown', endTour); addEventListener('keydown', e => { if (e.key === 'Escape') endTour(); });
   addEventListener('hashchange', () => { const l = clean(location.hash.slice(1).split('--')); if (l.length && l.join() !== st.cars.join()) change(l, 0); });
 
+  const quiet = () => document.documentElement.classList.toggle('still', calm.matches); quiet(); calm.addEventListener('change', quiet);
+
   async function start(saved) {
-    $('miles').value = 12000; $('gas').value = 3.52; $('share').hidden = self !== top;
+    $('miles').value = 12000; $('gas').value = 3.52;
     const get = async u => { const r = await fetch(u); if (!r.ok) throw Error(u); return r.json(); };
-    try { [CARS, MEDIA] = await Promise.all([get('data/cars.json'), get('data/media.json').catch(() => ({}))]); } catch { $('card').innerHTML = '<h2>The cars could not be loaded</h2><p>Check your connection and reload the page.</p>'; return; }
+    try { [CARS, MEDIA] = await Promise.all([get('data/cars.json'), get('data/media.json').catch(() => ({}))]); [RECALLS, PAIRS] = await Promise.all([get('data/recalls.json').catch(() => null), get('data/pairs.json').catch(() => [])]); } catch { $('card').innerHTML = '<h2>The cars could not be loaded</h2><p>Check your connection and reload the page.</p>'; return; }
     let old = saved; if (!old?.cars) try { old = JSON.parse(localStorage.getItem(KEY)); } catch {}
-    if (old?.cars) { st = { ...st, ...old }; for (const k of FIELDS) if (old.f?.[k] != null) $(k).value = old.f[k]; st.wants = (Array.isArray(st.wants) ? st.wants : []).filter(w => WANTS[w]).slice(0, 3); }
+    if (old?.cars) { st = { ...st, ...old }; for (const k of FIELDS) if (old.f?.[k] != null) $(k).value = old.f[k]; st.wants = (Array.isArray(st.wants) ? st.wants : []).filter(w => WANTS[w]).slice(0, 3); st.garage = { ...F.GARAGES[1][1], ...Object.fromEntries(DIMS.map(([k, , lo, hi]) => [k, Math.min(hi, Math.max(lo, +st.garage?.[k] || F.GARAGES[1][1][k]))])) }; }
     const h = clean(location.hash.slice(1).split('--')); if (h.length) { st.cars = h; st.slot = 0; }
     st.cars = clean(st.cars); if (!st.cars.length) st.cars = [byId('toyota-rav4')?.id || CARS[0].id];
     $('src').innerHTML = CARS.map(c => `<li>${esc(name(c))}: ${c.src.filter(u => /^https:\/\//.test(u)).map(u => `<a href="${esc(u)}">${esc(new URL(u).hostname.replace('www.', ''))}</a>`).join(', ')}</li>`).join('');
-    try { hall = Showroom.open($('stage'), { onFrame: labels, onTurn: () => { st.view = -1; $('shots').querySelectorAll('[aria-pressed=true]').forEach(b => b.setAttribute('aria-pressed', false)); } }); } catch (e) { console.warn(e); $('stage').textContent = ''; }
+    try { hall = Showroom.open($('stage'), { onFrame: labels, onTurn: () => { st.view = -1; $('shots').querySelectorAll('[aria-pressed=true]').forEach(b => b.setAttribute('aria-pressed', false)); } }); } catch (e) { console.warn(e); document.documentElement.classList.add('flat'); $('stage').innerHTML = '<p class="no3d">This device can’t show the 3D view. All the facts, costs and comparisons below still work.</p>'; }
+    if (hall) bay = Garage.open($('gStage'), hall, gLabels); story = Story.open($('story'), hall, { facts: c => ({ cost: F.cost(c, money()), fit: F.fit([c], F.GARAGES[1][1], U), recalls: F.recallLine(c, RECALLS), U, drive: DRIVE[c.drive] }), current: () => byId(st.cars[st.slot]) });
     all(true); centre();
     try { await Promise.race([document.fonts.load('600 100px Saira'), new Promise(r => setTimeout(r, 1500))]); } catch {}
     hall?.start(); display(true);
+    const go = new URLSearchParams(location.search).get('go'); if (go && $(go)) $(go).scrollIntoView();
+    window.carSite = { picture, show: (ids, paint = {}) => { st.paint = { ...paint }; change(ids, 0); }, still: (id, y, p, w, h) => { const c = Object.assign(document.createElement('canvas'), { width: w, height: h }); hall.still(id, y, p, c); return c; }, ready: ids => ids.every(i => hall?.cars && byId(i)) && !hall.busy() }; // For tools/make-pictures.mjs
   }
   window.claude?.hot?.snapshot?.(() => st);
   window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data);

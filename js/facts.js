@@ -1,0 +1,89 @@
+// Sums and wording shared by the showroom (in the browser) and tools/build-pages.mjs (on a computer).
+globalThis.Facts = (() => {
+  const usd = n => '$' + Math.round(n).toLocaleString('en-US'), name = c => `${c.make} ${c.model}`, short = c => /^\d/.test(c.model) ? name(c) : c.model;
+  const DRIVE = { Front: 'front-wheel drive', Rear: 'rear-wheel drive', All: 'all-wheel drive', Four: 'four-wheel drive' };
+  const KINDS = { SUV: 'SUVs', Sedan: 'sedans', Truck: 'pickups' };
+  // Starting assumptions; the visitor can change them in the showroom.
+  const BASE = { miles: 12000, gas: 3.52, power: 19, down: 5000, apr: 6.36, months: 72, tax: null };
+
+  // Sizes are stored in US units and shown in whichever the visitor picked.
+  const units = metric => ({
+    len: n => metric ? Math.round(n * 2.54) + ' cm' : n + ' in', vol: n => metric ? Math.round(n * 28.3168).toLocaleString('en-US') + ' L' : n + ' cu ft',
+    lb: n => metric ? (Math.round(n * .4536 / 5) * 5).toLocaleString('en-US') + ' kg' : n.toLocaleString('en-US') + ' lb', dist: n => metric ? Math.round(n * 1.609) + ' km' : n + ' mi',
+    mpg: n => metric ? (235.215 / n).toFixed(1) + ' L/100 km' : n + ' mpg', kwh: n => metric ? (n / 1.609).toFixed(1) + ' kWh per 100 km' : n + ' kWh per 100 miles',
+    // Room sizes read better in feet and inches.
+    room: n => { if (metric) return (n * .0254).toFixed(2) + ' m'; const r = Math.round(n), f = Math.floor(r / 12), i = r % 12; return [f && f + ' ft', (i || !f) && i + ' in'].filter(Boolean).join(' '); },
+  });
+  const fuelCost = (c, a = BASE) => c.kwh ? a.miles * c.kwh / 100 * a.power / 100 : c.mpg ? a.miles / c.mpg * a.gas : null;
+  const cargoKind = c => c.type === 'Truck' ? 'open bed' : c.type === 'Sedan' ? 'trunk' : /third row/i.test(c.note) ? 'behind third row' : 'behind rear seats';
+
+  const hasFuel = c => c.fuel === 'Electric' ? 'charging' : 'fuel';
+
+  // Everything paid over the length of the loan. Parts nobody has a figure for are named in `missing`, never guessed.
+  function cost(c, a = BASE, skip = []) {
+    const n = Math.max(1, Math.round(a.months)), dest = skip.includes('dest') ? null : c.dest ?? null, tax = a.tax == null ? null : (c.price + (dest || 0)) * a.tax / 100, drive = c.price + (dest || 0) + (tax || 0);
+    const owed = Math.max(0, drive - a.down), i = a.apr / 1200, pay = i ? owed * i / (1 - (1 + i) ** -n) : owed / n, interest = Math.max(0, pay * n - owed), year = skip.includes('fuel') ? null : fuelCost(c, a), fuel = year == null ? null : year * n / 12;
+    const missing = [dest == null && 'the delivery charge', tax == null && 'sales tax', fuel == null && hasFuel(c)].filter(Boolean);
+    return { skip, price: c.price, dest, tax, drive, interest, fuel, months: n, pay, monthly: pay + (year == null ? 0 : year / 12), total: drive + interest + (fuel || 0), missing };
+  }
+
+  // Several cars: a part that one of them has no figure for is left out of every total, so the totals compare fairly.
+  function costs(cs, a = BASE) { const skip = [cs.some(c => c.dest == null) && 'dest', cs.some(c => fuelCost(c, a) == null) && 'fuel'].filter(Boolean); return cs.map(c => cost(c, a, cs.length > 1 ? skip : [])); }
+  const absent = (c, k, key) => k.skip.includes(key) && (key === 'dest' ? c.dest != null : fuelCost(c) != null) ? 'Left out, so totals compare' : 'No figure found';
+
+  // Plain-language differences: against each other, or one car against the average of its type.
+  // Each has a value, which direction is better, the smallest gap worth naming, wording, and a reason to choose the winner.
+  const GAPS = [
+    [c => c.price, -1, 300, d => usd(d), ['less to buy', 'more to buy'], 'the lower price matters most'],
+    [(c, a) => fuelCost(c, a), -1, 40, d => usd(d), ['less fuel cost a year', 'more fuel cost a year'], 'you want smaller fuel bills'],
+    [c => c.hp, 1, 8, d => Math.round(d) + ' hp', ['more power', 'less power'], 'you want more power'],
+    [c => c.seats, 1, 1, d => { const n = Math.round(d); return n + (n > 1 ? ' seats' : ' seat'); }, ['more', 'fewer'], 'you need more seats'],
+    [c => c.legR, 1, 1, (d, U) => U.len(+d.toFixed(1)), ['more rear legroom', 'less rear legroom'], 'adults ride in the back'],
+    [c => c.cargo, 1, 2, (d, U) => U.vol(+d.toFixed(1)), ['more cargo space', 'less cargo space'], 'you carry a lot', cs => new Set(cs.map(cargoKind)).size === 1],
+    [c => c.tow, 1, 250, (d, U) => U.lb(Math.round(d / 50) * 50), ['more towing', 'less towing'], 'you tow a trailer'],
+    [c => c.len, -1, 3, (d, U) => U.len(+d.toFixed(1)), ['shorter to park', 'longer to park'], 'you park in tight spaces'],
+  ];
+  const mates = (c, cars) => cars.filter(o => o.type === c.type && o !== c);
+  function gaps(cs, cars, a = BASE, U = units(false)) {
+    const solo = cs.length === 1, others = solo ? mates(cs[0], cars) : [];
+    return cs.map(c => {
+      const good = [], bad = [];
+      for (const [get, dir, min, f, words, why, ok] of GAPS) {
+        const v = get(c, a); if (v == null) continue;
+        const same = ok && solo ? others.filter(o => ok([c, o])) : others; if (ok && !solo && !ok(cs)) continue;
+        let ref;
+        if (solo) { const l = same.map(o => get(o, a)).filter(x => x != null); ref = l.length ? l.reduce((x, y) => x + y) / l.length : null; }
+        else { const o = cs.filter(x => x !== c).map(x => get(x, a)); if (o.some(x => x == null)) continue; const best = dir * Math.max(...o.map(x => x * dir)), worst = dir * Math.min(...o.map(x => x * dir)); ref = (v - best) * dir > 0 ? best : (worst - v) * dir > 0 ? worst : v; }
+        if (ref == null) continue; const d = (v - ref) * dir; if (Math.abs(d) < min) continue; (d > 0 ? good : bad).push([f(Math.abs(d), U), words[d > 0 ? 0 : 1], why]);
+      }
+      return { good, bad };
+    });
+  }
+  // Closest cars of the same type by price and length.
+  const rivals = (c, cars) => mates(c, cars).map(o => [o, Math.abs(o.price - c.price) / c.price + 3 * Math.abs(o.len - c.len) / c.len]).sort((x, y) => x[1] - y[1]).map(x => x[0]);
+
+  // Garage check, in inches. Listed widths leave out the mirrors; 16 inches for the pair is an estimate.
+  const MIRRORS = 16;
+  const GARAGES = [
+    ['Small one-car', { len: 216, wid: 120, doorW: 96, doorH: 84 }],
+    ['Standard one-car', { len: 240, wid: 144, doorW: 108, doorH: 84 }],
+    ['Two-car', { len: 240, wid: 240, doorW: 192, doorH: 84 }],
+  ];
+  // Level 2 fits with room, 1 is tight, 0 does not fit. Pass two cars to park them side by side.
+  function fit(cs, g, U = units(false)) {
+    const two = cs.length > 1, R = U.room, back = g.len - Math.max(...cs.map(c => c.len)), side = g.wid - cs.reduce((s, c) => s + c.wid, 0), high = g.doorH - Math.max(...cs.map(c => c.hgt)), door = g.doorW - Math.max(...cs.map(c => c.wid)), each = side / (cs.length + 1);
+    const checks = [
+      back < 0 ? [0, `${R(-back)} too long`] : back < 12 ? [1, `Only ${R(back)} left along the length`] : back < 36 ? [1, `${R(back)} left along the length, not enough to walk around the end`] : [2, `${R(back)} left along the length`],
+      door < 0 ? [0, `${R(-door)} too wide for the door`] : door < MIRRORS + 1 ? [1, 'Goes through the door only with the mirrors folded'] : door < MIRRORS + 6 ? [1, `About ${R(door - MIRRORS)} of clearance at the door, mirrors out`] : [2, `About ${R(door - MIRRORS)} of clearance at the door, mirrors out`],
+      high < 0 ? [0, `${R(-high)} too tall for the door`] : high < 4 ? [1, `Only ${R(high)} under the door`] : [2, `${R(high)} under the door`],
+      side < (two ? 40 : 24) ? [0, side < 0 ? `${R(-side)} too wide` : 'No room to open the doors'] : side < (two ? 84 : 48) ? [1, two ? `About ${R(each)} beside and between the cars, so doors open partway` : `${R(side)} beside it, so park close to one wall to get out`] : [2, two ? `About ${R(each)} beside and between the cars` : `About ${R(each)} on each side to open the doors`],
+    ];
+    return { level: Math.min(...checks.map(c => c[0])), checks, back, side, each, door: door - MIRRORS };
+  }
+  // How much a recall list can say: nothing here is a judgement on the car.
+  const recallLine = (c, r) => { const l = r?.cars?.[c.id]; return !l ? 'Recalls not checked yet' : l.length ? `${l.length} ${l.length > 1 ? 'recalls cover' : 'recall covers'} some ${c.year} ${short(c)}s` : 'Recalls: none found, check your VIN'; };
+  const day = s => { const [y, m, d] = String(s).split('-').map(Number); return y && m && d ? `${['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][m - 1]} ${d}, ${y}` : ''; };
+  const setting = c => c.fuel === 'Electric' ? 'electric' : c.type === 'Truck' ? 'truck' : c.type === 'Sedan' ? 'sedan' : 'suv';
+  const VERDICT = ['Doesn’t fit', 'Tight fit', 'Fits with room'];
+  return { usd, name, short, DRIVE, KINDS, BASE, units, cost, costs, absent, fuelCost, cargoKind, hasFuel, mates, gaps, rivals, MIRRORS, GARAGES, fit, VERDICT, recallLine, day, setting };
+})();

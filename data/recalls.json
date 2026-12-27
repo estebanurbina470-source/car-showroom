@@ -1,0 +1,231 @@
+{
+ "checked": "2026-12-27",
+ "source": "https://www.nhtsa.gov/nhtsa-datasets-and-apis",
+ "vinCheck": "https://www.nhtsa.gov/recalls",
+ "cars": {
+  "ford-f-150": [
+   {
+    "id": "26V689000",
+    "date": "2026-10-20",
+    "part": "STRUCTURE:BODY:TAILGATE:HINGE AND ATTACHMENTS",
+    "summary": "Ford Motor Company (Ford) is recalling certain 2026-2027 F-150, 2026 F-250 SD, F-350 SD, and F-450 SD vehicles. The left-side tailgate cable may fail under certain heavy load conditions.",
+    "risk": "Tailgate cable failure may allow the tailgate to drop onto the rear bumper, increasing the risk of injury.",
+    "fix": "Dealers will replace the left-side tailgate cable, free of charge.Owner notification letters were mailed December 17, 2027. Owners may contact Ford customer service at 1-866-436-7332. Ford's number for this recall is 26S78. Vehicle Identification Numbers (VINs) involved in this recall will be searchable on NHTSA.gov beginning December 7, 2026."
+   },
+   {
+    "id": "26V655000",
+    "date": "2026-10-06",
+    "part": "SEATS",
+    "summary": "Ford Motor Company (Ford) is recalling certain 2025-2027 F-150 vehicles. The front seats may have been improperly secured to the vehicle.",
+    "risk": "An improperly secured seat may not adequately restrain the seat occupant, increasing the risk of injury during a crash.",
+    "fix": "Dealers will inspect and tighten, or replace the front seat bolts as necessary, free of charge. Owner notification letters were mailed October 16, 2026. Owners may contact Ford customer service at 1-866-436-7332. Ford's number for this recall is 26S74. Vehicle Identification Numbers (VINs) involved in this recall became searchable on NHTSA.gov on October 9, 2026."
+   },
+   {
+    "id": "26V578000",
+    "date": "2026-09-09",
+    "part": "FUEL SYSTEM, GASOLINE:STORAGE:TANK ASSEMBLY:MOUNTING",
+    "summary": "Ford Motor Company (Ford) is recalling certain 2023-2027 F-150 vehicles. The fuel tank may be improperly secured and leak fuel, or detach from the vehicle while driving.",
+    "risk": "A detached tank can create a road hazard, increasing the risk of a crash. In addition, a fuel leak can cause an engine stall or increase the risk of a fire.",
+    "fix": "Dealers will inspect and replace the fuel tank straps, as necessary, free of charge. Owner notification letters were mailed September 21, 2026. Owners may contact Ford customer service at 1-866-436-7332. Ford's number for this recall is 26S69. Vehicle Identification Numbers (VINs) involved in this recall will be searchable on NHTSA.gov beginning September 14, 2026."
+   }
+  ],
+  "chevrolet-silverado-1500": [],
+  "toyota-rav4": [],
+  "honda-cr-v": [],
+  "ram-1500": [],
+  "gmc-sierra-1500": [],
+  "tesla-model-y": [],
+  "toyota-camry": [],
+  "toyota-tacoma": [],
+  "chevrolet-equinox": [],
+  "hyundai-tucson": [
+   {
+    "id": "26V692000",
+    "date": "2026-10-20",
+    "part": "SUSPENSION:FRONT:MACPHERSON STRUT",
+    "summary": "Hyundai Motor America (Hyundai) is recalling certain 2026 Tucson Hybrid and Elantra vehicles. The front strut assembly fasteners may not be tightened properly, which can result in a loss of vehicle steering control.",
+    "risk": "A loss of vehicle steering control increases the risk of a crash.",
+    "fix": "Dealers will inspect and tighten the front strut assembly fasteners and perform a wheel alignment, as necessary, free of charge. Owner notification letters are expected to be mailed December 19, 2026. Owners may contact Hyundai customer service at 1-855-371-9460. Hyundai's number for this recall is 309. Vehicle Identification Numbers (VINs) involved in this recall will become searchable on NHTSA.gov on October 23, 2026."
+   },
+   {
+    "id": "26V400000",
+    "date": "2026-06-24",
+    "part": "ELECTRICAL SYSTEM: INSTRUMENT CLUSTER/PANEL",
+    "summary": "Hyundai Motor America (Hyundai) is recalling certain 2025-2026 Tucson, Tucson Hybrid, Tucson Plug-In Hybrid Electric (PHEV) vehicles. Due to a software error, the instrument panel display may fail. As such, these vehicles fail to comply with the requirements of Federal Motor Vehicle Safety Standard (FMVSS) number 101, \"Controls and Displays.\"",
+    "risk": "An instrument panel display that fails to show critical safety information, such as the speedometer or warning lights, increases the risk of a crash.",
+    "fix": "The instrument panel display software will be updated over-the-air (OTA) or by a dealer, free of charge. Owner notification letters are expected to be mailed August 22, 2026. Owners may contact Hyundai's customer service at 855-371-9460. Hyundai's number for this recall is 304. Vehicle Identification Numbers (VINs) involved in this recall became searchable on NHTSA.gov on June 25, 2026."
+   },
+   {
+    "id": "26V316000",
+    "date": "2026-05-19",
+    "part": "FORWARD COLLISION AVOIDANCE: AUTOMATIC EMERGENCY BRAKING",
+    "summary": "Hyundai Motor America (Hyundai) is recalling certain 2025-2026 Santa Cruz, Tucson, Tucson Hybrid, and Tucson Plug-In Hybrid Electric (PHEV) vehicles. Software in the front cameras may cause the forward collision avoidance system to activate prematurely and unexpectedly apply the brakes.",
+    "risk": "Unexpected braking increases the risk of a crash.",
+    "fix": "Dealers will update the front camera software, free of charge. Owner notification letters are expected to be mailed July 17, 2026. Owners may contact Hyundai customer service at 1-855-371-9460. Hyundai's number for this recall is 302. Vehicle Identification Numbers (VINs) involved in this recall became searchable on NHTSA.gov on May 20, 2026."
+   },
+   {
+    "id": "26V254000",
+    "date": "2026-04-21",
+    "part": "AIR BAGS:SENSOR:SIDE IMPACT",
+    "summary": "Hyundai Motor America (Hyundai) is recalling certain 2025 Elantra N, 2026 Tucson, Tucson Hybrid, Tucson Plug-In Hybrid Electric (PHEV), and Elantra vehicles. The B-pillar impact sensors may have been misassembled, which can delay air bag deployment.",
+    "risk": "Air bags that do not deploy as intended increase the risk of injury in a crash.",
+    "fix": "Dealers will inspect and replace the impact sensor(s), as necessary, free of charge. Owner notification letters were mailed June 11, 2026. Owners may contact Hyundai's customer service at 855-371-9460. Hyundai's number for this recall is 299. Vehicle Identification Numbers (VINs) involved in this recall became searchable on NHTSA.gov on April 22, 2026."
+   },
+   {
+    "id": "26V047000",
+    "date": "2026-01-27",
+    "part": "ELECTRICAL SYSTEM: INSTRUMENT CLUSTER/PANEL",
+    "summary": "Hyundai Motor America (Hyundai) is recalling certain 2025-2026 Tucson Hybrid, Tucson Plug-In Hybrid Electric (PHEV), 2026 IONIQ 5, Santa Cruz, Kona, Palisade, Palisade Hybrid, Santa Fe, Santa Fe Hybrid, Sonata, Sonata Hybrid, and Tucson vehicles. Due to a software error, the instrument panel display may fail. As such, these vehicles fail to comply with the requirements of Federal Motor Vehicle Safety Standard (FMVSS) number 101, \"Controls and Displays.\"",
+    "risk": "An instrument panel display that fails to show critical safety information, such as the speedometer or warning lights, increases the risk of a crash.",
+    "fix": "The instrument panel display software will be updated over-the-air (OTA) or by a dealer, free of charge. Owner notification letters were mailed March 24, 2026. Owners may contact Hyundai's customer service at 855-371-9460. Hyundai's number for this recall is 293. Vehicle Identification Numbers (VINs) involved in this recall became searchable on NHTSA.gov on January 28, 2026."
+   },
+   {
+    "id": "25V549000",
+    "date": "2025-08-26",
+    "part": "ENGINE AND ENGINE COOLING:CRITICAL FASTENERS",
+    "summary": "Hyundai Motor America (Hyundai) is recalling certain 2025-2026 Tucson and Santa Fe vehicles. The connecting rod bolts in the engine may have been improperly tightened, which can cause a loss of drive power and engine damage, possibly resulting in an oil leak.",
+    "risk": "A loss of drive power increases the risk of a crash. An oil leak in the presence of hot engine components can increase the risk of an engine compartment fire.",
+    "fix": "Dealers will replace the engine, free of charge. Owner notification letters were mailed October 23, 2025. Owners may contact Hyundai customer service at 1-855-371-9460. Hyundai's number for this recall is 281."
+   }
+  ],
+  "toyota-corolla": [],
+  "honda-civic": [],
+  "nissan-rogue": [],
+  "ford-explorer": [
+   {
+    "id": "26V774000",
+    "date": "2026-11-24",
+    "part": "EXTERIOR LIGHTING:HEADLIGHTS",
+    "summary": "Ford Motor Company (Ford) is recalling certain 2026-2027 Explorer vehicles. The left-side low beam headlight may become inoperative. As such, these vehicles fail to comply with the requirements of Federal Motor Vehicle Safety Standard (FMVSS) number 108, \"Lamps, Reflective Devices, and Associated Equipment.\"",
+    "risk": "An inoperative low beam may reduce the driver's visibility or make the vehicle less visible to other drivers, increasing the risk of a crash.",
+    "fix": "Dealers will replace the left-side headlight assembly, free of charge. Interim letters, notifying owners of the safety risk, were mailed December 9, 2026. Additional letters will be sent once the remedy is available. Owners may contact Ford customer service at 1-866-436-7332. Ford's number for this recall is 26C53. Vehicle Identification Numbers (VINs) involved in this recall became searchable on NHTSA.gov on December 2, 2026."
+   },
+   {
+    "id": "26V781000",
+    "date": "2026-11-24",
+    "part": "ENGINE AND ENGINE COOLING:ENGINE:HARD PARTS INTERNAL/MECHANICAL",
+    "summary": "Ford Motor Company (Ford) is recalling certain 2020-2027 Explorer and 2023-2027 Transit vehicles. A connecting rod may fracture and breach the engine block, allowing engine oil to leak onto hot engine surfaces.",
+    "risk": "Engine oil leaking onto hot engine surfaces can increase the risk of an engine underhood fire. Additionally, a broken connecting rod can cause a loss of drive power, increasing the risk of a crash.",
+    "fix": "For 2025-2027 model year vehicles, dealers will update the powertrain control module (PCM) software and replace the engine long block, if necessary, free of charge. For 2020-2024 model year vehicles, the remedy is currently under development, and dealers will inspect for suspect service parts and replace the engine long block, if necessary, free of charge. Interim letters, notifying owners of the safety risk, were mailed December 16, 2026. Final remedy letters are anticipated to be mailed in April 2027. Owners may contact Ford customer service at 1-866-436-7332. Ford's number for this recall is 26S86. Vehicle Identification Numbers (VINs) involved in this recall became searchable on NHTSA.gov on December 2, 2026."
+   },
+   {
+    "id": "26V726000",
+    "date": "2026-11-02",
+    "part": "INTERIOR LIGHTING",
+    "summary": "Ford Motor Company (Ford) is recalling certain 2026-2027 Explorer Police Interceptor vehicles. A phantom \"Global On\" command in the overhead console may illuminate the map lights and prevent them from being turned off. As such, these vehicles fail to comply with the requirements of Federal Motor Vehicle Safety Standard (FMVSS) Number 101, \"Controls and Displays.\"",
+    "risk": "Overhead map lights that illuminate unintentionally and cannot be turned off may distract the driver or cause interior glare, increasing the risk of a crash.",
+    "fix": "Dealers will replace the overhead console on vehicles built prior to July 9, 2026, and inspect the overhead console for an \"SW2\" marking on vehicles built after July 9, 2026, replacing it as necessary, free of charge. Interim letters, notifying owners of the safety risk, were mailed November 3, 2026. Final remedy letters are expected to be mailed December 28, 2026. Owners may contact Ford customer service at 1-866-436-7332. Ford's number for this recall is 26C50. Vehicle Identification Numbers (VINs) involved in this recall became searchable on NHTSA.gov on November 6, 2026."
+   },
+   {
+    "id": "26V470000",
+    "date": "2026-07-21",
+    "part": "SEATS:FRONT ASSEMBLY:POWER ADJUST",
+    "summary": "Ford Motor Company (Ford) is recalling certain 2025-2027 Explorer and Lincoln Aviator vehicles. An unoccupied driver's seat may recline unintentionally during certain scenarios, such as remote unlock or remote start.",
+    "risk": "Unexpected movement of the driver’s seat back may trap a second-row occupant, increasing the risk of injury.",
+    "fix": "Dealers will disable the driver seat module (DSM) feature until parts are available. Once available, the motor will be replaced. Repairs will be performed free of charge. Owner notification letters were mailed September 3, 2026. Owners may contact Ford customer service at 1-866-436-7332. Ford's number for this recall is 26S53."
+   }
+  ],
+  "chevrolet-trax": [],
+  "subaru-crosstrek": [],
+  "jeep-grand-cherokee": [],
+  "kia-sportage": [],
+  "subaru-forester": [],
+  "jeep-wrangler": [],
+  "tesla-model-3": [],
+  "hyundai-elantra": [
+   {
+    "id": "26V693000",
+    "date": "2026-10-21",
+    "part": "WHEELS:LUGS/NUTS/BOLTS/STUDS",
+    "summary": "Hyundai Motor America (Hyundai) is recalling certain 2026 Venue, Elantra N, Elantra Hybrid, and Elantra vehicles. The wheel lug nuts may loosen and allow the wheel to detach.",
+    "risk": "Wheel detachment can cause a loss of vehicle control or create a road hazard, increasing the risk of a crash or injury.",
+    "fix": "Dealers will replace the hub bearing assemblies and reinstall the wheels, free of charge. Owner notification letters are expected to be mailed December 19, 2026. Owners may contact Hyundai customer service at 1-855-371-9460. Hyundai's number for this recall is 310. Vehicle Identification Numbers (VINs) involved in this recall will become searchable on NHTSA.gov on October 23, 2026."
+   },
+   {
+    "id": "26V692000",
+    "date": "2026-10-20",
+    "part": "SUSPENSION:FRONT:MACPHERSON STRUT",
+    "summary": "Hyundai Motor America (Hyundai) is recalling certain 2026 Tucson Hybrid and Elantra vehicles. The front strut assembly fasteners may not be tightened properly, which can result in a loss of vehicle steering control.",
+    "risk": "A loss of vehicle steering control increases the risk of a crash.",
+    "fix": "Dealers will inspect and tighten the front strut assembly fasteners and perform a wheel alignment, as necessary, free of charge. Owner notification letters are expected to be mailed December 19, 2026. Owners may contact Hyundai customer service at 1-855-371-9460. Hyundai's number for this recall is 309. Vehicle Identification Numbers (VINs) involved in this recall will become searchable on NHTSA.gov on October 23, 2026."
+   },
+   {
+    "id": "26V308000",
+    "date": "2026-05-15",
+    "part": "ELECTRICAL SYSTEM:PROPULSION SYSTEM:HYBRID MANAGEMENT:POWER CONTROL UNIT/MODULE (HPCU)",
+    "summary": "Hyundai Motor America (Hyundai) is recalling certain 2024-2026 Elantra Hybrid vehicles. The hybrid power control unit (HPCU) assembly may overheat.",
+    "risk": "Overheating in the HPCU increases the risk of a fire.",
+    "fix": "Dealers will update the HPCU software, free of charge. Owner notification letters were mailed July 3, 2026. Owners may contact Hyundai customer service at 1-855-371-9460. Hyundai's number for this recall is 301. Vehicle Identification Numbers (VINs) involved in this recall became searchable on NHTSA.gov on May 16, 2026."
+   },
+   {
+    "id": "26V254000",
+    "date": "2026-04-21",
+    "part": "AIR BAGS:SENSOR:SIDE IMPACT",
+    "summary": "Hyundai Motor America (Hyundai) is recalling certain 2025 Elantra N, 2026 Tucson, Tucson Hybrid, Tucson Plug-In Hybrid Electric (PHEV), and Elantra vehicles. The B-pillar impact sensors may have been misassembled, which can delay air bag deployment.",
+    "risk": "Air bags that do not deploy as intended increase the risk of injury in a crash.",
+    "fix": "Dealers will inspect and replace the impact sensor(s), as necessary, free of charge. Owner notification letters were mailed June 11, 2026. Owners may contact Hyundai's customer service at 855-371-9460. Hyundai's number for this recall is 299. Vehicle Identification Numbers (VINs) involved in this recall became searchable on NHTSA.gov on April 22, 2026."
+   }
+  ],
+  "ford-maverick": [],
+  "honda-hr-v": [],
+  "mazda-cx-5": [],
+  "subaru-outback": [],
+  "toyota-tundra": [],
+  "nissan-sentra": [],
+  "chevrolet-traverse": [],
+  "kia-telluride": [
+   {
+    "id": "26V356000",
+    "date": "2026-06-03",
+    "part": "SEAT BELTS:FRONT",
+    "summary": "Kia America, Inc (Kia) is recalling certain 2027 Telluride and Telluride Hybrid vehicles. The driver seat belt emergency locking retractor may lock, causing the seat belt strap not to extend. As such, these vehicles fail to comply with the requirements of Federal Motor Vehicle Safety Standard number 209, \"Seat Belt Assemblies.\"",
+    "risk": "A seat belt strap that does not extend can fail to restrain an occupant in a crash, increasing the risk of injury.",
+    "fix": "Dealers will replace the seat belt assembly, free of charge. Owner notification letters are expected to be mailed July 31, 2026. Owners may contact Kia at 1-800-333-4542. Kia's number for this recall is SC372. Vehicle Identification Numbers (VINs) involved in this recall will become searchable on NHTSA.gov beginning June 16, 2026."
+   },
+   {
+    "id": "26V135000",
+    "date": "2026-03-07",
+    "part": "SEAT BELTS:REAR/OTHER:ANCHORAGE",
+    "summary": "Kia America, Inc (Kia) is recalling certain 2027 Kia Telluride and 2026 Kia K4 vehicles. The rear center seat belt anchor buckle in the 2026 K4 and the third-row center seat belt anchor buckle in the 2027 Telluride may not latch properly.",
+    "risk": "A seat belt buckle that is not latched properly can fail to restrain an occupant in a crash, increasing the risk of injury.",
+    "fix": "Dealers will inspect and replace the anchor buckle assembly, as necessary, free of charge. Owner notification letters were mailed May 5, 2026. Owners may contact Kia at 1-800-333-4542. Kia's number for this recall is SC364. Vehicle Identification Numbers (VINs) involved in this recall will become searchable on NHTSA.gov beginning March 20, 2026."
+   }
+  ],
+  "hyundai-ioniq-5": [
+   {
+    "id": "26V068000",
+    "date": "2026-02-06",
+    "part": "ELECTRICAL SYSTEM:PROPULSION SYSTEM:TRACTION BATTERY",
+    "summary": "Hyundai Motor America (Hyundai) is recalling certain 2025-2026 IONIQ 5 and 2026 IONIQ 9 vehicles. The high voltage battery system may contain an improperly tightened bus bar, which can cause a short-circuit.",
+    "risk": "An electrical short in the high voltage battery system increases the risk of a fire.",
+    "fix": "Dealers will inspect and tighten the bus bar retention bolts and replace the battery system assembly, as necessary, free of charge. Owner notification letters were mailed April 3, 2026. Owners may contact Hyundai customer service at 1-855-371-9460. Hyundai's number for this recall is 294.  Vehicle Identification Numbers (VINs) involved in this recall became searchable on NHTSA.gov on February 7, 2026."
+   },
+   {
+    "id": "26V047000",
+    "date": "2026-01-27",
+    "part": "ELECTRICAL SYSTEM: INSTRUMENT CLUSTER/PANEL",
+    "summary": "Hyundai Motor America (Hyundai) is recalling certain 2025-2026 Tucson Hybrid, Tucson Plug-In Hybrid Electric (PHEV), 2026 IONIQ 5, Santa Cruz, Kona, Palisade, Palisade Hybrid, Santa Fe, Santa Fe Hybrid, Sonata, Sonata Hybrid, and Tucson vehicles. Due to a software error, the instrument panel display may fail. As such, these vehicles fail to comply with the requirements of Federal Motor Vehicle Safety Standard (FMVSS) number 101, \"Controls and Displays.\"",
+    "risk": "An instrument panel display that fails to show critical safety information, such as the speedometer or warning lights, increases the risk of a crash.",
+    "fix": "The instrument panel display software will be updated over-the-air (OTA) or by a dealer, free of charge. Owner notification letters were mailed March 24, 2026. Owners may contact Hyundai's customer service at 855-371-9460. Hyundai's number for this recall is 293. Vehicle Identification Numbers (VINs) involved in this recall became searchable on NHTSA.gov on January 28, 2026."
+   }
+  ],
+  "honda-accord": [
+   {
+    "id": "26V663000",
+    "date": "2026-10-08",
+    "part": "TIRES:TEMPORARY/EMERGENCY SPARE TIRE",
+    "summary": "Honda (American Honda Motor Co.) is recalling certain 2023-2026 CR-V Hybrid, Accord Hybrid, and 2025 CR-V Fuel Cell EV vehicles that were previously remedied under NHTSA recall number 26V366. When using the tire repair kit, pressure may build within the sealant bottle, causing the bottle cap to detach.",
+    "risk": "A detached bottle cap can become a projectile and strike the user or others nearby, increasing the risk of injury.",
+    "fix": "Dealers will inspect and replace the tire repair kit nozzle, as necessary, free of charge. Owner notification letters were mailed November 17, 2026. Owners may contact Honda's customer service at 1-866-784-1870. Honda's number for this recall is PPW. Vehicle Identification Numbers (VINs) involved in this recall will be searchable on NHTSA.gov beginning October 17, 2026. Vehicles previously repaired under recall 26V366 will need to have the new remedy completed."
+   },
+   {
+    "id": "26V366000",
+    "date": "2026-06-04",
+    "part": "TIRES:TEMPORARY/EMERGENCY SPARE TIRE",
+    "summary": "Honda (American Honda Motor Co.) is recalling certain 2023-2026 CR-V Hybrid, Accord Hybrid, and 2025-2026 CR-V Fuel Cell EV vehicles. When using the tire repair kit, pressure may build within the sealant bottle, causing the bottle cap to detach.",
+    "risk": "A detached bottle cap can become a projectile and strike the user or others nearby, increasing the risk of injury.",
+    "fix": "Dealers will replace the tire repair kit nozzle or sealant bottle, free of charge. Owner letters were mailed November 11, 2026. Owners may contact Honda's customer service at 1-866-784-1870. Honda's number for this recall is DOV. Vehicle Identification Numbers (VINs) involved in this recall will be searchable on NHTSA.gov beginning June 11, 2026."
+   }
+  ]
+ }
+}

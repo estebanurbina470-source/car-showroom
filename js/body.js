@@ -53,7 +53,7 @@ const CarBody = (() => {
     return glowMap = new T.CanvasTexture(c);
   }
 
-  const shapeOf = c => c.shape || (c.type === 'Truck' ? 'truck' : c.type === 'Sedan' ? 'sedan' : c.make === 'Tesla' ? 'fastback' : c.fuel === 'Electric' ? 'hatch' : c.len > 192 ? 'boxy' : 'suv');
+  const shapeOf = c => c.shape || (c.type === 'Truck' ? 'truck' : c.type === 'Sedan' ? 'sedan' : c.make === 'Tesla' ? 'fastback' : c.fuel === 'Electric' ? 'hatch' : c.len > 192 || c.model === 'Wrangler' ? 'boxy' : 'suv');
   const rowsOf = n => ({ 2: [2], 3: [3], 4: [2, 2], 5: [2, 3], 6: [3, 3], 7: [2, 3, 2], 8: [2, 3, 3] })[n] || [2, 3];
 
   function build(car, paint) {
