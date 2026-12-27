@@ -18,8 +18,8 @@ const read = f => {
   });
 };
 const main = read(process.argv[2]), extra = read(new URL('extra-cars.psv', here));
-// Extra rows add cars the table lacks and fill its blank cells.
-const all = main.map(c => { const e = extra.find(e => e.id === c.id); return e ? { ...e, ...c, src: [...new Set([...c.src, ...e.src])] } : c; });
+// Extra rows add cars the table lacks and fill its blank cells. Their delivery charges win, because each was checked against a page about that exact model.
+const all = main.map(c => { const e = extra.find(e => e.id === c.id); return e ? { ...e, ...c, ...(e.dest && { dest: e.dest, destSrc: e.destSrc }), src: [...new Set([...c.src, ...e.src])] } : c; });
 for (const e of extra) if (!all.some(c => c.id === e.id)) all.push(e);
 const wrong = all.flatMap(c => Object.entries(c).filter(([, v]) => Number.isNaN(v)).map(([k]) => `${c.id}: ${k} is not a number`));
 if (wrong.length) { console.error(wrong.join('\n')); process.exit(1); }

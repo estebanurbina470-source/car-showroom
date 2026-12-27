@@ -4,9 +4,11 @@ const Trip = (() => {
   // o: outside camera [turn, tilt, closeness, place along the car, height]. in: a camera inside, from `spots`. part: whose facts the card shows.
   // The rest is what the hall does there. A key without a part is only passed through.
   const KEYS = [
-    { id: 'start', name: 'Start', o: [1.0, .03, 1.12, 0, .3], phone: [.86, .03, 1.02, 0, .1], sun: .34, lamps: 1, side: .2 },
+    { id: 'start', name: 'Outside', o: [1.0, .03, 1.12, 0, .3], phone: [.86, .03, 1.02, 0, .1], sun: .34, lamps: 1, side: .2 },
     { id: 'size', name: 'Size', part: 'size', o: [0, .045, .84, 0, 0], sun: .8, measure: true, spot: [0, 1.14, 0] },
     { id: 'power', name: 'Engine', part: 'power', o: [1.0, .26, 1.5, -.42, .05], ghost: 1, spot: 'power' },
+    { id: 'lights', name: 'Lights', part: 'lights', o: [1.05, .05, 2, -.8, .05], phone: [1.05, .05, 1.7, -.7, .05], sun: .4, lamps: 1, spot: 'lights' },
+    { id: 'wheels', name: 'Wheels', part: 'wheels', o: [.35, .05, 2, -.5, -.25], sun: .8, spot: 'wheels', rise: .28 },
     { o: [Math.PI / 2, .34, 2.1, -.3, .55], ghost: .5 },
     { id: 'front-seats', name: 'Front seats', part: 'front-seats', in: 'dash' },
     { in: 'mid' },
@@ -15,7 +17,7 @@ const Trip = (() => {
     { id: 'rear-seats', name: 'Back seats', part: 'rear-seats', in: 'back' },
     { in: 'out', open: .5, ghost: .8 },
     { id: 'cargo', name: 'Trunk', part: 'cargo', o: [-1.0, .3, 1.45, .45, .1], open: 1, spot: 'cargo' },
-    { id: 'underneath', name: 'Ground', part: 'underneath', o: [.3, .02, 1.4, -.05, -.25], aid: 'gap', sun: .8, spot: 'underneath', below: true },
+    { id: 'underneath', name: 'Off the road', part: 'underneath', o: [.3, .02, 1.4, -.05, -.25], aid: 'gap', sun: .8, spot: 'underneath', below: true },
     { id: 'safety', name: 'Safety', part: 'safety', o: [.95, .5, .8, -.1, .1], aid: 'safety', sun: .5, spot: 'safety' },
     { id: 'end', name: 'Cost', part: 'ownership', last: true, o: [.72, .085, 1, 0, 0], side: 0 },
   ];
@@ -44,20 +46,20 @@ const Trip = (() => {
       const b = x.hall()?.model(), c = x.car(); const seen = !!b?.eyes; if (!seen && live()) return false; const inside = seen ? spots(b) : { dash: 1, driver: 1, back: 1 }, have = p => !p || x.facts(p); keys = KEYS.filter(k => (k.o || inside[k.in]) && have(k.part)).map(k => ({ sun: 1, lamps: 0, ghost: 0, open: 0, aid: '', ...k, ...(!seen ? {} : k.o ? x.hall().orbit(...(innerWidth < 760 && k.phone || k.o), k.open) : inside[k.in]) }));
       car = b; cabin = keys.findIndex(k => k.in); if (cabin < 0) cabin = keys.length; stops = keys.map((k, i) => k.id ? i : -1).filter(i => i >= 0); info = stops.map(i => keys[i].part ? x.facts(keys[i].part) : null); size = innerWidth + 'x' + innerHeight + c.id + c.version;
       // Real photos, when the car has them (data/media.json, `ride`): one per stop, either a car cut out of its background or a picture that fills the screen.
-      const ride = x.photos?.(c) || {}, paints = live() && ride.colors || []; hue = clamp(hue, 0, Math.max(0, paints.length - 1)); shots = stops.map(i => { const p = ride[keys[i].id]; return p ? { ...p, ...(innerWidth < 760 && p.phone), ...(p.colors && paints[hue] && { src: paints[hue].src }) } : null; }); track.classList.toggle('photo', shots.some(Boolean));
+      const ride = x.photos?.(c) || {}, paints = live() && ride.colors || []; hue = clamp(hue, 0, Math.max(0, paints.length - 1)); shots = stops.map(i => { const p = ride[keys[i].id] || ride.parts?.[keys[i].id]; return p ? { ...p, ...(innerWidth < 760 && p.phone), ...(p.colors && paints[hue] && { src: paints[hue].src }) } : null; }); track.classList.toggle('photo', shots.some(Boolean));
       // A photo that knows where its camera stood is shown from exactly there, so it stands on the hall's own floor.
-      stops.forEach((i, n) => { const p = shots[n], c = p?.cam; if (!c || !live()) return; Object.assign(keys[i], stand(c, frame(p, c.w, c.h), hallBox.clientWidth, hallBox.clientHeight), { ...(p.sun != null && { sun: p.sun }) }); });
-      cards.innerHTML = stops.map((i, n) => { const s = info[n]; return s ? `<article data-n="${n}"${keys[i].last ? ' class="last"' : ''}><h2>${esc(s.name)}</h2><p class="fig${keys[i].spot || keys[i].last ? ' hid' : ''}">${esc(s.big[0])} <span>${esc(s.big[1])}</span></p>${s.picture || `<p>${esc(live() && shots[n]?.say || s.plain)}</p>`}${keys[i].last && paints.length ? `<div class="paints" role="group" aria-label="Color in the photo">${paints.map((p, j) => `<button type="button" data-hue="${j}" aria-pressed="${j === hue}" style="--c:${esc(p.hex)}" title="${esc(p.name)}" aria-label="${esc(p.name)}"></button>`).join('')}<span>${esc(paints[hue].name)}</span></div>` : ''}${s.picture ? '' : `<dl>${s.rows.map(r => `<div><dt>${esc(r.name)}</dt><dd>${esc(r.value)}</dd></div>`).join('')}</dl>`}${keys[i].last ? '<div class="acts"><button type="button" class="play go" data-part="versions">Versions and colors</button><button type="button" data-open="add">Compare</button><button type="button" data-go="money">Your numbers</button></div>' : `<button type="button" class="play" data-part="${s.id}">Every spec here</button>`}</article>` : ''; }).join('');
+      stops.forEach((i, n) => { const p = shots[n], c = p?.cam; keys[i].room = !!p?.cut; if (!c || !live()) return; Object.assign(keys[i], stand(c, frame(p, c.w, c.h), hallBox.clientWidth, hallBox.clientHeight), { ...(p.sun != null && { sun: p.sun }) }); });
+      cards.innerHTML = stops.map((i, n) => { const s = info[n]; return s ? `<article data-n="${n}"${keys[i].last ? ' class="last"' : ''}><h2>${esc(s.name)}</h2><p class="fig${keys[i].spot || keys[i].last ? ' hid' : ''}">${esc(s.big[0])} <span>${esc(s.big[1])}</span></p>${s.picture || `<p>${esc(live() && shots[n]?.say || s.plain)}</p>`}${s.picture ? '' : `<dl>${s.rows.map(r => `<div><dt>${esc(r.name)}</dt><dd>${esc(r.value)}</dd></div>`).join('')}</dl>`}${keys[i].last ? '<div class="acts"><button type="button" class="play go" data-part="versions">Versions</button><button type="button" data-duel="">Compare</button><button type="button" data-go="money">Your numbers</button></div>' : `<button type="button" class="play" data-part="${s.id}">Every spec here</button>`}</article>` : ''; }).join('');
       plates.innerHTML = shots.map((p, n) => p ? `<div data-n="${n}" class="${p.cut ? 'cut' : 'full'}" style="--x:${p.x ?? 50}%;--y:${p.y ?? 50}%;--zx:${p.zx ?? p.x ?? 50}%;--zy:${p.zy ?? p.y ?? 50}%;--z:${p.zoom ?? 1};--w:${p.w ?? 1}"><img src="${esc(p.src)}" alt="${esc(p.alt || '')}"${n > 1 ? ' loading="lazy"' : ''}>${p.cut ? `<img class="mirror" src="${esc(p.src)}" alt="">` : ''}</div>` : '').join('') + (shots.some(p => p?.credit || p?.by) ? '<a class="credit" target="_blank" rel="noopener"></a>' : '');
       if (shots.some(p => p?.depth) && !relief) try { const c = document.createElement('canvas'); relief = Relief.open(c, afloat); relief.canvas = c; } catch (e) { console.warn(e); }
       if (relief) plates.append(relief.canvas); near = ''; afloat();
-      line.innerHTML = `<i><u></u></i>${stops.map((i, n) => `<button type="button" data-stop="${n}"><span>${keys[i].name}</span></button>`).join('')}`; now = -1;
+      line.innerHTML = stops.map((i, n) => `<button type="button" data-stop="${n}">${info[n]?.name || keys[i].name}</button>`).join('') + '<button type="button" data-go="find" class="next">Your needs</button>'; now = -1; swatches();
       // Cars have different numbers of stops, so keep the same place on the ride when its length changes.
       const was = run(), y = -track.getBoundingClientRect().top; track.style.setProperty('--stops', stops.length); const len = run(); if (on && was > 0 && len !== was && y > 0 && y <= was + 2) scrollTo({ top: scrollY - y + y / was * len, behavior: 'instant' });
       return true;
     }
     const shift = k => k.side ?? (k.part ? k.in ? .1 : .15 : 0);
-    const offset = k => k.off || (innerWidth < 760 ? [0, k.in ? 0 : .1] : [-shift(k), 0]);
+    const offset = k => k.off || (innerWidth < 760 ? [0, k.in ? 0 : k.last ? .17 : .1] : [-shift(k), 0]);
     // Scroll position in stops. Each stop holds still for a while, then the camera moves on.
     const run = () => track.offsetHeight - hallBox.offsetHeight, goal = () => clamp(-track.getBoundingClientRect().top / Math.max(1, run()), 0, 1) * (stops.length - 1);
     const held = g => { const i = Math.floor(g), t = g - i; return i + clamp((t - .16) / .68, 0, 1); };
@@ -67,13 +69,13 @@ const Trip = (() => {
       const near = t < .5 ? u : w;
       // Between two photos standing in the hall the camera walks around the car at an even distance, so the car keeps its size.
       let pos = [0, 1, 2].map(q => flow('pos', q)), fov = one('fov'); if (u.orbit && w.orbit) { const [y, p, d, f] = u.orbit.map((v, j) => mix(v, w.orbit[j], t)), D = Math.exp(d); pos = [-Math.sin(y) * Math.cos(p) * D, .7 + Math.sin(p) * D, Math.cos(y) * Math.cos(p) * D]; fov = 2 * Math.atan(hallBox.clientHeight / 2 / Math.exp(f)) * 180 / Math.PI; }
-      return { pos, aim: [0, 1, 2].map(q => flow('aim', q)), fov, sun: one('sun'), lamps: one('lamps'), ghost: one('ghost'), open: one('open'), aid: near.aid === 'safety' ? x.aids() : near.aid, inside: near.in ? 1 : 0, works: i < cabin, stand: mix(u.stand || 0, w.stand || 0, t), off: [0, 1].map(q => mix(offset(u)[q], offset(w)[q], t)) };
+      return { pos, aim: [0, 1, 2].map(q => flow('aim', q)), fov, sun: one('sun'), lamps: one('lamps'), ghost: one('ghost'), open: one('open'), aid: near.aid === 'safety' ? x.aids() : near.aid, room: near.room, inside: near.in ? 1 : 0, works: i < cabin, stand: mix(u.stand || 0, w.stand || 0, t), off: [0, 1].map(q => mix(offset(u)[q], offset(w)[q], t)) };
     }
     function step(t) {
       raf = 0; if (!on || document.hidden) return; const dt = Math.min(.05, (t - last) / 1000 || .016); last = t; if (size !== innerWidth + 'x' + innerHeight + x.car().id + x.car().version || x.hall().model() !== car) if (!plan()) { wake(); return; }
       const g = held(goal()), gap = g - at, was = at; at = Math.abs(gap) < .0008 ? g : at + clamp(gap * (1 - Math.exp(-dt * 6)), -dt * 2.2, dt * 2.2); const n = Math.round(goal()), end = at > stops.length - 1.004;
-      const seen = shots[clamp(Math.round(at), 0, stops.length - 1)]; if (shots.some(Boolean)) develop(seen); if (end && !seen) x.hall().ride(null); else x.hall().ride({ ...pose(Math.min(at, stops.length - 1)), photo: !!seen, hello: shots[0]?.cam ? 1 - ease(clamp(at * 2.4, 0, 1)) : 0, follow: clamp(at, 0, 1), rush: clamp(Math.abs(at - was) / dt * .9, 0, 1) });
-      if (n !== now) { now = n; cards.querySelectorAll('article').forEach(a => { const hit = +a.dataset.n === n; a.classList.toggle('on', hit); a.inert = !hit; }); line.querySelectorAll('button').forEach((b, i) => { b.classList.toggle('done', i <= n); i === n ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'); }); }
+      const seen = shots[clamp(Math.round(at), 0, stops.length - 1)]; if (shots.some(Boolean)) develop(seen); if (end && !seen) x.hall().ride(null); else x.hall().ride({ ...pose(Math.min(at, stops.length - 1)), photo: !!seen, hello: 1 - ease(clamp(at * 2.4, 0, 1)), follow: clamp(at, 0, 1), rush: clamp(Math.abs(at - was) / dt * .9, 0, 1) });
+      if (n !== now) { now = n; cards.querySelectorAll('article').forEach(a => { const hit = +a.dataset.n === n; a.classList.toggle('on', hit); a.inert = !hit; }); line.querySelectorAll('button').forEach((b, i) => { b.classList.toggle('done', i <= n); i === n ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'); }); const b = line.children[n]; if (b) line.scrollTo({ left: b.offsetLeft - line.clientWidth / 2 + b.offsetWidth / 2, behavior: calm.matches ? 'auto' : 'smooth' }); }
       hallBox.classList.toggle('opening', n === 0); hallBox.classList.toggle('moving', Math.abs(at - n) > .06); hallBox.classList.toggle('riding', n < stops.length - 1 || !!shots[n]); line.style.setProperty('--k', at / (stops.length - 1));
       if (at !== g || !end) if (at !== g || at !== was) wake();
     }
@@ -119,18 +121,20 @@ const Trip = (() => {
       if (on && relief && shots.some((p, n) => p?.cam && Math.abs(at - n) < .72)) paint(performance.now());
       if (on && shots.some(p => p?.frames)) develop(shots[clamp(Math.round(at), 0, stops.length - 1)]); // a 360 set follows the finger
       const i = stops[now], k = keys[i], s = info[now], spot = k?.last ? (innerWidth < 760 || shots[now]) && [0, 1.1, 0] : k?.spot, show = on && !x.away() && spot && s && Math.abs(at - now) < .2; figure.classList.toggle('on', !!show); if (!show) return;
-      const pic = shots[now]; const p = pic ? [0, 0, 0] : typeof spot === 'string' ? car.points[spot]?.[0] : [spot[0], car.H * spot[1], spot[2]]; if (!p) { figure.classList.remove('on'); return; } const [a, b] = pic ? [hallBox.clientWidth * (pic.tx ?? 50) / 100, hallBox.clientHeight * (pic.ty ?? 26) / 100] : project(...p), text = `${esc(s.big[0])}<small>${esc(s.big[1].split('. ')[0])}</small>`; if (figure.said !== text) { figure.said = text; figure.innerHTML = text; } const W = hallBox.clientWidth, half = figure.offsetWidth / 2 + 12;
+      const pic = shots[now]; const p = pic ? [0, 0, 0] : typeof spot === 'string' ? car.points[spot]?.[0].map((v, q) => v + (q === 1 ? k.rise || 0 : 0)) : [spot[0], car.H * spot[1], spot[2]]; if (!p) { figure.classList.remove('on'); return; } const [a, b] = pic ? [hallBox.clientWidth * (pic.tx ?? 50) / 100, hallBox.clientHeight * (pic.ty ?? 26) / 100] : project(...p), text = `${esc(s.big[0])}<small>${esc(s.big[1].split('. ')[0])}</small>`; if (figure.said !== text) { figure.said = text; figure.innerHTML = text; } const W = hallBox.clientWidth, half = figure.offsetWidth / 2 + 12;
       figure.style.transform = `translate(${clamp(a, half, W - half).toFixed(1)}px,${Math.max(110, b).toFixed(1)}px) translate(-50%,${k.below ? '35%' : '-130%'})`;
     }
     function set() {
       const was = on, within = track.getBoundingClientRect().bottom > 80; on = live() && !x.away(); track.classList.toggle('long', live() && !x.away()); (live() ? hallBox.insertBefore(cards, figure) : track.after(cards)); if (!on) { hallBox.classList.remove('riding', 'opening', 'moving'); figure.classList.remove('on'); if (was) { x.hall()?.guests([]); x.hall()?.ride(null); if (within) track.scrollIntoView({ behavior: 'instant' }); } if (!live()) plan(); return; } if (!was) { size = ''; at = NaN; if (began && scrollY < track.offsetTop + 80) scrollTo({ top: track.offsetTop + run(), behavior: 'instant' }); began = true; } if (Number.isNaN(at)) at = plan() ? held(goal()) : 0; last = 0; wake();
     }
+    const chips = l => l.map((p, j) => `<button type="button" data-hue="${j}" aria-pressed="${j === hue}" style="--c:${esc(p.hex)}" title="${esc(p.name)}" aria-label="${esc(p.name)}"></button>`).join('');
+    function swatches() { const l = live() && x.photos?.(x.car())?.colors; $('swatches').innerHTML = l?.length ? chips(l) : x.paints(); }
     const jump = n => scrollTo({ top: scrollY + track.getBoundingClientRect().top + run() * n / (stops.length - 1), behavior: calm.matches ? 'auto' : 'smooth' });
     line.addEventListener('click', e => { const b = e.target.closest('[data-stop]'); if (b) jump(+b.dataset.stop); });
-    cards.addEventListener('click', e => { const b = e.target.closest('[data-hue]'); if (!b) return; hue = +b.dataset.hue; const p = x.photos(x.car()), src = p.colors[hue].src; stops.forEach((i, n) => { if (!p[keys[i].id]?.colors) return; shots[n].src = src; plates.querySelectorAll(`[data-n="${n}"] img`).forEach(m => { m.src = src; }); }); cards.querySelectorAll('[data-hue]').forEach(o => o.setAttribute('aria-pressed', o === b)); cards.querySelector('.paints span').textContent = p.colors[hue].name; });
+    hallBox.addEventListener('click', e => { const b = e.target.closest('[data-hue]'); if (!b) return; hue = +b.dataset.hue; const p = x.photos(x.car()), src = p.colors[hue].src; stops.forEach((i, n) => { if (!p[keys[i].id]?.colors) return; shots[n].src = src; plates.querySelectorAll(`[data-n="${n}"] img`).forEach(m => { m.src = src; }); }); hallBox.querySelectorAll('[data-hue]').forEach(o => o.setAttribute('aria-pressed', +o.dataset.hue === hue)); });
     hallBox.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') point = [e.clientX / hallBox.clientWidth - .5, e.clientY / hallBox.clientHeight - .5]; });
     addEventListener('scroll', wake, { passive: true }); addEventListener('resize', () => { size = ''; set(); }); document.addEventListener('visibilitychange', wake); calm.addEventListener('change', set);
-    return { set, mark, jump, snap() { at = held(goal()); flow = goal(); walk = 0; wake(); }, run, end: () => { if (on) jump(stops.length - 1); }, refresh() { size = ''; set(); }, get on() { return on; }, get at() { return at; }, get paint() { const p = live() && x.photos?.(x.car())?.colors; return p?.[hue]?.src || ''; }, get photo() { return !!shots[now]; } };
+    return { set, mark, jump, swatches, to(part) { const n = stops.findIndex(i => keys[i].part === part); if (!on || n < 0) return false; jump(n); return true; }, get parts() { return on && now === 0 ? stops.map(i => keys[i].part).filter(p => p && p !== 'size' && p !== 'underneath') : null; }, top() { scrollTo({ top: scrollY + track.getBoundingClientRect().top, behavior: calm.matches ? 'auto' : 'smooth' }); }, snap() { at = held(goal()); flow = goal(); walk = 0; wake(); }, run, end: () => { if (on) jump(stops.length - 1); }, refresh() { size = ''; set(); }, get on() { return on; }, get at() { return at; }, get paint() { const p = live() && x.photos?.(x.car())?.colors; return p?.[hue]?.src || ''; }, get photo() { return !!shots[now]; } };
   }
   return { open, stand, guest };
 })();

@@ -102,10 +102,10 @@ const Panels = (() => {
       const l = paints.slice(0, 12); if (l.length < 2) return ''; const w = (W - (l.length - 1) * 4) / l.length;
       return pic('paint', 84, `${l.length} colors: ${l.map(p => p[0]).join(', ')}.`, l.map((p, i) => `<rect x="${r1(i * (w + 4))}" y="${8 + (i % 2) * 10}" width="${r1(w)}" height="66" rx="6" fill="${/^#[0-9a-f]{3,8}$/i.test(p[1]) ? p[1] : '#777'}" class="chip"/>`).join(''), `${l.length} colors. Matched by eye, so see them in person.`);
     },
-    // A receipt per mile. The lines always add up to the number on the sign.
+    // A receipt for the years you keep it.
     ownership({ mile }) {
-      if (!mile) return ''; const raw = mile.parts.map(p => p[2] / mile.driven * 100), n = raw.map(Math.floor), order = raw.map((v, i) => [v - n[i], i]).sort((a, b) => b[0] - a[0]); for (let i = 0, left = mile.cents - n.reduce((a, b) => a + b, 0); i < left && i < order.length; i++) n[order[i][1]]++;
-      return `<figure class="pn pn-bill"><dl>${mile.parts.map(([k, name], i) => `<div><dt>${{ dest: 'delivery', interest: 'loan interest', upkeep: 'upkeep' }[k] || name}${F.GUESSED.includes(k) ? '<sup>*</sup>' : ''}</dt><dd>${n[i]}¢</dd></div>`).join('')}</dl><p><span>Each mile</span><b>${mile.text}</b></p><figcaption>${usd(mile.all)} over ${mile.years} years. *Estimated.</figcaption></figure>`;
+      if (!mile) return '';
+      return `<figure class="pn pn-bill"><dl>${mile.parts.map(([k, name, v]) => `<div><dt>${{ dest: 'delivery', interest: 'loan interest', upkeep: 'upkeep' }[k] || name}${F.GUESSED.includes(k) ? '<sup>*</sup>' : ''}</dt><dd>${usd(v)}</dd></div>`).join('')}</dl><p><span>${mile.years} years</span><b>${usd(mile.all)}</b></p><figcaption>About ${mile.text} a mile, after selling it. *Estimated.</figcaption></figure>`;
     },
   };
   // o: { c, U, cars, rows, spec, know, mile, paints, kind }. `spec` reads this version's researched figure. `know` falls back to the basic one only for a car without research.

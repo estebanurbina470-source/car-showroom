@@ -9,6 +9,6 @@
 
 .over .site-head{position:absolute;inset:0 0 auto;z-index:3;background:linear-gradient(#0b0c0cb8,transparent);border:0}.over .site-head .in{max-width:none;padding-inline:max(16px,2.4vw)}
 .site-head nav button{min-height:44px;padding:4px 0 0;border:0;background:none;font-size:17px;font-weight:600;color:inherit}
-@media(max-width:759px){.site-head .in{padding-block:8px 4px;gap:0 18px}.site-head .brand img{height:42px}.site-head nav{gap:0 20px;width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.site-head nav>*{flex:none;font-size:16px}.over .site-head{position:relative;background:#111}}
+@media(max-width:759px){.site-head .in{padding-block:8px 4px;gap:0 18px}.site-head .brand img{height:42px}.site-head nav{gap:0 20px;width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.site-head nav>*{flex:none;font-size:16px}.over .site-head{background:linear-gradient(#0b0c0ce6 45%,transparent)}:root:is(.flat,.still,[data-n="2"],[data-n="3"]) .over .site-head{position:relative;background:#111}}
 @media print{.site-head nav,.site-foot{display:none}}
 .site-foot p{max-width:72ch}

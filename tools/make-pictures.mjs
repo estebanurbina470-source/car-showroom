@@ -6,7 +6,7 @@ const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT || 'p
 const [, , site, part = 0, parts = 1] = process.argv, cars = load('data/cars.json').map(c => c.id), pairs = load('data/pairs.json').filter(p => p.every(i => cars.includes(i)));
 for (const d of ['hero', 'share']) mkdirSync(new URL(`pictures/${d}/`, top), { recursive: true });
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'], ...(process.env.CHROME && { executablePath: process.env.CHROME }) }), page = await browser.newPage({ viewport: { width: 900, height: 700 }, reducedMotion: 'reduce' });
-await page.goto(site); await page.waitForFunction(() => window.carSite?.ready([]));
+await page.goto(site); await page.addStyleTag({ content: '.hall{height:180px!important;min-height:0!important}' }); await page.waitForFunction(() => window.carSite?.ready([])); // A low hall draws faster, and the pictures have their own size.
 const save = (path, data) => writeFileSync(new URL(path, top), Buffer.from(data.split(',')[1], 'base64'));
 // Neighbours in a matchup get different paint.
 const paint = {}; for (const c of cars) { const used = pairs.filter(p => p.includes(c)).flat().map(o => paint[o]), order = [3, 4, 0, 5, 1], from = cars.indexOf(c) % 5; paint[c] = [...order.slice(from), ...order.slice(0, from)].find(k => !used.includes(k)) ?? 0; }

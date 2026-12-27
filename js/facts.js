@@ -28,7 +28,7 @@ globalThis.Facts = (() => {
   }
 
   const cents1 = v => { const c = Math.round(v * 100); return c < 100 ? c + '¢' : '$' + (c / 100).toFixed(2); };
-  // The number on the road sign: everything the car costs while you keep it, minus what it is still worth, shared over every mile driven.
+  // Everything the car costs while you keep it, minus what it is still worth, shared over every mile driven.
   // `c.own` comes from data/ownership.json. Null when a part has no figure, because the answer would look better than it is.
   const KEEP = [5, 7, 10];
   function perMile(c, a = BASE, years = 5) {
@@ -46,10 +46,11 @@ globalThis.Facts = (() => {
     if (part === 'upkeep') return [`${c.own.upkeep}¢ a mile is AAA’s 2026 average for a ${c.own.kind}, not for this exact car. Older cars usually need more, so 7 and 10 years may run higher.`, own?.upkeepSrc];
     if (part === 'interest') return [`Interest paid in ${Math.min(k.months, k.years * 12)} months at ${a.apr}%, with ${usd(a.down)} down.${k.months > k.years * 12 ? ' Selling the car pays off the rest of the loan.' : ''}`, null];
     if (part === 'fuel') return [`${Math.round(a.miles).toLocaleString('en-US')} miles a year at ${c.kwh ? `${c.kwh} kWh per 100 miles and ${a.power}¢ per kWh` : `${c.mpg} mpg and $${a.gas.toFixed(2)} a gallon`}.${c.evOnly ? ' It counts gas alone, so charging at home would lower it.' : ''}`, c.src?.[0]];
-    if (part === 'dest') return ['What the maker charges to ship the car to the dealer. Every buyer pays it.', c.destSrc];
+    if (part === 'dest') return [shipping(c), c.destSrc];
     return ['Your rate, on the price and the delivery charge.', null];
   }
   const GUESSED = ['lost', 'insurance', 'upkeep'];
+  const shipping = c => c.make === 'Tesla' ? 'Tesla’s delivery charge plus its $250 order fee. Every buyer pays both.' : 'What the maker charges to ship the car to the dealer. Every buyer pays it.';
   // Several cars: a part that one of them has no figure for is left out of every total, so the totals compare fairly.
   function costs(cs, a = BASE) { const skip = [cs.some(c => c.dest == null) && 'dest', cs.some(c => fuelCost(c, a) == null) && 'fuel'].filter(Boolean); return cs.map(c => cost(c, a, cs.length > 1 ? skip : [])); }
   const absent = (c, k, key) => k.skip.includes(key) && (key === 'dest' ? c.dest != null : fuelCost(c) != null) ? 'Left out, so totals compare' : 'No figure found';
@@ -108,5 +109,5 @@ globalThis.Facts = (() => {
   const day = s => { const [y, m, d] = String(s).split('-').map(Number); return y && m && d ? `${['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][m - 1]} ${d}, ${y}` : ''; };
   const setting = c => c.fuel === 'Electric' ? 'electric' : c.type === 'Truck' ? 'truck' : c.type === 'Sedan' ? 'sedan' : 'suv';
   const VERDICT = ['Doesn’t fit', 'Tight fit', 'Fits with room'];
-  return { usd, name, short, DRIVE, KINDS, BASE, units, cost, costs, perMile, KEEP, why, GUESSED, cents: cents1, absent, fuelCost, cargoKind, hasFuel, mates, gaps, rivals, MIRRORS, GARAGES, fit, VERDICT, recallLine, day, setting };
+  return { usd, name, short, DRIVE, KINDS, BASE, units, cost, costs, perMile, KEEP, why, GUESSED, cents: cents1, absent, fuelCost, cargoKind, hasFuel, mates, gaps, rivals, MIRRORS, GARAGES, fit, VERDICT, recallLine, day, setting, shipping };
 })();

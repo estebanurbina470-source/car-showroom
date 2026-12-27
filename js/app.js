@@ -1,13 +1,13 @@
 // The showroom page: choosing cars, the numbers, garage check, sharing and saved settings.
 {
-  const F = Facts, { usd, name, short, DRIVE } = F, $ = id => document.getElementById(id), KEY = 'car-showroom-v1';
+  const F = Facts, { usd, name, short, DRIVE } = F, $ = id => document.getElementById(id), KEY = 'car-showroom-v2';
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const PAINTS = [['Glacier white', '#eef1f2'], ['Liquid silver', '#8d979e'], ['Deep black', '#0c0e11'], ['Signal red', '#c20d18'], ['Electric blue', '#0b4fd0'], ['Copper', '#b3541e']];
   const VIEWS = [['Front quarter', .72, .085], ['Front', Math.PI / 2, .06], ['Driver side', 0, .04], ['Rear quarter', -.75, .12], ['Rear', -Math.PI / 2, .08], ['Passenger side', Math.PI, .04], ['Low front', 1.02, .012], ['Overhead', .001, 1.42]];
   const FIELDS = ['miles', 'gas', 'power', 'down', 'apr', 'months', 'tax', 'insurance', 'max', 'type', 'fuel', 'seats'], TOOLS = ['open', 'lights', 'measure', 'spin', 'line', 'overlay'];
   let film = 0, before = null; // Tour in progress, and the tools to restore after it
   let CARS = [], MEDIA = {}, RECALLS = null, OWN = null, PAIRS = [], hall = null, bay = null, trip = null, tags = [], shotJob = 0, photo = null;
-  let st = { cars: [], slot: 0, paint: {}, version: {}, seat: {}, on: { spin: true }, f: {}, view: 0, wants: ['mile', 'price'], years: 5, metric: false, garage: { ...F.GARAGES[1][1] }, both: false, fits: false };
+  let st = { cars: [], slot: 0, paint: {}, chose: {}, version: {}, seat: {}, on: { spin: true }, f: {}, view: 0, wants: [], rival: '', topic: '', sort: 'name', years: 5, metric: false, garage: { ...F.GARAGES[1][1] }, both: false, fits: false };
 
   // Deep files hold every version, color and spec of a car. The version on display takes the car's place in CARS, so every sum follows it.
   const DEEP = {}; let deepIds = [], ex = null, back = 0;
@@ -59,10 +59,17 @@
   $('stage').addEventListener('pointerdown', e => { held = part3 && [e.clientX, e.clientY]; }); addEventListener('pointerup', () => { held = null; }); addEventListener('pointercancel', () => { held = null; });
   $('stage').addEventListener('pointermove', e => { if (!held || !part3) return; to = [Math.max(-.42, Math.min(.42, to[0] + (e.clientX - held[0]) * .0035)), Math.max(-.2, Math.min(.2, to[1] + (e.clientY - held[1]) * .002))]; held = [e.clientX, e.clientY]; });
   function setHash() { const h = '#' + st.cars.join('--') + (ex?.part ? '/' + ex.part : ''); if (location.hash !== h) location.replace(h); }
-  function dress() { for (const id of st.cars) { if (!(st.paint[id] < paintsOf(byId(id)).length)) st.paint[id] = null; if (st.paint[id] != null) continue; const l = paintsOf(byId(id)), red = l.findIndex(p => /red|ruby/i.test(p[0])); st.paint[id] = l === PAINTS ? [3, 4, 0, 1, 5, 2].find(k => !st.cars.some(o => st.paint[o] === k)) ?? 0 : Math.max(0, red); } }
+  // Every car wears a paint, red first. Next to each other cars get different colors, unless you chose them yourself.
+  function dress() {
+    const worn = id => paintsOf(byId(id))[st.paint[id]], red = p => /red|ruby/i.test(p?.[0]), same = (a, b) => red(a) && red(b) || a?.[1] === b?.[1];
+    st.cars.forEach((id, i) => {
+      const l = paintsOf(byId(id)), others = st.cars.slice(0, i), clash = () => others.some(o => same(worn(o), worn(id))); if (st.paint[id] < l.length && (st.chose[id] || !clash())) return;
+      const order = l === PAINTS ? [3, 4, 0, 1, 5, 2] : [Math.max(0, l.findIndex(red)), ...l.keys()]; st.paint[id] = order.find(k => { st.paint[id] = k; return !clash(); }) ?? order[0];
+    });
+  }
 
   function slots() {
-    $('slots').innerHTML = st.cars.map((id, i) => `<div class="slot"><button type="button" id="slot${i}" data-slot="${i}" aria-pressed="${i === st.slot}">${esc(short(byId(id)))}</button>${st.cars.length > 1 ? `<button type="button" id="off${i}" data-off="${i}" aria-label="Remove ${esc(name(byId(id)))}">×</button>` : ''}</div>`).join('') + (st.cars.length < 3 ? `<button type="button" id="add" aria-haspopup="dialog">+ Compare</button>` : '');
+    $('slots').innerHTML = st.cars.map((id, i) => `<div class="slot"><button type="button" id="slot${i}" data-slot="${i}" aria-pressed="${i === st.slot}">${esc(short(byId(id)))}</button>${st.cars.length > 1 ? `<button type="button" id="off${i}" data-off="${i}" aria-label="Remove ${esc(name(byId(id)))}">×</button>` : ''}</div>`).join('') + (st.cars.length < 3 ? `<button type="button" id="add" aria-haspopup="dialog">+ Add a car</button>` : '');
     $('dock').innerHTML = CARS.map(c => `<button type="button" id="d-${c.id}" data-pick="${c.id}" aria-pressed="${st.cars[st.slot] === c.id}"><small>${esc(c.make)}</small><b>${esc(c.model)}</b></button>`).join('');
     for (const k of TOOLS) $(k).setAttribute('aria-pressed', !!st.on[k]);
     $('line').hidden = $('overlay').hidden = st.cars.length < 2;
@@ -77,26 +84,30 @@
     const step = t => { const k = Math.min(1, Math.max(0, t - t0) / 900), e = 1 - (1 - k) ** 3; for (const [el, n, pre] of els) el.textContent = pre + (k === 1 ? n : Math.round(n * e)).toLocaleString('en-US'); if (k < 1) counting = requestAnimationFrame(step); };
     counting = requestAnimationFrame(step);
   }
-  // The cost per mile: the road sign beside the car, and the road below it split into its parts.
-  const perMile = c => F.perMile(c, money(), st.years), whole = n => Math.round(n).toLocaleString('en-US');
-  function road() {
-    const c = byId(st.cars[st.slot]), k = perMile(c), n = short(c), unit = st.metric ? 'a km' : 'a mile', say = k && (st.metric ? F.cents(k.all / k.driven / 1.609) : k.text), dist = st.metric ? Math.round(miles() * 1.609) : miles(), span = st.metric ? 'kilometers' : 'miles';
-    hall?.sign(k ? { name: name(c), value: say, unit, side: 1 } : null); $('perMile').textContent = k ? `${name(c)}: ${say} ${unit}` : `No cost per mile for the ${n} yet`;
-    for (const y of F.KEEP) $('y' + y).setAttribute('aria-pressed', st.years === y); $('rideMiles').value = miles(); $('rideText').textContent = `${whole(dist)} ${span} a year`;
-    const cs = st.cars.map(byId), ks = cs.map(perMile), many = cs.length > 1, known = ks.filter(Boolean), most = Math.max(...known.flatMap(k => k.parts.map(p => p[2]))), rough = p => F.GUESSED.includes(p) && !(p === 'insurance' && money().insurance != null), was = [...document.querySelectorAll('#road .bar i')].map(b => b.style.transform);
-    const up = t => t[0].toUpperCase() + t.slice(1), cost = k => k ? st.metric ? F.cents(k.all / k.driven / 1.609) : k.text : '?', board = k => `<div class="board${k ? '' : ' none'}"><b>${cost(k)}</b><span>${unit}</span></div>`, story = (c, k) => k ? `${usd(k.all)} to have it for ${st.years} years and ${whole(dist * st.years)} ${span}, after selling it for about ${usd(k.worth)}.` : `No cost per mile yet, because ${c.dest == null ? 'its delivery charge' : 'its fuel use'} isn’t listed.`;
+  // What it costs to own: everything paid over the years you keep it, minus what it is still worth, split into its parts.
+  const perMile = c => F.perMile(c, money(), st.years), whole = n => Math.round(n).toLocaleString('en-US'), up = t => t[0].toUpperCase() + t.slice(1);
+  function own() {
+    const cs = st.cars.map(byId), ks = cs.map(perMile), many = cs.length > 1, known = ks.filter(Boolean), most = Math.max(...known.flatMap(k => k.parts.map(p => p[2]))), rough = p => F.GUESSED.includes(p) && !(p === 'insurance' && money().insurance != null), was = [...document.querySelectorAll('#own .bar i')].map(b => b.style.transform);
+    const dist = st.metric ? Math.round(miles() * 1.609) : miles(), span = st.metric ? 'kilometers' : 'miles'; for (const y of F.KEEP) $('y' + y).setAttribute('aria-pressed', st.years === y);
+    const story = (c, k) => k ? `<p class="sum">${usd(k.all)}</p><p>to own it for ${st.years} years and ${whole(dist * st.years)} ${span}, after selling it for about ${usd(k.worth)}. That is about ${st.metric ? F.cents(k.all / k.driven / 1.609) + ' a kilometer' : k.text + ' a mile'}.</p>` : `<p class="sum">${usd(c.price)}</p><p>before delivery. We can’t work out the cost of owning it yet, because ${c.dest == null ? 'its delivery charge' : 'its fuel use'} isn’t listed.</p>`;
     const bar = (c, i, p) => { const at = ks[i].parts.find(x => x[0] === p); return `${many ? `<small>${esc(short(c))}</small>` : ''}<div class="bar${rough(p) ? ' rough' : ''}"><i style="transform:scaleX(${(at[2] / most).toFixed(4)})"></i></div>${proof(`o-${p}-${i}`, `data-own="${p}" data-car="${c.id}"`, usd(at[2]), up(at[1]) + (many ? `, ${name(c)}` : ''))}`; };
     const parts = known[0]?.parts.map(([p]) => [p, [...new Set(known.map(k => k.parts.find(x => x[0] === p)?.[1]).filter(Boolean))].join(' or ')]) || [];
-    $('road').innerHTML = `<div class="lead">${cs.map((c, i) => `<div>${board(ks[i])}<p><strong>${esc(name(c))}</strong> ${esc(`${c.year} ${c.trim}`)}. ${story(c, ks[i])}</p></div>`).join('')}<button type="button" class="play" data-go="money">Use your own numbers</button></div>
-      <div class="split${many ? ' many' : ''}">${known.length ? `<h2>Where the money goes</h2><ul>${parts.map(([p, t]) => `<li><span>${up(t)}</span>${cs.map((c, i) => !ks[i] ? '' : many ? `<div class="each">${bar(c, i, p)}</div>` : bar(c, i, p)).join('')}</li>`).join('')}</ul>
-      <p>Striped bars are estimates. Tap an amount to see how we got it. Not counted: ${known[0].tax == null ? 'sales tax, ' : ''}registration, parking and dealer fees.</p>` : `<h2>No cost per mile for the ${esc(n)} yet</h2><p>We leave the number out rather than guess.</p>`}</div>`;
-    glide('#road .bar i', was);
+    $('own').innerHTML = `<div class="lead">${cs.map((c, i) => `<div><h3>${esc(name(c))}</h3><p>${esc(`${c.year} ${c.trim}`)}</p>${story(c, ks[i])}</div>`).join('')}</div>${known.length ? `<div class="split${many ? ' many' : ''}"><h3>Where the money goes</h3><ul>${parts.map(([p, t]) => `<li><span>${up(t)}</span>${cs.map((c, i) => !ks[i] ? '' : many ? `<div class="each">${bar(c, i, p)}</div>` : bar(c, i, p)).join('')}</li>`).join('')}</ul>
+      <p>Striped bars are estimates. Tap an amount to see how we got it. Not counted: ${known[0].tax == null ? 'sales tax, ' : ''}registration, parking and dealer fees.</p></div>` : ''}`;
+    glide('#own .bar i', was);
   }
   // Bars drawn again start from where they were, so a change shows as movement.
   function glide(where, was) {
     const bars = [...document.querySelectorAll(where)]; if (was.length !== bars.length || calm.matches) return;
     const to = bars.map(b => b.style.transform); bars.forEach((b, i) => { if (was[i] !== to[i]) { b.style.transition = 'none'; b.style.transform = was[i]; } }); document.body.offsetWidth; bars.forEach((b, i) => { b.style.transition = ''; b.style.transform = to[i]; });
   }
+  // The first screen is the car itself.
+  function hello() {
+    const cs = st.cars.map(byId), c = cs[0], solo = cs.length === 1; $('hi').textContent = solo ? `${c.year} ${name(c)}` : cs.map(short).join(' and ');
+    $('lead').innerHTML = !solo ? 'Shown side by side at their real size. Drag to turn them.' : hall && !calm.matches ? 'Tap any part to go there<span class="lead2">, or scroll to go inside</span>.' : 'Every part, explained, with a source behind every number.';
+    $('versusHim').textContent = `Compare with the ${short(pair()[1])}`;
+  }
+  const paintChips = () => { const c = byId(st.cars[0]); return paintsOf(c).map((p, i) => `<button type="button" data-paint="${i}" aria-pressed="${st.paint[c.id] === i}" style="--c:${esc(p[1])}" title="${esc(p[0])}" aria-label="${esc(p[0])}"></button>`).join(''); };
   function card(fresh) {
     const c = byId(st.cars[st.slot]), keys = [[c.hp, 'horsepower'], c.range ? st.metric ? [Math.round(c.range * 1.609), 'km range'] : [c.range, 'mile range'] : c.mpg ? st.metric ? [+(235.215 / c.mpg).toFixed(1), 'L/100 km'] : [c.mpg, 'mpg combined'] : null, [c.seats, 'seats']].filter(Boolean), real = MEDIA[c.id];
     $('card').innerHTML = `<h2>${esc(name(c))}</h2><p class="trim">${esc(`${c.year} ${c.trim}, ${c.fuel.toLowerCase()}`)}</p><p class="price"><span data-n="${c.price}" data-pre="$">${usd(c.price)}</span></p><div class="keys">${keys.map(k => `<div><b data-n="${k[0]}">${k[0].toLocaleString('en-US')}</b><span>${k[1]}</span></div>`).join('')}</div>` +
@@ -106,9 +117,8 @@
 
   // One line of the comparison. `field` finds the source; `calc` explains a sum.
   const ROWS = [
-    { t: 'Cost per mile', get: c => perMile(c)?.cents, f: n => n < 100 ? n + '¢' : '$' + (n / 100).toFixed(2), best: 'low', none: c => c.dest == null ? 'No delivery charge found yet' : 'Fuel use not listed yet', calc: c => { const k = perMile(c); return `${usd(k.all)} over ${st.years} years and ${Math.round(k.driven).toLocaleString('en-US')} miles: ${k.parts.map(p => `${p[1]} ${usd(p[2])}`).join(', ')}. Lost value, insurance and upkeep are estimates.`; }, from: c => [c.own?.leftSrc, c.own?.insuranceSrc || OWN?.insuranceSrc, OWN?.upkeepSrc] },
     { t: 'Price before delivery', get: c => c.price, f: usd, best: 'low', field: 'price' },
-    { t: 'Loan payment per month', get: c => cost(c).pay, f: usd, best: 'low', calc: c => { const k = cost(c); return `${usd(k.drive)} (${['price', k.dest != null && 'delivery', k.tax != null && 'sales tax'].filter(Boolean).join(' + ')}) minus ${usd(num('down'))} down, over ${k.months} months at ${num('apr')}%.`; } },
+    { t: 'Gas mileage', get: c => c.mpg, f: n => U.mpg(n), best: 'high', show: c => c.mpg, none: c => c.fuel === 'Electric' ? 'Uses no gas' : 'Not listed', field: 'mpg' },
     { t: 'Fuel or charging per year', get: fuelCost, f: usd, best: 'low', sub: c => c.kwh ? U.kwh(c.kwh) : U.mpg(c.mpg) + ' combined', field: 'mpg', calc: c => c.kwh ? `${Math.round(miles()).toLocaleString('en-US')} miles a year at ${c.kwh} kWh per 100 miles and ${num('power')}¢ per kWh.` : `${Math.round(miles()).toLocaleString('en-US')} miles a year at ${c.mpg} mpg and ${'$' + gallon().toFixed(2)} a gallon.` },
     { t: 'Electric range', get: c => c.range, f: n => U.dist(n), best: 'high', show: c => c.fuel === 'Electric', none: c => c.fuel === 'Electric' ? 'Not listed' : 'Uses gas', field: 'range' },
     { t: 'Horsepower', get: c => c.hp, f: n => n + ' hp', best: 'high', sub: c => [c.engine, DRIVE[c.drive]].filter(Boolean).join(', '), field: 'hp' },
@@ -116,20 +126,22 @@
     { t: 'Rear legroom', get: c => c.legR, f: n => U.len(n), best: 'high', field: 'legR' },
     { t: 'Cargo with seats up', get: c => c.cargo, f: n => U.vol(n), best: 'high', sub: F.cargoKind, field: 'cargo', show: c => c.cargo, none: c => c.type === 'Truck' ? 'Open bed, volume not listed' : 'Not listed' },
     { t: 'Towing, up to', get: c => c.tow, f: n => U.lb(n), best: 'high', field: 'tow' },
+    { t: 'Ground clearance', get: c => c.clearance ?? c.clear, f: n => U.len(n), best: 'high', field: 'clear' },
     { t: 'Length', get: c => c.len, f: n => U.len(n), sub: c => `${U.len(c.wid)} wide, ${U.len(c.hgt)} tall`, field: 'len' },
     { t: 'Basic warranty', get: c => c.warrantyBasic, f: String, show: c => c.warrantyBasic, field: 'warrantyBasic' },
     { t: 'Price in Canada', get: c => c.priceCA, f: n => 'C' + usd(n), show: c => c.priceCA, sub: c => c.priceCANote || '', field: 'priceCA' },
+    { t: 'Loan payment per month', get: c => cost(c).pay, f: usd, best: 'low', calc: c => { const k = cost(c); return `${usd(k.drive)} (${['price', k.dest != null && 'delivery', k.tax != null && 'sales tax'].filter(Boolean).join(' + ')}) minus ${usd(num('down'))} down, over ${k.months} months at ${num('apr')}%.`; } },
+    { t: 'Cost per mile to own', get: c => perMile(c)?.cents, f: n => n < 100 ? n + '¢' : '$' + (n / 100).toFixed(2), best: 'low', none: c => c.dest == null ? 'No delivery charge found yet' : 'Fuel use not listed yet', calc: c => { const k = perMile(c); return `${usd(k.all)} over ${st.years} years and ${Math.round(k.driven).toLocaleString('en-US')} miles: ${k.parts.map(p => `${p[1]} ${usd(p[2])}`).join(', ')}. Lost value, insurance and upkeep are estimates.`; }, from: c => [c.own?.leftSrc, c.own?.insuranceSrc || OWN?.insuranceSrc, OWN?.upkeepSrc] },
   ];
   function numbers() {
-    const cs = st.cars.map(byId), n = cs.length; document.documentElement.style.setProperty('--n', n); document.documentElement.dataset.n = n;
-    $('cmpTitle').textContent = n > 1 ? 'Side by side' : 'The numbers'; $('rows').className = n > 1 ? '' : 'one'; $('names').hidden = n < 2;
+    const cs = shown(), n = cs.length; document.documentElement.style.setProperty('--n', st.cars.length); document.documentElement.dataset.n = st.cars.length; $('compare').style.setProperty('--n', n); $('compare').dataset.n = n;
     $('names').innerHTML = cs.map(c => `<div><b>${esc(name(c))}</b><span>${esc(c.year + ' ' + c.trim)}</span></div>`).join('');
-    const old = [...document.querySelectorAll('#rows .track i')].map(e => e.style.transform), mates = n === 1 ? F.mates(cs[0], CARS) : [];
+    const old = [...document.querySelectorAll('#rows .track i')].map(e => e.style.transform);
     $('rows').innerHTML = ROWS.map((r, k) => {
       if (r.show && !cs.some(r.show)) return ''; const { t, get, f, best, sub, none } = r;
-      const like = r.field === 'cargo' ? mates.filter(o => sub(o) === sub(cs[0])) : mates, usual = like.map(get).filter(v => typeof v === 'number'), mid = usual.length > 3 ? usual.reduce((a, b) => a + b, 0) / usual.length : null, vals = cs.map(get), real = vals.filter(v => v != null), top = Math.max(...CARS.map(get).filter(v => typeof v === 'number'), 1), kinds = r.field === 'cargo' ? new Set(cs.map(sub)).size : 1;
+      const vals = cs.map(get), real = vals.filter(v => v != null), top = Math.max(...CARS.map(get).filter(v => typeof v === 'number'), 1), kinds = r.field === 'cargo' ? new Set(cs.map(sub)).size : 1;
       const win = best && real.length > 1 && kinds === 1 && new Set(real.map(f)).size > 1 ? f(Math[best === 'low' ? 'min' : 'max'](...real)) : null;
-      return `<div class="row"><h3>${t}</h3><div>${cs.map((c, i) => { const v = vals[i]; if (v == null) return `<div class="val"><b class="none">${none ? none(c) : 'Not listed'}</b></div>`; const w = f(v) === win, note = [w ? 'Best here' : '', sub ? sub(c) : ''].filter(Boolean).join(', '); return `<div class="val${w ? ' best' : ''}">${proof(`${k}-${i}`, `data-row="${k}" data-car="${c.id}"`, esc(f(v)), `${t}, ${name(c)}`)}${note ? `<small>${esc(note)}</small>` : ''}${typeof v === 'number' && r.field !== 'priceCA' ? `<div class="track"><i style="transform:scaleX(${(v / top).toFixed(4)})"></i>${mid == null ? '' : `<u style="left:${(mid / top * 100).toFixed(1)}%"></u>`}</div>` : ''}</div>`; }).join('')}</div></div>`;
+      return `<div class="row"><h3>${t}</h3><div>${cs.map((c, i) => { const v = vals[i]; if (v == null) return `<div class="val"><b class="none">${none ? none(c) : 'Not listed'}</b></div>`; const w = f(v) === win, note = [w ? 'Best here' : '', sub ? sub(c) : ''].filter(Boolean).join(', '); return `<div class="val${w ? ' best' : ''}${typeof v === 'string' ? ' words' : ''}">${proof(`${k}-${i}`, `data-row="${k}" data-car="${c.id}"`, esc(f(v)), `${t}, ${name(c)}`)}${note ? `<small>${esc(note)}</small>` : ''}${typeof v === 'number' && r.field !== 'priceCA' ? `<div class="track"><i style="transform:scaleX(${(v / top).toFixed(4)})"></i></div>` : ''}</div>`; }).join('')}</div></div>`;
     }).join('');
     glide('#rows .track i', old);
   }
@@ -137,19 +149,33 @@
   const proof = (id, data, text, label) => `<button type="button" class="num" id="n${id}" ${data} aria-haspopup="dialog" aria-label="${esc(label)}: ${text}. Show the source">${text}</button>`;
 
   function glance() {
-    const cs = st.cars.map(byId), solo = cs.length === 1, mates = F.mates(cs[0], CARS), out = F.gaps(cs, CARS, money(), U), li = (l, k) => l.map(x => `<li class="${k}"><b>${esc(x[0])}</b> ${x[1]}</li>`).join('');
-    $('cmpNote').textContent = solo ? mates.length ? `Against the average of the other ${mates.length} ${F.KINDS[cs[0].type] || 'cars'} here, marked on each bar. Tap any number for its source.` : 'Tap any number for its source.' : 'Tap any number for its source.';
-    $('glance').innerHTML = cs.map((c, i) => {
-      const { good, bad } = out[i];
-      if (solo) return `<div><ul>${li(good, 'up')}${li(bad, 'down')}${good.length + bad.length ? '' : '<li>No large differences in the listed figures</li>'}</ul></div>`;
-      return `<div><h3>Choose the ${esc(short(c))} if…</h3>${good.length ? `<ul class="why">${good.map(g => `<li>${g[2]} <span>${esc(g[0])} ${g[1]}</span></li>`).join('')}</ul>` : `<p>Its listed figures don’t lead ${cs.length > 2 ? 'either car' : 'the other car'} by much. Choose it for how it looks and drives.</p>`}</div>`;
-    }).join('');
+    const cs = shown(), out = F.gaps(cs, CARS, money(), U);
+    $('glance').innerHTML = cs.map((c, i) => { const { good } = out[i]; return `<div><h3>Choose the ${esc(short(c))} if…</h3>${good.length ? `<ul class="why">${good.map(g => `<li>${g[2]} <span>${esc(g[0])} ${g[1]}</span></li>`).join('')}</ul>` : `<p>Its listed figures don’t lead ${cs.length > 2 ? 'either car' : 'the other car'} by much. Choose it for how it looks and drives.</p>`}</div>`; }).join('');
   }
+
+  // Side by side works from any car: with one car on display, the other is a rival you can change.
+  const pair = () => { const a = byId(st.cars[0]), b = byId(st.cars[1]) || byId(st.rival); return [a, b && b !== a ? b : F.rivals(a, CARS)[0] || CARS.find(c => c !== a)]; }, shown = () => st.cars.length > 1 ? st.cars.map(byId) : pair();
+  // Each topic: its row in the table, which way is better, the part to light up, and the answer in words.
+  const TOPICS = { Size: ['Length', 0, 'size', (w, d) => `The ${w} is ${d} longer.`], 'Back seats': ['Rear legroom', 1, 'back', (w, d) => `The ${w} has ${d} more legroom in the back.`], Trunk: ['Cargo with seats up', 1, 'trunk', (w, d) => `The ${w} has ${d} more space for your things.`], Engine: ['Horsepower', 1, 'hood', (w, d) => `The ${w} has ${d} more.`], Gas: ['Gas mileage', 1, 'hood', (w, d) => st.metric ? `The ${w} uses less gas.` : `The ${w} goes ${d.replace(' mpg', '')} more miles on each gallon.`], 'Off the road': ['Ground clearance', 1, 'under', (w, d) => `The ${w} sits ${d} higher.`], Towing: ['Towing, up to', 1, 'hitch', (w, d) => `The ${w} can tow ${d} more.`], Price: ['Price before delivery', -1, '', (w, d) => `The ${w} costs ${d} less to buy.`], 'Cost to own': ['Cost per mile to own', -1, '', (w, d) => `The ${w} costs about ${d} less a mile to own.`] };
+  function versus(still) {
+    const [a, b] = pair(), at = t => ROWS.find(r => r.t === TOPICS[t][0]), known = t => t === 'Gas' && (a.kwh || b.kwh) || [a, b].every(c => at(t).get(c) != null) && !(t === 'Trunk' && F.cargoKind(a) !== F.cargoKind(b));
+    const topic = TOPICS[st.topic] ? st.topic : [ABOUT[wants.at(-1)], 'Gas', 'Back seats', 'Engine'].find(t => t && known(t)) || 'Size', [title, way, part, words] = TOPICS[topic], k = ROWS.findIndex(r => r.t === title), r = ROWS[k], v = [a, b].map(r.get), other = (c, not) => CARS.filter(o => o !== not).sort((x, y) => name(x).localeCompare(name(y))).map(o => `<option value="${o.id}"${o === c ? ' selected' : ''}>${esc(name(o))}</option>`).join('');
+    $('duelA').innerHTML = other(a, b); $('duelB').innerHTML = other(b, a);
+    const trunk = title === 'Cargo with seats up', beds = trunk ? [a, b].filter((c, i) => v[i] == null && c.type === 'Truck') : [], kinds = trunk && F.cargoKind(a) !== F.cargoKind(b), miss = [a, b].filter((c, i) => v[i] == null), tie = v[0] != null && v[1] != null && r.f(v[0]) === r.f(v[1]), win = miss.length || kinds || tie ? null : (v[0] - v[1]) * (way || 1) > 0 ? a : b, gap = Math.abs(v[0] - v[1]);
+    const say = title === 'Gas mileage' && (a.kwh || b.kwh) ? a.kwh && b.kwh ? 'Neither one uses gas.' : `The ${short(a.kwh ? a : b)} never needs gas.` : beds.length ? beds.length > 1 ? 'Both have an open bed instead of a trunk.' : `The ${short(beds[0])} has an open bed instead of a trunk.` : miss.length ? `We don’t have this figure for the ${miss.map(short).join(' or the ')} yet.` : kinds ? 'These are measured differently, so there is no winner.' : tie ? 'It’s a tie.' : words(short(win), r.f(+gap.toFixed(1)));
+    $('duelSay').textContent = say; $('duelFig').innerHTML = [a, b].map((c, i) => `<div class="${way && win === c ? 'win' : ''}">${v[i] == null ? `<b class="none">${r.none ? r.none(c) : 'Not listed'}</b>` : proof(`d-${i}`, `data-row="${k}" data-car="${c.id}"`, esc(r.f(v[i])), `${title}, ${name(c)}`)}<span>${esc(short(c))}${kinds ? `, ${F.cargoKind(c)}` : ''}</span></div>`).join('');
+    $('duelNote').textContent = `${[a, b].map(c => `${c.year} ${short(c)} ${c.trim}`).join(' and ')}. The outlines are generic. Their length and height are real.`;
+    $('topics').innerHTML = Object.keys(TOPICS).map(t => `<button type="button" id="t-${t.replace(/ /g, '')}" data-topic="${t}" aria-pressed="${t === topic}">${t}</button>`).join('');
+    $('both3d').textContent = st.cars.length > 1 ? 'See them in the showroom' : 'Put both in the showroom'; Duel.draw($('duelPic'), a, b, part, c => `${esc(short(c))}, ${U.len(c.len)} long`);
+    if (!still) { const t = $('topics'), p = t.querySelector('[aria-pressed=true]'); if (p) t.scrollLeft = p.offsetLeft - t.clientWidth / 2 + p.offsetWidth / 2; }
+  }
+  new ResizeObserver(() => { if (CARS.length && st.cars.length) versus(true); }).observe($('duelPic'));
+  function rival(id, at = 1) { if (st.cars.length > 1) { const l = [...st.cars]; l[at] = id; change(l, st.slot); return; } if (at) { st.rival = id; hello(); numbers(); glance(); versus(); save(); } else { if (!st.rival) st.rival = pair()[1].id; change([id], 0); } }
 
   // Real cost: every part in view, and anything without a figure named as left out.
   function bill() {
     const cs = st.cars.map(byId), ks = cs.map(cost), most = Math.max(...ks.map(k => k.total)), yrs = +(ks[0].months / 12).toFixed(1);
-    $('costNote').textContent = `Everything paid over the ${yrs}-year loan. Change any number to match yours.`;
+    $('loanT').textContent = `The ${yrs}-year loan on its own`;
     const PARTS = [['price', 'Price'], ['dest', 'Delivery charge'], ['tax', 'Sales tax'], ['interest', 'Loan interest'], ['fuel', 'Fuel']];
     $('bill').innerHTML = cs.map((c, i) => {
       const k = ks[i], val = (key, v) => key === 'price' || key === 'dest' ? proof(`b-${key}-${i}`, `data-bill="${key}" data-car="${c.id}"`, usd(v), `${key === 'price' ? 'Price' : 'Delivery charge'}, ${name(c)}`) : `<b>${usd(v)}</b>`;
@@ -157,7 +183,7 @@
       <div class="stack" style="width:${(k.total / most * 100).toFixed(1)}%" aria-hidden="true">${PARTS.map(([key]) => k[key] ? `<i class="p-${key}" style="flex:${k[key].toFixed(0)}"></i>` : '').join('')}</div>
       <dl>${PARTS.map(([key, label]) => `<div><dt><i class="p-${key}"></i>${key === 'fuel' && c.kwh ? 'Charging' : label}</dt><dd>${k[key] == null ? `<span>${key === 'tax' ? 'Add your rate' : F.absent(c, k, key)}</span>` : val(key, k[key])}</dd></div>`).join('')}</dl></article>`;
     }).join('');
-    const gaps = [...new Set(ks.flatMap(k => k.missing))].filter((g, _, l) => g !== 'charging' || !l.includes('fuel')); $('costLeft').textContent = `Not included: ${[...gaps, 'insurance', 'registration', 'dealer fees', 'repairs'].join(', ').replace(/, ([^,]*)$/, ' and $1')}. The cost per mile above adds insurance, upkeep and the value the car loses.`;
+    const gaps = [...new Set(ks.flatMap(k => k.missing))].filter((g, _, l) => g !== 'charging' || !l.includes('fuel')); $('costLeft').textContent = `Not included: ${[...gaps, 'insurance', 'registration', 'dealer fees', 'repairs'].join(', ').replace(/, ([^,]*)$/, ' and $1')}.`;
   }
 
   // Safety: official ratings and recalls, in plain words and never as a ranking.
@@ -182,7 +208,7 @@
   function receipt(b) {
     const d = b.dataset, c = byId(d.car), r = d.row != null ? ROWS[d.row] : null, field = r?.field ?? (d.bill || d.safe);
     let from = c.src, how = r?.calc?.(c) || '';
-    if (field === 'dest') { from = [c.destSrc]; how = c.id === 'tesla-model-y' ? 'Includes the $250 order fee.' : 'What the maker charges to ship the car to the dealer. Every buyer pays it.'; }
+    if (field === 'dest') { from = [c.destSrc]; how = F.shipping(c); }
     if (field === 'priceCA') { from = [c.priceCASrc]; how = c.priceCANote ? `This price is for: ${c.priceCANote}.` : ''; }
     if (field === 'warrantyBasic') { from = [c.warrantySrc]; how = c.warrantyPower ? `Engine and transmission: ${c.warrantyPower}.` : ''; }
     if (field === 'stars') { from = ['https://www.nhtsa.gov/ratings']; how = 'The US government’s overall rating for this model year and body.'; }
@@ -195,24 +221,48 @@
     $('receipt').showModal();
   }
 
-  const WANTS = { mile: ['Low cost per mile', c => { const k = perMile(c); return k && -k.cents; }, c => perMile(c).text + ' a mile'], price: ['Low price', c => -c.price, c => usd(c.price)], fuel: ['Low fuel cost', c => fuelCost(c) == null ? null : -fuelCost(c), c => usd(fuelCost(c)) + ' fuel a year'], hp: ['Power', c => c.hp, c => c.hp + ' hp'], leg: ['Rear legroom', c => c.legR, c => U.len(c.legR) + ' rear legroom'], cargo: ['Cargo space', c => c.cargo, c => U.vol(c.cargo) + ' cargo'], tow: ['Towing', c => c.tow, c => 'tows ' + U.lb(c.tow)], park: ['Easy to park', c => -c.len, c => U.len(c.len) + ' long'] };
+  // What people ask of a car: its name, the value to rank by (more is better), the figure, and what the figure means.
+  const WANTS = { leg: ['Room in the back', c => c.legR, c => U.len(c.legR), 'of rear legroom'], cargo: ['Big trunk', c => c.cargo, c => U.vol(c.cargo), 'of trunk space'], fuel: ['Less gas', c => c.fuel === 'Electric' ? 999 : c.mpg, c => c.fuel === 'Electric' ? 'No gas' : U.mpg(c.mpg), c => c.fuel === 'Electric' ? 'fully electric' : 'combined'], clear: ['Rough roads', c => c.clearance ?? c.clear, c => U.len(c.clearance ?? c.clear), 'above the ground'], park: ['Easy to park', c => -c.len, c => U.len(c.len), 'from end to end'], hp: ['More power', c => c.hp, c => c.hp + ' hp', 'at full power'], tow: ['Towing', c => c.tow, c => U.lb(c.tow), 'towing limit'], price: ['Low price', c => -c.price, c => usd(c.price), 'before delivery'], mile: ['Low cost to own', c => { const k = perMile(c); return k && -k.cents; }, c => perMile(c).text, 'a mile, estimated'] };
+  const means = (w, c) => typeof WANTS[w][3] === 'function' ? WANTS[w][3](c) : WANTS[w][3], nth = n => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th'), SCENES = { leg: ['rear-seats', .1, .1], cargo: ['cargo', -.95, .16], fuel: ['fuel', .72, .085], clear: ['underneath', .35, .012], park: ['safety', .001, 1.42], hp: ['lights', 1.1, .02], tow: ['underneath', -1.15, .06], price: ['end', .5, .1], mile: ['end', .5, .1] };
+  // Until you pick your own, the wishes fit the kind of car. One that no car left has a figure for is set aside.
+  const GOOD = { SUV: ['cargo', 'fuel'], Sedan: ['leg', 'fuel'], Truck: ['tow', 'hp'] }; let wants = [];
+  const ABOUT = { leg: 'Back seats', cargo: 'Trunk', fuel: 'Gas', clear: 'Off the road', park: 'Size', hp: 'Engine', tow: 'Towing', price: 'Price', mile: 'Cost to own' }; // Side by side opens on what you just asked for.
   const POWER = { '': () => true, Gas: c => /Gas|Mild/.test(c.fuel), ybrid: c => /ybrid/.test(c.fuel) && !/Mild/.test(c.fuel), Electric: c => c.fuel === 'Electric' };
   function match() {
     const pool = CARS.filter(c => c.price <= +$('max').value && (!$('type').value || c.type === $('type').value) && POWER[$('fuel').value](c) && c.seats >= +$('seats').value && (!st.fits || F.fit([c], st.garage).level > 0));
-    // Share of the other cars this one beats, with ties counting half.
-    const rank = (c, get) => { const v = get(c), others = pool.filter(o => o !== c && get(o) != null); if (!others.length) return 1; let k = 0; for (const o of others) { const w = get(o); k += v > w ? 1 : v === w ? .5 : 0; } return k / others.length; };
-    // Without a figure for every wish there is no score, because it would look better than it is. Those cars go last, and the card says what is missing.
-    return pool.map(c => { let sum = 0, all = 0, gone = false; st.wants.forEach((w, i) => { if (WANTS[w][1](c) == null) { gone = true; return; } all += 3 - i; sum += (3 - i) * rank(c, WANTS[w][1]); }); return { c, score: all && !gone ? sum / all : -1 }; }).sort((a, b) => b.score - a.score || a.c.price - b.c.price);
+    // A place among the cars left, for each wish. Every wish counts the same. A car without a listed figure is left out, because a guess would look better than it is.
+    const has = w => pool.filter(c => WANTS[w][1](c) != null), use = (st.wants.length ? st.wants : GOOD[$('type').value] || ['fuel', 'price']).filter(w => !pool.length || has(w).length), place = (c, w) => { const v = WANTS[w][1](c), l = has(w); return { r: 1 + l.filter(o => WANTS[w][1](o) > v).length, n: l.length }; };
+    wants = use.length ? use : ['price']; const ok = pool.filter(c => wants.every(w => WANTS[w][1](c) != null)), score = new Map(ok.map(c => [c, wants.reduce((t, w) => { const p = place(c, w); return t + (p.r - 1) / p.n; }, 0)]));
+    return { pool, place, has, out: ok.sort((a, b) => score.get(a) - score.get(b) || a.price - b.price), gone: pool.filter(c => !ok.includes(c)) };
   }
   let longList = false; // The other cars stay folded until asked for.
   function lineup() {
-    $('maxOut').textContent = usd($('max').value);
-    $('wants').innerHTML = Object.entries(WANTS).map(([k, w]) => { const i = st.wants.indexOf(k); return `<button type="button" id="want-${k}" data-want="${k}" aria-pressed="${i >= 0}">${i >= 0 ? `<i>${i + 1}</i>` : ''}${w[0]}</button>`; }).join('');
-    $('fits').checked = st.fits; const out = match(), ranked = st.wants.length > 0 && out.length > 0; $('count').textContent = `${out.length} of ${CARS.length} cars fit`;
-    const top = ranked ? out.slice(0, 3) : [];
-    $('top3').innerHTML = top.length ? `<div class="podium">${top.map(({ c, score }, i) => `<article class="${i ? '' : 'first'}"><h3>${esc(name(c))}</h3><p>${esc(`${c.year} ${c.trim}`)}</p><p class="pct">${score < 0 ? 'No score' : `<b>${Math.round(score * 100)}</b> of 100 match`}</p><ul>${st.wants.map(w => `<li>${WANTS[w][1](c) == null ? WANTS[w][0] + ' not listed, so no score' : WANTS[w][2](c)}</li>`).join('')}</ul><button type="button" id="see-${c.id}" data-see="${c.id}">View in showroom</button></article>`).join('')}</div>${top.length > 1 ? `<button type="button" id="trio" class="play">Compare these ${top.length === 3 ? 'three' : 'two'}</button>` : ''}` : '';
-    const rest = out.slice(top.length), few = !longList && rest.length > 7 ? rest.slice(0, 5) : rest;
-    $('list').innerHTML = few.map(({ c, score }) => { const f = fuelCost(c), on = st.cars.includes(c.id); return `<li><div><strong>${esc(name(c))}</strong><small>${esc(`${c.year} ${c.trim}`)}</small></div><span>${ranked && score >= 0 ? Math.round(score * 100) : '–'}<small>match</small></span><span>${usd(c.price)}<small>price</small></span><span>${f == null ? '–' : usd(f)}<small>fuel a year</small></span><span>${c.hp} hp<small>power</small></span><div class="go"><button type="button" id="see-${c.id}" data-see="${c.id}" aria-label="View ${esc(name(c))}">View</button><button type="button" id="cmp-${c.id}" data-cmp="${c.id}" aria-pressed="${on}" aria-label="Compare ${esc(name(c))}">${on ? 'On display' : 'Compare'}</button></div></li>`; }).join('') || (out.length ? '' : '<li><div><strong>No cars match</strong><small>Raise the price or loosen a filter.</small></div></li>'); $('more').hidden = few === rest; $('more').textContent = `Show all ${rest.length} other cars`;
+    if (!st.typed) $('type').value = byId(st.cars[0]).type; const me = byId(st.cars[st.slot]), { pool, place, has, out, gone } = match(), kind = F.KINDS[$('type').value] || 'cars';
+    $('maxOut').textContent = usd($('max').value); $('fits').checked = st.fits;
+    $('wants').innerHTML = Object.entries(WANTS).map(([k, w]) => `<button type="button" id="want-${k}" data-want="${k}" aria-pressed="${wants.includes(k)}"${pool.length && !has(k).length ? ' disabled' : ''}>${w[0]}</button>`).join('');
+    $('meHead').textContent = `How the ${name(me)} does`; $('ans').innerHTML = wants.map(w => { const v = WANTS[w][1](me), p = v != null && pool.includes(me) ? place(me, w) : null; return `<div><b>${v == null ? 'Not listed' : WANTS[w][2](me)}</b><span>${v == null ? WANTS[w][0].toLowerCase() : means(w, me)}${p ? `, ${p.r === 1 ? 'best' : nth(p.r)} of ${p.n} ${kind}` : ''}</span></div>`; }).join('');
+    const at = out.indexOf(me), few = !longList && out.length > 6, row = (c, i) => { const on = c === me; return `<li value="${i + 1}"${on ? ' class="me"' : ''}><span>${i + 1}</span><div><strong>${esc(name(c))}</strong><small>${wants.map(w => WANTS[w][2](c) + (w === 'fuel' && c.fuel === 'Electric' ? '' : ' ' + means(w, c))).join(', ').replace(', No gas', ', no gas')}</small></div><div class="go">${on ? '<small>On display</small>' : `<button type="button" id="see-${c.id}" data-see="${c.id}" aria-label="See the ${esc(name(c))}">See it</button><button type="button" id="cmp-${c.id}" data-duel="${c.id}" aria-label="Compare the ${esc(name(c))}">Compare</button>`}</div></li>`; };
+    $('rankT').textContent = `${up(kind)} that fit best`; $('count').textContent = `${out.length} ${out.length === 1 ? 'car' : kind} ranked. Every choice counts the same, and ties go to the lower price.`;
+    $('list').innerHTML = (few ? out.slice(0, 5) : out).map(row).join('') + (few && at > 4 ? row(me, at) : '') || `<li><span></span><div><strong>${pool.length ? 'No car has all of these figures listed' : 'No cars match'}</strong><small>${pool.length ? 'Pick something else to rank them by.' : 'Raise the price or loosen a filter.'}</small></div></li>`;
+    $('more').hidden = !few; $('more').textContent = `Show all ${out.length}`; $('left').textContent = [!pool.includes(me) && `The ${short(me)} isn’t in this list because of your filters.`, gone.length && `Not ranked, because a figure isn’t listed: ${gone.map(name).join(', ')}.`, wants.includes('cargo') && pool.some(c => c.seats > 5) && 'Trunks of three-row cars are measured behind the third row.'].filter(Boolean).join(' ');
+    scene();
+  }
+  // The picture behind the question shows what you just picked: a photo when the car has one, else the 3D car from a fitting side.
+  let sceneOn = false, sceneKey = '';
+  function scene() {
+    if (!wants.length) return; const w = wants.at(-1), c = byId(st.cars[0]), [stop, yaw, pitch] = SCENES[w], ride = st.cars.length === 1 && MEDIA[c.id]?.ride, p = ride && (ride.needs?.[w] || [ride[stop], ride.parts?.[stop], ride.safety].find(q => q && !q.cut)), key = p ? p.src : [c.id, c.version, st.paint[c.id], w].join(); if (!sceneOn || key === sceneKey) return;
+    const box = $('scene'), put = (el, credit) => { sceneKey = key; el.className = 'new'; const old = [...box.children]; box.append(el); setTimeout(() => old.forEach(o => o.remove()), calm.matches ? 0 : 450); $('sceneBy').textContent = credit || ''; };
+    if (p) { const i = new Image(); i.alt = ''; i.style.objectPosition = `${p.x ?? 50}% ${p.y ?? 50}%`; i.src = p.src; put(i, p.credit); return; }
+    if (!hall) return; const wide = innerWidth >= 760, f = $('find'), v = Object.assign(document.createElement('canvas'), { width: Math.round(f.clientWidth * (wide ? .72 : 1) * Math.min(devicePixelRatio, 1.5)), height: Math.round(f.clientHeight * Math.min(devicePixelRatio, 1.5)) });
+    if (hall.busy() || !hall.still(c.id, yaw, pitch, v)) { clearTimeout(scene.t); scene.t = setTimeout(scene, 400); return; } put(v);
+  }
+  new IntersectionObserver(e => { sceneOn = e.at(-1).isIntersecting; if (sceneOn && st.cars.length) scene(); }, { rootMargin: '60% 0px' }).observe($('find'));
+
+  // Every car, in the order you choose. A car without the figure goes last and says so.
+  const SORTS = { name: ['Name', () => 0, c => usd(c.price)], price: ['Lowest price', c => c.price, c => usd(c.price)], ...Object.fromEntries([['fuel', 'Least gas'], ['leg', 'Most rear legroom'], ['cargo', 'Biggest trunk'], ['hp', 'Most power'], ['clear', 'Most ground clearance'], ['mile', 'Lowest cost to own']].map(([w, t]) => [w, [t, c => { const v = WANTS[w][1](c); return v == null ? null : -v; }, c => WANTS[w][2](c) + (w === 'mile' ? ' a mile' : '')]])) };
+  function everyCar() {
+    const [, get, f] = SORTS[st.sort] || SORTS.name; $('sort').value = st.sort in SORTS ? st.sort : 'name'; const val = new Map(CARS.map(c => [c, get(c)]));
+    $('ranked').innerHTML = [...CARS].sort((a, b) => (val.get(a) ?? 1e9) - (val.get(b) ?? 1e9) || name(a).localeCompare(name(b))).map(c => `<li><a href="cars/${c.id}/"><span>${esc(name(c))}</span><b>${val.get(c) == null ? '<small>Not listed</small>' : f(c)}</b></a></li>`).join('');
   }
   function units() {
     U = F.units(st.metric);
@@ -220,7 +270,7 @@
   }
 
   // The free walk-around waits at the end of the ride.
-  const toHall = () => trip?.on ? trip.end() : $('hall').scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' });
+  const toHall = () => trip?.on ? trip.end() : $('hall').scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' }), toCar = () => trip?.on ? trip.top() : toHall();
 
   // A short film of one car. Any touch, click or key ends it.
   function endTour() { if (!film) return; film = 0; Object.assign(st.on, before); $('cap').hidden = true; $('hall').classList.remove('film'); $('tour').textContent = 'Play tour'; slots(); apply(); trip?.set(); hall?.view(VIEWS[0][1], VIEWS[0][2]); }
@@ -319,7 +369,7 @@
   async function picture(ids = st.cars) {
     const cs = ids.map(byId), c = Object.assign(document.createElement('canvas'), { width: 1200, height: 630 });
     try { await Promise.all([document.fonts.load('800 60px Overpass'), document.fonts.load('600 24px Overpass')]); } catch {}
-    ShareCard.draw(c, cs, { site: document.documentElement.dataset.site, miles: cs.map(perMile), logo: await logo(), gaps: F.gaps(cs, CARS), still: (car, w, h, scale) => { const x = Object.assign(document.createElement('canvas'), { width: w, height: h }); hall?.still(car.id, .78, .1, x, scale); return x; } }); return c;
+    ShareCard.draw(c, cs, { site: document.documentElement.dataset.site, logo: await logo(), gaps: F.gaps(cs, CARS), still: (car, w, h, scale) => { const x = Object.assign(document.createElement('canvas'), { width: w, height: h }); hall?.still(car.id, .78, .1, x, scale); return x; } }); return c;
   }
   async function share() {
     const title = st.cars.map(id => name(byId(id))).join(' vs. '), url = address(), box = $('shareBox'); $('shareTitle').textContent = `Share ${title}`; $('link').value = url; $('linkRow').hidden = !url; $('linkNote').hidden = !!url;
@@ -333,7 +383,7 @@
     $('pickFor').textContent = `Compare the ${short(c)} with`; $('pickNear').innerHTML = near.map(b).join(''); $('pickAll').innerHTML = CARS.filter(o => free(o) && !near.includes(o)).sort((x, y) => name(x).localeCompare(name(y))).map(b).join(''); $('picker').showModal();
   }
 
-  function all(fresh) { st.cars = clean(st.cars); st.slot = Math.min(st.slot, st.cars.length - 1); dress(); setHash(); slots(); card(fresh); units(); numbers(); glance(); bill(); road(); safety(); garage(); lineup(); save(); document.documentElement.dataset.place = F.setting(byId(st.cars[0])); $('facts').href = `cars/${st.cars[st.slot]}/`; $('facts').textContent = `${short(byId(st.cars[st.slot]))} fact page`; trip?.refresh(); }
+  function all(fresh) { st.cars = clean(st.cars); st.slot = Math.min(st.slot, st.cars.length - 1); dress(); setHash(); units(); slots(); hello(); card(fresh); numbers(); glance(); bill(); own(); safety(); garage(); lineup(); versus(); everyCar(); save(); document.documentElement.dataset.place = F.setting(byId(st.cars[0])); $('facts').href = `cars/${st.cars[st.slot]}/`; $('facts').textContent = `${short(byId(st.cars[st.slot]))} fact page`; trip?.refresh(); }
   async function change(list, slot) { st.cars = clean(list); await Promise.all(st.cars.map(load)); if (ex?.part && st.cars.length > 1) ex.leave(); st.slot = Math.max(0, Math.min(slot, st.cars.length - 1)); all(true); centre(true); ex?.refresh(); display(); }
   function pick(id) { const at = st.cars.indexOf(id); if (at >= 0) { st.slot = at; all(true); centre(true); shots(100); return; } const l = [...st.cars]; l[st.slot] = id; change(l, st.slot); }
   function step(d) { let i = CARS.findIndex(c => c.id === st.cars[st.slot]); do i = (i + d + CARS.length) % CARS.length; while (st.cars.includes(CARS[i].id) && st.cars.length < CARS.length); pick(CARS[i].id); }
@@ -342,7 +392,10 @@
     const dlg = e.target.closest('dialog'); if (dlg && (e.target === dlg || e.target.closest('[data-close]'))) { dlg.close(); return; }
     const b = e.target.closest('button'); if (film && b?.id !== 'tour') endTour(); if (!b) return; const d = b.dataset, id = b.id, smooth = calm.matches ? 'auto' : 'smooth';
     if (d.row != null || d.bill || d.safe || d.own) { receipt(b); return; }
-    if (d.part) { explore(d.part, !!d.keep); return; }
+    if (d.part) { if (b.classList.contains('dot') && trip?.to(d.part)) return; explore(d.part, !!d.keep); return; }
+    if (d.duel != null) { if (d.duel) rival(d.duel); $('compare').scrollIntoView({ behavior: smooth }); return; }
+    if (d.topic) { st.topic = d.topic; versus(true); $(id)?.focus({ preventScroll: true }); save(); return; }
+    if (d.hue) return;
     if (d.open === 'add') { chooser(); return; }
     if (d.leave != null) { ex.leave(); $('explore').focus({ preventScroll: true }); return; }
     if (d.version || d.seat) return;
@@ -353,17 +406,17 @@
     else if (d.park) { pick(d.park); }
     else if (d.slot) { st.slot = +d.slot; all(true); centre(true); shots(100); }
     else if (d.off) change(st.cars.filter((_, i) => i !== +d.off), 0);
-    else if (d.paint) { const c = st.cars[st.slot]; st.paint[c] = +d.paint; card(); save(); display(); ex?.draw(); }
+    else if (d.paint) { const c = st.cars[st.slot]; st.paint[c] = +d.paint; st.chose[c] = true; card(); save(); display(); ex?.draw(); trip?.swatches(); }
     else if (d.view) { st.view = +d.view; $('shots').querySelectorAll('button').forEach((x, i) => x.setAttribute('aria-pressed', i === st.view)); const v = VIEWS[st.view]; if (v) hall?.view(v[1], v[2]); toHall(); }
-    else if (d.see) { if (!st.cars.includes(d.see)) change([d.see], 0); else pick(d.see); toHall(); }
-    else if (d.cmp) { if (st.cars.includes(d.cmp)) { if (st.cars.length > 1) change(st.cars.filter(c => c !== d.cmp), 0); } else { const l = [...st.cars.slice(0, 2), d.cmp]; change(l, l.length - 1); } }
-    else if (d.years) { st.years = +d.years; road(); numbers(); lineup(); save(); }
-    else if (d.go === 'hall') toHall();
+    else if (d.see) { change([d.see], 0).then(toCar); }
+    else if (d.years) { st.years = +d.years; own(); numbers(); versus(true); lineup(); everyCar(); ex?.draw(); trip?.refresh(); save(); }
+    else if (d.go === 'top') toCar();
     else if (d.go) $(d.go).scrollIntoView({ behavior: smooth });
-    else if (d.want) { st.wants = st.wants.includes(d.want) ? st.wants.filter(w => w !== d.want) : [...st.wants.slice(0, 2), d.want]; lineup(); save(); }
+    else if (d.want) { const on = !wants.includes(d.want); st.wants = on ? [...wants, d.want].slice(-3) : wants.length > 1 ? wants.filter(w => w !== d.want) : wants; if (on) st.topic = ''; lineup(); versus(); save(); }
     else if (id === 'more') { const at = $('list').children.length; longList = true; lineup(); $('list').children[at]?.querySelector('button')?.focus({ preventScroll: true }); return; }
     else if (id === 'allCars') { $('ranked').classList.remove('short'); b.hidden = true; $('ranked').querySelectorAll('a')[10]?.focus({ preventScroll: true }); return; }
-    else if (id === 'trio') { change(match().slice(0, 3).map(m => m.c.id), 0); toHall(); }
+    else if (id === 'back') trip?.on ? trip.to('size') : hall?.view(-.75, .12);
+    else if (id === 'both3d') { if (st.cars.length < 2) change(pair().map(c => c.id), 0).then(toHall); else toHall(); }
     else if (id === 'tour') film ? endTour() : tour();
     else if (id === 'metric') { const m = miles(), g = gallon(); st.metric = !st.metric; $('miles').value = Math.round(st.metric ? m * 1.609 : m); $('gas').value = (st.metric ? g / 3.785 : g).toFixed(2); all(); apply(); }
     else if (id === 'share') { share(); return; }
@@ -373,18 +426,18 @@
     else if (TOOLS.includes(id)) { st.on[id] = !st.on[id]; if (id === 'line' && st.on.line) { st.on.overlay = false; hall?.view(0, .05); } if (id === 'overlay' && st.on.overlay) { st.on.line = false; hall?.view(0, .05); } slots(); apply(); save(); }
     if (id) $(id)?.focus({ preventScroll: true });
   });
-  for (const k of FIELDS) $(k).addEventListener('input', () => { numbers(); glance(); bill(); road(); lineup(); trip?.refresh(); save(); });
-  $('rideMiles').addEventListener('input', e => { $('miles').value = Math.round(e.target.value * (st.metric ? 1.609 : 1)); $('miles').dispatchEvent(new Event('input')); });
+  for (const k of FIELDS) $(k).addEventListener('input', () => { if (k === 'type') st.typed = true; numbers(); glance(); bill(); own(); lineup(); versus(true); everyCar(); trip?.refresh(); save(); });
+  $('duelA').addEventListener('change', e => rival(e.target.value, 0)); $('duelB').addEventListener('change', e => rival(e.target.value)); $('sort').addEventListener('change', e => { st.sort = e.target.value; everyCar(); save(); });
   for (const [k] of DIMS) $('g-' + k).addEventListener('input', e => { st.garage[k] = +e.target.value; park(); lineup(); save(); });
   $('both').addEventListener('input', e => { st.both = e.target.checked; park(true); save(); }); $('fits').addEventListener('input', e => { st.fits = e.target.checked; lineup(); save(); });
   $('stage').addEventListener('pointerdown', endTour); addEventListener('keydown', e => { if (e.key === 'Escape') { endTour(); if (!document.querySelector('dialog[open]')) ex?.leave(); } });
   addEventListener('hashchange', () => { const [h, p] = location.hash.slice(1).split('/'), l = clean(h.split('--')); if (l.length && l.join() !== st.cars.join()) change(l, 0); if (p && p !== ex.part) explore(p); });
 
-  const quiet = () => document.documentElement.classList.toggle('still', calm.matches); quiet(); calm.addEventListener('change', quiet);
+  const quiet = () => { document.documentElement.classList.toggle('still', calm.matches); if (calm.matches) $('track').classList.remove('long'); }; quiet(); calm.addEventListener('change', quiet);
 
   // The section bar marks where you are.
-  const tabs = [...document.querySelectorAll('.jump [data-go]')], spy = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) tabs.forEach(t => { const on = t.dataset.go === (e.target.id === 'track' ? 'hall' : e.target.id); on ? t.setAttribute('aria-current', 'true') : t.removeAttribute('aria-current'); if (on) { const bar = t.parentNode; bar.scrollTo({ left: t.offsetLeft - bar.clientWidth / 2 + t.offsetWidth / 2, behavior: calm.matches ? 'auto' : 'smooth' }); } }); }, { rootMargin: '-45% 0px -54%' });
-  for (const id of ['track', 'compare', 'money', 'safety', 'garage', 'find']) spy.observe($(id));
+  const tabs = [...document.querySelectorAll('.jump [data-go]')], spy = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) tabs.forEach(t => { const on = t.dataset.go === (e.target.id === 'track' ? 'top' : e.target.id); on ? t.setAttribute('aria-current', 'true') : t.removeAttribute('aria-current'); if (on) { const bar = t.parentNode; bar.scrollTo({ left: t.offsetLeft - bar.clientWidth / 2 + t.offsetWidth / 2, behavior: calm.matches ? 'auto' : 'smooth' }); } }); }, { rootMargin: '-45% 0px -54%' });
+  for (const id of ['track', 'find', 'compare', 'safety', 'garage', 'money', 'every']) spy.observe($(id));
 
   // Exploring needs one car in the hall, so the others step out.
   async function explore(id, keep) { endTour(); if (st.cars.length > 1) await change([st.cars[st.slot]], 0); ex.go(id, keep); }
@@ -400,13 +453,13 @@
     $('src').innerHTML = CARS.map(c => `<li>${esc(name(c))}: ${c.src.filter(u => /^https:\/\//.test(u)).map(u => `<a href="${esc(u)}">${esc(new URL(u).hostname.replace('www.', ''))}</a>`).join(', ')}</li>`).join('');
     try { hall = Showroom.open($('stage'), { onFrame: labels, onTurn: () => { st.view = -1; $('shots').querySelectorAll('[aria-pressed=true]').forEach(b => b.setAttribute('aria-pressed', false)); } }); } catch (e) { console.warn(e); document.documentElement.classList.add('flat'); $('stage').insertAdjacentHTML('beforeend', '<p class="no3d">This device can’t show the 3D view. All the facts, costs and comparisons below still work.</p>'); }
     if (hall) bay = Garage.open($('gStage'), hall, gLabels);
-    ex = Explore.open({ $, esc, hall: () => hall, car: () => byId(st.cars[st.slot]), cars: () => CARS, deep, units: () => U, fuel: fuelCost, mile: perMile, years: () => st.years, recalls: c => F.recallLine(c, RECALLS), say: id => st.cars.length === 1 && MEDIA[st.cars[0]]?.ride?.[id]?.say, calm, eyes: () => null,
+    ex = Explore.open({ $, esc, hall: () => hall, car: () => byId(st.cars[st.slot]), cars: () => CARS, deep, units: () => U, fuel: fuelCost, mile: perMile, years: () => st.years, recalls: c => F.recallLine(c, RECALLS), say: id => st.cars.length === 1 && MEDIA[st.cars[0]]?.ride?.[id]?.say, calm, eyes: () => null, only: () => trip?.on && !ex.part ? trip.parts || [] : null,
       paints: paintsOf, paint: c => st.paint[c.id], seats: seatsOf, seat: c => st.seat[c.id] || 0, pickSeat(i) { const id = st.cars[0]; st.seat[id] = i; save(); display(); ex.draw(); hall?.view(-.75, .42); $('seat' + i)?.focus({ preventScroll: true }); },
       trim(v) { const id = st.cars[st.slot], from = document.activeElement?.id; version(id, v); all(); display(); ex.draw(); $(from)?.focus({ preventScroll: true }); }, enter() { endTour(); back = scrollY; trip.set(); }, leave() { apply(); trip.set(); if (trip.on) { scrollTo({ top: back, behavior: 'instant' }); trip.snap(); } partPhoto(); }, moved() { setHash(); partPhoto(); } });
-    trip = Trip.open({ $, esc, calm, hall: () => hall, car: () => byId(st.cars[0]), solo: () => st.cars.length === 1 && !photo, away: () => !!ex.part || !!film, facts: id => ex.brief(id), photos: c => MEDIA[c.id]?.ride, aids: () => ex.aids() });
+    trip = Trip.open({ $, esc, calm, hall: () => hall, car: () => byId(st.cars[0]), solo: () => st.cars.length === 1 && !photo, away: () => !!ex.part || !!film, facts: id => ex.brief(id), photos: c => MEDIA[c.id]?.ride, aids: () => ex.aids(), paints: paintChips });
     all(true); centre();
     try { await Promise.race([document.fonts.load('800 100px Overpass'), new Promise(r => setTimeout(r, 1500))]); } catch {}
-    hall?.rename(); hall?.start(); display(true); ex.draw(); if (hp) explore(hp);
+    document.fonts.load('800 100px Overpass').then(() => hall?.rename(), () => {}); hall?.start(); display(true); ex.draw(); if (hp) explore(hp);
     const go = new URLSearchParams(location.search).get('go'); if (go && $(go)) $(go).scrollIntoView();
     window.carSite = { picture, hall, trip, show: (ids, paint = {}) => { st.paint = { ...paint }; change(ids, 0); }, still: (id, y, p, w, h) => { const c = Object.assign(document.createElement('canvas'), { width: w, height: h }); hall.still(id, y, p, c); return c; }, ready: ids => ids.every(i => hall?.cars && byId(i)) && !hall.busy() }; // For tools/make-pictures.mjs
   }
