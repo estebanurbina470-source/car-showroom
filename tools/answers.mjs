@@ -23,7 +23,8 @@ export function answers(c, { cars, recalls, deep }) {
   if (c.own?.insurance) add('insure', `About ${usd(c.own.insurance)} a year.`, 'That’s the US average for a 40-year-old with a clean record. Your age, state and record change it a lot.', 'cost'); else add('insure', ...none('its insurance cost'), 'cost');
   if (c.dest != null) add('delivery', `Delivery adds ${usd(c.dest)}.`, `So the ${v} is ${usd(c.price + c.dest)} before tax. Sales tax depends on where you live, and dealers may add fees of their own.`, 'cost'); else add('delivery', ...none('its delivery charge'), 'cost');
   const out1 = (deep?.note || '').split('. ')[0]; if (/on sale/i.test(out1)) add('when', `${out1}.`, ''); else add('when', ...none(`when the ${c.year} arrives`));
-  if (c.priceCA) add('canada', `C${usd(c.priceCA)}.`, c.priceCANote ? `For: ${c.priceCANote}.` : ''); else add('canada', ...none('its price in Canada'));
+  const north = deep ? V.canada(deep) : { list: [] }, dear = north.list.at(-1);
+  if (c.priceCA) add('canada', `C${usd(c.priceCA)}.`, say(c.priceCANote && `For: ${c.priceCANote}.`, north.list.length > 1 && `Of the ${north.list.length} trims priced for Canada, the most expensive is the ${V.called(dear)}, at C${usd(north.price(dear))}${north.full ? ' with fees' : ''}.`), dear ? 'canada' : 'facts'); else add('canada', ...none('its price in Canada'));
 
   if (c.fuel === 'Electric') add('mpg', 'It doesn’t use gas.', year == null ? '' : `Charging costs about ${usd(year)} a year at ${miles} miles and ${BASE.power}¢ per kWh.`, 'cost');
   else if (c.mpg) add('mpg', `${c.mpg} mpg, city and highway together.`, say(c.city && c.hwy && `${c.city} in the city and ${c.hwy} on the highway.`, `That’s about ${usd(year)} of gas a year at ${miles} miles.`, among(o => o.fuel === 'Electric' ? null : o.mpg, 'better gas mileage')), 'cost');

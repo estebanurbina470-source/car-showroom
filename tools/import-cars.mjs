@@ -1,7 +1,9 @@
 // Turns the car table into data/cars.json and data/recalls.json, the files the site reads.
 // Usage: node tools/import-cars.mjs path/to/table.psv [path/to/recalls.json]
 // A table is text with one car per line and columns split by |. Blank cells show as "Not listed".
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import '../js/facts.js';
+import '../js/versions.js';
 const here = new URL('../data/', import.meta.url);
 const TEXT = new Set(['make', 'model', 'trim', 'type', 'fuel', 'drive', 'engine', 'trans', 'note', 'src', 'iihs', 'warrantyBasic', 'warrantyPower', 'priceCANote', 'checked', 'destSrc', 'priceCASrc', 'warrantySrc']);
 const RENAME = { destination: 'dest', destinationSrc: 'destSrc' };
@@ -25,6 +27,14 @@ const wrong = all.flatMap(c => Object.entries(c).filter(([, v]) => Number.isNaN(
 if (wrong.length) { console.error(wrong.join('\n')); process.exit(1); }
 // The site draws every car at real size, so a car without its measurements waits. Work vans have no 3D shape yet.
 const cars = all.filter(c => { const gaps = NEED.filter(k => c[k] == null); if (c.type === 'Van') gaps.push('a van shape'); if (gaps.length) console.warn(`Left out ${c.id}: needs ${gaps.join(', ')}`); return !gaps.length; });
+// Where a car's trims file has Canadian prices for the same model year, the row takes the cheapest from it, so every page says the same.
+// Some files know only special versions so far, and say so. Those would make the car look far dearer than it is, so they are left alone.
+for (const c of cars) {
+  const f = new URL(`deep/${c.id}.json`, here), d = existsSync(f) && JSON.parse(readFileSync(f, 'utf8')); if (!d || d.year !== c.year || (d.gaps || []).some(g => /^Canadian prices of the regular versions/.test(g))) continue;
+  const [t] = globalThis.Versions.canada(d).list; if (!t) continue;
+  c.priceCA = t.price; c.priceCASrc = d.sources.find(s => s.id === t.src[0]).url;
+  c.priceCANote = `${(d.gaps || []).some(g => /Canadian source gives no model year/.test(g)) ? '' : `${d.year} `}${globalThis.Versions.called(t)}, ${t.feesIncluded ? 'delivery and fees included' : t.dest ? `plus C$${t.dest.toLocaleString('en-US')} delivery and fees` : 'plus delivery'}`;
+}
 writeFileSync(new URL('cars.json', here), '[\n' + cars.map(c => JSON.stringify(c)).join(',\n') + '\n]\n');
 console.log(`${cars.length} cars written`);
 

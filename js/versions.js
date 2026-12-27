@@ -3,6 +3,12 @@
 globalThis.Versions = (() => {
   const { usd, short } = Facts, at = (v, id) => v && typeof v === 'object' ? v[id] ?? v.all : v;
   const sale = d => d.trims.filter(t => t.country !== 'CA' && t.price).sort((a, b) => a.price - b.price);
+  // Canadian prices are published in three ways: with delivery and dealer fees in them, with those named on their own, or without a word about them.
+  // When one trim of a car is only known with everything in it, all of them are shown that way, so the trims can be held against each other.
+  function canada(d) {
+    const l = d.trims.filter(t => t.country === 'CA' && t.price), all = t => t.feesIncluded ? t.price : t.dest ? t.price + t.dest : null, full = l.some(t => t.feesIncluded) && l.every(all), price = t => full ? all(t) : t.price;
+    return { list: [...l].sort((a, b) => price(a) - price(b)), full, known: l.some(t => t.dest), price, all };
+  }
   // Which trim a row of data/cars.json stands for. None when the file prices another body, such as a pickup with a smaller cab.
   const match = (d, c) => { const l = sale(d).filter(t => t.price === c.price); return l.find(t => c.trim.startsWith(t.name)) || l[0]; };
   // A pickup's trim comes with several cabs, so the cab is part of what it is called.
@@ -104,5 +110,5 @@ globalThis.Versions = (() => {
     });
     return { draw };
   }
-  return { sale, match, loose, pulls, cab, called, line, table, gains, common, find, wishes, WISHES, rank, and, links, told, open };
+  return { canada, sale, match, loose, pulls, cab, called, line, table, gains, common, find, wishes, WISHES, rank, and, links, told, open };
 })();

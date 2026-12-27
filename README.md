@@ -58,6 +58,8 @@ Put the cars in a table with one car per line and columns split by `|`, then run
     node tools/import-cars.mjs path/to/table.psv path/to/recalls.json
     node tools/build-pages.mjs
 
+A car's trims file (see "Exploring one car") comes first, because the car's row takes its Canadian price from there when both are for the same model year.
+
 The second command writes every page.
 If a car's size or price changed, retake the link pictures first (needs Playwright):
 
@@ -98,6 +100,8 @@ Only use pictures and models licensed for a public commercial website. Manufactu
 Every spec sits on the part of the car it describes (`js/explore.js`). It works for all cars from `data/cars.json`. A car with a file in `data/deep/` also gets every version, real paint and seat colors, features by version and a source for each fact.
 
 To add one: `node tools/import-deep.mjs path/to/car.json`. The script checks sources, versions and part names, then writes `data/deep/<id>.json` and the index. No code changes are needed. A pickup's `body` (such as "Crew cab") becomes part of the trim's name. Where the file's `gaps` say that prices of four-wheel drive or other cabs are missing, the pages say so instead of calling them unavailable. `data/deep/toyota-rav4.json` is the example to follow. A version missing from a spec shows as "Not confirmed", never as "no". Parts, camera views and wording are in `PARTS` at the top of `js/explore.js`.
+
+Canadian trims have `country: "CA"` and ids that start with `ca-`. Their prices come three ways, and `Versions.canada` tells them apart: with `dest` (delivery and fees named on their own), with `feesIncluded: true` (everything is in the price already), or without `dest` (the charge isn't published, so the pages say "plus delivery" and add nothing up). When one trim of a car is only known with fees included, all its Canadian trims are shown that way so they can be compared. `cars/<id>/trims/#canada` opens the Canadian table.
 
 ## What it costs to own
 
