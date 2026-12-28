@@ -11,7 +11,7 @@
   function show(x, chosen) {
     if (x.join() === now.join()) return; const box = $('pair'), was = Object.fromEntries(now.map((id, i) => [id, box.children[i]])); title(x); now = x; put(); sums.draw();
     box.replaceChildren(...x.map(id => { if (was[id]) return was[id]; const c = BY[id], a = document.createElement('a'); a.href = root + Duel.page(c); a.setAttribute('aria-label', Duel.full(c)); a.innerHTML = still(c, '(max-width:760px) 64vw, 66vw', Duel.full(c)); if (chosen) a.firstChild.className = 'in'; return a; }));
-    box.classList.toggle('tall', x.some(id => BY[id].t === 'Truck')); document.dispatchEvent(new Event('look'));
+    x.forEach((id, i) => $('top').style.setProperty(i ? '--sky2' : '--sky', BY[id].sky || '#dde0e1')); box.classList.toggle('tall', x.some(id => BY[id].t === 'Truck')); document.dispatchEvent(new Event('look'));
     if (chosen) { try { localStorage.setItem(KEY, x.join('--')); } catch {} history.replaceState(null, '', '#' + x.join('--')); }
   }
   const sums = Sums.open({ cars: () => now.map(id => costs[id]), pics: ({ id }) => { const [roof, foot, top] = pics[id]; return { img: still(BY[id], '(max-width:760px) 290px, 600px'), tall: [roof, foot], ends: BY[id].e, top: root + (top || `pictures/top/${id}.webp`) }; } });

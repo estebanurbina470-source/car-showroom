@@ -11,7 +11,7 @@
       if (was) { was.dataset.r = 0; was.dataset.gone = 1; setTimeout(() => was.remove(), 700); }
       if (c) { const e = Object.assign(document.createElement('a'), { className: 'pod', tabIndex: -1, innerHTML: img(c, '(max-width:899px) 128vw, 62vw') }); e.setAttribute('aria-hidden', 'true'); e.style = Best.ends(c); e.dataset.id = c.id; e.dataset.r = 4; box.append(e); e.getBoundingClientRect(); e.dataset.r = 1; }
     }
-    if (c) box.lastChild.href = Best.page(c, root); $('one').innerHTML = whole(Best.first(r, root, pairs));
+    $('front').style.setProperty('--sky', c?.sky || '#dde0e1'); if (c) box.lastChild.href = Best.page(c, root); $('one').innerHTML = whole(Best.first(r, root, pairs));
   }
   // Lists on one scale of cost. Cars that were there before drive from their old place to the new one, up or down and forward or back.
   function lanes(...all) {

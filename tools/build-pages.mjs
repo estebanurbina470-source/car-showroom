@@ -47,6 +47,15 @@ const OLDER = {}; for (const l of NEW.launches) { const c = CARS.find(c => c.id 
 const RIGHT = (l => l.length ? `img:is(${l.map(id => `[src*="/${id}.webp"]`)}){--fwd:-1}` : '')(Object.keys(MEDIA).filter(id => MEDIA[id].faces === 'right'));
 const credit = (c, then) => { const p = photo(c); return p ? `${esc(p.shows)} shown${esc(then ?? p.then ?? '')}. Photo: ${link(p.by, p.link)}, ${link(p.license, p.terms)}` : esc(MEDIA[c.id]?.credit || DRAWN); };
 const notes = cs => [...new Set(cs.map(credit))].sort((a, b) => (a === DRAWN) - (b === DRAWN)).map(t => t === DRAWN ? `${cs.every(c => credit(c) === DRAWN) ? 'Cars are drawn' : 'Other cars are drawn'} at real size, not the real styling.` : F.whole(`${t}.`)).join(' ');
+// The light behind a car takes a hint of its paint: the same hue, very light and never strong. Black, white and gray cars keep the plain light of the studio. (OKLCH, so that every paint comes out equally light.)
+const lin = v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4, un = v => Math.round(255 * Math.min(1, Math.max(0, v <= .0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - .055))).toString(16).padStart(2, '0');
+const sky = c => {
+  const hex = /^#[0-9a-f]{6}$/i.exec(MEDIA[c.id]?.hex)?.[0]; if (!hex) return ''; const [r, g, b] = [1, 3, 5].map(i => lin(parseInt(hex.slice(i, i + 2), 16)));
+  const [l, m, s] = [[.4122214708, .5363325363, .0514459929], [.2119034982, .6806995451, .1073969566], [.0883024619, .2817188376, .6299787005]].map(k => Math.cbrt(k[0] * r + k[1] * g + k[2] * b)), A = 1.9779984951 * l - 2.428592205 * m + .4505937099 * s, B = .0259040371 * l + .7827717662 * m - .808675766 * s, C = Math.hypot(A, B); if (C < .012) return '';
+  const k = Math.min(A > Math.abs(B) * .7 ? .015 : .022, C * .4) / C, [x, y, L] = [A * k, B * k, .9], /* red gets less, or it turns pink */ [p, q, t] = [L + .3963377774 * x + .2158037573 * y, L - .1055613458 * x - .0638541728 * y, L - .0894841775 * x - 1.291485548 * y].map(v => v ** 3);
+  return `#${[4.0767416621 * p - 3.3077115913 * q + .2309699292 * t, -1.2684380046 * p + 2.6097574011 * q - .3413193965 * t, -.0041960863 * p - .7034186147 * q + 1.707614701 * t].map(un).join('')}`;
+};
+const skies = p => (l => l && ` style="${l}"`)(p.map((c, i) => sky(c) && `--sky${i ? 2 : ''}:${sky(c)}`).filter(Boolean).join(';'));
 // Large pictures are for wide and sharp screens. `sizes` says how wide the picture gets on the page.
 const still = (c, root, sizes, lazy) => { const at = `${root}pictures/cars/`; return `<img src="${at}${c.id}.webp"${MEDIA[c.id]?.big ? ` srcset="${at}${c.id}.webp 1100w, ${at}big/${c.id}.webp 2200w" sizes="${sizes}"` : ''} width="1100" height="630" alt="${esc(name(c))}"${lazy ? ' loading="lazy"' : ''}>`; }, cap = t => t[0].toUpperCase() + t.slice(1);
 // A scene from the life of each kind of buyer: data/scenes.json says what it shows and which part stays in view. The pictures themselves (pictures/scenes/) are laid in before building; without them the car that comes first stands there.
@@ -146,7 +155,7 @@ const TOP = load('data/top.json'), VERDICTS = has('data/verdicts.json') ? load('
 // What a buyer in Canada has to know before reading the prices: trims without one, and prices that may have moved since.
 const open$ = d => (d.gaps || []).flatMap(g => /^Canadian prices of/.test(g) ? [` We haven’t found ${esc(g)}`] : g.split(/(?<=\.) /).filter(s => /may have gone up/.test(s)).map(s => ` ${esc(s)}`)).join('');
 const KIT = { F, V, T, day: F.day, or: a => a.join(', ').replace(/, ([^,]*)$/, ' or $1'), MEDIA, open$, S: globalThis.Steps, Signs: globalThis.Signs, U, M, CARS, ALSO, OWN, SITE, PAIRS, ADDR, esc, usd, name, short, list, cap, and, src, link, finds, still, scene, SCENES, scenic: LIT && AI, tapped: LIT && ['who', 'use'].every(n => has(`pictures/scenes/${n}.webp`)) && AI, // the two sheets with the answers of Help me choose
-  heart, credit, notes, photo, solid, versus, pairPath, crash, about, page, picture, top: above, tall: SMALL.tall, verdicts: VERDICTS, spoken, deep: DEEP, places: TOPS, recallData: RECALLS, crashData: CRASH, owners: OWNERS, parts: load('data/parts.json') };
+  heart, credit, notes, photo, sky, skies, solid, versus, pairPath, crash, about, page, picture, top: above, tall: SMALL.tall, verdicts: VERDICTS, spoken, deep: DEEP, places: TOPS, recallData: RECALLS, crashData: CRASH, owners: OWNERS, parts: load('data/parts.json') };
 const TRUNKS = load('data/trunks.json');
 KIT.coming = coming(KIT, NEW); KIT.loaded = loader(KIT, TRUNKS, CRASH);
 for (const c of CARS) out(`cars/${c.id}/`, carPage(KIT, c));
@@ -180,7 +189,7 @@ const driven = c => {
 // Where a car stands in its picture: its middle in front of the light, and long trucks a little smaller, so both ends stay on the screen.
 const placed = ([nose, tail]) => { const s = Math.min(1, .93 / 1.46 / (tail - nose)); return `--fit:${s.toFixed(3)};--dx:${((-.007 - ((nose + tail) / 2 - .465) * s) * 100).toFixed(2)}%`; };
 KIT.placed = placed; KIT.stands = SMALL;
-const card = c => ({ id: F.key(c), ...(c.kin && { i: c.id, u: c.version, v: c.trim }), at: placed(c.ends), e: c.ends, b: c.make, n: c.model, y: c.year, t: c.type, f: c.fuel, len: c.len, st: c.stars ?? null, ...figures(c), aw: driven(c), ...(photo(c) ? { ph: photo(c) } : MEDIA[c.id]?.credit && { credit: MEDIA[c.id].credit }), ...(MEDIA[c.id]?.big && { big: 1 }), ...(DEEP[c.id] && !c.kin && { nt: V.sale(DEEP[c.id]).length }), ...(solid(c) && { solid: 1 }) });
+const card = c => ({ id: F.key(c), ...(c.kin && { i: c.id, u: c.version, v: c.trim }), at: placed(c.ends), e: c.ends, b: c.make, n: c.model, y: c.year, t: c.type, f: c.fuel, len: c.len, st: c.stars ?? null, ...figures(c), aw: driven(c), ...(photo(c) ? { ph: photo(c) } : MEDIA[c.id]?.credit && { credit: MEDIA[c.id].credit }), ...(MEDIA[c.id]?.big && { big: 1 }), ...(sky(c) && { sky: sky(c) }), ...(DEEP[c.id] && !c.kin && { nt: V.sale(DEEP[c.id]).length }), ...(solid(c) && { solid: 1 }) });
 const line = `${SITE.name}: compare new cars and see what each one really costs`, sum = `Buying a car? Ask us first. Compare ${CARS.length} new cars by price, size, gas mileage and what they cost to own, with a source behind every number.`;
 // Three ways in at the end of the front page: the showroom, a trunk to load, and what is coming. The first has one strong picture of the RAV4 where there is one (`close` in data/media.json).
 const NEAR = MEDIA[rav.id]?.close, way = (to, title, sub, does, picture, more = '') => `<a class="way${more}" href="${to}"><h2>${title}<span class="sub">${sub}</span></h2><b class="btn">${does}</b>${picture}</a>`;

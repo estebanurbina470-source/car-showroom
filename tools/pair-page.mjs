@@ -22,7 +22,7 @@ export function pairPage(kit, p) {
   // The same in a breath, under the title: the first two of each.
   const answer = p.map((c, i) => won[i].length ? `${short(c)} for ${list(won[i].slice(0, 2))}.` : '').filter(Boolean).join(' ').replace(/^[^.]*\.$/, '$& The rest is close.') || sum;
 
-  const hero = `<section class="d-top" id="top"><div class="open">${versusTitle([a, b])}<div><p class="lead">${text(answer)}</p><p class="acts"><a class="btn main" href="${hall}">See both in 3D</a></p></div></div>
+  const hero = `<section class="d-top" id="top"${kit.skies(p)}><div class="open">${versusTitle([a, b])}<div><p class="lead">${text(answer)}</p><p class="acts"><a class="btn main" href="${hall}">See both in 3D</a></p></div></div>
 ${engines}<div class="pair${a.type === 'Truck' ? ' tall' : ''}">${both(c => `<a href="${home(c)}" aria-label="${esc(name(c))}">${still(c, root, '(max-width:760px) 64vw, 66vw')}</a>`)}</div>
 <div class="d-names">${p.map((c, i) => `<div><h2><i class="dot${i ? ' b' : ''}"></i>${text(short(c))}</h2><p>${v[i] ? text(v[i].short) : ''}</p><p class="d-cash"><b>${usd(c.price)}</b> <span>${esc(c.trim)}, ${c.year}</span></p><p class="acts"><a class="btn" href="${home(c)}">All about it</a>${heart(c.id, F.line(c), true)}</p></div>`).join('')}</div><p class="c-by">Both cars are shown at the same scale. ${notes(p)}</p></section>`;
 

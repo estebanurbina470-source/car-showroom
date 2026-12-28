@@ -195,7 +195,7 @@
     const step = () => row.children[1].offsetLeft - row.children[0].offsetLeft;
     // The car that stands there stays until the next one's picture has arrived.
     const bring = i => {
-      if (i === at) return; at = i; const t = best[i], c = BY[t.id]; [...row.children].forEach((l, k) => l.classList.toggle('on', k === i)); $('topIn').href = `showroom.html#${c.id}`; $('topName').innerHTML = `<b>${c.y} ${full(c)}</b> <span>from ${usd(c.p)}, ${monthly(c)}</span>`; if (!wide.matches) return;
+      if (i === at) return; at = i; const t = best[i], c = BY[t.id]; [...row.children].forEach((l, k) => l.classList.toggle('on', k === i)); $('topIn').href = `showroom.html#${c.id}`; $('best').style.setProperty('--sky', c.sky || '#dde0e1'); $('topName').innerHTML = `<b>${c.y} ${full(c)}</b> <span>from ${usd(c.p)}, ${monthly(c)}</span>`; if (!wide.matches) return;
       const box = document.createElement('i'), z = size(c), first = !stage.firstChild; box.style.setProperty('--z', z); box.innerHTML = img(c, `${Math.round(52 * z)}vw`, first ? 'loading="lazy"' : ''); const put = () => { if (at === i) { stage.href = `cars/${t.id}/`; stage.replaceChildren(box); } }; if (first) put(); else box.firstChild.decode().then(put, put);
     };
     const near = () => Math.max(0, Math.min(best.length - 1, Math.round(row.scrollLeft / step()))), ends = () => { if (wide.matches) return; back.disabled = row.scrollLeft < 8; on.disabled = row.scrollLeft > row.scrollWidth - row.clientWidth - 8; bring(on.disabled ? best.length - 1 : near()); };

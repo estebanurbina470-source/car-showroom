@@ -7,7 +7,7 @@ export function trimsPage(kit, c, d) {
   const root = '../../../', hall = `${root}showroom.html#${c.id}`, full = `${c.year} ${name(c)}`, all = V.sale(d), low$ = all[0].price, top$ = all.at(-1).price, north = V.canada(d), ca = north.list.length, pick = verdicts[c.id]?.pick.US, count = (d.specs || []).length + (d.features || []).length;
 
   // The first screen: the car, how many trims there are and what they cost.
-  const wide = (.137 + .00253 * c.len).toFixed(3), hero = `<section class="c-top t-top" id="top"><div class="c-say"><h1><small>${esc(full)}</small> Trim by trim</h1><p class="lead">${all.length > 1 ? `${all.length} versions, from ${usd(low$)} to ${usd(top$)}.` : `One version, at ${usd(low$)}.`}</p></div>
+  const wide = (.137 + .00253 * c.len).toFixed(3), hero = `<section class="c-top t-top" id="top"${kit.sky(c) && ` style="--sky:${kit.sky(c)}"`}><div class="c-say"><h1><small>${esc(full)}</small> Trim by trim</h1><p class="lead">${all.length > 1 ? `${all.length} versions, from ${usd(low$)} to ${usd(top$)}.` : `One version, at ${usd(low$)}.`}</p></div>
 <figure class="c-pic" style="--f:${wide};--k:${((c.len / 190) ** .6).toFixed(3)};--c:${c.type === 'Truck' ? 44.2 : 45.7}%">${still(c, root, `(max-width:899px) ${Math.round(94 / wide)}vw, ${Math.round(50 / wide)}vw`)}</figure>
 <div class="c-buy"><p class="acts"><a class="btn main" href="#specs">Every spec</a><a class="btn" href="../#which">Find my trim</a><a class="btn" href="../">All about the ${text(short(c))}</a></p></div><p class="c-by">${credit(c)}</p></section>`;
 
