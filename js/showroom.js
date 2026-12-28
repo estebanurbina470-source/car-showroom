@@ -195,7 +195,7 @@ const Showroom = (() => {
       const p = power, sunny = (sun0 - .22) / .78, dim = mix(.2, 1, sunny) * clamp((p - .25) * 1.8, 0, 1), day = noon * clamp(p * 3 - .5, 0, 1);
       exposure = mix(clamp(p * 1.3 - .3, .02, 1) * mix(.45, 1.02, sunny), 1.13, day); for (const u of [floor.material.uniforms, wallM.uniforms, final.uniforms]) u.day.value = day;
       floor.material.uniforms.dim.value = p * mix(.4, 1, sunny); wallM.uniforms.k.value = mix(.12, 1, dim) * clamp(p * 3, 0, 1); sun.intensity = mix(.9 * p * dim, 1.15, day); shade.material.opacity = mix(.55, .34, day); ink.color.setScalar(mix(.58, .03, day));
-      const e = day > .5 ? noonLight : night; if (scene.environment !== e) scene.environment = e; for (const { car } of items) if (car.solid) car.solid.uniforms.day.value = day;
+      const e = day > .5 ? noonLight : night; if (scene.environment !== e) scene.environment = e; for (const { car } of items) if (car.solid) { car.solid.uniforms.day.value = day; car.solid.uniforms.gain.value = exposure; }
     }
     const project = (x, y, z, it) => { const n = strips(), H = host.clientHeight / n; v.set(x, y, z).project(cam); return [(v.x + 1) / 2 * host.clientWidth, (1 - v.y) / 2 * H + (n > 1 && it ? items.indexOf(it) * H : 0), v.z < 1]; };
     function size() { const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return; stale = true; wake(); }
@@ -306,7 +306,7 @@ const Showroom = (() => {
   // A solid car standing among the drawn ones. It is kept once made, so taking it away and back costs nothing.
   const solids = {};
   function solid(url) {
-    return solids[url] ??= Solid.load(url, { out: 'light' }).then(s => {
+    return solids[url] ??= Solid.load(url).then(s => {
       const { length: L, width: W, height: H, eyes, points = {} } = s.info, under = new T.Mesh(new T.PlaneGeometry(6.4, 3.2).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ map: Solid.shadow(), transparent: true, depthWrite: false })); under.position.y = .0045; under.renderOrder = -1;
       s.group.children.forEach(m => { m.castShadow = true; }); s.group.add(under);
       return { root: s.group, L, W, H, eyes, points, solid: s, paint: (c, extra) => s.wear(c, !!extra?.roof), look({ ghost = 0, lamps = 0 }) { s.fade(1 - ghost * .7); under.material.opacity = 1 - ghost * .7; s.lamps(lamps, lamps * .8); }, roll: x => s.roll(x), dispose() {} };
