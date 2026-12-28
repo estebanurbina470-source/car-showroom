@@ -1,7 +1,7 @@
 // "Help me choose": the page of the guide that asks a few questions and names a car. js/help.js picks the cars and runs the page, css/help.css is its look.
 // Every version of every car goes along with its price, so all-wheel drive, a hybrid or heated seats are priced as the version that has them.
 export function helpPage(kit) {
-  const { F, V, CARS, MEDIA, SITE, deep: DEEP, esc, name, page, some, verdicts, spoken, brands } = kit, E = globalThis.Explore, root = '../';
+  const { F, V, CARS, MEDIA, SITE, deep: DEEP, esc, name, page, some, verdicts, spoken, brands, finds } = kit, E = globalThis.Explore, root = '../';
   const KINDS = { AWD: 1, '4WD': 4 }, WISH = ['warm', 'gate', 'glass', 'camera'], at = (v, id) => v && typeof v === 'object' ? v[id] ?? v.all : v;
   const got = (d, re, t) => { const l = (d.features || []).filter(f => re.test(f.name)).map(f => at(f.trims, t.id)); return l.includes('standard') ? 's' : l.length && l.every(Boolean) ? 'n' : '?'; };
   // `x` are the wishes a version has as standard, `q` the ones nobody has confirmed.
@@ -19,7 +19,7 @@ export function helpPage(kit) {
       ...(v && { say: v.short, ...(spoken(c).short !== v.short && { sayGas: spoken(c).short }), but: v.drawbacks.slice(0, 2) }), ...(g && { pick: { id: g.trim, n: g.name, why: g.why } }) };
   };
   const cars = CARS.map(lean), n = CARS.length, rows = Math.ceil(n / 6), first = globalThis.Help.ASK[0];
-  const body = `<section class="h-top" id="top"><div class="h-talk"><div id="talk" aria-live="polite"><h1 id="say" tabindex="-1">Let’s find your car.</h1><p class="sub" id="ask">${esc(first.q)}</p><p class="lead" id="more" hidden></p></div>
+  const body = `<section class="h-top" id="top"><div class="h-talk">${finds(root, 'help/')}<div id="talk" aria-live="polite"><h1 id="say" tabindex="-1">Let’s find your car.</h1><p class="sub" id="ask">${esc(first.q)}</p><p class="lead" id="more" hidden></p></div>
 <div class="h-opts" id="opts" role="group" aria-labelledby="ask">${first.set.map(([k, t]) => `<button type="button" data-v="${k}">${esc(t)}</button>`).join('')}</div>
 <form class="h-form" id="form"><label for="text" id="textL">Or say it in your own words</label><div><input id="text" maxlength="300" autocomplete="off" enterkeyhint="send" placeholder="Two kids, a dog, snow, under $40,000"><button>Send</button></div></form>
 <p class="h-note" id="by">Fixed rules pick the cars, not AI.</p></div>
