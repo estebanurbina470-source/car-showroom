@@ -165,7 +165,7 @@ globalThis.Explore = (() => {
     function brief(id) {
       const c = x.car(), p = part(id); if (!p) return null; rows = facts(c); const b = heading(p, c); if (!b || !rows.some(r => r.part === id)) return null;
       const safe = id === 'safety' && helpers();
-      return { id, name: called(p), big: b, picture: picture(p, c), answer: id === 'cargo' && c.cargoMax ? Panels.trunk(c, U()) : '', line: [b[2], safe].filter(Boolean).join(' ') || p.line?.(c, U(), x) || p.plain?.(c, U(), x) || rows.find(r => r.part === id && r.value === b[0])?.plain || '' };
+      return { id, name: called(p), big: b, picture: picture(p, c), load: id === 'cargo' ? `<a class="btn" href="fit/#${c.id}">Load it with your things</a>` : '', answer: id === 'cargo' && c.cargoMax ? Panels.trunk(c, U()) : '', line: [b[2], safe].filter(Boolean).join(' ') || p.line?.(c, U(), x) || p.plain?.(c, U(), x) || rows.find(r => r.part === id && r.value === b[0])?.plain || '' };
     }
     // One single figure as a headline, with the part of the car whose sheet it stands in.
     function figure(key) { const c = x.car(), s = x.deep(c.id)?.specs?.find(s => s.key === key), v = s && value(s, c); return typeof v === 'number' ? { part: s.part, big: [`${v} ${s.unit}`, s.label.toLowerCase()], line: s.plain || '' } : null; }

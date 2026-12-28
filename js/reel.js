@@ -12,7 +12,7 @@ const Reel = (() => {
     const sets = Object.keys(SETS).map(id => { const box = $(id); return { id, box, rail: box.querySelector('.reel'), tabs: box.querySelector('.tabs'), step: box.querySelectorAll('[data-by]'), now: -1, key: '' }; }), of = id => sets.find(s => parts(s.id, x.car()).includes(id));
 
     const picture = p => `<figure><picture><source media="(max-width:760px)" srcset="${esc(p.tall)}"><img src="${esc(p.wide)}" alt="${esc(p.alt || '')}" width="1760" height="1100" loading="${near ? 'eager' : 'lazy'}" decoding="async"></picture></figure>`;
-    const words = (id, f, p) => { const more = p && f.answer; return `<div><p class="fig${f.big[0].length > 10 ? ' long' : ''}${more ? ' when" data-when="up' : ''}">${esc(f.big[0])} <span>${esc(f.big[1])}</span></p>${more ? f.answer : ''}</div><div>${more ? Panels.flip : `<p>${esc(f.line)}</p>`}<button type="button" class="btn" data-part="${f.part || id}">All details</button></div>`; };
+    const words = (id, f, p) => { const more = p && f.answer; return `<div><p class="fig${f.big[0].length > 10 ? ' long' : ''}${more ? ' when" data-when="up' : ''}">${esc(f.big[0])} <span>${esc(f.big[1])}</span></p>${more ? f.answer : ''}</div><div>${more ? Panels.flip : `<p>${esc(f.line)}</p>`}<p class="acts"><button type="button" class="btn" data-part="${f.part || id}">All details</button>${f.load || ''}</p></div>`; };
     // The cabin to turn in. It is made once for each car and put away while another car is on show.
     const rooms = new Map();
     function room(s, c) {

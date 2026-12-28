@@ -17,7 +17,8 @@ export function coming(kit, D) {
   };
   // A car with a page here has to start at the same price on both.
   for (const l of D.launches) { const c = CARS.find(c => c.id === l.carId && c.year === l.year && c.model === l.model), t = c && kit.deep[c.id] && kit.V.sale(kit.deep[c.id])[0], p = l.price.us?.amount; if (t && p && p !== t.price) console.warn(`data/launches.json: the ${c.model} starts at ${usd(p)} there and at ${usd(t.price)} on its own page.`); }
-  const cash = (l, land) => { const p = l.price[land]; return p ? [usd(p.amount), `${land === 'ca' ? 'Canadian dollars, before' : 'Before'} delivery${p.withFees ? `. ${usd(p.withFees)} with delivery and fees` : ''}`, p.note || ''] : ['Not announced', '', '']; };
+  // Some makers only give the price with delivery and fees in it. Then nothing comes on top.
+  const cash = (l, land) => { const p = l.price[land]; if (!p) return ['Not announced', '', '']; const all = p.withFees === p.amount; return [usd(p.amount), `${land === 'ca' ? `Canadian dollars, ${all ? 'with' : 'before'}` : all ? 'With' : 'Before'} delivery${all ? ' and fees' : p.withFees ? `. ${usd(p.withFees)} with delivery and fees` : ''}`, all && /^already includes delivery/i.test(p.note || '') ? '' : p.note || '']; };
   const what = l => { const p = or(l.power.map(x => POWER[x] || x)); return l.kind === 'new version' ? `New ${p} version` : `${KIND[l.kind]} ${BODY[l.body] || l.body}${p && `, ${p}`}`; };
   const shape = l => l.body === 'Truck' ? /two-seat|midsize/i.test(all(l)) ? 'pickup' : 'truck' : l.body === 'Sedan' ? 'sedan' : /three[- ]row/i.test(all(l)) ? 'large' : SMALL.test(l.id) ? 'small' : 'suv';
   // The car people can buy today, or our page on this very one when that is what we describe.

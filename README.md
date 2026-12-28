@@ -15,6 +15,8 @@ It is a plain website: no build step, no server code and no database. Any web ho
 
 The guide (`help/`, "Help me choose") asks up to six questions, lets the cars that don't fit drop out, and names one to start with, with two more, what each has of what was asked for, its catch, the trim we would buy and the ones that just missed. The answers stay in the address: `help/#who-kids--max-40000--use-snow` opens with them given.
 
+"Will it fit my life?" (`fit/`) loads the trunk of any car with the visitor's own things. A see-through car shows how they lie, and the list below names the cars that take it all, the ones where it is too close to call and the ones where something stays home. The address keeps the load: `fit/#honda-cr-v/stroller-1,big-2/4/1` is a stroller and two suitcases with four people, one of them in a child seat. Each car's page, the showroom's trunk and the question box lead here.
+
 Cost is one part among the others, and it leads no car's page. The best-pick pages are the exception: among the cars that have everything asked for, the one that costs the least to own comes first, and the page says so.
 
 ## Run it on your computer
@@ -48,6 +50,9 @@ Then open the address it prints. Opening `index.html` directly will not work, be
 | `tools/best-page.mjs`, `js/best.js`, `js/guide.js`, `css/best.css` | The nine rankings: each one's rules, its dial, what it is sorted by, and the reasons it gives. A car with a figure missing is left out and named, never guessed |
 | `tools/hybrid.mjs`, `js/even.js` | "Gas or hybrid?" on the page of a car that comes as both: the cheapest hybrid against the gas version closest to it, and from how many miles a year it pays off |
 | `tools/help-page.mjs`, `js/help.js`, `css/help.css` | The guide. Every version of a car goes along with its price, so all-wheel drive or a hybrid is priced as the version that has it. Fixed rules pick the cars (`rules` and `run` in `js/help.js`) and read typed messages (`hear`). Where the page may ask Claude (`claude.use('sample')`, only in the private previews), AI reads and answers typed messages, with two tools that return our own figures; if that fails the fixed rules take over. A public site needs a small server of its own for that part |
+| `tools/fit-page.mjs`, `js/fit.js`, `css/fit.css` | "Will it fit my life?": the page, what a tap does, and its look. `js/load.js` has the rules: it packs the things for real, with room to spare, and folds only seats nobody needs. Where nobody has published a trunk's size, it takes the range of measured trunks like it and says "should fit" or "we can't tell" |
+| `js/trunk.js` | The see-through car: the body from `js/body.js` as glass, its seats, wheel housings and the things in it, each at its size. Without WebGL the page shows the trunk from above instead |
+| `js/carry.js`, `fit/data.json` | What someone carries, read from a plain question ("Will two golf bags fit in the Camry?"), for the question box on the front page. The page builder writes the trunks it needs to `fit/data.json` |
 | `tools/soon-page.mjs`, `js/soon.js`, `css/soon.css` | New and coming cars, the row of them on the home page, and the note on a car whose next version is on its way |
 | `tools/kept-page.mjs`, `js/list.js`, `js/shortlist.js`, `css/list.css` | The shortlist: hearts and the count in the header on every page, and the page itself |
 | `js/facts.js` | The sums and wording: cost, differences, garage fit. Shared by the showroom and the page builder |
@@ -56,8 +61,10 @@ Then open the address it prints. Opening `index.html` directly will not work, be
 | `data/deep/`, `data/verdicts.json`, `data/picks.json`, `data/launches.json` | Every trim of each car, what we think of it and the trim to get, and the coming cars, each brought in and checked by its own tool in `tools/` |
 | `data/words.json` | The words for the gas version of a model whose verdict describes the hybrid |
 | `data/site.json`, `data/pairs.json`, `data/brands.json`, `data/best.json`, `data/sales.json` | The site's name and web address, matchups with their own page, the brands on the wall, the best sellers, and units sold with their source |
+| `data/trunks.json` | Every trunk's depth, width and height with its source, the measured trunks we take our ranges from, and the size of each thing with an example. Beds of pickups come from each car's own file |
 | `data/small.json`, `data/top.json` | Where each car's nose and tail are in its picture, and the size of each picture from above. `lid` in `top.json` is where the roof lies, for cars sold with a second roof color |
 | `pictures/cars/`, `pictures/top/`, `pictures/room/` | Our own renders: each car at real size on one canvas and from above (generic shapes, not the real styling), covered cars (`cover-*.webp`), and the empty rooms. `pictures/top/<id>.webp` shows the paint a car opens in; `<id>-paint.webp` holds four pictures under each other (the car without its paint, how much paint lies where, and the same two with the roof off), so one file does for every color |
+| `pictures/things.json`, `pictures/things.webp`, `pictures/trunk.webp` | The things people carry as our own 3D models, as small pictures for the tiles, and the loaded car on the front page. No brands |
 | `cars/`, `compare/`, `best/`, `coming/`, `shortlist/`, `pictures/share/` | Pages and link pictures made by the tools. Don't edit them by hand |
 | `data/media.json` | Real photos or 3D models, per car, and who made them |
 | `vendor/` | three.js r147 (MIT license) and the Mona Sans typeface (SIL Open Font License) |

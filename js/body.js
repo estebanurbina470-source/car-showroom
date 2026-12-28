@@ -150,7 +150,8 @@ const CarBody = (() => {
   let blobMap; // Soft contact shadow under a car
   const blob = () => blobMap ??= (() => { const c = document.createElement('canvas'); c.width = 256; c.height = 128; const x = c.getContext('2d'); x.filter = 'blur(13px)'; x.fillStyle = '#000'; x.fillRect(34, 32, 188, 64); x.fillRect(48, 40, 160, 48); return new T.CanvasTexture(c); })();
 
-  function build(car, paint) {
+  // `sharp` is the width of the drawn surface in pixels: less for a car that is only seen through.
+  function build(car, paint, sharp) {
     const kind = shapeOf(car), S = { ...SHAPES[kind] }, L = car.len * IN, W = car.wid * IN, H = car.hgt * IN, root = new T.Group();
     const R = S.wheel, wb = car.wb ? car.wb * IN : (S.ax[1] - S.ax[0]) * L, nose = (L - wb) * S.ax[0] / (1 - S.ax[1] + S.ax[0]), axles = [nose, nose + wb], arch = R + .045, ev = car.fuel === 'Electric';
     // A steady number per car picks its wheels, grille and roof, so cars of one type don't look alike.
@@ -182,7 +183,7 @@ const CarBody = (() => {
     const roofY = curve([[S.g[0], top(gA[0]) / H - .01], [S.g[0] + (S.g[1] - S.g[0]) * .55, (top(gA[0]) / H) + (S.roof - top(gA[0]) / H) * .655], [S.g[1], S.roof], [S.g[2], .986], [S.g[3], S.end], [S.g[4], top(gA[4]) / H - .01]]);
 
     // --- The drawn surface. Body picture: upper band is the unrolled side, lower band is hood and deck seen from above.
-    const yMax = Math.max(...S.hi.map(h => h[1])) * H + .02, yMin = S.sill - .03, px = innerWidth < 760 ? 2048 : 3072, K = px / SUM, band = Math.ceil((yMax - yMin) * K), wide = Math.ceil((W / 2 + .02) * K / 2), body = makeSkin(px, band + wide), uvSide = (s, y) => [s * K / px, (yMax - y) * K / (band + wide)], uvTop = (x, z) => [x / L, (band + 2 + z * K / 2) / (band + wide)];
+    const yMax = Math.max(...S.hi.map(h => h[1])) * H + .02, yMin = S.sill - .03, px = sharp || (innerWidth < 760 ? 2048 : 3072), K = px / SUM, band = Math.ceil((yMax - yMin) * K), wide = Math.ceil((W / 2 + .02) * K / 2), body = makeSkin(px, band + wide), uvSide = (s, y) => [s * K / px, (yMax - y) * K / (band + wide)], uvTop = (x, z) => [x / L, (band + 2 + z * K / 2) / (band + wide)];
     const { PAINT } = body, GAP = { c: '#020303', high: 0, rough: .9 }, BLACK = { c: '#0a0b0c', rough: .16 }, MATTE = { c: '#17191a', rough: .72 }, DEEP = { c: '#030404', high: .1, rough: .8 }, CHROME = { c: '#d5dadd', high: .62, rough: .14, metal: 1 }, SATIN = { c: '#9da3a6', high: .6, rough: .34, metal: 1 };
     const hF = top(0), aF = low(0), hR = top(L), aR = low(L), F = q => aF + (hF - aF) * q, B = q => aR + (hR - aR) * q, big = kind === 'truck' || kind === 'boxy', box = (x0, y0, x1, y1, r = .01) => poly([[x0, y0], [x1, y0], [x1, y1], [x0, y1]], r);
     const gap = (p, w = .007) => { body.line(p, w * 2.6, { ...PAINT, high: .42 }); body.line(p, w, GAP); };
@@ -254,7 +255,7 @@ const CarBody = (() => {
 
     // --- Cabin picture: upper half is the side, lower half is windshield, roof and rear glass laid flat.
     const cx = steps(gA[0], gA[4], 150), arc = [0]; cx.forEach((x, i) => { if (i) arc.push(arc[i - 1] + Math.hypot(x - cx[i - 1], (roofY(x / L) - roofY(cx[i - 1] / L)) * H)); }); const flat = arc[150], arcAt = x => { const k = clamp((x - gA[0]) / (gA[4] - gA[0]) * 150, 0, 150), i = Math.min(149, Math.floor(k)); return arc[i] + (arc[i + 1] - arc[i]) * (k - i); };
-    const b0 = Math.min(top(gA[0]), top(gA[4])) - .06, long = gA[4] - gA[0], cw = innerWidth < 760 ? 1024 : 2048, KX = cw / long, KY = 500 / (H - b0 + .02), cab = makeSkin(cw, 1024), KA = cw / flat, KZ = 500 / (W / 2);
+    const b0 = Math.min(top(gA[0]), top(gA[4])) - .06, long = gA[4] - gA[0], cw = sharp ? 1024 : innerWidth < 760 ? 1024 : 2048, KX = cw / long, KY = 500 / (H - b0 + .02), cab = makeSkin(cw, 1024), KA = cw / flat, KZ = 500 / (W / 2);
     const belt = x => top(x) - .012, rf = x => Math.max(belt(x), roofY(x / L) * H), GLASS = { c: '#05080a', rough: .05, white: 1 }, DARK = { ...GLASS, white: .62 };
     const halfBelt = x => { return Math.min(W / 2 - .075, seek('x', x).z - .085) - (S.bed || kind === 'boxy' ? 0 : .055 * smooth(gA[2], gA[4], x)); }, lean = S.bed || kind === 'boxy' ? .13 : .2;
     const curveIn = (z, x) => .2 * (z / (W / 2)) ** 2 * (1 - smooth(gA[0], gA[1] + .3, x)) - .1 * (z / (W / 2)) ** 2 * smooth(gA[3] - .2, gA[4], x);
@@ -322,10 +323,10 @@ const CarBody = (() => {
     // --- Underneath, wheel wells, wheels
     const tub = add(new T.BoxGeometry(L * .84, .1, W * .72), M.trim); tub.position.set(0, S.sill + .03, 0);
     const wells = []; for (const a of axles) for (const f of [1, -1]) { const o = add(at(new T.CylinderGeometry(arch + .012, arch + .012, .45, 44, 1, true, Math.PI * .42, Math.PI * 1.16), a - L / 2, R, f * (W / 2 - .255), Math.PI / 2, 0, 0), M.line, true); wells.push(o); const back = add(at(new T.CircleGeometry(arch + .012, 32, 0, Math.PI), a - L / 2, R, f * (W / 2 - .47), 0, f < 0 ? Math.PI : 0), M.line, true); wells.push(back); }
-    const parts = wheel(R, kind === 'truck' || kind === 'boxy' ? [2, 0][of(2, 10)] : ev ? 3 : of(2, 10), car.wheelIn), spinners = [];
+    const parts = wheel(R, kind === 'truck' || kind === 'boxy' ? [2, 0][of(2, 10)] : ev ? 3 : of(2, 10), car.wheelIn), spinners = [], wheels = [];
     for (const a of axles) for (const s of [1, -1]) {
       const g = new T.Group(), spin = new T.Group(); g.position.set(a - L / 2, R, s * (W / 2 - .155)); g.rotation.x = s * Math.PI / 2; g.add(spin); const put = (geo, m, to = spin) => { const o = new T.Mesh(geo, m); o.castShadow = true; to.add(o); return o; };
-      put(parts.tyre, M.rubber); put(parts.face, M.rim); put(parts.side, M.well); put(parts.rotor, M.brake); put(parts.caliper, M.caliper, g).rotation.y = s > 0 ? .4 : -.4; spin.rotation.y = of(7, 4) * .2; spinners.push([spin, s]); root.add(g);
+      put(parts.tyre, M.rubber); put(parts.face, M.rim); put(parts.side, M.well); put(parts.rotor, M.brake); put(parts.caliper, M.caliper, g).rotation.y = s > 0 ? .4 : -.4; spin.rotation.y = of(7, 4) * .2; spinners.push([spin, s]); root.add(g); wheels.push(g);
     }
     const shadow = add(new T.PlaneGeometry(L * 1.36, W * 2), M.under); shadow.rotation.x = -Math.PI / 2; shadow.position.y = .0045; shadow.renderOrder = -1;
 
@@ -406,6 +407,8 @@ const CarBody = (() => {
     const coat = (c, extra = {}) => { u.uPaint.value.set(c).convertSRGBToLinear(); const { r, g, b } = u.uPaint.value, l = Math.max(r, g, b), grey = l - Math.min(r, g, b) < .08; u.uMetal.value = grey ? (l > .6 ? .08 : l < .03 ? .3 : .75) : .45; M.solid.color.copy(u.uPaint.value); M.solid.metalness = u.uMetal.value; uRoof.uPaint.value.copy(u.uPaint.value); uRoof.uMetal.value = u.uMetal.value; if (extra.roof) { uRoof.uPaint.value.set(extra.roof).convertSRGBToLinear(); uRoof.uMetal.value = .3; } if (extra.seat) M.seat.color.set(extra.seat).convertSRGBToLinear(); }; coat(paint);
     return {
       root, L, W, H, lift: .95, points, eyes, paint: coat,
+      // For a car seen through (js/trunk.js): its wheels, its shadow, the arches, and where the roof, the rails and the back of the cab are.
+      frame: { wheels, shadow, shell, arch: u.uArch.value, bed: S.bed && [S.bed[0] * L - L / 2, S.bed[1] * L - L / 2], cab: gA.map(x => x - L / 2), roof: x => roofY(clamp((x + L / 2) / L, 0, 1)) * H, top: x => top(clamp(x + L / 2, 0, L)), sill: S.sill },
       roll: d => { for (const [g, s] of spinners) g.rotation.y += s * d / R; },
       // Each value runs from 0 to 1: body lifted off, see-through, headlights.
       sit(on) { u.uSit.value.w = on ? 1 : 0; },

@@ -12,6 +12,7 @@ import '../js/best.js';
 import '../js/list.js';
 import '../js/help.js';
 import '../js/duel.js';
+import '../js/load.js';
 import { carPage } from './car-page.mjs';
 import { pairPage } from './pair-page.mjs';
 import { comparePage } from './compare-page.mjs';
@@ -21,6 +22,7 @@ import { bestPage } from './best-page.mjs';
 import { soonPage, soonRow, coming } from './soon-page.mjs';
 import { helpPage } from './help-page.mjs';
 import { keptPage } from './kept-page.mjs';
+import { fitPage, band, loader, trunkData } from './fit-page.mjs';
 import { answers, range } from './answers.mjs';
 import { pieces } from './pieces.mjs';
 import { hybridAnswer } from './hybrid.mjs';
@@ -57,7 +59,7 @@ const head = (root, at, day) => `<header class="site-head${day ? ' day' : ''}"><
 // On phones and small tablets the five main places stand in a bar at the bottom, and the header keeps the logo and the way to the question box.
 const DOCK = [['Home', '', /^(index\.html)?$/, '<path d="M4 11.2 12 4.4l8 6.8v7.9a.9.9 0 0 1-.9.9h-4.6v-5.6h-5V20H4.9a.9.9 0 0 1-.9-.9Z"/>'], ['Best for you', 'best/', /^best\//, '<path d="M12 3.6a5.7 5.7 0 1 1 0 11.4 5.7 5.7 0 0 1 0-11.4ZM8.5 14 7.3 20.6l4.7-2.5 4.7 2.5L15.5 14"/>'], ['Compare', 'compare/', /^compare\//, '<path d="M7.6 4.8 4 8.4 7.6 12M4 8.4h13.5M16.4 12 20 15.6l-3.6 3.6M20 15.6H6.5"/>'], ['Cars', 'cars/', /^(cars|coming)\/|^showroom/, '<path d="M5 16.3H3.6v-3.5l2.5-.8 2-3.9a1.6 1.6 0 0 1 1.4-.9h4.9c.5 0 1 .2 1.3.6l3.3 4 1.6.5a1.2 1.2 0 0 1 .8 1.1v2.9H19M9.2 16.3h5.6M6.3 12h12.5"/><circle cx="7.1" cy="16.4" r="2.05"/><circle cx="16.9" cy="16.4" r="2.05"/>']];
 const dock = (root, path) => { const now = (to, re) => re.test(path) ? ` aria-current="${path === to || !to ? 'page' : 'true'}"` : ''; return `<nav class="dock" aria-label="Main">${DOCK.map(([t, to, re, d]) => `<a href="${root + to || './'}"${now(to, re)}><svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>${t}</a>`).join('')}<a class="kept" href="${root}shortlist/" aria-label="Shortlist"${now('shortlist/', /^shortlist\//)}>${HEART}Shortlist<b hidden></b></a></nav>`; };
-const end = (root, at) => `<footer class="site-foot">${brand(root)}<p class="big" data-rise>Every number shows where it came from.</p><p class="plan">Here now: research on ${CARS.length} new cars. Planned: insurance, car loans and cars for sale, each only with the right licenses and partners in place.</p><nav aria-label="Footer">${links(root, at)}<a href="${root}shortlist/">Shortlist</a>${PHOTOS.length || LIT ? `<a href="${root}credits/">Photo credits</a>` : ''}</nav><p>${esc(SITE.name)} is a car research site. It is not a lender, insurer, broker or dealer, and it does not offer loans, insurance or cars for sale. Costs shown are estimates, not offers. Car and brand names belong to their owners, who do not sponsor ${esc(SITE.name)}.</p></footer>`;
+const end = (root, at) => `<footer class="site-foot">${brand(root)}<p class="big" data-rise>Every number shows where it came from.</p><p class="plan">Here now: research on ${CARS.length} new cars. Planned: insurance, car loans and cars for sale, each only with the right licenses and partners in place.</p><nav aria-label="Footer">${links(root, at)}<a href="${root}shortlist/">Shortlist</a><a href="${root}fit/">Will it fit?</a>${PHOTOS.length || LIT ? `<a href="${root}credits/">Photo credits</a>` : ''}</nav><p>${esc(SITE.name)} is a car research site. It is not a lender, insurer, broker or dealer, and it does not offer loans, insurance or cars for sale. Costs shown are estimates, not offers. Car and brand names belong to their owners, who do not sponsor ${esc(SITE.name)}.</p></footer>`;
 
 // In every sentence of a page, what belongs together stays on one line (F.whole). Labels of a word or two are left alone: they stand in narrow places.
 const tidy = html => html.replace(/<(script|style|textarea)\b[^]*?<\/\1>|<[^>]*>|[^<]+/g, m => m[0] === '<' || m.length < 26 ? m : F.whole(m));
@@ -82,7 +84,7 @@ const versus = (a, b, root) => root + F.beside(a, b, ADDR);
 const assume = `${F.BASE.miles.toLocaleString('en-US')} miles a year, gas at $${F.BASE.gas} a gallon, power at ${F.BASE.power}¢ per kWh, and a ${F.BASE.months}-month loan at ${F.BASE.apr}% with ${usd(F.BASE.down)} down`;
 
 const V = globalThis.Versions, T = globalThis.Trims, DEEP = Object.fromEntries((has('data/deep/index.json') ? load('data/deep/index.json') : []).map(id => [id, load(`data/deep/${id}.json`)]));
-for (const d of ['help', 'cars', 'compare', 'best', 'shortlist', 'coming']) rmSync(new URL(d + '/', top), { recursive: true, force: true });
+for (const d of ['help', 'fit', 'cars', 'compare', 'best', 'shortlist', 'coming']) rmSync(new URL(d + '/', top), { recursive: true, force: true });
 const out = (path, html) => { mkdirSync(new URL(path, top), { recursive: true }); writeFileSync(new URL(path + 'index.html', top), html); };
 
 // Best cars by type of buyer, ranked by js/best.js: the figures it needs beyond those of the car's row, and where each car comes in the first three.
@@ -138,8 +140,8 @@ const TOP = load('data/top.json'), VERDICTS = has('data/verdicts.json') ? load('
 // What a buyer in Canada has to know before reading the prices: trims without one, and prices that may have moved since.
 const open$ = d => (d.gaps || []).flatMap(g => /^Canadian prices of/.test(g) ? [` We haven’t found ${esc(g)}`] : g.split(/(?<=\.) /).filter(s => /may have gone up/.test(s)).map(s => ` ${esc(s)}`)).join('');
 const KIT = { F, V, T, day: F.day, or: a => a.join(', ').replace(/, ([^,]*)$/, ' or $1'), MEDIA, open$, S: globalThis.Steps, Signs: globalThis.Signs, U, M, CARS, ALSO, OWN, SITE, PAIRS, ADDR, esc, usd, name, short, list, cap, and, src, link, still, scene, SCENES, scenic: LIT && AI, heart, credit, notes, photo, solid, versus, pairPath, crash, about, page, picture, top: above, verdicts: VERDICTS, spoken, deep: DEEP, places: TOPS, recallData: RECALLS, crashData: CRASH, assume: `With ${assume}` };
-const NEW = load('data/launches.json');
-KIT.coming = coming(KIT, NEW);
+const NEW = load('data/launches.json'), TRUNKS = load('data/trunks.json');
+KIT.coming = coming(KIT, NEW); KIT.loaded = loader(KIT, TRUNKS, CRASH);
 for (const c of CARS) out(`cars/${c.id}/`, carPage(KIT, c));
 
 for (const [id, d] of Object.entries(DEEP)) out(`cars/${id}/trims/`, trimsPage(KIT, byId(id), d));
@@ -153,7 +155,7 @@ for (const g of BEST.GUIDES) out(`best/${g.id}/`, bestPage(KIT, g));
 const whole = t => esc(t).replace(/(\w)-(\w)/g, '$1-\u2060$2'), WHO = (root, soon) => `<p class="sub">Pick one. We rank all ${CARS.length} cars for it.</p>
 <ul class="tiles${LIT ? '' : ' drawn'}">${BEST.GUIDES.map((g, i) => { const c = BEST.run(g, CARS).picks[0].c; return `<li><a href="${root}best/${g.id}/" data-car="${c.id}">${scene(g.id, c, root, i < 2 ? '50vw' : i < 5 ? '34vw' : '', { lazy: !soon || i > 1 })}<span><b>${whole(g.who)}</b><small>${esc(name(c))}</small></span></a></li>`; }).join('')}</ul>`;
 out('best/', page({ path: 'best/', title: `Best new cars for every kind of buyer`, about: `The best new cars for families, first-time buyers, taxi drivers, long commutes, snow, towing and more, ranked by what they cost and how they measure.`, styles: ['look', 'who'],
-  body: `<section class="who whole"><h1>Who’s it for?</h1>${WHO('../', true)}${LIT ? `<p class="note">${AI}</p>` : ''}</section>` }));
+  body: `<section class="who whole"><h1>Who’s it for?</h1>${WHO('../', true)}${LIT ? `<p class="note">${AI}</p>` : ''}</section>${band('../')}` }));
 
 // The shortlist: the page people send to each other. js/shortlist.js fills it with the cars saved on the device, or with the ones in the link.
 out('shortlist/', keptPage({ ...KIT, BEST, sold: load('data/best.json') }));
@@ -178,10 +180,11 @@ const NEAR = MEDIA[rav.id]?.close, close = !NEAR ? '' : `<section class="close n
 const icons = root => `<link rel="manifest" href="${root}${FRONT}"><link rel="apple-touch-icon" href="${root}icons/icon-180.png">`, fill = (html, o) => Object.entries(o).reduce((t, [k, v]) => t.replaceAll(`{{${k}}}`, () => v), html).replaceAll('GoodMile', esc(SITE.name)).trim();
 writeFileSync(new URL('index.html', top), page({ path: '', title: line, about: sum, styles: ['look', 'parts', 'front', 'who', 'help'],
   more: `${icons('')}<link rel="preload" as="image" href="pictures/room/studio-wide-night.webp" media="(min-width:900px),(min-width:761px) and (orientation:landscape)"><link rel="preload" as="image" href="pictures/room/studio-tall-night.webp" media="(max-width:760px),(max-width:899px) and (orientation:portrait)"><meta name="claude:search" content="The front page of a car research site, set in a dark showroom. A curved carousel of car brands opens into each brand's cars, with prices and key facts. An ask box answers plain questions such as an SUV under 30,000 dollars with a big trunk. Below are a price finder, two cars side by side with a reason to pick each, and best sellers. Also a car comparison and car finder.">`,
-  body: fill(readFileSync(new URL('pages/home.html', top), 'utf8'), { close, two: PAIRS[0].map((c, i) => pieces(KIT).swap(c, i ? 'Second car' : 'First car', i ? 'or ' : '')).join(' '), who: WHO(''), soon: soonRow(KIT, NEW), loan, count: CARS.length, month: SITE.month, first: still(rav, '', '(max-width:760px) 142vw, (max-width:899px) and (orientation:portrait) 142vw, 79vw').replace('<img ', `<img fetchpriority="high" style="${placed(rav.ends)}" `), some: some.replace('{{root}}', ''), pictures: some.replace('{{root}}', '') + (LIT ? ' The scenes with each kind of buyer were made with AI.' : '') }),
-  scripts: `<script type="application/json" id="data">${JSON.stringify({ brands: load('data/brands.json'), cars: CARS.map(card), also: ALSO.map(card), best: load('data/best.json'), loan: LOAN, pairs: ADDR, lead: F.LEAD, logos: LOGOS, who: Object.fromEntries(BEST.GUIDES.map(g => { const r = BEST.run(g, CARS); return [g.id, { h: g.h, win: g.win, ...(!g.rank.sure && { unit: g.rank.unit }), l: r.picks.map(p => [F.key(p.c), Math.round(p.v), ...(g.ver ? [g.ver(p.c, r.x)] : [])]) }]; })) }).replace(/</g, '\\u003c')}</script><script src="js/ask.js"></script><script src="js/wall.js"></script><script src="js/duel.js"></script><script src="js/front.js"></script>` }));
+  body: fill(readFileSync(new URL('pages/home.html', top), 'utf8'), { close, two: PAIRS[0].map((c, i) => pieces(KIT).swap(c, i ? 'Second car' : 'First car', i ? 'or ' : '')).join(' '), who: WHO(''), fit: band(''), soon: soonRow(KIT, NEW), loan, count: CARS.length, month: SITE.month, first: still(rav, '', '(max-width:760px) 142vw, (max-width:899px) and (orientation:portrait) 142vw, 79vw').replace('<img ', `<img fetchpriority="high" style="${placed(rav.ends)}" `), some: some.replace('{{root}}', ''), pictures: some.replace('{{root}}', '') + (LIT ? ' The scenes with each kind of buyer were made with AI.' : '') }),
+  scripts: `<script type="application/json" id="data">${JSON.stringify({ brands: load('data/brands.json'), cars: CARS.map(card), also: ALSO.map(card), best: load('data/best.json'), loan: LOAN, pairs: ADDR, lead: F.LEAD, logos: LOGOS, who: Object.fromEntries(BEST.GUIDES.map(g => { const r = BEST.run(g, CARS); return [g.id, { h: g.h, win: g.win, ...(!g.rank.sure && { unit: g.rank.unit }), l: r.picks.map(p => [F.key(p.c), Math.round(p.v), ...(g.ver ? [g.ver(p.c, r.x)] : [])]) }]; })) }).replace(/</g, '\\u003c')}</script><script src="js/load.js"></script><script src="js/carry.js"></script><script src="js/ask.js"></script><script src="js/wall.js"></script><script src="js/duel.js"></script><script src="js/front.js"></script>` }));
 
 out('help/', helpPage({ ...KIT, some, brands: load('data/brands.json').map(b => ({ name: b.name, ...(b.soon && { soon: b.soon }) })) }));
+out('fit/', fitPage({ ...KIT, DATA: TRUNKS, CRASH })); writeFileSync(new URL('fit/data.json', top), JSON.stringify(trunkData(KIT, TRUNKS, CRASH)));
 out('coming/', soonPage(KIT, NEW));
 out('compare/', comparePage({ ...KIT, some }));
 out('cars/', listPage({ ...KIT, SALES: load('data/sales.json'), some, loan }));
@@ -201,7 +204,7 @@ writeFileSync(new URL('showroom.html', top), page({ path: 'showroom.html', title
     model: solid(rav) ? `<p>The ${esc(name(rav))} is measured from photos of the real car and turns in 3D. ${esc(MEDIA[rav.id].credit)}. Its right side is a mirror image of its left side.</p>` : '' }).replace(/(<dialog[^]*)$/, '</main>\n' + end('', 'showroom.html') + '\n' + dock('', 'showroom.html') + '\n$1')}`,
   scripts: ['vendor/three.min', 'vendor/Reflector', 'vendor/GLTFLoader', 'js/facts', 'js/body', 'js/showroom', 'js/solid', 'js/studio', 'js/garage', 'js/card', 'js/panels', 'js/explore', 'js/versions', 'js/signs', 'js/steps', 'js/inside', 'js/extras', 'js/scenes', 'js/tags', 'js/coat', ...(SEAT ? ['js/seat'] : []), 'js/gets', 'js/podium', 'js/cabin', 'js/reel', 'js/app'].map(f => `<script src="${f}.js"></script>`).join('') }));
 const app = new URL('manifest.webmanifest', top); writeFileSync(app, JSON.stringify({ ...JSON.parse(readFileSync(app, 'utf8')), name: SITE.name, short_name: SITE.name }, null, 2) + '\n');
-const paths = ['', 'help/', 'best/', ...BEST.GUIDES.map(g => `best/${g.id}/`), 'compare/', 'cars/', 'coming/', 'showroom.html', ...CARS.map(c => `cars/${c.id}/`), ...PAIRS.map(pairPath)];
+const paths = ['', 'help/', 'fit/', 'best/', ...BEST.GUIDES.map(g => `best/${g.id}/`), 'compare/', 'cars/', 'coming/', 'showroom.html', ...CARS.map(c => `cars/${c.id}/`), ...PAIRS.map(pairPath)];
 if (url) writeFileSync(new URL('sitemap.xml', top), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${paths.map(p => `<url><loc>${esc(`${url}/${p}`)}</loc></url>`).join('\n')}\n</urlset>\n`); else rmSync(new URL('sitemap.xml', top), { force: true });
 writeFileSync(new URL('robots.txt', top), `User-agent: *\nAllow: /\n${url ? `Sitemap: ${url}/sitemap.xml\n` : ''}`);
 console.log(`${CARS.length} car pages, ${PAIRS.length} comparison pages${url ? ', site map' : '. Add the web address to data/site.json for the site map and link pictures'}`);
