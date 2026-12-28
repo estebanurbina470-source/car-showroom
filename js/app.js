@@ -188,7 +188,6 @@
     }
     $('afterH').textContent = cs.length < 2 ? `Before you buy the ${short(a)}` : 'Before you pick one'; $('leads').innerHTML = l.map(([q, s, to]) => `<li><a href="${to}"><b>${esc(q)}</b><span>${F.whole(esc(s))}</span></a></li>`).join('');
     // Beside the trims of the features part: the ticks that find the cheapest one.
-    $('getsFind').innerHTML = cs.length < 2 && a.version ? `<a class="btn" href="cars/${a.id}/#which/${a.version}">Find the cheapest trim that has what you want</a>` : ''; $('getsFind').hidden = !$('getsFind').innerHTML;
   }
 
   // Receipts: where a number comes from.
@@ -216,7 +215,7 @@
     hall = rooms[kind]; hall?.dark(dim); if (was && was !== hall) { was.ride(null); was.rest(true); hall?.rest(false); } document.documentElement.dataset.room = kind; return was !== hall;
   }
   // The solid car's paints are known by name. One with a black roof goes by the name of its body.
-  const coat = (id, solid) => { const [n, hex, , roof] = paintsOf(byId(id))[st.paint[id]]; return { paint: solid ? n.replace(/ with black roof$/, '') : hex, hex, extra: { roof, seat: seatsOf(byId(id))[st.seat[id] || 0]?.hex } }; };
+  const coat = (id, solid) => { const l = paintsOf(byId(id)), [n, hex, , roof] = l[st.paint[id]] || l[0]; return { paint: solid ? n.replace(/ with black roof$/, '') : hex, hex, extra: { roof, seat: seatsOf(byId(id))[st.seat[id] || 0]?.hex } }; };
   // Stage: photographs of the real car if we have them (js/face.js), a full turn of photos if this car has that, else a 3D model.
   async function display(first) {
     const c = byId(st.cars[st.slot]), spin = st.cars.length === 1 && MEDIA[c.id]?.spin; photo?.remove(); photo = null; $('flatPic')?.remove(); due = true;

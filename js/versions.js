@@ -29,8 +29,8 @@ globalThis.Versions = (() => {
   const called = t => [t.name, cab(t), !t.name.endsWith(t.drive) && t.drive].filter(Boolean).join(' '), line = t => [t.name.replace(/ plug-in$/i, ''), cab(t)].filter(Boolean).join(' '), plug = t => /plug/i.test(t.powertrain);
   const spec = (d, t, key) => at(d.specs?.find(s => s.key === key)?.values, t.id), most = (d, f) => Math.max(0, ...sale(d).map(t => f(t) || 0));
 
-  // 'standard', 'option' (costs extra), 'none', or undefined where nobody has confirmed it.
-  const has = re => (d, t) => { const l = (d.features || []).filter(f => re.test(f.name)).map(f => at(f.trims, t.id)); return ['standard', 'option'].find(s => l.includes(s)) || (l.length && l.every(s => s === 'none') ? 'none' : undefined); };
+  // 'standard', 'option' (costs extra), 'none', or undefined where nobody has confirmed it. `re` says which features count, so that a page can find them in the car's own list.
+  const has = re => Object.assign((d, t) => { const l = (d.features || []).filter(f => re.test(f.name)).map(f => at(f.trims, t.id)); return ['standard', 'option'].find(s => l.includes(s)) || (l.length && l.every(s => s === 'none') ? 'none' : undefined); }, { re });
   const reach = (v, top) => v == null ? undefined : v >= top ? 'standard' : 'none', four = d => sale(d).some(t => t.drive === '4WD'), tow = d => most(d, t => t.tow), wide = d => most(d, t => spec(d, t, 'screen'));
   // Some files price each trim with one way of driving only, and say so. There, a trim without four-wheel drive may still offer it.
   const loose = d => (d.gaps || []).some(g => /^prices? of .*(4WD|four-wheel drive|drive combination)/i.test(g)) || /\b4WD\b[^.]*\bcosts? more\b/.test(d.note || '');
@@ -47,7 +47,7 @@ globalThis.Versions = (() => {
     gate: [() => 'Power tailgate', () => 'a power tailgate', has(/tailgate$/)],
     glass: [() => 'Moonroof or glass roof', () => 'a moonroof or glass roof', has(/moonroof|glass roof/i)],
     camera: [() => '360-degree camera', () => 'a 360-degree camera', has(/^360-degree/)],
-    screen: [d => `${wide(d)}-inch screen`, d => `a ${wide(d)}-inch screen`, (d, t) => reach(spec(d, t, 'screen'), wide(d))],
+    screen: [d => `${wide(d)}-inch screen`, d => `${/^(8|11|18)/.test(wide(d)) ? 'an' : 'a'} ${wide(d)}-inch screen`, (d, t) => reach(spec(d, t, 'screen'), wide(d))],
     charge: [() => 'Wireless charging', () => 'wireless charging', has(/^Wireless phone charging/)],
     dirt: [() => 'Dirt-road tires', () => 'dirt-road tires', has(/^All-terrain/)],
   };

@@ -90,7 +90,9 @@ globalThis.Scenes = (() => {
   // Opens the picture in `root`. It holds one scene at a time; the next one fades in over it.
   function open(root, { calm }) {
     let me = null, SCENES = {}, places = {}, now = null, playing = true, seen = false, live = [];
-    const look = ([cx, cy, W, H]) => { const w = root.clientWidth, h = root.clientHeight; return `translate(${w / 2}px,${h / 2}px) scale(${(Math.min(w / W, h / H) / U).toFixed(5)}) translate(${px(-cx)}px,${px(-cy)}px)`; }, framed = s => { const w = root.clientWidth, h = root.clientHeight, small = w < 620; if (!s.clear || !me) return small ? s.s || s.view : s.view; const k = Math.min((w - (small ? 16 : 40)) / me.len, (h - (small ? 108 : 148)) / (me.wid + .2)); return [0, 0, w / k, h / k]; };
+    // In a small picture the name of a dot stands at the top edge, so the whole car gets the room below it.
+    const edge = () => root.clientWidth < 800 || root.clientHeight < 340;
+    const look = ([cx, cy, W, H]) => { const w = root.clientWidth, h = root.clientHeight; return `translate(${w / 2}px,${h / 2}px) scale(${(Math.min(w / W, h / H) / U).toFixed(5)}) translate(${px(-cx)}px,${px(-cy)}px)`; }, framed = s => { const w = root.clientWidth, h = root.clientHeight; if (!s.clear || !me) return w < 620 ? s.s || s.view : s.view; const low = edge(), k = Math.min((w - (low ? 28 : 40)) / me.len, (h - (low ? 62 : 148)) / (me.wid + .2)); return [0, low ? -17 / k : 0, w / k, h / k]; };
     // Where a feature sits on the car, in pixels of this picture.
     const spot = k => { const p = places[k], v = framed(now.scene), w = root.clientWidth, h = root.clientHeight, q = Math.min(w / v[2], h / v[3]); return p && [w / 2 + (p[0] - v[0]) * q, h / 2 + (p[1] - v[1]) * q]; };
     const fit = el => { if (root.clientWidth && root.clientHeight) el.firstChild.style.transform = look(framed(el.scene)); };
@@ -120,7 +122,7 @@ globalThis.Scenes = (() => {
     }
     new ResizeObserver(() => now && fit(now)).observe(root);
     new IntersectionObserver(es => { seen = es.at(-1).isIntersecting; go(); }, { rootMargin: '-12% 0px' }).observe(root); calm.addEventListener('change', () => now && show(now.key, true));
-    return { show, has: k => !!SCENES[k], spot, open: () => !!me?.open, car(c) { const same = me && ['src', 'len', 'hex', 'black', 'metric', 'screens'].every(k => String(me[k]) === String(c[k])), moved = !me || me.src !== c.src || me.len !== c.len; me = c; if (!same) ({ scenes: SCENES, places } = book(c)); if (now && !same && (moved || now.scene.mine)) show(now.key, true); }, play(on) { playing = on; go(); }, get playing() { return playing && !calm.matches; }, get key() { return now?.key; }, step(t) { for (const a of live) { a.pause(); a.currentTime = t * 1000; } }, get secs() { return now?.scene.secs; }, get rest() { return now?.scene.rest; } };
+    return { show, has: k => !!SCENES[k], spot, get edge() { return edge(); }, open: () => !!me?.open, car(c) { const same = me && ['src', 'len', 'hex', 'black', 'metric', 'screens'].every(k => String(me[k]) === String(c[k])), moved = !me || me.src !== c.src || me.len !== c.len; me = c; if (!same) ({ scenes: SCENES, places } = book(c)); if (now && !same && (moved || now.scene.mine)) show(now.key, true); }, play(on) { playing = on; go(); }, get playing() { return playing && !calm.matches; }, get key() { return now?.key; }, step(t) { for (const a of live) { a.pause(); a.currentTime = t * 1000; } }, get secs() { return now?.scene.secs; }, get rest() { return now?.scene.rest; } };
   }
   return { open, book };
 })();

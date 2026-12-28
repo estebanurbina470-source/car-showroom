@@ -16,13 +16,13 @@ globalThis.Pick = (() => {
     if (!want.length) return more ? `${price(more)} more than the ${first.n}, the cheapest one.` : `The cheapest ${D.short}.`;
     if (t === r.hit?.t) return `The cheapest ${D.short} ${r.all.some(o => o.t.p < t.p && o.got.includes('?') && !o.got.includes('n')) ? 'we can confirm ' : ''}with ${and(want.map(word))}.${r.extra ? ` The ${r.extra.t.n} starts at ${price(r.extra.t.p)}, but charges extra for ${and(want.filter((k, i) => r.extra.got[i] === 'o').map(word))}.` : ''}`;
     const no = words('n'), pays = words('o'), unsure = words('?'), said = [no.length && `doesn’t have ${and(no)}`, pays.length && `charges extra for ${and(pays)}`].filter(Boolean).join(' and '), close = !r.hit && t === r.near.t;
-    return `${close ? no.length ? `No ${D.short} has all of that. This one comes closest.` : 'This one comes closest.' : ''} ${said ? `It ${said}.` : !unsure.length ? `It has all of that, for ${price(t.p - r.hit.t.p)} more than the ${r.hit.t.n}.` : ''} ${unsure.length ? `Nobody has confirmed ${and(unsure)} on it yet.` : ''}`.trim();
+    return `${close ? no.length ? `No ${D.short} has all of that. This one comes closest.` : 'This one comes closest.' : ''} ${said ? `It ${said}.` : !unsure.length ? `It has ${want.length > 1 ? 'all of ' : ''}that, for ${price(t.p - r.hit.t.p)} more than the ${r.hit.t.n}.` : ''} ${unsure.length ? `Nobody has confirmed ${and(unsure)} on it yet.` : ''}`.trim();
   }
   const list = (l, n) => `<ul>${l.slice(0, n).map(s => `<li>${say(s)}</li>`).join('')}</ul>${l.length > n ? `<details><summary>${l.length - n} more</summary><ul>${l.slice(n).map(s => `<li>${say(s)}</li>`).join('')}</ul></details>` : ''}`;
 
   // pay: what a trim costs a month. root: the way to the site's other pages.
   function view(D, want, id, pay, root) {
-    const r = find(D, want), t = D.trims.find(t => t.i === id) || D.trims[0], first = D.trims[0], lines = k => t[k].map(i => D.says[i]), get = lines('get'), lose = lines('lose'), more = lines('more'), fold = (key, title, l, n) => l.length ? `<div data-fold="${key}"><h4 data-head>${say(title)}</h4><div class="rest">${list(l, n)}</div></div>` : '', on = `${root}showroom.html#${D.id}/features/${esc(t.i)}`;
+    const r = find(D, want), t = D.trims.find(t => t.i === id) || D.trims[0], first = D.trims[0], lines = k => t[k].map(i => D.says[i]), get = lines('get'), lose = lines('lose'), more = lines('more'), fold = (key, title, l, n) => l.length ? `<div data-fold="${key}"><h4 data-head>${say(title)}</h4><div class="rest">${list(l, n)}</div></div>` : '', on = `${root}showroom.html#${D.id}/features/${esc(t.i)}${want.length ? `/${want.join('.')}` : ''}`;
     const state = o => !want.length || o.got.every(s => s === 's') ? '' : o.got.includes('n') ? 'n' : o.got.includes('?') ? '?' : 'o', states = r.all.map(state);
     return {
       t, states: Object.fromEntries(r.all.map((o, i) => [o.t.i, states[i]])), key: [states.includes('o') && '+ Some of it costs extra.', states.includes('?') && '? Not all of it is confirmed.'].filter(Boolean).join(' '),
@@ -58,5 +58,5 @@ globalThis.Pick = (() => {
     addEventListener('hashchange', asked); draw(); asked();
     return { use, get trim() { return now(); } };
   }
-  return { find, told, view, open };
+  return { find, told, answer, view, open };
 })();

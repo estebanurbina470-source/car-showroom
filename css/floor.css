@@ -1,7 +1,7 @@
 /* The showroom below the hall: the garage, side by side and the way on to the car's own page. */
 .sec>.open{margin-bottom:clamp(28px,3.6vw,60px)}
 
-.g-steps summary{display:inline-flex;align-items:center;min-height:46px;font-weight:500;list-style:none;cursor:pointer;text-decoration:underline 1px color-mix(in srgb,currentColor 45%,#0000);text-underline-offset:7px}.g-steps summary::-webkit-details-marker{display:none}.g-steps [open]>summary{display:none}
+.g-steps li summary{display:inline-flex;align-items:center;min-height:46px;font-weight:500;list-style:none;cursor:pointer;text-decoration:underline 1px color-mix(in srgb,currentColor 45%,#0000);text-underline-offset:7px}.g-steps li summary::-webkit-details-marker{display:none}.g-steps li [open]>summary{display:none}
 
 /* Side by side, one question at a time: the two figures stand under the two cars */
 #compare{--on:var(--tint)}#compare>.tabs{margin-top:26px}#compare .pair{margin-top:clamp(24px,3.4vw,54px)}

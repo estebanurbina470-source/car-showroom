@@ -9,6 +9,11 @@ globalThis.Steps = (() => {
   const grouped = d => { const bed = d.features.some(f => kind(f) === 'haul'); return f => { const k = kind(f), i = Signs.of(f.name)[0]; return !bed ? k : i === 'hitch' || k === 'roof' && !/^(glass|moon)$/.test(i) ? 'haul' : k === 'roof' ? 'outside' : k; }; };
   // What no version of this car has. It is said once, and never counted as something a trim is missing.
   const never = d => { const l = V.sale(d); return d.features.filter(f => l.every(t => at(f.trims, t.id) === 'none')); };
+  // How a feature reads in a sentence: "a moonroof", "a mirror that dims itself", "heated front seats".
+  const ONE = /(?:camera|tailgate|moonroof|roof|screen|display|hitch|outlet|reader|reminder|mirror|cam|heater|pump|liner|wheel|axle|suspension|control|hotspot|bar|opener|seat|key|cover|gear)$/i, spoken = s => { const l = low(s), head = l.split(/ (?:that|in|inside|for|on|with|by|to)\b/)[0]; return ONE.test(head) || /^(?:step|speed)\b/.test(head) ? `${/^[aeiou]/.test(l) ? 'an' : 'a'} ${l}` : l; };
+  // What tells the trims of a car apart, as things to tick: the wishes of js/versions.js under the names this car's own list uses. `own` are the features a wish stands for, `f` the one that explains it, `way` the icon and scene of a wish that is no feature by itself, such as all-wheel drive.
+  const WAYS = { awd: 'drive', plug: 'volt', tow: 'tow', screen: 'display' };
+  const wishes = (d, U) => { const gone = never(d); return V.wishes(d).map(k => { const [name, say, is] = V.WISHES[k], own = is.re ? d.features.filter(f => is.re.test(f.name) && !gone.includes(f)) : [], one = own.length === 1, text = one ? plain(own[0]) : name(d, U), same = own.find(f => plain(f) === text), f = same || own[0], way = WAYS[k]; return { key: k, own, one, same, way, f, text, words: one ? spoken(text) : say(d, U), icon: way || Signs.of(f.name)[0], scene: way || Signs.scene(f.name), is: t => is(d, t) }; }); };
   // Which package brings a feature that costs extra, and for how much on this trim.
   const words = s => s.toLowerCase().replace(/wireless apple |leather-trimmed |automatic |warning|alert|monitor|power |glass /g, '').split(/[^a-z0-9]+/).filter(w => w.length > 3);
   function pack(d, f, t) { const w = words(f.name); return (d.packages || []).find(p => p.trims.includes(t.id) && p.includes.some(i => { const l = words(i); return w.every(q => l.includes(q)) || (l.length > 1 && l.every(q => w.includes(q))); })); }
@@ -40,5 +45,5 @@ globalThis.Steps = (() => {
   }
   // The short name of a feature in a link, such as showroom.html#toyota-rav4/features/us-xse/heated-front-seats.
   const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), tail = o => o.more ? o.key : o.feat ? slug(o.feat) : '';
-  return { MORE, plain, kind, low, and, sorted, grouped, never, pack, called, exact, cost, priced, last, old, extras, cab, below, above, drives, step, slug, tail };
+  return { spoken, wishes, MORE, plain, kind, low, and, sorted, grouped, never, pack, called, exact, cost, priced, last, old, extras, cab, below, above, drives, step, slug, tail };
 })();
