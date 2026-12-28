@@ -1,4 +1,4 @@
-import { LOADS, LOSS } from './learn-page.mjs';
+import { LOADS, LOSS } from './words.mjs';
 
 // What a line of the spec sheet means, for the car it stands on: two or three short sentences under the line in "All the facts" (tools/car-page.mjs),
 // with a way to the picture that shows it on "How cars work" (learn/). Every figure is worked out from our car files. The two that come from elsewhere,

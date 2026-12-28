@@ -72,8 +72,23 @@ globalThis.Ask = (cars, brands, pay) => {
   // Words that say nothing beyond "show me this car".
   const JUST = /\b(?:a|an|the|new|show|me|tell|about|see|look|at|i|want|to|please|hi|hello|hey|car|suv|truck|sedan|pickup|info|information|details|specs|20\d\d)\b/g;
 
+  const clean = q => ' ' + q.toLowerCase().replace(/[?!;:"“”()]|[.,](?!\d)/g, ' ').replace(/(\d),(\d{3})/g, '$1$2').replace(/['’](?=s\b)/g, '').replace(/['’]/g, '') + ' ';
+  // A question about a word or about how cars work, and not about which car to buy: "What is a CVT?", "Do I need all-wheel drive?", "AWD or 4WD". `list` is learn/words.json, written by tools/words.mjs.
+  // A wish ("SUV with all-wheel drive", "best hybrid") is none, and neither is a question with a word in it that nobody explains. `lone`: nothing else in it made sense, so one such word may be left.
+  const WISHES = /\b(?:best|cheap(?:est)?|safest|fastest|biggest|largest|smallest|longest|shortest|lowest|highest|top|under|below|(?:is|are) there|you have|show|find|looking for|(?<!\b(?:do|does|should|would|can|if|when) )i (?:need|want|would like)|(?:cars?|suvs?|trucks?|pick-?ups?|sedans?|one|something|anything) (?:with|that|under|has|have|for))\b|\$\s?\d|\b\d{2,3}\s?k\b|\b\d{4,}\b/,
+    ASKING = /^ *(?:whats|what (?:is|are|does|do|did)|explain|define|definition|meaning|how|why|when|tell me (?:about|what)|is|are|do|does|should|can|could|will|would)\b|\b(?:means?|meaning|explained|definition|stands? for)\b/, VERSUS = /\b(?:vs|versus|or|differen(?:ce|t)|compared)\b/, JUDGING = /^ *(?:is|are|do|does|should|would)\b/,
+    PLAIN = new Set('a an the in on of for to is are was be do does did it its my your car cars vehicle vehicles auto i me you we what whats which how why when mean means meaning work works working exactly actually really just please tell explain explained define definition about between and or vs versus difference different differences same as thing word term this that stand stands called kind type compared than if on spec sheet sticker'.split(' ')), JUDGE = new Set('good bad better worse worth need want should matter matters important get buy'.split(' '));
+  const wordy = q => ASKING.test(clean(q)) || VERSUS.test(clean(q)) || /^ *(?:what|which)\b/.test(clean(q));
+  function term(q, list, lone) {
+    const s = clean(q), asks = ASKING.test(s), or = VERSUS.test(s); if (!lone && WISHES.test(s)) return null;
+    let rest = s; const hit = []; for (const t of list) if (!t.q && !t.w) { const re = new RegExp(`(?<![a-z0-9])(?:${t.r})(?![a-z0-9])`, 'g'), at = rest.search(re); if (at >= 0) { hit.push({ t, at }); rest = rest.replace(re, m => ' '.repeat(m.length)); } }
+    const ids = hit.map(h => h.t.i), left = rest.split(/[^a-z0-9]+/).filter(w => w && !PLAIN.has(w) && !(JUDGING.test(s) && JUDGE.has(w))).length;
+    const two = ids.length && list.find(t => t.w && ids.every(i => t.w.includes(i)) && ids.length >= t.u && (asks || or)), whole = list.find(t => t.q && new RegExp(t.r).test(s)), one = (asks || lone) && hit.sort((a, b) => a.at - b.at).find(h => !h.t.z)?.t;
+    if (two && ids.length > 1 && !left) return two; if (whole) return whole.s ? list.find(t => t.i === whole.s) : whole; return left > (lone ? 1 : 0) ? null : two || one || null;
+  }
+
   function read(q) {
-    let s = ' ' + q.toLowerCase().replace(/[?!;:"“”()]|[.,](?!\d)/g, ' ').replace(/(\d),(\d{3})/g, '$1$2').replace(/['’](?=s\b)/g, '').replace(/['’]/g, '') + ' '; const r = { cars: [], needs: [], brands: [] }, take = (re, f) => { let m; while ((m = s.match(re))) { s = s.replace(re, ' '); f(m); } }, where = c => q.toLowerCase().replace(/\W/g, '').indexOf(c.n.toLowerCase().replace(/\W/g, '').slice(0, 4));
+    let s = clean(q); const r = { cars: [], needs: [], brands: [] }, take = (re, f) => { let m; while ((m = s.match(re))) { s = s.replace(re, ' '); f(m); } }, where = c => q.toLowerCase().replace(/\W/g, '').indexOf(c.n.toLowerCase().replace(/\W/g, '').slice(0, 4));
     const said = NAMES.filter(([, re]) => new RegExp(re.source.replace(/\(\?=\$\|\\s\)$/, '') + '\\s+hybrids?\\b').test(s)).map(x => x[0]);
     for (const [c, re] of NAMES) take(re, () => r.cars.includes(c) || r.cars.push(c)); r.cars.sort((a, b) => where(a) - where(b)); if (r.cars.length > 1 && /\bhybrids?\b/.test(s)) r.mix = said.length ? said : r.cars;
     for (const [n, re] of GONE) if (!r.gone && re.test(s)) { r.gone = n; s = s.replace(re, ' '); }
@@ -191,5 +206,5 @@ globalThis.Ask = (cars, brands, pay) => {
     if (part || wants.length) return say('We don’t know that yet.', V ? `Our list for the ${n} doesn’t say. Here is what we can tell you about it.` : `We don’t have the trims of the ${n} yet. Here is what we can tell you about it.`);
     return say('We can’t answer that one yet.', lost);
   }
-  return { read, about, NEED, full, usd, and, short, unpack: open, equipped, itThem };
+  return { read, term, wordy, about, NEED, full, usd, and, short, unpack: open, equipped, itThem };
 };

@@ -42,7 +42,7 @@ export function soonPage(kit, D) {
   const { esc, usd, day, link, page } = kit, { text } = pieces(kit), C = coming(kit, D), root = '../', L = C.order('us'), n = L.length;
   // A car's picture, in the hall or in its row of the list.
   const img = (l, lazy, row) => {
-    const s = C.seen(l), at = `${root}pictures/cars/`, shape = C.shape(l), [nose, tail] = s && kit.stands.cars[s.id] || [.1, .8], place = s ? [nose, tail, kit.stands.tall[s.id]?.[1] || .76, Math.round((shape === 'truck' ? 95 : 90) / (tail - nose))] : PLACE[shape], how = row ? sit(place) : s && kit.placed([nose, tail]);
+    const s = C.seen(l), at = `${root}pictures/cars/`, shape = C.shape(l), [nose, tail] = s && kit.stands.cars[s.id] || [.1, .8], place = s ? [nose, tail, kit.stands.tall[s.id]?.[1] || .76, Math.round((shape === 'truck' ? 95 : 90) / (tail - nose))] : PLACE[shape], how = row ? sit(place) : s && kit.placed([nose, tail], kit.stands.tall[s.id]); // no roof higher than the dates above it
     return `<img src="${s ? `${at}${s.id}.webp` : root + C.cover(shape)}"${s && !row && kit.MEDIA[s.id].big ? ` srcset="${at}${s.id}.webp 1100w, ${at}big/${s.id}.webp 2200w" sizes="(max-width:760px) 128vw, 82vw"` : ''} width="1100" height="630" alt=""${lazy ? ' loading="lazy"' : ''}${how ? ` style="${how}"` : ''}>`;
   };
   const both = f => LAND.map(([k]) => `<span data-l="${k}">${f(k)}</span>`).join(''), name = l => `${l.make} ${l.model}`;

@@ -1,5 +1,6 @@
 import '../js/learn.js';
 import { pieces } from './pieces.mjs';
+import { AIDS as AID, LOADS, LOSS, STOP as stop, WORDS, example, facts as about, slug } from './words.mjs';
 
 // "How cars work" (learn/): what the words on a spec sheet mean, each as one question, one picture that answers to a tap or a slider, and one answer.
 // Every figure about a car is taken from the data when the page is built. What a source outside our car files says is named under the part it belongs to.
@@ -10,51 +11,9 @@ const SRC = {
   tires: ['Edmunds winter tire test', 'https://www.edmunds.com/car-reviews/features/testing-the-benefits-of-winter-tires.html'], awd: ['Consumer Reports on all-wheel drive in snow', 'https://www.consumerreports.org/cro/magazine/2015/09/do-you-really-need-awd-in-the-snow/index.htm'],
   cvt: ['Edmunds on how a CVT works', 'https://www.edmunds.com/car-technology/cvt-enters-the-mainstream.html'], ecvt: ['Jalopnik on the e-CVT', 'https://www.jalopnik.com/1902804/e-cvt-vs-cvt-transmission-differences-explained/'],
   tow: ['Honda on towing limits', 'https://techinfo.honda.com/rjanisis/pubs/QS/AH/BTZ51919GW/enu/GUID-0B610DF9-CCE3-47AB-9445-E33C3F83F853.html'], loads: ['AmericanTrucks on trailer weights', 'https://www.americantrucks.com/trailer-weight.html'],
+  charge: ['US Department of Energy on charging', 'https://afdc.energy.gov/fuels/electricity-stations'], mpge: ['US Environmental Protection Agency on MPGe', 'https://www.epa.gov/greenvehicles/fuel-economy-and-ev-range-testing'],
   nhtsa: ['US safety agency NHTSA on driver aids', 'https://www.nhtsa.gov/vehicle-safety/driver-assistance-technologies'], cold: ['AAA temperature test of May 2026', 'https://newsroom.aaa.com/2026/05/aaa-study-reveals-temperature-impacts-on-ev-and-hybrid-performance-efficiency-and-costs'], size: ['Insurance Institute for Highway Safety on size and weight', 'https://www.iihs.org/topics/vehicle-size-and-weight'],
 };
-// The words of a spec sheet: [word, what it means, the part of this page that shows it].
-const WORDS = [
-  ['All-wheel drive (AWD)', 'All four wheels can push the car. It sends power where there is grip by itself, so you have nothing to do.', 'drive'],
-  ['Apple CarPlay, Android Auto', 'Your phone’s maps, music and calls on the car’s own screen. Wireless means it works with the phone in your pocket.'],
-  ['Battery size (kWh)', 'How much electricity the battery holds, like the size of a gas tank.', 'cold'],
-  ['Bed', 'The open loading area at the back of a pickup. A shorter bed usually comes with a roomier cab.'],
-  ['Cab', 'The part of a pickup you sit in. A regular cab has two doors. A crew cab has four full doors and a real back seat. The names in between differ by maker.'],
-  ['CVT', 'An automatic without fixed gears. A belt slides between two pulleys, so it never shifts.', 'gearbox'],
-  ['Delivery charge', 'What the maker asks to ship the car to the dealer, also called destination. Every buyer pays it, and it is not in the advertised starting price.'],
-  ['Drivetrain', 'The parts that bring the power to the wheels. On a spec sheet it usually says which wheels are driven.', 'drive'],
-  ['Dual-clutch automatic', 'An automatic that has the next gear ready before it shifts. Quick at speed, sometimes jerky in slow traffic.', 'gearbox'],
-  ['e-CVT', 'The gearbox of many hybrids. Despite the name there is no belt inside: gears and electric motors share the work.', 'gearbox'],
-  ['Four-wheel drive (4WD)', 'Like all-wheel drive, but usually switched on by the driver and with a low gear for steep or loose ground. Common on pickups and off-roaders.', 'drive'],
-  ['Front-wheel drive (FWD)', 'The front wheels pull the car. It is the simplest and most common layout, and it uses less fuel than driving all four.', 'drive'],
-  ['Ground clearance', 'The gap between the road and the lowest part of the car. More of it helps in deep snow and on rough tracks.'],
-  ['Horsepower (hp)', 'How much work the engine can do. It decides how a car picks up speed on the highway.', 'power'],
-  ['Hybrid', 'A gas engine and an electric motor that share the work. You never plug it in.', 'engine'],
-  ['kWh per 100 miles', 'How much electricity an electric car uses. Lower is better, the other way round from mpg.', 'engine'],
-  ['L/100 km', 'How much gas a car uses, as Canada writes it. Lower is better.', 'engine'],
-  ['Liters (2.5L)', 'The size of the engine: how much air and fuel its cylinders hold. Bigger used to mean stronger. With a turbo, a small engine can match a large one.'],
-  ['Mild hybrid', 'A small electric helper for a gas engine. It smooths the stops and starts, but it cannot drive the car by itself.', 'engine'],
-  ['Mpg', 'Miles per gallon: how far a gallon of gas takes you. City and highway are measured apart, and combined mixes the two.', 'engine'],
-  ['MSRP', 'The maker’s suggested price. The dealer may ask for more or less. Delivery, tax and fees come on top.'],
-  ['Payload', 'How much weight the car may carry: people, bags and the push of a trailer on the hitch, all together.', 'towing'],
-  ['Plug-in hybrid', 'A hybrid with a larger battery that you charge at home. It drives short trips on electricity and longer ones on gas.', 'engine'],
-  ['Range', 'How far a full battery or a full tank takes you.', 'cold'],
-  ['Rear-wheel drive (RWD)', 'The back wheels push the car. Common on pickups and many electric cars.', 'drive'],
-  ['Recall', 'The maker calls cars back to repair a safety fault, for free. Look a car up by its VIN before you buy it.'],
-  ['Regenerative braking', 'The electric motor slows the car and puts the energy back into the battery, instead of wasting it as heat in the brakes.', 'engine'],
-  ['Tongue weight', 'How hard the front of a trailer presses on the hitch. It counts as part of what the car carries.', 'towing'],
-  ['Torque (lb-ft)', 'How hard the engine turns the wheels. It decides how strong a car feels when it pulls away, climbs or tows.', 'power'],
-  ['Towing capacity', 'The heaviest trailer the maker allows, load included. It differs from version to version of the same car.', 'towing'],
-  ['Trim', 'A version of a car with its own name, price and features. LE, EX or Sport tell you nothing by themselves, and each maker uses its own.'],
-  ['Turbo', 'A fan, driven by the exhaust, that presses more air into the engine. It gives a small engine the strength of a larger one.'],
-  ['V6, four-cylinder', 'How many cylinders an engine has. More of them usually run smoother and use more gas.'],
-  ['VIN', 'The 17 letters and numbers that belong to one single car. With it you can look up recalls and what the car was built with.'],
-  ['Warranty', 'For how long the maker repairs faults for free. Basic covers most of the car, powertrain only the engine, gearbox and what drives the wheels.'],
-  ['Wheelbase', 'The distance between the front and back wheels. A longer one gives more legroom and a calmer ride, and needs more room to turn.'],
-];
-// Common trailers with everything in them, in pounds (SRC.loads), and what frost and heat take from an electric car's range and a hybrid's mileage (SRC.cold). tools/means.mjs uses both.
-export const LOADS = [['Jet ski', 1500, 'a jet ski'], ['Small camper', 3500, 'a small camper'], ['Mid-size camper', 5500, 'a mid-size camper'], ['Large camper', 8000, 'a large camper']], LOSS = { cold: [.39, .228], hot: [.085, .12] };
-const slug = w => `word-${w.toLowerCase().replace(/\(.*?\)/g, '').trim().replace(/[^a-z0-9]+/g, '-').replace(/-$/, '')}`;
-
 // Our see-through car, with a name on every part that "How cars work" explains. Places are in its picture's own pixels. `to` stands before the part's address.
 // On a phone the names stand above and below the car, which starts 190 lower in a taller frame.
 const SEE = [['gearbox', 'Gearbox', 610, 660, 470, 905], ['engine', 'Engine', 548, 560, 330, 330], ['helpers', 'Driver aids', 803, 338, 800, 118], ['kinds', 'Kind of car', 1192, 138, 1240, 58], ['cold', 'Range', 1110, 585, 1110, 830], ['towing', 'Towing', 1478, 470, 1560, 300], ['drive', 'Driven wheels', 705, 768, 800, 905]];
@@ -120,7 +79,7 @@ ${more('Which one suits you?', `<dl class="l-dl"><div><dt>Gas</dt><dd>The lowest
 
   // Which wheels push, and what stops the car.
   const DRIVE = { front: ['Front', [1, 0], 'The front wheels pull.', 'The engine sits on top of them and presses them down, so they grip well. It is the lighter, cheaper layout and enough for most people.'], rear: ['Rear', [0, 1], 'The back wheels push.', 'It works well with a load or a trailer on the back. In snow, an empty pickup spins its back wheels easily.'], all: ['All-wheel', [1, 1], 'Power goes to all four wheels.', 'The car sends it where there is grip, all by itself. You get going more easily on snow, wet grass and dirt.'], four: ['Four-wheel', [1, 1], 'You lock in all four wheels.', 'You usually switch it on yourself, and it adds a low gear for steep or loose ground. On dry pavement most older systems should be off.'] };
-  const push = (x, y) => `<path class="push" d="M${x - 34} ${y}h-34m11-9-11 9 11 9"/>`, drives = c => c.drive === 'All' || c.drive === 'Four', stop = [184, 156], LEN = 15.2;
+  const push = (x, y) => `<path class="push" d="M${x - 34} ${y}h-34m11-9-11 9 11 9"/>`, drives = c => c.drive === 'All' || c.drive === 'Four', LEN = 15.2;
   const std = CARS.filter(drives), avail = CARS.filter(c => !drives(c) && DEEP[c.id] && V.sale(DEEP[c.id]).some(t => /AWD|4WD/.test(t.drive || ''))), none = CARS.filter(c => !std.includes(c) && !avail.includes(c));
   const add = avail.map(c => { const s = V.sale(DEEP[c.id]), a = s.map(t => { if (!/AWD|4WD/.test(t.drive || '')) return null; const b = s.find(o => o.name === t.name && !/AWD|4WD/.test(o.drive || '') && V.cab(o) === V.cab(t) && o.powertrain === t.powertrain); return b && t.price - b.price; }).filter(x => x > 0); return a.length ? low(a) : null; }).filter(Boolean);
   const row = (k, t, ft) => { const count = ft / LEN; return `<div class="l-stop" ${when(`tires:${k}`)}><div class="queue" style="--n:${count.toFixed(2)}">${Array.from({ length: Math.ceil(count) }, () => `<img src="${root}pictures/top/sedan.webp" alt="" loading="lazy">`).join('')}</div><h3>${ft} feet to stop from 40 mph</h3><p>${t}</p></div>`; };
@@ -158,7 +117,6 @@ ${more('Why you should not plan for the maximum', `<p>The limit usually counts o
 <p class="note">Limits are for the strongest version we have a price for. No tow rating found for the ${list(noT.map(c => esc(short(c))))}. Trailers differ a lot, so weigh yours or read its label. ${from('tow', 'loads')}</p>`, true);
 
   // Driver aids: the scenes of the showroom, with what each one does and what stays with the driver.
-  const AID = [['brake', 'Emergency braking', 'It brakes for you.', 'If you are about to hit the car in front and don’t brake hard enough, it brakes or adds force.', 'It may only soften the crash. Don’t wait for it.', 'Automatic emergency braking'], ['cruise', 'Adaptive cruise', 'It keeps its distance.', 'You set a speed. It slows down behind another car and speeds up again.', 'You steer and watch the road, and you stay ready to brake.', 'Adaptive cruise control'], ['keep', 'Lane keeping', 'It nudges you back.', 'When you drift over the line without a turn signal, it steers or brakes you back.', 'It is a safety net for a moment. It does not steer for you.', 'Lane keeping help'], ['center', 'Lane centering', 'It steers along.', 'It keeps the car in the middle of the lane, usually together with adaptive cruise.', 'The car does not drive itself. Your hands and eyes stay on the job.', 'Lane centering'], ['blind', 'Blind spot monitor', 'It only warns.', 'A light in the mirror tells you that a car is beside you where you can’t see it.', 'Most don’t stop you from changing lanes. Look over your shoulder too.', 'Blind spot monitor'], ['behind', 'Rear cross traffic', 'It only warns.', 'When you back out of a parking space, it tells you that a car is coming from the side.', 'Some also brake. People on foot can be missed, so back out slowly.', 'Rear cross-traffic alert']];
   const at = (v, id) => v && typeof v === 'object' ? v[id] ?? v.all : v, base = f => CARS.filter(c => { const d = DEEP[c.id]; return d && at(d.features.find(x => x.name === f)?.trims, V.sale(d)[0]?.id) === 'standard'; });
   const helpers = part('helpers', 'What do driver aids do?', 'Some warn, some act. None drives for you.', tabs('aid', 'Driver aid', AID.map(a => [a[0], a[1]])),
     `<div class="l-aid"><div id="aidRoad" role="img" aria-label="The driver aid from above, on the road"></div><button type="button" id="aidPlay" aria-pressed="true">Pause</button></div>
@@ -173,7 +131,7 @@ ${more('Why you should not plan for the maximum', `<p>The limit usually counts o
 <p class="acts"><a class="btn" href="${root}best/long-commutes/">Cars for long commutes</a><a class="btn" href="${root}best/snow-and-dirt-roads/">Cars for snow</a></p>
 <p class="note">Estimates for frost and heat: AAA drove other electric cars and hybrids in a lab with the cabin set to 72°F, and we apply its average loss to these cars. The numbers for mild weather are the ratings on each car’s page. ${from('cold')}</p>`, true);
 
-  const words = `<section class="sec" id="words" data-fold="words"><div class="open"><h2 data-rise data-head>What does this word mean?<span class="sub">${WORDS.length} words from the spec sheet, in plain English.</span></h2><div class="rest"><label class="l-find"><input type="search" id="word" aria-label="Find a word" placeholder="Find a word" autocomplete="off"></label></div></div><div class="rest"><div class="l-words">${WORDS.map(([w, t, to]) => `<details id="${slug(w)}"><summary>${text(w)}</summary><p>${text(t)}${to ? ` <a href="#${to}">See how it works</a>` : ''}</p></details>`).join('')}</div><p id="none" hidden>We don’t explain that word yet.</p></div></section>
+  const know = about(kit), words = `<section class="sec" id="words" data-fold="words"><div class="open"><h2 data-rise data-head>What does this word mean?<span class="sub">${WORDS.length} words from the spec sheet, in plain English.</span></h2><div class="rest"><label class="l-find"><input type="search" id="word" aria-label="Find a word" placeholder="Find a word" autocomplete="off"></label></div></div><div class="rest"><div class="l-words">${WORDS.map(w => `<details id="word-${slug(w[0])}"><summary>${text(w[0])}</summary><p>${text(`${w[1]} ${example(know, w)}`.trim())}${w[2] ? ` <a href="#${w[2]}">See how it works</a>` : ''}</p></details>`).join('')}</div><p id="none" hidden>We don’t explain that word yet.</p><p class="note">Charging times and MPGe: ${from('charge', 'mpge')}</p></div></section>
 <section class="sec night l-end"><h2>Now you know what to look for.<span class="sub">Find the car that has it.</span></h2><p class="acts"><a class="btn main" href="${root}help/">Help me choose</a><a class="btn" href="${root}compare/">Compare two cars</a></p></section>`;
 
   // What the scenes need to know about the car they show.

@@ -1,7 +1,7 @@
 // The front page: a carousel of brands that opens into one brand's cars, an ask box, a price finder and two cars side by side.
 // Every figure comes from data/cars.json, handed over by tools/build-pages.mjs in #data.
 {
-  const $ = i => document.getElementById(i), calm = matchMedia('(prefers-reduced-motion:reduce)').matches, touch = matchMedia('(hover:none)').matches, narrow = matchMedia('(max-width:760px),(max-width:899px) and (orientation:portrait)');
+  const $ = i => document.getElementById(i), calm = matchMedia('(prefers-reduced-motion:reduce)').matches, touch = matchMedia('(hover:none)').matches, narrow = matchMedia('(max-width:559px),(max-width:760px) and (min-height:521px),(max-width:899px) and (orientation:portrait)');
   const { brands, cars, also, best, loan, pairs, lead, logos, who } = JSON.parse($('data').textContent), BY = Object.fromEntries([...cars, ...also].map(c => [c.id, c])), // `also`: the hybrids of gas models, each a car of its own. `i` is then the model and `u` the version.
     ALL = [...cars].sort((a, b) => a.p - b.p);
   const B = brands.map(b => ({ name: b.name, cars: (b.cars || []).map(id => BY[id]).filter(Boolean), soon: b.soon || [] }));
@@ -73,11 +73,12 @@
   hold($('band'), true); hold($('car'), false);
   $('now').addEventListener('click', e => { if (e.target.closest('button')) { auto(false); enter(0); } });
 
-  // One brand's cars, or the answer to a question, swiped side to side. The address names the car on display, so Back returns to it.
-  const mode = s => { $('stage').dataset.s = s; if (s !== 'brands') auto(false); }, mark = h => history.replaceState(null, '', h || location.pathname + location.search);
+  // One brand's cars, or the answer to a question, swiped side to side. The address names the car on display, so Back returns to it from another page.
+  // An answer is a step of its own: Back leads from it to the brands and the question box. After "Ask again" that step is used for the next answer, so that steps don't pile up.
+  const mode = s => { $('stage').dataset.s = s; $('stage').classList.toggle('dark', s === 'cars' && !!set?.glass); if (s !== 'brands') auto(false); }, mark = (h, s = { on: 1 }) => history.replaceState(s, '', h || location.pathname + location.search);
   // Between a brand and its cars the same car glides from one place to the other together with the room. Any other car comes from the next lamp, as the one before it leaves.
   function pass(same, still, swap) {
-    const room = document.querySelector('.hall'), car = () => (inCars() ? $('rail').children[ci] : row.get(stand)?.el)?.querySelector('img'), mid = el => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, r.width]; }, a = car() && mid(car()), h = room.getBoundingClientRect().top, was = inCars() ? $('rail') : $('car');
+    const room = document.querySelector('.hall'), car = () => (inCars() ? $('rail').children[ci] : row.get(stand)?.el)?.querySelector('img,canvas'), mid = el => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, r.width]; }, a = car() && mid(car()), h = room.getBoundingClientRect().top, was = inCars() ? $('rail') : $('car');
     swap(); const now = inCars() ? $('rail') : $('car'), way = inCars() ? 1 : -1; if (calm || still || !a || now === was) return wall.turn(now === was && !calm ? 800 : 0, now === was ? way : 0);
     const b = mid(car()), up = h - room.getBoundingClientRect().top, r = now.getBoundingClientRect(), move = { duration: 800, easing: 'cubic-bezier(.23,1,.32,1)' }, at = (x, y) => `${x.toFixed(1)}px ${y.toFixed(1)}px`; room.animate([{ translate: at(0, up) }, { translate: at(0, 0) }], move); wall.turn(800, same ? 0 : way);
     if (same) { now.style.transformOrigin = at(b[0] - r.left, b[1] - r.top); now.animate([{ translate: at(a[0] - b[0], a[1] - b[1]), scale: a[2] / b[2] }, { translate: at(0, 0), scale: 1 }], move); }
@@ -86,18 +87,19 @@
   }
   function enter(i = 0, extra) { const b = B[cur]; if (b.cars.length) list({ cars: b.cars, b: b.name, extra, why: () => '' }, i); }
   function list(s, i = 0, still) {
+    if (!inCars() && !still && !history.state) history.pushState({ on: 1 }, '');
     const same = !still && s.b && !i; pass(same, still, () => { set = s; mode('cars'); $('mark').hidden = !(s.b && logos); $('asked').hidden = !!(s.b && logos); if (s.b && logos) { $('mark').src = logo(s.b); $('mark').alt = s.b; } else { $('asked').textContent = s.b || s.title; if (s.by) $('asked').append(Object.assign(document.createElement('span'), { textContent: `, ${s.by}` })); } $('stage').classList.toggle('told', !!s.told); $('stage').classList.toggle('asks', !s.b); $('back').textContent = s.b ? 'All brands' : 'Ask again';
-    $('rail').innerHTML = s.cars.map((c, k) => `<button type="button" class="slide${k === i ? ' on' : ''}" data-k="${k}" aria-label="${full(c)}">${img(c, WIDE, k > i + 2 ? 'loading="lazy"' : '')}</button>`).join('');
+    $('rail').innerHTML = s.cars.map((c, k) => `<button type="button" class="slide${k === i ? ' on' : ''}" data-k="${k}" aria-label="${full(c)}">${s.glass ? '' : img(c, WIDE, k > i + 2 ? 'loading="lazy"' : '')}</button>`).join(''); if (s.glass) $('rail').firstChild.append(s.glass);
     ci = -1; settle(i); fitCar(); const e = $('rail').children[i]; $('rail').scrollLeft = e.offsetLeft - ($('rail').clientWidth - e.offsetWidth) / 2; }); if (!still) $(s.b ? 'back' : 'info').focus({ preventScroll: true });
   }
   // On a phone the car gets the room between the line above it and the words under it (18 px less where the credit of a photo takes two lines). Where that is too little, the first screen grows instead of putting the name on the car.
   function fitCar() {
     const st = $('stage'), on = narrow.matches && inCars(); for (const k of ['--sw', '--low', 'min-height']) st.style.removeProperty(k); if (!on) return;
-    const r = document.createRange(); r.selectNodeContents($(set.b ? 'back' : 'asked')); const box = st.getBoundingClientRect(), head = r.getBoundingClientRect().bottom - box.top + 8, low = box.bottom - $('info').getBoundingClientRect().top + (!set.cars[ci].ph && set.cars.some(c => c.ph) ? 18 : 0), need = head + low + 130, free = Math.max(box.height, need) - head - low, w = Math.min(innerWidth * .92, free / .46);
-    st.style.setProperty('--sw', `${Math.round(w)}px`); st.style.setProperty('--low', `${Math.round(low + (free - w * .46) * .35)}px`); if (need > box.height) st.style.minHeight = `${Math.round(need)}px`;
+    const r = document.createRange(); r.selectNodeContents($(set.b ? 'back' : 'asked')); const box = st.getBoundingClientRect(), head = r.getBoundingClientRect().bottom - box.top + (set.glass ? 34 : 8), low = box.bottom - $('info').getBoundingClientRect().top + (!set.cars[ci].ph && set.cars.some(c => c.ph) ? 18 : 0), need = head + low + 130, free = Math.max(box.height, need) - head - low, tall = set.glass ? set.tall : .46, w = Math.min(innerWidth * (set.glass ? .96 : .92), free / tall);
+    st.style.setProperty('--sw', `${Math.round(w)}px`); st.style.setProperty('--low', `${Math.round(low + (free - w * tall) * .35)}px`); if (need > box.height) st.style.minHeight = `${Math.round(need)}px`;
   }
   function settle(i) {
-    if (i === ci) return; ci = i; const l = set.cars, c = l[i]; [...$('rail').children].forEach((s, k) => s.classList.toggle('on', k === i)); mark('#' + of(c));
+    if (i === ci) return; ci = i; const l = set.cars, c = l[i]; [...$('rail').children].forEach((s, k) => s.classList.toggle('on', k === i)); mark(set.at || '#' + of(c));
     if (set.told) return reply(c, set.told);
     const f = [c.mi ? ['Range', c.mi, 'mi'] : c.mpg ? ['Gas mileage', c.mpg, 'mpg'] : 0, c.hp && ['Power', c.hp, 'hp'], ['Seats', c.s, '']].filter(Boolean), nth = l.length > 1 ? `${i + 1} of ${l.length}` : '', why = set.why(c);
     $('info').innerHTML = `<div><p class="pos">${set.b ? `${c.y}${nth ? `, ${nth} from ${c.b}` : `, the only ${c.b} here so far`}` : `${nth}${nth && why ? ': ' : nth && set.by ? `<span class="by">, ${set.by}</span>` : ''}${why}`}</p><h2 style="--n:${full(c).length}">${full(c)}</h2><p class="from">${c.v ? `${c.v}, ` : 'From '}${usd(c.p)} before delivery, ${monthly(c)}</p><div class="acts"><a class="btn main" id="xp" href="${room(c)}">Explore it</a><button type="button" class="btn" id="vs">Compare</button>${set.more ? `<a class="btn" href="${set.more[1]}">${set.more[0]}</a>` : c.i ? `<a class="btn" href="${Duel.page(c)}">Or gas?</a>` : c.nt ? `<a class="btn" href="cars/${c.id}/trims/">${c.nt} trims</a>` : ''}${Shortlist.button(of(c), full(c.i ? BY[c.i] : c))}</div></div><dl class="key">${f.map(x => `<div><dt>${x[0]}</dt><dd>${x[1]}${x[2] ? ` <small>${x[2]}</small>` : ''}</dd></div>`).join('')}</dl>`; Shortlist.paint($('info'));
@@ -106,15 +108,15 @@
   // The answer to a question about one car: large, with a line around it, where to read more, and what to ask next.
   const MORE = { canada: ['See its Canadian prices', c => `cars/${c.id}/trims/#canada`], safety: ['See its safety record', c => `cars/${c.id}/#safety`], owners: ['See where on the car', c => `cars/${c.id}/#owners`], early: ['What we know so far', c => `cars/${c.id}/#owners`], cost: ['See every cost', c => `cars/${c.id}/#cost`], facts: ['See all its facts', c => `cars/${c.id}/#facts`], hybrid: ['Try it with your miles', c => `cars/${c.id}/#hybrid`], garage: ['Try your own garage', c => `showroom.html#${c.id}/garage`], fit: ['Load it with your things', c => `fit/#${c.id}`], versions: ['Compare every trim', c => c.nt ? `cars/${c.id}/trims/` : `cars/${c.id}/`], room: ['See it in each color', c => `showroom.html#${c.id}`] };
   function reply(c, x) {
-    const [pair, other] = (x.to || '').split(':'), [label, to] = x.load ? ['See it loaded', `fit/#${of(c)}/${x.load}`] : pair === 'best' ? ['See the whole list', `best/${other}/`] : other ? ['See both in 3D', `showroom.html#${c.id}--${other}`] : pair === 'trims' ? ['See both trims side by side', `cars/${c.id}/trims/#${x.picks.join('.')}`] : x.picks ? ['See what you get', `cars/${c.id}/#which/${x.picks.join('.')}`] : MORE[pair] ? [MORE[pair][0], MORE[pair][1](c)] : ['Explore it', room(c)];
-    $('info').innerHTML = `<div><h2></h2><p class="from"></p></div><div class="acts"><a class="btn main" id="xp" href="${to}">${label}</a><button type="button" class="btn" id="vs">Compare</button></div><div class="try follow" role="group" aria-label="Ask next">${x.next.map(([t, q]) => `<button type="button" data-q="${q}">${t}</button>`).join('')}</div>`;
-    $('info').querySelector('h2').textContent = x.h; $('info').querySelector('.from').textContent = x.p; $('vs').onclick = () => versus(c); $('pcar').hidden = $('ncar').hidden = true; note(c);
+    const [pair, other] = (x.to || '').split(':'), [label, to] = x.m || (x.load ? ['See it loaded', `fit/#${of(c)}/${x.load}`] : pair === 'best' ? ['See the whole list', `best/${other}/`] : other ? ['See both in 3D', `showroom.html#${c.id}--${other}`] : pair === 'trims' ? ['See both trims side by side', `cars/${c.id}/trims/#${x.picks.join('.')}`] : x.picks ? ['See what you get', `cars/${c.id}/#which/${x.picks.join('.')}`] : MORE[pair] ? [MORE[pair][0], MORE[pair][1](c)] : ['Explore it', room(c)]);
+    $('info').innerHTML = `<div><h2></h2><p class="from"></p></div><div class="acts"><a class="btn main" id="xp" href="${to}">${label}</a>${x.o ? `<a class="btn" href="${x.o[1]}">${x.o[0]}</a>` : '<button type="button" class="btn" id="vs">Compare</button>'}</div><div class="try follow" role="group" aria-label="Ask next">${x.next.map(([t, q]) => `<button type="button" data-q="${q}">${t}</button>`).join('')}</div>`;
+    $('info').querySelector('h2').append(...x.h.split('\n').map(t => Object.assign(document.createElement('span'), { textContent: t }))); $('info').querySelector('.from').textContent = x.p; if (!x.o) $('vs').onclick = () => versus(c); $('pcar').hidden = $('ncar').hidden = true; note(c); if (set.glass) $('credit').innerHTML = `<span>Our own drawing of the ${short(c)}.</span> <span>It shows roughly where things sit.</span>`;
   }
   const versus = c => { const p = pairs.find(p => p.includes(c.id)), o = p ? p.find(x => x !== c.id) : ALL.filter(x => x.t === c.t && x.id !== of(c)).sort((x, y) => Math.abs(x.p - c.p) - Math.abs(y.p - c.p))[0].id; duel(c.id, o); $('duel').scrollIntoView({ behavior: slow }); };
   const slideTo = i => $('rail').children[i]?.scrollIntoView({ behavior: slow, inline: 'center', block: 'nearest' });
   $('rail').addEventListener('scroll', () => { wall.rest(); const r = $('rail'), m = r.scrollLeft + r.clientWidth / 2, off = s => Math.abs(s.offsetLeft + s.offsetWidth / 2 - m); let b = 0; [...r.children].forEach((s, k) => { if (off(s) < off(r.children[b])) b = k; }); if ($('stage').dataset.s === 'cars') settle(b); }, { passive: true });
   $('rail').addEventListener('click', e => { const k = e.target.closest('[data-k]'); if (k) +k.dataset.k === ci ? $('xp').click() : slideTo(+k.dataset.k); }); $('pcar').onclick = () => slideTo(ci - 1); $('ncar').onclick = () => slideTo(ci + 1);
-  const out = () => { const asked = !set.b; pass(asked ? false : !ci, false, () => { mode('brands'); $('stage').classList.remove('asks'); fitCar(); note(B[cur].cars[0]); }); mark(); if (asked) { $('q').focus({ preventScroll: true }); $('q').select(); } else (touch ? $('next') : $('play')).focus({ preventScroll: true }); }; $('back').onclick = out;
+  const out = back => { if (!inCars()) return; const asked = !set.b; pass(asked ? false : !ci, false, () => { mode('brands'); $('stage').classList.remove('asks'); fitCar(); note(B[cur].cars[0]); }); mark('', back === true ? null : { spare: 1 }); if (asked) { $('q').focus({ preventScroll: true }); $('q').select(); } else (touch ? $('next') : $('play')).focus({ preventScroll: true }); }; $('back').onclick = out;
   function open(id, still) { const i = B.findIndex(b => b.cars.some(c => c.id === id)); if (i < 0) return; auto(false); stop(); if (row.get(stand)?.b !== i) { for (const { el } of row.values()) el.remove(); row.clear(); stand = view = 0; seat(0, i); } cur = i; pos = at[i] || 0; view = stand; place(); show(); rest(); const b = B[i]; list({ cars: b.cars, b: b.name, why: () => '' }, b.cars.findIndex(c => c.id === id), still); if (!still) scrollTo({ top: 0, behavior: slow }); }
   $('stage').addEventListener('keydown', e => {
     const s = $('stage').dataset.s, arrow = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (e.key === 'Escape' && s !== 'brands') return out(); if (!arrow || e.target.matches('input')) return;
@@ -122,7 +124,7 @@
   });
 
   // Ask box. js/ask.js reads the question: one car gets an answer, two stand side by side, anything else is a list of cars.
-  const { read, about, NEED, and, short, unpack, equipped, itThem } = Ask(cars, brands, pay), told = {}; let turn = 0;
+  const { read, term, wordy, about, NEED, and, short, unpack, equipped, itThem } = Ask(cars, brands, pay), told = {}; let turn = 0;
   // The answers about all cars of a maker come in one file.
   const known = c => { const m = c.id.split('-')[0]; return (told[m] ??= fetch(`cars/answers-${m}.json`).then(r => r.ok ? r.json() : null).catch(() => null).then(a => { if (!a) delete told[m]; return a; })).then(a => a?.[c.id] || null); };
   // What you carry: the same rules as "Will it fit my life?", from the trunks in one file.
@@ -131,12 +133,27 @@
   let gear = null; const features = () => gear ??= fetch('cars/features.json').then(r => r.ok ? r.json() : null).catch(() => null).then(f => { if (!f) gear = null; return f && unpack(f); });
   // The trunks are those of the gas versions. A hybrid can have less room.
   const same = (c, h) => h.c && c.c ? h.c > c.c - .4 ? ' The hybrid has the same trunk.' : ` That’s for the gas version, with ${c.c} cubic feet. The hybrid has ${h.c}, so bring your things to the test drive.` : ` That’s for the gas version. Whether the hybrid’s ${c.t === 'Truck' ? 'bed' : 'trunk'} is the same, we don’t know yet.`;
+  // What a word means and how things work, in one file (tools/words.mjs). The room goes dark, our car of glass comes in, and the part in question glows. Words about prices and papers stand beside a real car.
+  let book = null; const words = () => book ??= fetch('learn/words.json').then(r => r.ok ? r.json() : null).catch(() => null).then(l => { if (!l) book = null; return l; });
+  // The picture is black where nothing is. On the canvas black turns to clear, so the room shows through.
+  function glass(x, im) {
+    const box = document.createElement('span'), [dim, glow] = ['', 'aglow'].map(k => Object.assign(document.createElement('canvas'), { className: k, width: 1680, height: 1000 })), clear = (cv, draw) => { const g = cv.getContext('2d'); draw(g); const d = g.getImageData(0, 0, 1680, 1000), p = d.data; for (let i = 0; i < p.length; i += 4) { const m = Math.max(p[i], p[i + 1], p[i + 2]), k = m && 255 / m; p[i] *= k; p[i + 1] *= k; p[i + 2] *= k; p[i + 3] = m; } g.putImageData(d, 0, 0); };
+    const draw = () => { clear(dim, g => g.drawImage(im, 0, 0, 1680, 1000, 0, 0, 1680, 1000)); if (x.g.length) clear(glow, g => { g.globalCompositeOperation = 'lighter'; for (const [a, b, w, h, u, v] of x.g) g.drawImage(im, u, v, w, h, a, b, w, h); }); box.classList.add('in'); };
+    box.className = 'glass'; const [l, r, top, low] = x.e.map(v => v / 1680); box.style.cssText = `--x:${l};--w:${r - l};--y:${1000 / 1680 - low}`; $('rail').style.setProperty('--tall', (low - top) / (r - l)); box.innerHTML = x.t.map(([t, a, b, up]) => `<b${a > x.e[1] - 180 ? ' class="end"' : ''} style="left:${(a / 16.8).toFixed(2)}%;top:${up / 10}%;height:${(b - up) / 10}%"><i>${t}</i></b>`).join(''); box.prepend(dim, glow); if (im.complete && im.naturalWidth) draw(); else im.onload = draw; return box;
+  }
+  async function explain(x, q, l) {
+    const my = turn, im = x.g && Object.assign(new Image(), { src: `pictures/works/${x.c}.webp` }); if (im) await Promise.race([im.decode().catch(() => {}), new Promise(ok => setTimeout(ok, 900))]); if (my !== turn) return;
+    list({ cars: [BY[x.c]], title: /\s/.test(q.trim()) ? q.trim() : x.a, at: `#ask/${x.i}`, glass: im && glass(x, im), tall: x.g && (x.e[3] - x.e[2]) / (x.e[1] - x.e[0]), told: { ...x, next: x.x.map(i => l.find(t => t.i === i)).map(t => [t.n || t.a, t.a]) }, why: () => '' });
+  }
   // No list here is sorted by reliability or complaints: these cars are too new, and a car that sells more gets more complaints.
   const NEW = 'We don’t rank cars by that, because these are too new to know. Add a car’s name to see what its owners complain about.';
   async function ask(q) {
     const my = ++turn, unsure = /\b(?:reliab|dependab|complain)\w*|\b(?:problem|issue|fault)s?\b/i.test(q), bag = Carry.read(q), t = bag && !(bag.off && read(q).cars.length) && await trunks(), load = t && t.few(bag) ? bag : null, r = read(load ? load.rest : q), hint = t => { $('hint').textContent = t.trim(); $('hint').hidden = !t; }, more = r.part ? 'Add a car’s name to ask about features like that.' : unsure ? NEW : r.left?.length ? `We didn’t use “${r.left.join(' ')}”.` : ''; if (my !== turn) return; hint('');
     if (r.cars.length > 1) { const two = r.cars.slice(0, 2).map(c => r.mix?.includes(c) && also.find(h => h.i === c.id)?.id || c.id); duel(...two); $('duel').scrollIntoView({ behavior: slow }); return; }
     if (r.cars.length) { const c = r.cars[0], a = (!r.only || load) && await known(c), h = /\bhybrids?\b/.test(r.rest) && also.find(h => h.i === c.id), fits = load && t.answer(of(c), load); if (my !== turn) return; if (fits && h) fits.p += same(c, h); return a || load ? list({ cars: [c], title: q.trim(), told: { next: [], ...(a && about(c, r, a)), ...fits }, why: () => '' }) : open(c.id); }
+    // A question about a word goes to the words. `lone`: no other rule made anything of it.
+    const lone = ![load, r.type, r.fuel, r.max, r.mo, r.seats, r.rows, r.awd, r.who, r.part, r.cut, r.plug, r.no.any, r.needs.length, r.gear.length].some(Boolean);
+    if (q.trim() && !load && !unsure && !r.gone && !r.brands.length && (lone || wordy(q))) { const l = await words(), x = l && term(q, l, lone); if (my !== turn) return; if (x) return explain(x, q, l); }
     // Asked for equipment, a kind of engine or a body, a car stands here in its cheapest version that has all of it, and the button shows the first feature on that version.
     const G = r.gear || [], no = r.no, X = no.gear, asks = G.length || X.length || r.plug || no.plug || r.cut, file = asks && await features(); if (my !== turn) return; if (asks && !file) return hint('We couldn’t load our list of features. Please try again.');
     const slug = n => n.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), fitting = new Map(), look = c => { const k = c.i || c.id; if (!fitting.has(c.id)) fitting.set(c.id, equipped(file[k], c.i ? { ...r, fuel: 'Hybrid' } : r, c.aw === 1)); return fitting.get(c.id); };
@@ -216,8 +233,11 @@
   }
   $('pairs').innerHTML = POP.map(p => `<button type="button" aria-pressed="false">${BY[p[0]].n} or ${BY[p[1]].n}</button>`).join(''); $('pairs').addEventListener('click', e => { const i = [...$('pairs').children].indexOf(e.target.closest('button')); if (i >= 0) duel(...POP[i]); });
 
-  const start = BY[location.hash.slice(1)]; show(); measure(); duel(...POP[0]); cash();
+  const at0 = () => location.hash.slice(1), start = BY[at0()]; show(); measure(); duel(...POP[0]); cash();
   if (location.hash === '#q') { auto(false); $('q').focus(); }
+  // index.html#ask/cvt opens with that word explained.
+  const tell = () => { const word = at0().match(/^ask\/([a-z0-9-]+)$/)?.[1]; if (word) { auto(false); history.replaceState({ on: 1 }, ''); words().then(l => { const x = l?.find(t => t.i === word && t.a); if (x) { $('q').value = x.a; explain(x, x.a, l); } else mark('', null); }); } }; tell();
+  addEventListener('popstate', () => { if (!history.state?.on) out(true); else if (BY[at0()]) open(at0(), true); else tell(); });
   if (start) open(start.id, true); else { if (!calm) { pos -= total * .16; place(); go(cur, 1900); } auto(!calm && !touch); }
   document.fonts?.ready.then(measure); addEventListener('load', () => { measure(); if (!raf) rest(); }); new ResizeObserver(() => { if ($('band').clientWidth !== W) { measure(); fitCar(); } }).observe($('band'));
 }

@@ -1,4 +1,4 @@
-import { LOADS, LOSS } from './learn-page.mjs';
+import { LOADS, LOSS, edge as outline } from './words.mjs';
 import { four } from './means.mjs';
 
 // "How the CR-V works" on a car's page: the car as glass in the dark, with the way the power takes through it. A tap on a part lights it and says what this car has there.
@@ -57,7 +57,7 @@ function answers({ F, V, U, CARS, deep, usd, short }, c, art, root) {
 // `px` is how many pixels one step of the picture is on the screen, so that the space for a name is known: at least: once for wide screens, once for phones.
 function around(list, art, px, gap, pad) {
   const { line } = art;
-  const edge = (a, b, up) => { let y = null; for (let i = 0; i < line.length; i += 2) { const [x0, y0, x1, y1] = [line[i], line[i + 1], line[(i + 2) % line.length], line[(i + 3) % line.length]], l = Math.max(a, Math.min(x0, x1)), r = Math.min(b, Math.max(x0, x1)); if (l > r) continue; for (const x of [l, r]) { const v = x0 === x1 ? (up ? Math.min(y0, y1) : Math.max(y0, y1)) : y0 + (y1 - y0) * (x - x0) / (x1 - x0); y = y === null ? v : up ? Math.min(y, v) : Math.max(y, v); } } return y; };
+  const edge = outline(line);
   const xs = line.filter((_, i) => !(i % 2)), [lo, hi] = [Math.min(...xs) - 20, Math.max(...xs) + 20], out = {}, high = 44 / px;
   for (const up of [true, false]) {
     const row = list.filter(id => TOP(id, art) === up).map(id => ({ id, x: LEAN(id, art), w: (NAME[id].length * (px > .3 ? 8.3 : 7.7) + pad) / px })).sort((a, b) => a.x - b.x), step = []; row.forEach((r, i) => step.push(i ? step[i - 1] + (row[i - 1].w + r.w) / 2 : 0));

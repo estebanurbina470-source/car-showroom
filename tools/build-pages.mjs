@@ -24,6 +24,7 @@ import { helpPage } from './help-page.mjs';
 import { keptPage } from './kept-page.mjs';
 import { companyPages, COMPANY } from './company-pages.mjs';
 import { learnPage, seen } from './learn-page.mjs';
+import { terms } from './words.mjs';
 import { fitPage, band, loader, trunkData } from './fit-page.mjs';
 import { answers, range, gear } from './answers.mjs';
 import { pieces } from './pieces.mjs';
@@ -188,8 +189,8 @@ const driven = c => {
   if (/All|Four/.test(c.drive)) return 1; const d = DEEP[c.id], a = c.awd; if (!a) return 0;
   const own = figures(c), it = a.id && figures(globalThis.Explore.variant(c.base || c, d, a.id)); return { ...(it && Object.fromEntries(Object.entries(it).filter(([k, x]) => x !== own[k]))), p: a.price, v: a.name, ...(c.kin && { u: a.id }) };
 };
-// Where a car stands in its picture: its middle in front of the light, and long trucks a little smaller, so both ends stay on the screen.
-const placed = ([nose, tail]) => { const s = Math.min(1, .93 / 1.46 / (tail - nose)); return `--fit:${s.toFixed(3)};--dx:${((-.007 - ((nose + tail) / 2 - .465) * s) * 100).toFixed(2)}%`; };
+// Where a car stands in its picture: its middle in front of the light, and long trucks a little smaller, so both ends stay on the screen. With its roof and the road given, a tall car is made smaller too.
+const placed = ([nose, tail], [roof, road] = []) => { const s = Math.min(1, .93 / 1.46 / (tail - nose), roof ? .53 / (road - roof) : 1); return `--fit:${s.toFixed(3)};--dx:${((-.007 - ((nose + tail) / 2 - .465) * s) * 100).toFixed(2)}%`; };
 KIT.placed = placed; KIT.stands = SMALL;
 const card = c => ({ id: F.key(c), ...(c.kin && { i: c.id, u: c.version, v: c.trim }), at: placed(c.ends), e: c.ends, b: c.make, n: c.model, y: c.year, t: c.type, f: c.fuel, len: c.len, st: c.stars ?? null, ...figures(c), aw: driven(c), ...(photo(c) ? { ph: { ...photo(c), says: F.shows(photo(c)) } } : MEDIA[c.id]?.credit && { credit: MEDIA[c.id].credit }), ...(MEDIA[c.id]?.big && { big: 1 }), ...(sky(c) && { sky: sky(c) }), ...(DEEP[c.id] && !c.kin && { nt: V.sale(DEEP[c.id]).length }), ...(solid(c) && { solid: 1 }) });
 const line = `${SITE.name}: compare new cars and see what each one really costs`, sum = `Buying a car? Ask us first. Compare ${CARS.length} new cars by price, size, gas mileage and what they cost to own, with a source behind every number.`;
@@ -209,6 +210,7 @@ out('fit/', fitPage({ ...KIT, DATA: TRUNKS, CRASH })); writeFileSync(new URL('fi
 out('coming/', soonPage(KIT, NEW));
 // Who we are, where the numbers come from, how we make money.
 out('learn/', learnPage({ ...KIT, sold: load('data/sales.json').cars, sizes: TOP }));
+writeFileSync(new URL('learn/words.json', top), JSON.stringify(terms(KIT))); // what the question box answers about words
 for (const [path, html] of Object.entries(companyPages(KIT, { BEST, RECALLS, TRUNKS, INFO: load('data/company.json') }))) out(path, html);
 out('compare/', comparePage({ ...KIT, some }));
 out('cars/', listPage({ ...KIT, SALES, some, loan }));
