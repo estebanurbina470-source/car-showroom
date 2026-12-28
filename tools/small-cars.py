@@ -2,6 +2,7 @@
 # data/small.json says how the picture is cut, where each car's nose and tail are in its own large picture, as a share of the width,
 # and where its roof and tires are, as a share of the height (`tall`).
 # Coming cars with a photo of their own (data/launches.json) are measured too, for their page.
+# `dash` says where the dashboard begins in a photo of the cabin (data/media.json), as a share of that photo's height.
 # Usage: python3 tools/small-cars.py [site folder]   (needs Pillow; run it again after a car picture changes)
 import json
 import math
@@ -21,6 +22,16 @@ tires, fade = round((464 - CUT[1]) / (CUT[3] - CUT[1]) * H), Image.new('L', (W, 
 for y in range(tires, H):
     fade.paste(max(0, round(255 * (1 - (y - tires) / (H - 3 - tires)))), (0, y, W, y + 1))
 fade.paste(0, (0, 0, W, 1))
+
+
+def dash(photo):
+    # Sought from the middle up to the first calm rows, the windshield, so that a mirror hanging at the top doesn't count.
+    p = photo.convert('L').resize((300, 200), Image.BOX)
+    edges = ImageChops.lighter(ImageChops.difference(p, ImageChops.offset(p, 0, 1)), ImageChops.difference(p, ImageChops.offset(p, 1, 0)))
+    rows = list(edges.point(lambda v: 255 if v > 5 else 0).crop((75, 0, 216, 200)).resize((1, 200), Image.BOX).tobytes())
+    return next((y / 200 for y in range(110, 4, -1) if sum(rows[y - 4:y + 1]) / 5 < 13), None)
+
+
 coming = [l['id'] for l in json.loads((top / 'data/launches.json').read_text())['launches'] if (top / f"pictures/cars/{l['id']}.webp").exists()]
 for i, name in enumerate(cars + coming):
     car = Image.open(top / f'pictures/cars/{name}.webp').convert('RGBA')
@@ -32,6 +43,16 @@ for i, name in enumerate(cars + coming):
     cell = car.crop(CUT).resize((W, H), Image.LANCZOS)
     cell.putalpha(ImageChops.multiply(cell.getchannel('A'), fade))
     sheet.paste(cell, (i % COLS * W, i // COLS * H))
+inside = {}
+for name, m in json.loads((top / 'data/media.json').read_text()).items():
+    views = m.get('views') or {} if isinstance(m, dict) else {}
+    if not views.get('cabin') or not (top / views['src']).exists():
+        continue
+    photo, half = Image.open(top / views['src']).convert('RGB'), views['cabin'].get('half')
+    if half is not None:
+        photo = photo.crop((0, photo.height // 2 * half, photo.width, photo.height // 2 * (half + 1)))
+    if (y := dash(photo)) is not None:
+        inside[name] = y
 sheet.save(top / 'pictures/cars/small.webp', quality=82, method=6)
-(top / 'data/small.json').write_text(json.dumps({'cols': COLS, 'rows': rows, 'cars': ends, 'tall': tall}, separators=(',', ':')) + '\n')
+(top / 'data/small.json').write_text(json.dumps({'cols': COLS, 'rows': rows, 'cars': ends, 'tall': tall, 'dash': inside}, separators=(',', ':')) + '\n')
 print(len(cars), 'cars', sheet.size, round((top / 'pictures/cars/small.webp').stat().st_size / 1024), 'KB')
