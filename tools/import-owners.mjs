@@ -40,9 +40,6 @@ const PART = {
   'toyota-tundra': { 'Slow to go when you press the pedal': 'gas', 'Engines that fail': 'engine', 'Waiting for a reverse light repair': 'back', 'A fuel gauge that jumps to full': 'gauges' },
 };
 
-// The model years a total covers, first and last, where that is more than the years of the problems named. Counted in the agency's records that the files were made from.
-const SPAN = { 'chevrolet-equinox': [2025, 2027], 'chevrolet-traverse': [2024, 2027], 'chevrolet-trax': [2024, 2026], 'jeep-grand-cherokee': [2024, 2027], 'ram-1500': [2025, 2027], 'subaru-crosstrek': [2024, 2026], 'tesla-model-y': [2025, 2027], 'toyota-camry': [2025, 2027], 'toyota-corolla': [2023, 2027] };
-
 // A line of our own for the notes.
 const NOTE = { 'tesla-model-y': 'Only one of these reports is filed under 2026.' };
 
@@ -65,7 +62,7 @@ const kind = s => /recall/i.test(s.name) ? 'recall' : /complaint/i.test(s.name) 
 const out = {}; let latest = '', lost = 0;
 for (const file of readdirSync(dir).filter(f => /-20\d\d\.json$/.test(f)).sort()) {
   const at = file.replace(/-20\d\d\.json$/, ''), raw = readFileSync(`${dir}/${file}`, 'utf8'), d = JSON.parse(SAY.filter(s => s[0] === at).reduce((t, [, was, now]) => t.includes(was) ? t.replaceAll(was, now) : (console.log(`${at}: the file no longer says “${was.slice(0, 60)}…”, so our words for it can go`), t), raw)); if (d.format !== 'owner-voices/1') { console.warn(file, 'has another format'); continue; } if (!ids.has(at)) { console.log(at, 'is not on the site'); continue; }
-  const of = d.problems.map(p => p.complaints?.of).find(Boolean), seen = d.problems.flatMap(p => p.years), years = SPAN[at] || (seen.length ? [...new Set([Math.min(...seen), Math.max(...seen)])] : []), where = PART[at] || {};
+  const of = d.problems.some(p => p.complaints) && d.reports.total, years = d.reports.years, where = PART[at] || {}; // `years` are the model years with at least one report in the total
   // Recalls that no problem names stand on their own; the first two notes are the same for every car and stand on the page anyway
   const notes = [], recalled = []; for (const n of d.notes.slice(2)) { const l = n.split(/(?<=\.) (?=[A-Z])/), one = s => /\(recall \d\dV\d+/.test(s), rest = l.filter(s => !one(s)).join(' '); recalled.push(...l.filter(one)); if (rest) notes.push(rest); } if (NOTE[at]) notes.push(NOTE[at]);
   for (const p of d.problems) if (!where[p.title]) { console.warn(`${at}: “${p.title}” has no place in the car yet`); lost++; }

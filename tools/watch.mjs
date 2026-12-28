@@ -2,7 +2,7 @@
 // data/parts.json holds the camera, the outline and the places of each car (`see`, written by tools/see-through.mjs). Lengths are in meters: x runs from nose to tail, z to the driver's side, y up from the ground.
 // The areas are the ones the showroom plays from above (js/scenes.js). They show where a feature looks, not how far: that is not measured, and the page says so.
 // The look is css/sheet.css; js/sheet.js lights the area of the feature you pick.
-const BLUE = '#2f7df6', AMBER = '#ef9200', BEAM = '#ffc52e', RED = '#d9382b', RAD = Math.PI / 180, n0 = n => +n.toFixed(1), n2 = n => +n.toFixed(2);
+const and = l => l.length < 2 ? l[0] || '' : `${l.slice(0, -1).join(', ')} and ${l.at(-1)}`, BLUE = '#2f7df6', AMBER = '#ef9200', BEAM = '#ffc52e', RED = '#d9382b', RAD = Math.PI / 180, n0 = n => +n.toFixed(1), n2 = n => +n.toFixed(2);
 
 // The part of the drawing that a page shows, in the picture's own dots: floor is added all around, most of it in front of the car, because most features look ahead.
 export const stage = ({ line }) => { const x = line.filter((_, i) => i % 2 === 0), w = 2020, lo = Math.min(...x), hi = Math.max(...x); return { x: Math.round(lo - (w - hi + lo) * .62), y: 84, w, h: 1010 }; };
@@ -28,6 +28,8 @@ export function watching(id, see) {
   const shape = (l, k = .3, color = BLUE, w = 0) => `<path d="${path(l.map(at))}Z" fill="${color}" fill-opacity="${k}"${w ? ` stroke="${color}" stroke-width="${w}" stroke-linejoin="round"` : ''}/>`;
 
   const radar = see.radar === false ? eye : [nose + .05, .5, 0], lane = side + .74, ahead = (r, a, k) => fan([nose + .1, 0, r, 180 - a, 180 + a], k), beam = s => fan([lamp[0] - .1, s * lamp[2], 5, 180 - 13 - s * 3, 180 + 13 - s * 3], .95, BEAM), road = k => patch(...FAR, -lane, lane, k), TAIL = [end - .08, tail[1] - .08], stops = () => [1, -1].map(s => glow([TAIL[0], TAIL[1], s * tail[2]], [84], RED, s > 0 ? .9 : .5)).join('');
+  // The road ahead bending to the passenger's side. A stripe lies `off` meters to the driver's side of the middle.
+  const bend = (off, w, k) => { const R = 3.6, x = nose + .5, turn = r => Array.from({ length: 15 }, (_, i) => { const a = i / 14 * 84 * RAD; return on(x - r * Math.sin(a), r * Math.cos(a) - R); }), last = [on(FAR[1], off - w / 2), on(FAR[1], off + w / 2)]; return `<path d="${path([last[0], ...turn(R + off - w / 2), ...turn(R + off + w / 2).reverse(), last[1]])}Z" fill="${BLUE}" fill-opacity="${k}"/>`; };
   // A rounded loop around the car, `d` meters away from it
   const loop = d => { const l = [], c = .4; for (const [x, z, a] of [[nose + c, c - side, 180], [end - c, c - side, 270], [end - c, side - c, 0], [nose + c, side - c, 90]]) for (let i = 0; i <= 6; i++) { const q = (a + i * 15) * RAD; l.push(on(x + (c + d) * Math.cos(q), z + (c + d) * Math.sin(q))); } return l; };
   // The door in front, standing open
@@ -36,7 +38,7 @@ export function watching(id, see) {
 
   // For every feature: what lies on the ground, and passes behind the car, and what sits on the car
   const Z = {
-    brake: () => [ahead(4, 21, .78), dot(radar) + stops()], cruise: () => [ahead(5.4, 12, .7) + [.95, 1.75, 2.55].map((d, i) => patch(nose - d, nose - d + .16, -.62, .62, [.85, .6, .36][i])).join(''), dot(radar)], ease: () => [ahead(4.6, 17, .6), dot(eye)], jam: () => [road(.1) + stripe(lane) + stripe(-lane, .11, .7) + ahead(3.2, 13, .7), dot(radar)],
+    brake: () => [ahead(4, 21, .78), dot(radar) + stops()], cruise: () => [ahead(5.4, 12, .7) + [.95, 1.75, 2.55].map((d, i) => patch(nose - d, nose - d + .16, -.62, .62, [.85, .6, .36][i])).join(''), dot(radar)], ease: () => [bend(0, lane * 2, .16) + bend(lane, .12, .8) + bend(-lane, .12, .95) + ahead(3.4, 15, .62), dot(eye)], jam: () => [road(.1) + stripe(lane) + stripe(-lane, .11, .7) + ahead(3.2, 13, .7), dot(radar)],
     hands: () => [road(.13) + stripe(lane) + stripe(-lane, .11, .7) + ahead(4.8, 12, .5), glow([one - .62, floor + .74, W * .2], [70])], ahead: () => [fan([nose + .25, -.45, 4, 198, 262], .56) + fan([nose + .25, .45, 3.6, 98, 162], .74), ''], sign: () => ['', sign() + dot(eye)], beams: () => [beam(-1) + beam(1), glow(lamp, [64], BEAM, .9)], dash: () => [fan([nose + .15, 0, 4.6, 152, 208], .55), dot(eye)],
     keep: () => [stripe(lane, .14, .95) + dashes(-lane, .4) + way(t => [1.1 - 2.5 * t, side + .56 - .34 * ease(t)]), dot(eye)], center: () => [road(.16) + stripe(lane) + stripe(-lane, .11, .7), dot(eye)], change: () => [dashes(lane) + way(t => [1.7 - 3.2 * t, side + .26 + 1.3 * ease(t)]), ''],
     blind: () => [fan([mir + .07, side + .07, 4.4, 10, 56], .78) + fan([mir + .07, -side - .07, 6.4, 322, 352], .56), dot(mirror)], blindcam: () => [fan([mir + .07, side + .07, 4.4, 6, 48], .78), dot([mir, mirror[1] - .07, mirror[2]]) + glow([one - .72, floor + .78, W * .2], [54])], exit: () => [fan([mir + .7, side + .06, 5, 3, 36], .74), door()],
@@ -50,7 +52,9 @@ export function watching(id, see) {
 
 // The safety features of a car: the see-through car with the area each one watches, a sentence on what it does and which trims have it, and the features as buttons in up to three lists.
 // `lists` holds [name for the fold, title, features]. `where` says in a few words which trims have a feature, and `to` is its page in the showroom, where it plays from above.
-export function watchPart({ Signs, S, esc, short }, { text }, c, root, art, lists, where, to) {
+const CALLED = { blind: 'a blind spot warning', behind: 'a warning for traffic behind you', cruise: 'cruise control that keeps its distance' };
+// `unsure` are the features most people look for that no source has confirmed yet. Left out without a word, they would read as "doesn't have it".
+export function watchPart({ Signs, S, esc, short }, { text }, c, root, art, lists, where, to, unsure = []) {
   const all = lists.flatMap(l => l[2]), key = f => Signs.of(f.name)[0], w = watching('w', art.see), V = stage(art.see), keys = [...new Set(all.map(key))].filter(w.has), pct = (n, of) => +(n / of * 100).toFixed(3), P = 1000, first = 0; let n = 0;
   const row = (f, few) => { const i = n++; return `<li${few ? '' : ' class="rest"'}><button type="button" data-i="${i}" data-w="${key(f)}" aria-pressed="${i === first}">${Signs.icon(key(f))}<span>${text(S.plain(f))}</span></button></li>`; };
   const list = ([fold, title, l]) => { const long = l.length > 8; return `<div${long ? ` class="s-six" data-fold="${fold}"` : ''}><h4>${title}</h4><ul class="signs">${l.map((f, i) => row(f, !long || i < 6)).join('')}</ul>${long ? `<p class="tap" data-head><span class="when-shut">${l.length - 6} more</span><span class="when-open">Show fewer</span></p>` : ''}</div>`; };
@@ -58,6 +62,6 @@ export function watchPart({ Signs, S, esc, short }, { text }, c, root, art, list
 <div class="w-two"><div class="w-see"><div class="w-car"><div style="left:${pct(-V.x, V.w)}%;top:${pct(-V.y, V.h)}%;width:${pct(art.w, V.w)}%;aspect-ratio:${art.w}/${P}"><img src="${root}pictures/parts/${c.id}.webp" width="${art.w}" height="${art.tall}" loading="lazy" alt="${esc(`The ${short(c)} drawn see-through, with the area that the chosen feature watches`)}"></div>
 <svg viewBox="${V.x} ${V.y} ${V.w} ${V.h}" aria-hidden="true">${w.off}${keys.map(k => w.draw(k).replace('<g ', k === key(all[first]) ? '<g class="on" ' : '<g ')).join('\n')}</svg></div>
 <div class="w-say" aria-live="polite">${all.map((f, i) => `<div data-i="${i}"${i === first ? ' class="on"' : ''}><h4>${text(S.plain(f))}</h4><p>${text(f.plain)}</p><p class="w-at">${where(f)} <a href="${to(f)}">Watch it work</a></p></div>`).join('')}</div></div>
-<div class="w-list">${lists.map(list).join('')}</div></div>
-<p class="note">The see-through car and the areas around it are our own drawing. They show where a feature looks, not how far.${all.length < 8 ? ` We list only what we could confirm, so the ${text(short(c))} may have more.` : ''}</p>`;
+<div class="w-list">${lists.map(list).join('')}<p class="note">We list only what we could confirm, so the ${text(short(c))} may have more.${unsure.length ? ` Not confirmed yet: ${text(and(unsure.map(n => { const k = Signs.of(n)[0]; return CALLED[k] || Signs.of(n)[1].toLowerCase(); })))}.` : ''}</p></div></div>
+<p class="note">The see-through car and the areas around it are our own drawing. They show where a feature looks, not how far.</p>`;
 }

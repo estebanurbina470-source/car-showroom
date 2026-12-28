@@ -104,3 +104,14 @@ export function range(d) {
   return { wants: Object.fromEntries(ks.map(k => [k, V.WISHES[k][1](d, U)])), list: all.map(t => ({ id: t.id, n: V.called(t), line: V.line(t), f: t.powertrain, p: t.price, w: t.tow || 0, has: ks.map(k => code(V.WISHES[k][2](d, t))).join('') })),
     adds: Object.fromEntries(V.table(d).rows.map(r => [r.name, r.adds])), parts: [...d.features].sort((a, b) => V.rank(a) - V.rank(b)).map(f => [f.name, all.map(t => code(typeof f.trims === 'object' ? f.trims[t.id] ?? f.trims.all : f.trims)).join('')]) };
 }
+
+// What every version of every car has, in one small file, for questions such as "SUV with heated seats under $35,000". The front page fetches it only when somebody asks one.
+// A version is [id, name, price, engine, power, gas mileage, electric range, seats]. A feature is a row of letters, one per version: s standard, o for extra money, n not there, ? not confirmed.
+export function gear(deep) {
+  const V = globalThis.Versions, names = [], cars = {}, code = s => ({ standard: 's', option: 'o', none: 'n' })[s] || '?', cut = l => { while (l.at(-1) == null) l.pop(); return l; };
+  for (const [id, d] of Object.entries(deep)) {
+    const all = V.sale(d), f = {}; for (const x of d.features) { const row = all.map(t => code(x.trims[t.id] ?? x.trims.all)).join(''); if (/^\?*$/.test(row)) continue; const k = names.indexOf(x.name); f[k < 0 ? names.push(x.name) - 1 : k] = row; }
+    cars[id] = { v: all.map(t => cut([t.id, V.called(t), t.price, t.powertrain, t.hp, t.mpg, t.powertrain === 'electric' ? t.evRange : null, t.seats])), f };
+  }
+  return { names, cars };
+}

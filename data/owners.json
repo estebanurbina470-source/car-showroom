@@ -6,6 +6,7 @@
    "of": 373,
    "years": [
     2025,
+    2026,
     2027
    ],
    "problems": [
@@ -112,6 +113,7 @@
    "of": 634,
    "years": [
     2024,
+    2025,
     2026
    ],
    "problems": [
@@ -191,6 +193,19 @@
      ]
     }
    ],
+   "likes": [
+    {
+     "title": "The diesel goes far on a tank",
+     "text": "The owner of a 2020 Silverado with the 3.0-liter diesel reported 26 to 28 mpg over almost 120,000 miles, found it quiet and comfortable, and would buy it again. It used some oil between changes, and the radiator was replaced. That is the earlier design.",
+     "src": [
+      {
+       "name": "Pickup Truck Talk",
+       "url": "https://pickuptrucktalk.com/2026/08/chevy-silverado-3-0l-duramax-owner-review-after-120000-miles-the-good-bad-and-expensive/",
+       "kind": "page"
+      }
+     ]
+    }
+   ],
    "buyers": [
     {
      "who": "family",
@@ -211,6 +226,12 @@
    ],
    "notes": [
     "The 2027 Silverado is a new design with no owner reports yet. These are for 2024 to 2026 trucks."
+   ],
+   "more": [
+    {
+     "name": "Kelley Blue Book",
+     "url": "https://www.kbb.com/chevrolet/silverado-1500/2025/consumer-reviews/"
+    }
    ]
   },
   "chevrolet-traverse": {
@@ -218,6 +239,8 @@
    "of": 393,
    "years": [
     2024,
+    2025,
+    2026,
     2027
    ],
    "problems": [
@@ -388,6 +411,7 @@
    "of": 339,
    "years": [
     2024,
+    2025,
     2026
    ],
    "problems": [
@@ -624,6 +648,7 @@
    "of": 415,
    "years": [
     2024,
+    2025,
     2026
    ],
    "problems": [
@@ -767,6 +792,30 @@
      ]
     }
    ],
+   "likes": [
+    {
+     "title": "A hybrid that powers the house",
+     "text": "The owner of a 2022 hybrid F-150 would choose the hybrid again after about 55,000 miles. They get about 25 to 26 mpg in summer, and the truck ran their home for a week after a hurricane. They dislike parking it, and the small battery needed replacing.",
+     "src": [
+      {
+       "name": "Pickup Truck Talk",
+       "url": "https://pickuptrucktalk.com/2026/11/2022-ford-f-150-powerboost-owner-review-55000-miles/",
+       "kind": "page"
+      }
+     ]
+    },
+    {
+     "title": "Trusted for a long family trip",
+     "text": "A 2021 hybrid with nearly 180,000 miles still has its first hybrid battery and engine. A transmission part was replaced under warranty. Its owner calls it their longest-lasting vehicle, and planned to drive it from Texas to California.",
+     "src": [
+      {
+       "name": "Torque News",
+       "url": "https://www.torquenews.com/17998/180000-miles-original-hybrid-battery-2021-ford-f-150-powerboost-owner-driving-california-and",
+       "kind": "page"
+      }
+     ]
+    }
+   ],
    "buyers": [
     {
      "who": "family",
@@ -782,6 +831,16 @@
    ],
    "notes": [
     "About 27 more reports filed under the 2024 F-150 are from other drivers bothered by its bright headlights. They are left out of the problems above."
+   ],
+   "more": [
+    {
+     "name": "Kelley Blue Book",
+     "url": "https://www.kbb.com/ford/f150/2025/consumer-reviews/"
+    },
+    {
+     "name": "Cars.com",
+     "url": "https://www.cars.com/research/ford-f_150-2025/consumer-reviews/"
+    }
    ]
   },
   "ford-maverick": {
@@ -789,6 +848,7 @@
    "of": 264,
    "years": [
     2024,
+    2025,
     2026
    ],
    "problems": [
@@ -926,6 +986,7 @@
    "of": 668,
    "years": [
     2024,
+    2025,
     2026
    ],
    "problems": [
@@ -1030,6 +1091,8 @@
    "of": 663,
    "years": [
     2023,
+    2024,
+    2025,
     2026
    ],
    "problems": [
@@ -1248,6 +1311,7 @@
    "of": 315,
    "years": [
     2024,
+    2025,
     2026
    ],
    "problems": [
@@ -1317,6 +1381,19 @@
      ]
     }
    ],
+   "likes": [
+    {
+     "title": "Smooth, and easy on gas",
+     "text": "A 2025 Civic Hybrid owner drove almost 4,800 miles across the country and reported 53.8 mpg. They found it smooth and good value. They also found it noisy above about 65 mph and slow on steep mountain climbs.",
+     "src": [
+      {
+       "name": "Torque News",
+       "url": "https://www.torquenews.com/17998/i-drove-my-new-2025-honda-civic-hybrid-4700-miles-cross-country-and-got-538-mpg-rockies",
+       "kind": "page"
+      }
+     ]
+    }
+   ],
    "buyers": [
     {
      "who": "family",
@@ -1329,6 +1406,12 @@
       }
      ]
     }
+   ],
+   "more": [
+    {
+     "name": "Kelley Blue Book",
+     "url": "https://www.kbb.com/honda/civic-hybrid/2025/consumer-reviews/"
+    }
    ]
   },
   "honda-cr-v": {
@@ -1336,6 +1419,8 @@
    "of": 1705,
    "years": [
     2023,
+    2024,
+    2025,
     2026
    ],
    "problems": [
@@ -1504,6 +1589,9 @@
    "of": 890,
    "years": [
     2023,
+    2024,
+    2025,
+    2026,
     2027
    ],
    "problems": [
@@ -1600,6 +1688,7 @@
    "of": 111,
    "years": [
     2024,
+    2025,
     2026
    ],
    "problems": [
@@ -1729,6 +1818,8 @@
    "of": 601,
    "years": [
     2024,
+    2025,
+    2026,
     2027
    ],
    "problems": [
@@ -1925,6 +2016,8 @@
    "of": 573,
    "years": [
     2024,
+    2025,
+    2026,
     2027
    ],
    "problems": [
@@ -2069,6 +2162,7 @@
    "of": 1125,
    "years": [
     2024,
+    2025,
     2026
    ],
    "problems": [
@@ -2206,6 +2300,8 @@
    "of": 573,
    "years": [
     2023,
+    2024,
+    2025,
     2026
    ],
    "problems": [
@@ -2285,7 +2381,9 @@
   },
   "kia-telluride": {
    "sum": "Too few reports to see a pattern. The 2027 Telluride is a new design with 26 owner reports so far, and they are about many different things.",
-   "years": [],
+   "years": [
+    2027
+   ],
    "problems": [],
    "recalled": [
     "Kia has recalled some 2027 Tellurides for seat belts: the third-row center buckle may not latch (recall 26V135), and the driver’s belt may lock and not pull out (recall 26V356)."
@@ -2350,6 +2448,7 @@
    "of": 571,
    "years": [
     2024,
+    2025,
     2026
    ],
    "problems": [
@@ -2501,6 +2600,7 @@
    "of": 533,
    "years": [
     2025,
+    2026,
     2027
    ],
    "problems": [
@@ -2657,6 +2757,7 @@
    "of": 197,
    "years": [
     2024,
+    2025,
     2026
    ],
    "problems": [
@@ -2967,6 +3068,8 @@
    "of": 410,
    "years": [
     2024,
+    2025,
+    2026,
     2027
    ],
    "problems": [
@@ -3104,6 +3207,7 @@
    "of": 150,
    "years": [
     2025,
+    2026,
     2027
    ],
    "problems": [
@@ -3268,8 +3372,27 @@
      ]
     }
    ],
+   "likes": [
+    {
+     "title": "Good mileage without feeling dull",
+     "text": "A 2025 Camry SE owner who came from a Prius likes the extra power, the ride and the room. They reported 47 to 53 mpg per trip after 1,500 miles, less than the Prius gave them.",
+     "src": [
+      {
+       "name": "Torque News",
+       "url": "https://www.torquenews.com/1/after-800-miles-camry-isnt-easy-hypermile-prius-car-close-perfect-you-can-get-hybrid",
+       "kind": "page"
+      }
+     ]
+    }
+   ],
    "notes": [
     "Almost all reports are for the 2025 Camry, the first year of this design. We found none filed under 2026."
+   ],
+   "more": [
+    {
+     "name": "Kelley Blue Book",
+     "url": "https://www.kbb.com/toyota/camry/2025/consumer-reviews/"
+    }
    ]
   },
   "toyota-corolla": {
@@ -3277,6 +3400,8 @@
    "of": 190,
    "years": [
     2023,
+    2024,
+    2025,
     2027
    ],
    "problems": [
@@ -3351,6 +3476,12 @@
    ],
    "notes": [
     "Reports cover 2023 to 2025 cars, plus two for 2027. We found none filed under 2026."
+   ],
+   "more": [
+    {
+     "name": "Kelley Blue Book",
+     "url": "https://www.kbb.com/toyota/corolla-hybrid/2025/consumer-reviews/"
+    }
    ]
   },
   "toyota-grand-highlander": {

@@ -23,7 +23,7 @@ import { soonPage, coming } from './soon-page.mjs';
 import { helpPage } from './help-page.mjs';
 import { keptPage } from './kept-page.mjs';
 import { fitPage, band, loader, trunkData } from './fit-page.mjs';
-import { answers, range } from './answers.mjs';
+import { answers, range, gear } from './answers.mjs';
 import { pieces } from './pieces.mjs';
 import { hybridAnswer } from './hybrid.mjs';
 import { ownersSay } from './owners.mjs';
@@ -133,7 +133,7 @@ const asFor = c => Object.fromEntries(ORDER.map(([g, r]) => {
 // What the front page's question box can say about each car, in one file for each maker.
 const OWNERS = load('data/owners.json');
 const SAY = {}; for (const c of CARS) { const mix = hybridAnswer({ F, V, S: globalThis.Steps, U }, c, DEEP[c.id]); (SAY[c.id.split('-')[0]] ??= {})[c.id] = { say: { ...answers(c, { cars: CARS, recalls: RECALLS, deep: DEEP[c.id], said: ownersSay(OWNERS.cars[c.id]) }), ...(mix && { mix }), ...asFor(c) }, ...(DEEP[c.id] && { range: range(DEEP[c.id]) }) }; }
-mkdirSync(new URL('cars/', top), { recursive: true }); for (const [m, l] of Object.entries(SAY)) writeFileSync(new URL(`cars/answers-${m}.json`, top), JSON.stringify(l));
+mkdirSync(new URL('cars/', top), { recursive: true }); for (const [m, l] of Object.entries(SAY)) writeFileSync(new URL(`cars/answers-${m}.json`, top), JSON.stringify(l)); writeFileSync(new URL('cars/features.json', top), JSON.stringify(gear(Object.fromEntries(CARS.filter(c => DEEP[c.id]).map(c => [c.id, DEEP[c.id]])))));
 
 // What the pages in their own files need from here.
 // Some verdicts describe the hybrid. Where the gas version stands on its own, with its own price and mileage, it has its own words (data/words.json).
