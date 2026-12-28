@@ -154,11 +154,13 @@ globalThis.Explore = (() => {
       const safe = id === 'safety' && helpers();
       return { id, name: called(p), big: b, picture: picture(p, c), answer: id === 'cargo' && c.cargoMax ? Panels.trunk(c, U()) : '', line: [b[2], safe].filter(Boolean).join(' ') || p.line?.(c, U(), x) || p.plain?.(c, U(), x) || rows.find(r => r.part === id && r.value === b[0])?.plain || '' };
     }
+    // One single figure as a headline, with the part of the car whose sheet it stands in.
+    function figure(key) { const c = x.car(), s = x.deep(c.id)?.specs?.find(s => s.key === key), v = s && pickFor(s.values, c.version); return typeof v === 'number' ? { part: s.part, big: [`${v} ${s.unit}`, s.label.toLowerCase()], line: s.plain || '' } : null; }
     // What this version helps you with, in a sentence: up to two driver aids that come with it.
     function helpers() {
       const has = re => rows.some(r => r.part === 'safety' && r.feature && r.has === 'standard' && re.test(r.name)), l = [[/emergency brak|collision brak|collision mitigation|pre-collision/i, 'can brake by itself'], [/blind/i, 'watches your blind spots'], [/lane/i, 'helps you stay in your lane'], [/(adaptive|radar|smart|distance).*cruise/i, 'keeps its distance on the highway']].filter(([re]) => has(re)).slice(0, 2).map(t => t[1]); return l.length ? `It ${l.join(', ').replace(/, ([^,]*)$/, ' and $1')}.` : '';
     }
-    return { brief, name, go, draw, place, get part() { return at; } };
+    return { brief, figure, name, go, draw, place, get part() { return at; } };
   }
   return { open, variant, PARTS };
 })();

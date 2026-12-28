@@ -32,9 +32,11 @@ export function pieces(kit) {
   // A list of recalls behind its title, or a plain line when none were found. `to` is where one car can be checked.
   const cut = s => esc(String(s).split(/\.\s*Owner notification/)[0].replace(/\.?$/, '.'));
   const recalls = (l, where, to) => l == null ? '' : l.length ? `<details class="more"><summary>${l.length} ${l.length > 1 ? 'recalls' : 'recall'} in ${where}</summary><ul class="why">${l.map(r => `<li>${esc(r.summary)}<span>${esc(r.risk)} ${cut(r.fix)} ${esc(F.day(r.date))}, recall ${esc(r.id)}.</span></li>`).join('')}</ul></details>` : `<p class="r-none"><b>Recalls in ${where}</b><span>None found when we checked. <a href="${to}">Check one car by its VIN</a></span></p>`;
+  // Both countries' recalls of one car, in one line when neither has any.
+  const calls = c => { const R = kit.recallData, ca = R.canada, us = R.cars[c.id], to = 'https://www.nhtsa.gov/recalls', l = ca?.cars[c.id]; return us && l && !us.length && !l.length ? `<p class="r-none"><b>No recalls found</b><span>In the United States or Canada, when we checked. Check one car by its VIN: <a href="${to}">US</a>, <a href="${ca.vinCheck}">Canada</a></span></p>` : `${recalls(us, 'the United States', to)}${ca ? recalls(l, 'Canada', ca.vinCheck) : ''}`; };
   const tests = c => [['Front crash', c.crash?.frontal], ['Side crash', c.crash?.side], ['Rollover', c.crash?.rollover]].filter(x => x[1]);
   const rated = c => `<div><p class="s-big">${c.stars ? `${star(c.stars)}<b>${c.stars} of 5 stars overall</b>` : `<b>No overall crash rating yet</b>`}</p><p class="s-who">${c.stars ? 'From the US government’s crash tests.' : tests(c).length ? 'The US government has finished only some of its tests.' : `The US government has not rated this ${c.year} version.`}</p></div>`;
   const tested = c => tests(c).length ? `<dl class="tests">${tests(c).map(([t, n]) => `<div><dt>${t}</dt><dd>${star(n)}${n} of 5</dd></div>`).join('')}</dl>` : '';
   const award = c => `<div class="s-iihs">${c.iihs ? `<b>${esc(c.iihs)}</b><p>Award from the Insurance Institute for Highway Safety.</p>` : `<b>No Insurance Institute award</b><p>We found none listed for this ${c.year} version. The Insurance Institute for Highway Safety gives them to cars that do well in its own tests.</p>`}</div>`;
-  return { text, whole, icons, sign, near$, nth, num, star, linked, measures, scale, garage, recalls, rated, tested, award };
+  return { text, whole, icons, sign, near$, nth, num, star, linked, measures, scale, garage, calls, rated, tested, award };
 }

@@ -384,7 +384,7 @@
     ex = Explore.open({ $, esc, hall: () => hall, car: () => byId(st.cars[st.slot]), cars: () => CARS, deep, units: () => U, fuel: fuelCost, mile: perMile, years: () => st.years, recalls: c => F.recallLine(c, RECALLS), photo: id => MEDIA[st.cars[st.slot]]?.parts?.[id], paints: paintsOf, seats: seatsOf, seat: c => st.seat[c.id] || 0, pickSeat(i) { const id = st.cars[0]; st.seat[id] = i; save(); display(); ex.draw(); $('seat' + i)?.focus({ preventScroll: true }); },
       trim: v => wear(st.cars[st.slot], v), moved(id) { setHash(); if (id) reel.to(id, 'instant'); } });
     stand = Podium.open({ $, calm, hall: () => hall, car: () => byId(st.cars[0]), solo: () => st.cars.length === 1 && !photo });
-    reel = Reel.open({ $, esc, calm, car: () => byId(st.cars[st.slot]), facts: id => ex.brief(id), photos: c => MEDIA[c.id]?.parts });
+    reel = Reel.open({ $, esc, calm, car: () => byId(st.cars[st.slot]), facts: id => ex.brief(id), photos: c => MEDIA[c.id]?.parts, around: c => MEDIA[c.id]?.around, spec: key => ex.figure(key) });
     which = Versions.open({ $, esc, deep, car: () => st.cars.map(byId).find(c => deep(c.id)), units: () => U, want: () => st.want, wish(l) { st.want = l; }, pay: c => F.cost(c, money()).pay, money, use: wear });
     gets = Gets.open({ $, esc, calm, deep, car: () => st.cars.map(byId).find(c => deep(c.id)), units: () => U, use: wear, top });
     all(true); document.documentElement.classList.add('set'); if (hp === 'features' && hx) gets.show(hx);
