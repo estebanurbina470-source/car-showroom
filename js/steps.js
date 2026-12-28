@@ -17,11 +17,13 @@ globalThis.Steps = (() => {
   // The same name when a price is measured from it: the way it is driven is added where a cheaper version of that trim exists, so the sum is right. "XLE Premium AWD", because the XLE Premium itself starts lower.
   const exact = (d, t) => { const n = called(d, t); return t.drive && !n.endsWith(t.drive) && V.sale(d).some(o => V.line(o) === V.line(t) && called(d, o) === n && o.drive !== t.drive && o.price < t.price) ? `${n} ${t.drive}` : n; };
   // How much a package adds: "for $375", a range, or nothing where the price is not a plain amount.
-  const priced = p => p.adds ? ` for ${cost(p)}` : '', cost = p => p.addsMax && p.addsMax !== p.adds ? `${usd(p.adds)} to ${usd(p.addsMax)}` : p.adds < 0 ? `${usd(-p.adds)} less` : usd(p.adds);
+  // Some prices were only found for the 2026 model. They say so wherever they stand.
+  const last = p => p.priceYear === 2026 || /2026 price|(?:price|charge|\$[\d,]+)[^.]*\b2026 model/i.test(`${p.addsNote || ''}. ${p.note || ''}`), old = p => p.adds && last(p) ? ' (2026 price)' : '';
+  const priced = p => p.adds ? ` for ${cost(p)}${old(p)}` : '', cost = p => p.addsMax && p.addsMax !== p.adds ? `${usd(p.adds)} to ${usd(p.addsMax)}` : p.adds < 0 ? `${usd(-p.adds)} less` : usd(p.adds);
   // What can be added to a trim: a few by name, and the rest of a long list behind one line.
   const extras = (d, t, esc) => {
-    const l = (d.packages || []).filter(p => p.trims.includes(t.id)).map(p => esc(p.name.replace(/ package$/i, '')) + priced(p)), n = l.length > 5 ? 3 : l.length;
-    return n ? `<p class="less">Can be added: ${l.slice(0, n).join(', ')}.</p>${l.length > n ? `<details><summary>${l.length - n} more extras</summary><p class="less">${l.slice(n).join(', ')}.</p></details>` : ''}` : '';
+    const all = (d.packages || []).filter(p => p.trims.includes(t.id)), past = all.length > 1 && all.every(p => !p.adds || last(p)) && all.some(p => p.adds), l = all.map(p => esc(p.name.replace(/ package$/i, '')) + (past && p.adds ? ` for ${cost(p)}` : priced(p))), n = l.length > 5 ? 3 : l.length;
+    return n ? `<p class="less">Can be added${past ? ', at 2026 prices' : ''}: ${l.slice(0, n).join(', ')}.</p>${l.length > n ? `<details><summary>${l.length - n} more extras</summary><p class="less">${l.slice(n).join(', ')}.</p></details>` : ''}` : '';
   };
   // The trim a step up is measured from: the next cheaper one with the same body that is driven the same way. The first one of a body, or of an engine, is measured from the same trim in the other body or with the other engine. `above` is the other way round: the next one to look at.
   const cab = t => /cab|crew/i.test(t.body || '') ? t.body : '', cells = T => T.rows.flatMap((r, i) => r.cells.map((c, k) => c && { c, i, k })).filter(Boolean), dearer = (a, b) => a.c.price - b.c.price;
@@ -38,5 +40,5 @@ globalThis.Steps = (() => {
   }
   // The short name of a feature in a link, such as showroom.html#toyota-rav4/features/us-xse/heated-front-seats.
   const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), tail = o => o.more ? o.key : o.feat ? slug(o.feat) : '';
-  return { MORE, plain, kind, low, and, sorted, grouped, never, pack, called, exact, cost, priced, extras, cab, below, above, drives, step, slug, tail };
+  return { MORE, plain, kind, low, and, sorted, grouped, never, pack, called, exact, cost, priced, last, old, extras, cab, below, above, drives, step, slug, tail };
 })();

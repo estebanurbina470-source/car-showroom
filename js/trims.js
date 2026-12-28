@@ -22,7 +22,7 @@ globalThis.Trims = (() => {
   const HAS = { standard: 'Included', option: 'Extra', none: 'Not offered', open: 'Price not confirmed' }, KIND = { standard: 'yes', option: 'pay', none: 'no' };
 
   // What people ask about first comes first.
-  const PLACE = ['Price', 'Power', 'Performance', 'Fuel and charging', 'Cargo and towing', 'Comfort', 'Technology', 'Driver assistance', 'Roof', 'Wheels', 'Outside', 'Paint', 'Seat covers', 'Packages', 'Crash tests', 'Seats and room', 'Size'], place = g => (PLACE.indexOf(g) + 1) || 99;
+  const PLACE = ['Price', 'Power', 'Performance', 'Fuel and charging', 'Cargo and towing', 'Comfort', 'Technology', 'Driver assistance', 'Roof', 'Wheels', 'Outside', 'Paint', 'Seat covers', 'Packages', 'Accessories', 'Crash tests', 'Seats and room', 'Size'], place = g => (PLACE.indexOf(g) + 1) || 99;
   const PLUG = ['evRange', 'mpge', 'chargeKw', 'fastKw', 'port', 'kwh100'], plugs = t => /plug|electric/.test(t.powertrain);
 
   // Rows by group. A row holds one value per column; `k` tells equal neighbors apart, `s` is a feature's state.
@@ -45,10 +45,13 @@ globalThis.Trims = (() => {
     for (const f of d.features || []) if (cs.some(c => at(f.trims, c.id))) { const [icon, name] = Signs.of(f.name); states(f.group, name, c => at(f.trims, c.id), { icon, plain: [f.plain, name.toLowerCase() !== f.name.toLowerCase() && `Also called ${S.low(f.name)}.`, f.note].filter(Boolean).join(' '), src: link(f), pay: t => { const p = S.pack(d, f, t); return p && { ...p, by: p.name }; } }); }
     for (const w of (d.wheels || []).filter(w => cs.some(c => w.trims.includes(c.id) || w.optionOn?.includes(c.id)))) states('Wheels', cap(w.name), c => w.trims.includes(c.id) ? 'standard' : w.optionOn?.includes(c.id) ? 'option' : 'none', { pay: () => w, plain: w.tire ? `Tire size ${w.tire}.` : '', src: link(w), dot: w.hex });
     for (const p of (d.packages || []).filter(own)) states('Packages', p.name, c => p.trims.includes(c.id) ? 'option' : 'none', { pay: () => p, plain: `${p.includes.length ? `Includes ${p.includes.map(s => /^[A-Z][a-z]/.test(s) ? s[0].toLowerCase() + s.slice(1) : s).join(', ')}.` : p.note ? '' : 'What it includes isn’t confirmed.'} ${p.note || ''}`.trim(), src: link(p) });
-    // Paint prices are shown only where the file confirms them.
+    // Paint prices are shown only where the file confirms them. What was only found for the 2026 model says so.
+    const told = p => [p.addsNote && `Price from ${p.addsNote.replace(' price', '')}.`, p.priceYear === 2026 && 'Price read for the 2026 model.', p.note].filter(Boolean).join(' ');
     const unsure = (d.gaps || []).some(g => /paint/i.test(g) && /(not|isn.t|un)[\s-]?(known|confirmed)/i.test(g));
-    for (const p of (d.colors || []).filter(own)) states('Paint', p.name, c => !p.trims.includes(c.id) ? 'none' : p.adds ? 'option' : p.adds === null ? 'open' : 'standard', { pay: () => p, dot: p.hex, src: link(p), offered: unsure });
-    for (const p of (d.interiors || []).filter(own)) states('Seat covers', p.name, c => !p.trims.includes(c.id) ? 'none' : p.adds ? 'option' : 'standard', { pay: () => p, dot: p.hex, src: link(p) });
+    for (const p of (d.colors || []).filter(own)) states('Paint', p.name, c => !p.trims.includes(c.id) ? 'none' : p.adds ? 'option' : p.adds === null ? 'open' : 'standard', { pay: () => p, dot: p.hex, plain: told(p), src: link(p), offered: unsure });
+    for (const p of (d.interiors || []).filter(own)) states('Seat covers', p.name, c => !p.trims.includes(c.id) ? 'none' : p.adds ? 'option' : p.adds === null ? 'open' : 'standard', { pay: () => p, dot: p.hex, plain: told(p), src: link(p) });
+    // Accessories come from the dealer and fit the whole range.
+    for (const a of (d.accessories || []).filter(own)) states('Accessories', a.name, () => a.adds ? 'option' : 'open', { pay: () => a, plain: told(a), src: link(a) });
     if (!abroad(o)) {
       const gov = (d.safety || []).filter(s => s.source === 'NHTSA'), of = (l, c) => l.find(s => !s.trims || s.trims.includes(c.id));
       for (const [k, n] of [['overall', 'Government rating, overall'], ['frontal', 'Front crash'], ['side', 'Side crash'], ['rollover', 'Rollover']]) put('Crash tests', n, cs.map(c => { const s = of(gov, c); return s && { k: String(s[k]), text: s[k] == null ? 'Not rated yet' : `${s[k]} of ${s.max || 5}` }; }), { unit: 'stars', src: gov[0] && link(gov[0]) });

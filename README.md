@@ -135,7 +135,7 @@ Add an entry to `data/media.json` under the car's id, which is its make and mode
 - `spin`: photos taken all the way around, in order, starting from the driver side. Dragging turns the car. Shown when one car is on display.
 - `solid`: a folder with `car.json` (sizes, paints, points), `mesh.json` (the shape, base64) and its textures, for a car built from licensed photos: a closed shape the car's size, colored from the photos with the studio light taken out, so it can be lit and repainted live. It stands in the studio instead of the hall. `paint` names the color it wears first and `credit` is the line shown with it.
 - `model`: a 3D model that replaces the generic one, including in comparisons.
-- `photo`: says that the car's picture in `pictures/cars/` is a real photo: `shows` (the year and version in it), `by`, `link`, `license` and `terms`. The credit stands beside the picture on every page and on `credits/`. `big` says there is a larger one in `pictures/cars/big/`.
+- `photo`: says that the car's picture in `pictures/cars/` is a real photo: `shows` (the year and version in it), `by`, `link`, `license` and `terms`. The credit stands beside the picture on every page and on `credits/`. `big` says there is a larger one in `pictures/cars/big/`. `hex` is the paint in the photo; the car opens in it wherever it is drawn. Photos are never mirrored: where the car faces right, `"faces": "right"` lets it roll that way.
 
 Only use pictures and models licensed for a public commercial website. Manufacturer press photos are usually for editorial use only.
 
@@ -155,6 +155,8 @@ Only use pictures and models licensed for a public commercial website. Manufactu
 - The areas around the see-through car are drawn when the pages are built, one for each kind of feature (`Z` in `tools/watch.mjs`), in meters and in the picture's own perspective. They show where a feature looks, not how far, and the page says so. A new kind of safety feature needs a line there. After a change to a car's shape, run `tools/see-through.mjs` with `--where` to write its places down again.
 - On screens under 900 px the menu is a bar at the bottom (`.dock`): Home, Find my car, Compare, Cars, Shortlist. It slides away as you scroll down and comes back as you scroll up. Anything else that sticks to the bottom has to stand on it: `bottom:var(--dock)`; a part that fills the screen is `var(--full)` high.
 - A car's name in a title that can be changed is a `.swap`: plain words with a line under them, and the browser's own list on top.
+- Long tables of everything stand at the end of a page and stay closed (`details.more`). A link to a closed part (`#every`) opens it (`js/sheet.js`).
+- A price or a list that was only found for the 2026 model says so wherever it stands (`last` in `js/steps.js`), and a price nobody confirmed reads "Price not confirmed", never as free.
 - Where two cars are compared, both stay in view: a small picture of each (`.mini`) stands over its column of numbers and sticks to the top.
 - In the showroom's features, a phone shows one line over the picture: the trim with its price and how it drives, and once a feature is open, its name with the way back.
 - Boxes that fill the screen use `overflow:clip`, not `hidden`: a hidden box can still be scrolled by the browser, which then shows an empty strip.

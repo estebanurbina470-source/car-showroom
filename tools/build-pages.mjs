@@ -41,6 +41,8 @@ const picture = (kind, id) => has(`pictures/${kind}/${id}.jpg`) ? `pictures/${ki
 // A car's picture stands on the showroom's floor: a real photo where data/media.json names one, with its maker credited beside it and on the photo credits page, or else a drawing.
 const DRAWN = 'Drawn at real size, not the real styling', photo = c => MEDIA[c.id]?.photo, PHOTOS = CARS.filter(photo), solid = c => !!MEDIA[c.id]?.solid, link = (t, u) => u ? `<a href="${esc(u)}">${esc(t)}</a>` : esc(t);
 for (const { photo: p } of Object.values(MEDIA)) if (p) { p.shows = F.whole(p.shows); p.license = F.whole(p.license); }
+// Our cars face left. A photo whose car faces right is never mirrored: its maker's lettering would read backwards. It only rolls the other way.
+const RIGHT = (l => l.length ? `img:is(${l.map(id => `[src*="/${id}.webp"]`)}){--fwd:-1}` : '')(CARS.map(c => c.id).filter(id => MEDIA[id]?.faces === 'right'));
 const credit = c => { const p = photo(c); return p ? `${esc(p.shows)} shown. Photo: ${link(p.by, p.link)}, ${link(p.license, p.terms)}` : esc(MEDIA[c.id]?.credit || DRAWN); };
 const notes = cs => [...new Set(cs.map(credit))].sort((a, b) => (a === DRAWN) - (b === DRAWN)).map(t => t === DRAWN ? `${cs.every(c => credit(c) === DRAWN) ? 'Cars are drawn' : 'Other cars are drawn'} at real size, not the real styling.` : F.whole(`${t}.`)).join(' ');
 // Large pictures are for wide and sharp screens. `sizes` says how wide the picture gets on the page.
@@ -74,7 +76,7 @@ function page({ path, title, about, share, data, body, scripts = '', styles, mor
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b0c0c">
 ${here ? `<link rel="canonical" href="${esc(here)}">\n<meta property="og:url" content="${esc(here)}">\n` : ''}<meta property="og:type" content="website"><meta property="og:site_name" content="${esc(SITE.name)}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(about)}">
 ${img ? `<meta property="og:image" content="${esc(img)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">\n` : ''}<link rel="preload" as="font" type="font/woff2" href="${root}vendor/mona-sans/mona-sans.woff2" crossorigin>
-<style>@view-transition{navigation:auto}</style>${styles.map(f => `<link rel="stylesheet" href="${root}css/${f}.css">`).join('')}<link rel="icon" href="${root}icons/favicon.svg" type="image/svg+xml">${more}
+<style>@view-transition{navigation:auto}${RIGHT}</style>${styles.map(f => `<link rel="stylesheet" href="${root}css/${f}.css">`).join('')}<link rel="icon" href="${root}icons/favicon.svg" type="image/svg+xml">${more}
 ${data ? `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>\n` : ''}</head><body>
 ${head(root, path, !/^(?!.*\bdawn\b).*\b(night|lit)\b/.test(body.match(/class="([^"]*)"/)?.[1] || ''))}
 ${main ? `<main>${tidy(body)}</main>\n${tidy(end(root))}\n${dock(root, path)}` : tidy(body)}

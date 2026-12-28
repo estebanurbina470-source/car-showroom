@@ -12,7 +12,7 @@
 
   // Brand carousel: the names stand on the inside of a round wall, R wide, seen from P away.
   // Logo heights, in carousel text sizes, so that wide and tall logos look equally big.
-  const TALL = { Toyota: 1.09, Ford: .81, Chevrolet: .76, Honda: 1.16, Hyundai: .95, Nissan: 1.16, Kia: .64, GMC: .59, Subaru: 1.01, Jeep: .84, Tesla: 1.16, Mazda: 1.16, Ram: 1.16, Volkswagen: 1.16, Lexus: 1.13, BMW: 1.16, Buick: 1.16, 'Mercedes-Benz': 1.16, Chrysler: .49, Acura: 1.16, Cadillac: .83, Dodge: .44, Volvo: 1.16, Audi: .78, Lincoln: 1.16, Mitsubishi: 1.16, Genesis: .61, Infiniti: .9, Porsche: 1.16 }, logo = b => `pictures/brands/${b.toLowerCase()}.svg`;
+  const TALL = { Toyota: 1.09, Ford: .81, Chevrolet: .76, Honda: 1.16, Hyundai: .95, Nissan: 1.16, Kia: .64, GMC: .59, Subaru: 1.01, Jeep: .84, Tesla: 1.16, Mazda: 1.16, Ram: 1.16, Volkswagen: 1.16, Lexus: 1.13, BMW: 1.16, Buick: 1.16, 'Mercedes-Benz': 1.16, Chrysler: .49, Acura: 1.16, Cadillac: .83, Dodge: .44, Volvo: 1.16, Audi: .78, Lincoln: 1.16, Mitsubishi: 1.16, Genesis: .61, Infiniti: .9, Porsche: 1.16 }, logo = b => globalThis.LOGOS?.[b.toLowerCase()] || `pictures/brands/${b.toLowerCase()}.svg`;
   $('ring').innerHTML = B.map((b, i) => `<button type="button" data-i="${i}" tabindex="-1" aria-label="${b.name}">${logos ? `<img src="${logo(b.name)}" alt="" draggable="false" style="height:${TALL[b.name] || 1}em">` : `<b>${b.name}</b>`}</button>`).join('');
   const N = [...$('ring').children]; let at = [], total = 0, R = 900, W = 0;
   function measure() {

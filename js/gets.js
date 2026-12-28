@@ -1,6 +1,6 @@
 // "Every feature, trim by trim": pick a trim and a dot marks each of its extras on the car; tap one and see what it does, on the car seen from above.
 globalThis.Gets = (() => {
-  const { usd, short } = Facts, at = (v, id) => v[id] ?? v.all, V = Versions, WHEELS = { FWD: 'Front-wheel', RWD: 'Rear-wheel', AWD: 'All-wheel', '4WD': 'Four-wheel' }, SMALL = matchMedia('(max-width:899px)'), PHONE = matchMedia('(max-width:760px)'), { plain, grouped, never, low, and, sorted, pack, called, exact, cost, extras, cab, below, above, drives, step, slug } = Steps;
+  const { usd, short } = Facts, at = (v, id) => v[id] ?? v.all, V = Versions, WHEELS = { FWD: 'Front-wheel', RWD: 'Rear-wheel', AWD: 'All-wheel', '4WD': 'Four-wheel' }, SMALL = matchMedia('(max-width:899px)'), PHONE = matchMedia('(max-width:760px)'), { plain, grouped, never, low, and, sorted, pack, called, exact, cost, old, extras, cab, below, above, drives, step, slug } = Steps;
   // x: { $, esc, calm, car, deep, units, use, top, ready }. `top` gives the car's picture from above, and `ready` waits until it has its paint.
   function open(x) {
     const { $, esc } = x, box = $('features'); let group = 'safety', on = null, scenes = null, tags = null, sizes = null, picks = {}, was = '', seen = '', tapped = false, whole = '', listed = new Set();
@@ -9,7 +9,7 @@ globalThis.Gets = (() => {
     function said(d, f, t, c) {
       const s = at(f.trims, t.id), all = V.sale(d), first = all.find(o => at(f.trims, o.id) === 'standard'), extra = all.find(o => at(f.trims, o.id) === 'option'), name = called(d, t), p = s === 'option' && pack(d, f, t);
       if (s === 'standard') return [`Comes with the ${name}.`, all.every(o => at(f.trims, o.id) === 'standard') ? `Every ${short(c)} has it.` : ''];
-      if (s === 'option') return [`Costs extra on the ${name}${p ? `${p.adds ? `: ${cost(p)},` : ','} in the ${p.name.replace(/ package$/i, '')} package` : ''}.`, first ? `It is included from the ${called(d, first)}, ${usd(first.price)}.` : 'No trim includes it.', first];
+      if (s === 'option') return [`Costs extra on the ${name}${p ? `${p.adds ? `: ${cost(p)}${old(p)},` : ','} in the ${p.name.replace(/ package$/i, '')} package` : ''}.`, first ? `It is included from the ${called(d, first)}, ${usd(first.price)}.` : 'No trim includes it.', first];
       if (s === 'none') return [`Not on the ${name}.`, first ? `The cheapest one with it is the ${called(d, first)}, ${usd(first.price)}.${extra && extra.price < first.price ? ` The ${called(d, extra)} offers it for extra money.` : ''}` : extra ? `The ${called(d, extra)}, ${usd(extra.price)}, offers it for extra money.` : '', first || extra];
       return [`Not confirmed for the ${name} yet.`, 'Ask the dealer before you count on it.'];
     }

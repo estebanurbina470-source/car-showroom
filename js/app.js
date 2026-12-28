@@ -36,7 +36,7 @@
     if ((!got || two && !roof) && mixing !== key) { mixing = key; mix(c, own).then(() => { if (mixing === key) { mixing = ''; gets.draw(); } }, () => {}); }
     return { ...(got || Coat.last(c.id) || { src: `pictures/top/${c.id}.webp` }), black: roof?.src };
   }
-  const paintsOf = c => { const l = c.version && deep(c.id)?.colors?.filter(p => p.country !== 'CA' && p.trims.includes(c.version)); return l?.length ? l.map(p => [p.name, p.hex, p.adds, p.roof]) : PAINTS; };
+  const paintsOf = c => { const l = c.version && deep(c.id)?.colors?.filter(p => p.country !== 'CA' && p.trims.includes(c.version)); return l?.length ? l.map(p => [p.name, p.hex, p.adds, p.roof, Steps.old(p)]) : PAINTS; };
   const seatsOf = c => (c.version && deep(c.id)?.interiors?.filter(s => s.country !== 'CA' && s.trims.includes(c.version))) || [];
 
   const byId = id => CARS.find(c => c.id === id);
@@ -98,7 +98,7 @@
     // Who made the pictures, in one line at the end of the page.
     const by = [...new Set([...new Set([...st.cars, ...pair().map(o => o.id)])].flatMap(id => [MEDIA[id]?.credit, ...Object.values(MEDIA[id]?.parts || {}).map(p => p.credit)]).filter(Boolean))]; $('credits').textContent = by.length ? F.whole(`Pictures: ${by.join('. ')}.`) : ''; $('credits').hidden = !by.length;
   }
-  const paintChips = () => { const c = byId(st.cars[0]); return '<div>' + paintsOf(c).map((p, i) => `<button type="button" data-paint="${i}" aria-pressed="${st.paint[c.id] === i}" style="--c:${esc(p[1])}" title="${esc(p[0])}" aria-label="${esc(p[0])}"></button>`).join('') + `</div><span>${esc(paintsOf(c)[st.paint[c.id]][0])}${paintsOf(c)[st.paint[c.id]][2] ? `, adds ${usd(paintsOf(c)[st.paint[c.id]][2])}` : paintsOf(c)[st.paint[c.id]][2] === null ? ', price not confirmed' : ''}</span>`; };
+  const paintChips = () => { const c = byId(st.cars[0]); return '<div>' + paintsOf(c).map((p, i) => `<button type="button" data-paint="${i}" aria-pressed="${st.paint[c.id] === i}" style="--c:${esc(p[1])}" title="${esc(p[0])}" aria-label="${esc(p[0])}"></button>`).join('') + `</div><span>${esc(paintsOf(c)[st.paint[c.id]][0])}${paintsOf(c)[st.paint[c.id]][2] ? `, adds ${usd(paintsOf(c)[st.paint[c.id]][2])}${paintsOf(c)[st.paint[c.id]][4] || ''}` : paintsOf(c)[st.paint[c.id]][2] === null ? ', price not confirmed' : ''}</span>`; };
   // Two or three cars: each has its name, price and key numbers under it.
   function card(fresh) {
     const cs = st.cars.map(byId); if (cs.length < 2) { $('card').textContent = ''; return; } const dist = c => c.range ? mine.metric ? [Math.round(c.range * 1.609), 'km range'] : [c.range, 'mile range'] : c.mpg ? mine.metric ? [+(235.215 / c.mpg).toFixed(1), 'L/100 km'] : [c.mpg, 'mpg'] : null;
