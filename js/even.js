@@ -4,14 +4,13 @@ globalThis.Even = (() => {
   const usd = n => '$' + Math.round(n).toLocaleString('en-US'), near$ = n => usd(Math.round(n / 100) * 100), num = n => Math.round(n).toLocaleString('en-US'), and = l => l.length > 1 ? `${l.slice(0, -1).join(', ')} and ${l.at(-1)}` : l[0] || '';
   // The dial, and from how many miles on nobody drives so far that it would matter.
   const MILES = { min: 5000, max: 50000, step: 500 }, SURE = 80000;
-  // Both totals grow with the miles in a straight line: `a` dollars, and `b` more for every mile driven in a year.
-  const total = (v, miles) => v.a + v.b * miles;
+  const total = (v, miles) => v(miles);
   // g, h: the gas version and the hybrid, or as much of them as the sums need. n: the numbers that count, ours or the visitor's. Nothing where one of them has no figure for a part.
-  // `even` is where the two lines meet, `more` what the hybrid costs more to buy, `saves` the dollars of gas for every mile driven in a year, and `but` where the hybrid costs at least $300 more over five years, apart from its price.
+  // `gas` and `hybrid` tell the total for so many miles a year. The gap between them grows or shrinks in a straight line, because many miles lower the price of both alike. `even` is where it is gone, `more` what the hybrid costs more to buy, `saves` the dollars of gas for every mile driven in a year, and `but` where the hybrid costs at least $300 more over five years, apart from its price.
   function sums(g, h, n = Facts.BASE) {
-    const F = Facts, at = (x, miles) => F.perMile(x, { ...F.forCar(n, x), miles }), two = [g, h], ends = two.map(x => [at(x, 10000), at(x, 20000)]); if (!ends.flat().every(Boolean)) return null;
-    const [gas, hybrid] = ends.map(([p, q]) => { const b = (q.all - p.all) / 10000; return { a: p.all - b * 10000, b }; }), [p, q] = two.map(x => at(x, n.miles)), [f, s] = two.map(x => F.fuelCost(x, n) / n.miles);
-    return { gas, hybrid, even: gas.b > hybrid.b ? Math.max(0, (hybrid.a - gas.a) / (gas.b - hybrid.b)) : Infinity, more: h.price - g.price, saves: f - s, but: and([['lost', 'loses more value'], ['insurance', 'costs more to insure'], ['upkeep', 'needs more upkeep']].filter(([k]) => q[k] - p[k] >= 300).map(t => t[1])) };
+    const F = Facts, at = (x, miles) => F.perMile(x, { ...F.forCar(n, x), miles }), two = [g, h], ends = [10000, 20000].map(m => two.map(x => at(x, m))); if (!ends.flat().every(Boolean)) return null;
+    const [near, far] = ends.map(([p, q]) => q.all - p.all), drop = (near - far) / 10000, [p, q] = two.map(x => at(x, n.miles)), [f, s] = two.map(x => F.fuelCost(x, n) / n.miles);
+    return { gas: m => at(g, m).all, hybrid: m => at(h, m).all, even: drop > 0 ? Math.max(0, 10000 + near / drop) : Infinity, more: h.price - g.price, saves: f - s, but: and([['lost', 'loses more value'], ['insurance', 'costs more to insure'], ['upkeep', 'needs more upkeep']].filter(([k]) => q[k] - p[k] >= 300).map(t => t[1])) };
   }
   // How the hybrid does, in one short sentence.
   const short = e => e.even < 1000 ? 'The hybrid costs less at any mileage.' : e.even <= MILES.max ? `The hybrid pays off from ${num(Math.round(e.even / 1000) * 1000)} miles a year.` : e.even > SURE ? 'The gas version costs less at any mileage.' : 'The gas version costs less for most people.';
