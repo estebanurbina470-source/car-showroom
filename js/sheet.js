@@ -7,6 +7,10 @@
   // Where the car stands beside the first parts (css/sheet.css), the bar is out of sight until you read the first of them, and then takes the place of the site's menu.
   const first = document.querySelector('.beside>.sec'); if (bar && first) { const come = () => { const on = first.getBoundingClientRect().top < innerHeight * .5; if (on !== bar.classList.contains('in')) { bar.classList.toggle('in', on); document.dispatchEvent(new Event('look')); } }; addEventListener('scroll', come, { passive: true }); addEventListener('resize', come); come(); }
 
+  // A link to a closed part opens it.
+  const unfold = () => { const d = location.hash.length > 1 && document.getElementById(location.hash.slice(1)); if (d && d.matches('details')) d.open = true; };
+  addEventListener('hashchange', unfold); unfold(); document.addEventListener('click', e => { if (e.target.closest(`a[href="${location.hash}"]`)) unfold(); });
+
   document.addEventListener('click', e => { const b = e.target.closest('[data-to]'); if (!b) return; for (const o of b.parentNode.children) o.setAttribute('aria-pressed', o === b); for (const p of b.closest('section').querySelectorAll('[data-land]')) p.hidden = p.dataset.land !== b.dataset.to; });
 
   // The nearest mark under the pointer says which car it is.
