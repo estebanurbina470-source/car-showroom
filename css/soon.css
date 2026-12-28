@@ -21,8 +21,8 @@
 
 @media(max-width:1100px){.n-hall .key{flex-direction:column;gap:18px}.n-hall .key>div{width:clamp(180px,25vw,260px)}}
 @media(max-width:760px){
-.n-hall{min-height:600px}.n-top{top:clamp(66px,9.4svh,80px);gap:0}.n-top h1{grid-column:1/-1;margin-bottom:clamp(0px,(100svh - 667px)*.06,10px);font-size:clamp(25px,7.7vw,32px)}.n-top .tabs{margin:0 calc(var(--g)*-1);padding:0 var(--g)}#land{grid-row:3}#times{grid-row:2}.n-top .tabs button{min-height:42px;font-size:16px}
-.n-hall .hall{--hz:37%}.n-hall .rail{--sw:min(88vw,(100svh - 508px)*1.95);inset:180px 0 auto;height:calc(100svh - 180px - 318px);min-height:150px;padding-bottom:26px}.n-hall .slide{transform:none}
+.n-hall{min-height:600px}.n-top{top:clamp(66px,9.4svh,80px);gap:0}.n-top h1{grid-column:1/-1;margin-bottom:clamp(0px,(var(--full) - 667px)*.06,10px);font-size:clamp(25px,7.7vw,32px)}.n-top .tabs{margin:0 calc(var(--g)*-1);padding:0 var(--g)}#land{grid-row:3}#times{grid-row:2}.n-top .tabs button{min-height:42px;font-size:16px}
+.n-hall .hall{--hz:37%}.n-hall .rail{--sw:min(88vw,(var(--full) - 508px)*1.95);inset:180px 0 auto;height:calc(var(--full) - 180px - 318px);min-height:150px;padding-bottom:26px}.n-hall .slide{transform:none}
 .n-hall .info{display:flex;flex-direction:column;align-items:stretch;gap:0;top:auto;bottom:38px;min-height:268px;justify-content:flex-start}.n-hall .info>div:first-child{display:contents}.n-hall .info .pos{margin-bottom:4px;font-size:15px}.n-hall .info h2{padding:0;font-size:clamp(29px,8.6vw,38px)}
 .n-hall .key{order:1;flex-direction:row;gap:20px;padding:12px 0 0;justify-content:flex-start}.n-hall .key>div,.n-hall .key div:nth-child(3){width:auto;flex:1 1 0}.n-hall .key dd{font-size:clamp(20px,5.9vw,25px)}.n-hall .key .s{margin-top:4px;font-size:14px;line-height:1.35}.n-hall .key .long{display:none}
 .n-hall .info .from{order:2;margin-top:12px;font-size:16px;line-height:1.45}.n-hall .from span+span{display:none}.n-hall .info .acts{order:3;margin-top:2px}.n-hall .credit{left:var(--g);right:var(--g);bottom:12px}.n-hall .credit span{display:inline}.n-hall .credit span+span{display:none}

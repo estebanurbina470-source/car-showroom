@@ -106,8 +106,10 @@ globalThis.Best = (() => {
     for (let t = from; t <= to; t += step) lines.push(t); return { from, to, lines, at: t => (t - from) / (to - from) };
   }
   const axis = s => s.lines.map(t => `<i style="--x:${s.at(t).toFixed(4)}"><b>${usd(t)}</b></i>`).join('');
+  // Where a car's nose and tail are in its picture, for the styles: it stands with its nose at its name, or at its amount.
+  const ends = c => `--a:${c.ends[0]};--z:${c.ends[1]}`;
   // Every car stands with its nose at its amount. `ends` are its nose and tail in the picture.
-  const road = (c, v, s, url, pic) => `<a class="road" href="${url}" tabindex="-1" aria-hidden="true" style="--x:${s.at(v).toFixed(4)};--a:${c.ends[0]};--z:${c.ends[1]}"><i>${pic}</i><b>${usd(v)}</b></a>`;
+  const road = (c, v, s, url, pic) => `<a class="road" href="${url}" tabindex="-1" aria-hidden="true" style="--x:${s.at(v).toFixed(4)};${ends(c)}"><i>${pic}</i><b>${usd(v)}</b></a>`;
   // One car in the ranking. `pic` draws its picture and `save` its button, which differ between the builder and the browser.
   function row(i, r, s, { root, pic, save = () => '' }) {
     const { c, v } = r.picks[i], { g, x } = r, url = `${root}cars/${c.id}/`, bits = g.bits.map(k => BIT[k](c, x)).filter(Boolean), ver = g.ver?.(c, x) || c.trim;
@@ -125,5 +127,5 @@ globalThis.Best = (() => {
     let left = cars; const rows = Math.ceil(cars.length / 6), x = r.x, l = r.on.map(q => { const gone = left.filter(c => q.ok(c, x) !== true); left = left.filter(c => q.ok(c, x) === true); return [say(q, x), gone, c => q.brief(c, x), left.length]; });
     return l.filter(e => e[1].length).map(([t, gone, b, n]) => `<li><div><h3>${esc(t)}</h3><p>${gone.length === 1 ? 'One car stops here' : `${gone.length} cars stop here`}, ${n} ${n === 1 ? 'goes' : 'go'} on.</p></div><ul>${gone.map(c => wee(c, b(c), root, rows)).join('')}</ul></li>`).join('') + (r.picks.length ? `<li class="in"><div><h3>All of it</h3><p>${r.picks.length === 1 ? 'One car' : `${r.picks.length} cars`}, in order of cost.</p></div><ul>${r.picks.map(p => wee(p.c, usd(p.v), root, rows)).join('')}</ul></li>` : '');
   }
-  return { GUIDES, WANT, guide, run, spans, say, why, count, same, scale, axis, row, missed, three, firsts, falls, feet, YEARS };
+  return { GUIDES, WANT, guide, run, spans, say, why, count, same, scale, axis, row, missed, three, firsts, falls, feet, ends, YEARS };
 })();

@@ -7,7 +7,7 @@
   const usd = n => '$' + n.toLocaleString('en-US'), full = c => `${c.b} ${c.n}`, pic = c => `pictures/cars/${c.id}.webp`, img = (c, sizes, more = '') => `<img style="${c.at}" ${more} src="${pic(c)}"${c.big ? ` srcset="${pic(c)} 1100w, pictures/cars/big/${c.id}.webp 2200w" sizes="${sizes}"` : ''} width="1100" height="630" alt="">`, slow = calm ? 'auto' : 'smooth', KIND = { SUV: ['SUV', 'SUVs'], Truck: ['truck', 'trucks'], Sedan: ['sedan', 'sedans'] };
   const pay = c => { const owed = Math.max(0, c.p + (c.d || 0) - loan.down), i = loan.apr / 1200; return owed * i / (1 - (1 + i) ** -loan.months); }, monthly = c => 'about ' + usd(Math.round(pay(c))) + ' a month';
   const room = c => c.solid ? `showroom.html#${c.id}${c.pick ? `/which/${c.pick}` : ''}` : `cars/${c.id}/`; // where "Explore it" leads
-  const WIDE = '(max-width:760px) 142vw, (max-width:899px) and (orientation:portrait) 142vw, 79vw'; let kind = '', two = ['toyota-rav4', 'honda-cr-v'], set = null, ci = -1, cur = 0, pos = 0, view = 0, stand = 0, running = false, timer = 0, raf = 0;
+  const WIDE = '(max-width:760px) 142vw, (max-width:899px) and (orientation:portrait) 142vw, 79vw'; let kind = '', set = null, ci = -1, cur = 0, pos = 0, view = 0, stand = 0, running = false, timer = 0, raf = 0;
 
   // Brand carousel: the names stand on the inside of a round wall, R wide, seen from P away.
   // Logo heights, in carousel text sizes, so that wide and tall logos look equally big.
@@ -158,25 +158,17 @@
     for (const b of [back, on]) b.addEventListener('click', () => row.scrollBy({ left: (row.children[1].offsetLeft - row.children[0].offsetLeft) * b.dataset.by, behavior: calm ? 'instant' : 'smooth' })); row.addEventListener('scroll', ends, { passive: true }); addEventListener('resize', ends); ends(); }
   for (const x of ['fits', 'pair']) $(x).addEventListener('click', e => { const t = e.target.closest('[data-id]'); if (t && !e.metaKey && !e.ctrlKey) { e.preventDefault(); open(t.dataset.id); } });
 
-  // Two cars, one plain answer at a time: what it is, its value, whether lower or higher is better, the gap worth naming, how it reads, the reason to pick the winner.
-  const lb = v => v.toLocaleString('en-US') + ' lb', POP = [['toyota-rav4', 'honda-cr-v'], ['ford-f-150', 'chevrolet-silverado-1500'], ['toyota-camry', 'honda-accord'], ['tesla-model-y', 'hyundai-ioniq-5'], ['kia-telluride', 'toyota-grand-highlander'], ['toyota-corolla', 'honda-civic']];
-  const ROWS = [['Starting price', c => c.p, -1, 300, usd, 'you want to pay less', d => usd(d) + ' less'], ['Gas mileage', c => c.mpg, 1, 2, v => v + ' mpg', 'you want to buy less gas', d => d + ' more miles a gallon'], ['Range', c => c.mi, 1, 10, v => v + ' mi', 'you drive far between charges', d => d + ' more miles'], ['Trunk', c => c.t === 'Truck' ? null : c.c, 1, 2, v => v + ' cu ft', 'you carry a lot', d => +d.toFixed(1) + ' cu ft more trunk space'], ['Rear legroom', c => c.l, 1, 1, v => v + ' in', 'adults ride in the back', d => +d.toFixed(1) + ' in more legroom'], ['Power', c => c.hp, 1, 8, v => v + ' hp', 'you want more power', d => d + ' hp more'], ['Towing', c => c.tow, 1, 250, lb, 'you tow a trailer', d => lb(d) + ' more towing'], ['Seats', c => c.s, 1, 1, v => v, 'you need more seats', d => d + ' more seat' + (d > 1 ? 's' : '')]];
+  // Two cars, one plain answer at a time (js/duel.js).
+  const POP = [['toyota-rav4', 'honda-cr-v'], ['ford-f-150', 'chevrolet-silverado-1500'], ['toyota-camry', 'honda-accord'], ['tesla-model-y', 'hyundai-ioniq-5'], ['kia-telluride', 'toyota-grand-highlander'], ['toyota-corolla', 'honda-civic']];
+  const table = Duel.table({ cars, pairs, say: (c, i, why) => `<p><b>Choose the <span>${c.n}</span></b> ${Duel.list(why)}</p>` }), title = Duel.names([...document.querySelectorAll('#duel .swap')], ALL.map(c => [c.id, full(c)]).sort((a, b) => a[1].localeCompare(b[1])), x => duel(...x));
   function duel(a, b) {
-    two = [a, b]; const v = [BY[a], BY[b]], good = [[], []], page = pairs.find(p => p.includes(a) && p.includes(b)); for (const i of [0, 1]) $('d' + i).value = v[i].id;
-    const big = t => String(t).replace(/^([^ ]+) (.+)$/, '$1 <small>$2</small>'), rows = ROWS.map(([t, get, dir, min, f, why, gap]) => {
-      const x = v.map(get); if (x.some(n => n == null)) return ''; const d = (x[0] - x[1]) * dir, w = f(x[0]) === f(x[1]) ? -1 : d > 0 ? 0 : 1, far = Math.abs(d) >= min; if (w >= 0 && far) good[w].push(why); if (t === 'Seats' && w < 0) return '';
-      return `<div class="line"><span>${t}</span>${x.map((n, i) => `<b class="fig${w >= 0 && w !== i ? ' n' : ''}">${big(f(n))}</b>`).join('')}<span>${w < 0 ? 'The same' : far ? `${v[w].n}: ${gap(Math.abs(d))}` : 'Close'}</span></div>`;
-    }).join(''), say = l => l.length ? `if ${l.join(', ').replace(/, ([^,]*)$/, l.length > 2 ? ', or $1' : ' or $1')}.` : 'if you simply like it more. It doesn’t win on these figures.';
-    $('pair').innerHTML = v.map(c => `<a href="cars/${c.id}/" data-id="${c.id}" aria-label="See the ${full(c)}">${img(c, '(max-width:760px) 66vw, 62vw', 'loading="lazy"')}</a>`).join('');
-    $('picks').innerHTML = v.map((c, i) => `<p><b>Choose the <span>${c.n}</span></b> ${say(good[i])}</p>`).join('');
-    $('lines').innerHTML = `<div class="line head"><span></span>${v.map(c => `<span>${full(c)}</span>`).join('')}<span></span></div>` + rows; $('both').href = `showroom.html#${a}--${b}`; $('full').hidden = !page; if (page) $('full').href = `compare/${page.join('-vs-')}/`;
-    document.querySelectorAll('#pairs button').forEach((x, i) => x.setAttribute('aria-pressed', POP[i].join() === two.join()));
+    title([a, b]); Duel.put(table(a, b)); $('pair').innerHTML = [BY[a], BY[b]].map(c => `<a href="cars/${c.id}/" data-id="${c.id}" aria-label="See the ${full(c)}">${img(c, '(max-width:760px) 66vw, 62vw', 'loading="lazy"')}</a>`).join('');
+    [...$('pairs').children].forEach((x, i) => x.setAttribute('aria-pressed', POP[i].join() === [a, b].join()));
   }
-  $('d0').innerHTML = $('d1').innerHTML = [...ALL].sort((a, b) => full(a).localeCompare(full(b))).map(c => `<option value="${c.id}">${full(c)}</option>`).join('');
-  for (const i of [0, 1]) $('d' + i).onchange = () => { const x = [$('d0').value, $('d1').value]; if (x[0] === x[1]) x[1 - i] = two[i]; duel(...x); };
   $('pairs').innerHTML = POP.map(p => `<button type="button" aria-pressed="false">${BY[p[0]].n} or ${BY[p[1]].n}</button>`).join(''); $('pairs').addEventListener('click', e => { const i = [...$('pairs').children].indexOf(e.target.closest('button')); if (i >= 0) duel(...POP[i]); });
 
-  const start = BY[location.hash.slice(1)]; show(); measure(); duel(...two); cash();
+  const start = BY[location.hash.slice(1)]; show(); measure(); duel(...POP[0]); cash();
+  if (location.hash === '#q') { auto(false); $('q').focus(); }
   if (start) open(start.id, true); else { if (!calm) { pos -= total * .16; place(); go(cur, 1900); } auto(!calm && !touch); }
   document.fonts?.ready.then(measure); addEventListener('load', () => { measure(); if (!raf) rest(); }); new ResizeObserver(() => { if ($('band').clientWidth !== W) measure(); }).observe($('band'));
 }

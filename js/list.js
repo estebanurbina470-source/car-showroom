@@ -37,10 +37,8 @@ globalThis.Shortlist = (() => {
     document.dispatchEvent(new Event('shortlist'));
   }
   document.addEventListener('click', e => {
-    const b = e.target.closest('[data-save]'), m = document.querySelector('.menu[open]'); if (b) { e.preventDefault(); toggle(b.dataset.save, b.dataset.name); }
-    if (m && (!m.contains(e.target) || e.target.closest('a'))) m.open = false;
+    const b = e.target.closest('[data-save]'); if (b) { e.preventDefault(); toggle(b.dataset.save, b.dataset.name); }
   });
-  document.addEventListener('keydown', e => { const m = document.querySelector('.menu[open]'); if (m && e.key === 'Escape') { m.open = false; m.querySelector('summary').focus(); } });
   addEventListener('storage', e => { if (e.key === KEY) { paint(); document.dispatchEvent(new Event('shortlist')); } }); addEventListener('pageshow', () => paint()); paint();
   return { button, HEART, MAX, NOTE, text, isId, load, save, paint, tell, toggle };
 })();

@@ -5,15 +5,27 @@
   // Over a picture that stays in place while the page scrolls (data-clear="all") it needs none, until that picture starts to leave.
   const nights = [...document.querySelectorAll('.night')]; let was = '';
   function look() {
-    const y = 36, over = nights.find(n => { const r = n.getBoundingClientRect(); return r.top <= y && r.bottom > y; }), now = [over && !over.classList.contains('dawn') ? '' : 'day', (over ? over.dataset.clear === 'all' ? over.getBoundingClientRect().bottom < innerHeight - 24 : over.dataset.clear == null || over.getBoundingClientRect().top < -24 : scrollY > 8) ? 'solid' : '', [foot, bar, document.querySelector('.tt-stuck.on')].some(e => e && e.getBoundingClientRect().top < 72) ? 'away' : ''].join(' ');
+    const y = 36, over = nights.find(n => { const r = n.getBoundingClientRect(); return r.top <= y && r.bottom > y; }), now = [over && !over.classList.contains('dawn') ? '' : 'day', (over ? over.dataset.clear === 'all' ? over.getBoundingClientRect().bottom < innerHeight - 24 : over.dataset.clear == null || over.getBoundingClientRect().top < -24 : scrollY > 8) ? 'solid' : '', [foot, bar, document.querySelector('.tt-stuck.on'), document.querySelector('.duels>.h')].some(e => { const r = e?.getBoundingClientRect(); return r && r.top < 72 && r.bottom > 0; }) ? 'away' : ''].join(' ');
     if (now !== was) { was = now; for (const c of ['day', 'solid', 'away']) head.classList.toggle(c, now.includes(c)); }
   }
   addEventListener('scroll', look, { passive: true }); addEventListener('resize', look); document.addEventListener('look', look); look();
 
+  // The bar at the bottom steps aside while you read on, and is back once you scroll up, at the top and at the end. It takes the color of what it lies on.
+  const dock = document.querySelector('.dock');
+  if (dock) {
+    let last = scrollY, run = 0; const dark = [...nights.filter(n => !n.classList.contains('dawn')), foot].filter(Boolean);
+    const place = () => {
+      const y = scrollY, by = y - last, line = innerHeight - 28; last = y; run = by * run > 0 ? run + by : by;
+      if (y < 80 || run < -8 || document.documentElement.scrollHeight - innerHeight - y < 90) dock.classList.remove('off'); else if (run > 24) dock.classList.add('off');
+      dock.classList.toggle('dark', dark.some(n => { const r = n.getBoundingClientRect(); return r.top <= line && r.bottom > line; }));
+    };
+    addEventListener('scroll', place, { passive: true }); addEventListener('resize', place); document.addEventListener('look', place); place();
+  }
+
   // On a phone a page's own bar is one line: the part you are in, a tap for the others, and the page's one action (.go). The list also has the parts that a wide bar leaves out (data-more).
   if (bar?.matches('.jump')) {
     const box = document.createElement('div'), pick = document.createElement('select'), parts = () => [...bar.querySelectorAll(':scope>:is(a[href^="#"],[data-go]):not([hidden])')]; let was = '';
-    const draw = () => { const l = parts(), on = Math.max(0, l.findIndex(p => p.hasAttribute('aria-current'))), names = l.map(p => p.textContent), now = names.join('|'); if (now !== was) { was = now; pick.replaceChildren(...names.map((n, i) => new Option(n, i))); } pick.value = on; box.dataset.at = names[on]; };
+    const draw = () => { const l = parts(), on = Math.max(0, l.findIndex(p => p.hasAttribute('aria-current'))), names = l.map(p => p.dataset.name || p.textContent), now = names.join('|'); if (now !== was) { was = now; pick.replaceChildren(...names.map((n, i) => new Option(n, i))); } pick.value = on; box.dataset.at = names[on]; };
     box.className = 'at-part'; pick.setAttribute('aria-label', 'Parts of this page'); pick.addEventListener('change', () => parts()[pick.value].click()); box.append(pick); bar.append(box); draw();
     new MutationObserver(draw).observe(bar, { subtree: true, childList: true, characterData: true, attributeFilter: ['aria-current', 'hidden'] });
   }

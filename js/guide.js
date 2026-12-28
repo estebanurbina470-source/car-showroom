@@ -10,7 +10,7 @@
     for (const e of was) if (!top.some(c => c.id === e.dataset.id)) { e.dataset.r = e.dataset.r === '1' ? 0 : 4; e.dataset.gone = 1; setTimeout(() => e.remove(), 700); }
     top.forEach((c, i) => {
       let e = was.find(e => e.dataset.id === c.id);
-      if (!e) { e = Object.assign(document.createElement('a'), { className: 'pod', href: `${root}cars/${c.id}/`, tabIndex: -1, innerHTML: img(c, '(max-width:760px) 130vw, 76vw') }); e.setAttribute('aria-hidden', 'true'); e.dataset.id = c.id; e.dataset.r = 4; box.append(e); e.getBoundingClientRect(); }
+      if (!e) { e = Object.assign(document.createElement('a'), { className: 'pod', href: `${root}cars/${c.id}/`, tabIndex: -1, innerHTML: img(c, '(max-width:760px) 130vw, 76vw') }); e.setAttribute('aria-hidden', 'true'); e.style = Best.ends(c); e.dataset.id = c.id; e.dataset.r = 4; box.append(e); e.getBoundingClientRect(); }
       e.dataset.r = i + 1;
     });
     $('three').innerHTML = Best.three(r, root);

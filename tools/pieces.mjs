@@ -2,6 +2,8 @@
 export function pieces(kit) {
   const { F, S, Signs, U, CARS, esc, usd, name, short, top, versus } = kit;
   const whole = F.whole, text = s => whole(esc(s).replace(/&#39;/g, '’')), icons = l => `<ul class="signs">${l.map(i => `<li>${Signs.icon(i.icon)}<span>${text(i.text)}</span></li>`).join('')}</ul>`, sign = f => ({ icon: Signs.of(f.name)[0], text: S.plain(f) });
+  // A car's name in a title, with an invisible list of all cars on top (js/duel.js fills it), so another car can be picked.
+  const swap = (c, label, lead = '') => `<label class="swap">${lead}<b>${text(name(c))}</b><select aria-label="${label}"></select></label>`;
   // Estimated totals are rounded: a dollar more or less would promise what nobody can know.
   const near$ = n => usd(Math.round(n / 100) * 100), nth = n => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
   // The number large and its unit small.
@@ -24,7 +26,7 @@ export function pieces(kit) {
   function garage(c, [t, g], root, head = `${t}<small>${U.room(g.wid)} by ${U.room(g.len)} inside</small>`) {
     const pic = top[c.id]; if (!pic) return ''; const [pl, pw] = pic.size.map(n => n / .0254), r = F.fit([c], g), w = g.len + WALL * 2, h = g.wid + WALL * 2, free = g.len - c.len, side = (g.wid - c.wid) / 2, y0 = (h - g.doorW) / 2, mid = h / 2, x = WALL + c.len / 2, gap = (WALL + mid - c.wid / 2) / 2;
     const tag = (tx, ty, s, bad) => `<text x="${r1(tx)}" y="${r1(ty)}"${bad ? ' class="bad"' : ''}>${s}</text>`, words = r.checks.filter(q => q[0] === r.level).slice(0, r.level === 2 ? 2 : 3).map(q => q[1]);
-    const back = free < 0 ? tag(x + c.len / 4, h - gap + 3, `${U.room(-free)} too long`, 1) : free < 12 ? '' : free < 48 ? `<text class="up" transform="translate(${r1(WALL + c.len + free / 2 + 3.4)} ${r1(mid)}) rotate(-90)">${U.room(free)}</text>` : tag(WALL + c.len + free / 2, mid + 3.4, U.room(free));
+    const back = free < 0 ? tag(w - WALL - 5, h - gap + 3, `${U.room(-free)} too long`, 1) : free < 12 ? '' : free < 48 ? `<text class="up" transform="translate(${r1(WALL + c.len + free / 2 + 3.4)} ${r1(mid)}) rotate(-90)">${U.room(free)}</text>` : tag(WALL + c.len + free / 2, mid + 3.4, U.room(free));
     return `<li><svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(`${t} garage from above with the ${name(c)} in it. ${F.VERDICT[r.level]}.`)}" style="--w:${w}"><path class="floor" d="M${WALL} ${WALL}H${w}V${h - WALL}H${WALL}Z"/><path class="wall" d="M${w - WALL / 2} ${r1(y0)}V${WALL / 2}H${WALL / 2}V${h - WALL / 2}H${w - WALL / 2}V${r1(y0 + g.doorW)}"/><path class="door" d="M${w - WALL / 2} ${r1(y0)}V${r1(y0 + g.doorW)}"/><image href="${root}${pic.src || `pictures/top/${c.id}.webp`}" x="${r1(x - pl / 2)}" y="${r1(mid - pw / 2)}" width="${r1(pl)}" height="${r1(pw)}"/>${back}${side > 15 ? tag(x, gap + 5, U.room(side)) : ''}</svg><h3>${head}</h3><p data-level="${r.level}"><b>${F.VERDICT[r.level]}</b>${esc(words.join('. '))}.</p></li>`;
   }
 
@@ -40,5 +42,7 @@ export function pieces(kit) {
   // Each of the institute's results as four small bars and its word, the one with a passenger in back first. `about` says what the results don't cover.
   const graded = v => `${F.bars(v)}<span>${esc(v)}</span>`;
   const institute = c => { const l = F.graded(c.tests?.ratings), more = `${c.tests?.note ? `${text(c.tests.note)} ` : ''}`; return l.length ? `<h3>In the insurance institute’s tests</h3><ul class="grades">${l.map(([t, v]) => `<li><span>${t}</span><b>${graded(v)}</b></li>`).join('')}</ul><p class="note">Good is the best result, then Acceptable, Marginal and Poor. ${more}Checked ${esc(F.day(kit.crashData.checked))}. ${kit.link('See the results', c.tests.src)}.</p>` : more ? `<p class="note">${more}${kit.link('See its results', c.tests.src)}.</p>` : ''; };
-  return { text, whole, icons, sign, near$, nth, num, star, linked, measures, scale, garage, recalls, calls, tests, rated, tested, award, graded, institute };
+  // Two of them as a page's title, each on a line of its own. The longer line sets the size of the letters.
+  const versusTitle = ([a, b]) => `<h1 style="--n:${Math.max(name(a).length, name(b).length + 3)}">${swap(a, 'First car')} ${swap(b, 'Second car', 'or ')}</h1>`;
+  return { text, whole, swap, versusTitle, icons, sign, near$, nth, num, star, linked, measures, scale, garage, recalls, calls, tests, rated, tested, award, graded, institute };
 }
