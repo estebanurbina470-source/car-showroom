@@ -111,6 +111,8 @@ globalThis.Facts = (() => {
     ['Two-car', { len: 240, wid: 240, doorW: 192, doorH: 84 }],
   ];
   // Level 2 fits with room, 1 is tight, 0 does not fit. Pass two cars to park them side by side.
+  // `word` is the answer as the pages say it. "Very tight" has less than a foot along the length, a hand at the mirrors or a hand under the door. "Snug" parks easily, but somebody has to squeeze past.
+  const WORD = ['Doesn’t fit', 'Very tight', 'Snug', 'Fits with room'];
   function fit(cs, g, U = units(false)) {
     const two = cs.length > 1, R = U.room, back = g.len - Math.max(...cs.map(c => c.len)), side = g.wid - cs.reduce((s, c) => s + c.wid, 0), high = g.doorH - Math.max(...cs.map(c => c.hgt)), door = g.doorW - Math.max(...cs.map(c => c.wid)), each = side / (cs.length + 1);
     const checks = [
@@ -119,7 +121,8 @@ globalThis.Facts = (() => {
       high < 0 ? [0, `${R(-high)} too tall for the door`] : high < 4 ? [1, `Only ${R(high)} under the door`] : [2, `${R(high)} under the door`],
       side < (two ? 40 : 24) ? [0, side < 0 ? `${R(-side)} too wide` : 'No room to open the doors'] : side < (two ? 84 : 48) ? [1, two ? `About ${R(each)} beside and between the cars, so doors open partway` : `${R(side)} beside it, so park close to one wall to get out`] : [2, two ? `About ${R(each)} beside and between the cars` : `About ${R(each)} on each side to open the doors`],
     ];
-    return { level: Math.min(...checks.map(c => c[0])), checks, back, side, each, door: door - MIRRORS };
+    const level = Math.min(...checks.map(c => c[0])), rank = level === 1 ? back < 12 || door < MIRRORS + 3 || high < 4 ? 1 : 2 : level && 3;
+    return { level, rank, word: WORD[rank], checks, back, side, each, door: door - MIRRORS };
   }
   // How much a recall list can say: nothing here is a judgement on the car.
   // What belongs together stays on one line: names such as CR-V and F-150, 3.5-liter and 18-inch (a word joiner after the hyphen), and in a sentence also a number with its unit, "a year", a date, and a name with its number, such as Silverado 1500. Tags stay as they are.
@@ -127,7 +130,6 @@ globalThis.Facts = (() => {
   const whole = s => s.replace(JOIN, (m, tag, l) => tag || `${l}-\u2060`).replace(PAIR, (m, tag, l) => tag || `${l}\u00a0`);
   const recallLine = (c, r) => { const l = r?.cars?.[c.id]; return !l ? 'Recalls not checked yet' : l.length ? `${l.length} ${l.length > 1 ? 'recalls cover' : 'recall covers'} some ${c.year} ${short(c)}s` : 'Recalls: none found, check your VIN'; };
   const day = s => { const [y, m, d] = String(s).split('-').map(Number); return y && m && d ? `${['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][m - 1]} ${d}, ${y}` : ''; };
-  const VERDICT = ['Doesn’t fit', 'Tight fit', 'Fits with room'];
 
   // The insurance institute's crash tests in plain words, the one with a passenger in the back seat first, and how good a result is: 4 is the best, 1 the worst. A result that depends on the trim counts as its lower one.
   const TESTS = { 'Front crash, moderate overlap': 'Front crash, with a passenger in back', 'Front crash, small overlap': 'Front crash, on one corner', 'Side crash': 'Side crash', Headlights: 'Headlights', 'Avoiding other cars': 'Braking for other cars', 'Avoiding pedestrians': 'Braking for people on foot', 'Seat belt reminders': 'Seat belt reminders', 'Child seat anchors': 'Fitting a child seat' };
@@ -147,5 +149,5 @@ globalThis.Facts = (() => {
   const beside = (a, b, pairs) => { const l = [a, b].map(key), p = pairs.find(p => l.every(k => p.includes(k))); return p ? `compare/${p.join('-vs-')}/` : `compare/#${l.join('--')}`; };
   // The same two in the showroom, each in the version meant where the model has a hybrid too.
   const hall = (a, b) => `showroom.html#${[a, b].map(c => c.id + (c.version && (c.kin || c.also) ? `.${c.version}` : '')).join('--')}`;
-  return { usd, name, short, DRIVE, KINDS, BASE, SPAN, mine, keep, forCar, changed, held, far, pump, units, cost, costs, perMile, KEEP, why, GUESSED, cents: cents1, absent, fuelCost, cargoKind, cargoRow, hasFuel, mates, LEAD, gaps, rivals, MIRRORS, GARAGES, fit, VERDICT, TESTS, UNSAID, asHybrid, grade, graded, bars, crashed, owned, key, line, beside, hall, whole, recallLine, day, shipping };
+  return { usd, name, short, DRIVE, KINDS, BASE, SPAN, mine, keep, forCar, changed, held, far, pump, units, cost, costs, perMile, KEEP, why, GUESSED, cents: cents1, absent, fuelCost, cargoKind, cargoRow, hasFuel, mates, LEAD, gaps, rivals, MIRRORS, GARAGES, fit, TESTS, UNSAID, asHybrid, grade, graded, bars, crashed, owned, key, line, beside, hall, whole, recallLine, day, shipping };
 })();

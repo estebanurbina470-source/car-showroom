@@ -65,7 +65,7 @@ export function answers(c, { cars, recalls, deep, said }) {
   add('rows', c.type === 'Truck' ? `No, it’s a pickup. It seats ${c.seats}.` : c.seats > 5 ? `Yes, and it seats ${c.seats}.` : `No, it has two rows and seats ${c.seats}.`, note(/three-row/i) || note(/^Seats/) || say(c.type !== 'Truck' && (c.seats > 5 ? c.cargo && `Behind it there are ${U.vol(c.cargo)} for bags.` : `The back seat has ${U.len(c.legR)} of legroom.`)));
   add('size', `${U.len(c.len)} long, ${U.len(c.wid)} wide and ${U.len(c.hgt)} tall.`, say('The width leaves out the mirrors.', c.len < SPOT ? `In a common 18 foot parking space, ${U.len(Math.round((SPOT - c.len) * 10) / 10)} are left over.` : 'It’s longer than a common 18 foot parking space.'), 'garage');
   const [, g] = F.GARAGES[1], fit = F.fit([c], g);
-  add('garage', ['No, not in a standard one-car garage.', 'Yes, but it’s tight.', 'Yes, with room to spare.'][fit.level], `A standard one-car garage is ${U.room(g.len)} by ${U.room(g.wid)}: ${fit.checks.filter(x => x[0] === fit.level).slice(0, fit.level === 2 ? 1 : 2).map(x => low(x[1])).join(', and ')}.`, 'garage');
+  add('garage', ['No, not in a standard one-car garage.', 'Yes, but it’s very tight.', 'Yes, but it’s snug.', 'Yes, with room to spare.'][fit.rank], `A standard one-car garage is ${U.room(g.len)} by ${U.room(g.wid)}: ${fit.checks.filter(x => x[0] === fit.level).slice(0, fit.level === 2 ? 1 : 2).map(x => low(x[1])).join(', and ')}.`, 'garage');
   if (c.clear) add('clear', `${U.len(c.clear)} off the ground.`, say(`For the ${v}.`, among(o => o.clear, 'more'))); else add('clear', ...none('how high it sits'));
 
   const strong = first(t => t.hp > c.hp + 20), engine = say(c.engine && `${c.engine[0].toUpperCase()}${c.engine.slice(1)}, ${F.DRIVE[c.drive]}.`);

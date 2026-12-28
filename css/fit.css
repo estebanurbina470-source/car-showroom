@@ -14,6 +14,7 @@ html{overflow-anchor:none} /* js/fit.js keeps the tapped picture in place itself
 .l-says{position:absolute;left:var(--g);right:28px;bottom:clamp(24px,3.4vh,44px)}
 .l-head2{font-size:clamp(29px,3.1vw,54px);font-weight:430;font-stretch:112%;letter-spacing:-.022em;line-height:1.06;text-wrap:balance}.no .l-head2{color:#b3261e}
 .l-more{margin-top:8px;max-width:58ch;font-size:clamp(16px,1.2vw,19px);line-height:1.45;color:var(--soft);text-wrap:pretty}.l-says .acts{margin-top:10px}
+.l-try{display:block;padding:11px 0 12px;margin-bottom:-12px;font-size:clamp(16px,1.2vw,19px);font-weight:500;line-height:1.35;text-align:left;text-decoration:underline 1px;text-underline-offset:5px}
 
 /* Six loads to start with, each a picture of what goes in */
 .l-sets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:clamp(18px,1.9vw,34px);list-style:none}
@@ -55,12 +56,13 @@ html{overflow-anchor:none} /* js/fit.js keeps the tapped picture in place itself
 /* A phone or a small tablet: the car stands still at the top while the things go by */
 @media(max-width:959px){
  .l-top{display:block;padding:0 0 52px}.l-head{padding:var(--finds) var(--g) 0}.l-head h1,.l-head .sub{font-size:clamp(29px,8vw,44px)}
- .l-stage{z-index:3;top:59px;height:clamp(246px,calc(30svh + 58px),430px);min-height:0;margin-top:6px;background:var(--paper);box-shadow:0 1px 0 var(--line)}
+ /* Once the page moves, the row with the car's name goes under the header, and the car stays with its answer */
+ .l-stage{z-index:3;top:13px;height:clamp(238px,calc(28svh + 58px),420px);min-height:0;margin-top:6px;background:var(--paper);box-shadow:0 1px 0 var(--line)}
  /* The car's name stands over the picture and the answer under it, so that two rows of things fit below on a small phone */
  .l-says{position:static}.l-car{position:absolute;inset:-4px var(--g) auto;margin:0 -11px 0 0}.l-car select{max-width:none;margin-right:auto;padding-left:0;font-size:19px}.l-car .ctl{order:1;width:44px}#says{position:absolute;inset:auto var(--g) 10px}
  .l-view canvas{--m:linear-gradient(#0000 26px,#000 66px);-webkit-mask:var(--m);mask:var(--m)}
- .l-turn{top:42px;right:var(--g);font-size:15px}.l-says .acts{display:none}.l-load>.acts{display:flex;margin-top:18px}
- .l-head2{font-size:22px;letter-spacing:-.015em;line-height:1.15}.l-more{margin-top:3px;font-size:15px;line-height:1.35}
+ .l-turn{top:46px;right:var(--g);font-size:15px}.l-says .acts{display:none}.l-load>.acts{display:flex;margin-top:18px}
+ .l-head2{font-size:22px;letter-spacing:-.015em;line-height:1.15}.l-more{margin-top:3px;font-size:15px;line-height:1.35}.l-try{padding:10px 0 14px;margin-bottom:-14px;font-size:15px}
  .l-load{padding:0 var(--g)}.l-sets{margin-top:16px}
  .l-things{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
  .few>:nth-child(n+7){display:none}

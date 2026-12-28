@@ -2,7 +2,7 @@
 // The address keeps the load, so a link opens it again: #<car>/<thing>-<how many>,…/<people>/<child seats>. A thing with a size of its own is own:<length>x<width>x<height>.
 {
   const $ = i => document.getElementById(i), D = JSON.parse($('data').textContent), { cars, G, sets } = D, BY = Object.fromEntries(cars.map(c => [c.id, c])), TH = Object.fromEntries(D.things.map(t => [t.id, t])), MOST = 14, ROOT = '../', view = $('view'), OWN = { id: 'own', name: 'Your own thing', one: 'thing you typed in', many: 'things you typed in', color: '#c9a377' };
-  const st = {}, order = [...$('car').options].map(o => o.value); let R = new Map(), job = 0, stage = null, tags = null, top = false, said = '', rows = null;
+  const st = {}, order = [...$('car').options].map(o => o.value), cheap = [...cars].sort((a, b) => a.price - b.price); let R = new Map(), job = 0, stage = null, tags = null, top = false, said = '', rows = null;
   const own = (l, w, h) => { const d = [l, w, h].map(v => Math.round(v * 10) / 10).sort((a, b) => b - a); return d.every(v => v >= 1 && v <= 240) ? { ...OWN, d } : null; };
   const parse = s => { const b = new Map(); for (const p of (s || '').split(',')) { const m = /^(own:([\d.]+)x([\d.]+)x([\d.]+)|[\w-]+?)-(\d)$/.exec(p); if (!m || !+m[5]) continue; const t = m[2] ? own(+m[2], +m[3], +m[4]) : TH[m[1]]; if (t) b.set(t.id, [t, +m[5]]); } return b; };
   const write = b => [...b.values()].map(([t, n]) => `${t.id === 'own' ? 'own:' + t.d.join('x') : t.id}-${n}`).join(','), pieces = b => [...b.values()].reduce((a, [t, n]) => a + n * (t.each || 1), 0);
@@ -15,7 +15,7 @@
   // The car on show answers at once, the others a few at a time so that nothing stops.
   function draw(fresh) {
     if (R.key !== key()) { R = new Map(); R.key = key(); } const c = BY[st.car], r = R.get(c.id) || judge(c); R.set(c.id, r); const w = Load.say(r);
-    history.replaceState(null, '', `#${st.car}/${key()}`); $('car').value = c.id; const words = `<p class="l-head2">${Facts.whole(Load.esc(w.head))}</p><p class="l-more">${Facts.whole(Load.esc(w.more))}</p>`; if (words !== said) $('says').innerHTML = said = words;
+    history.replaceState(null, '', `#${st.car}/${key()}`); $('car').value = c.id; const words = `<p class="l-head2">${Facts.whole(Load.esc(w.head))}</p><p class="l-more">${Facts.whole(Load.esc(w.why || w.more))}</p>${w.why ? '<button type="button" class="l-try" disabled>\u00a0</button>' : ''}`; if (words !== said || w.why) $('says').innerHTML = said = words;
     $('says').classList.toggle('no', r.state === 'no'); $('size').innerHTML = Facts.whole(Load.size(r)); $('seat').innerHTML = Load.anchors(c, st.kids); $('seat').hidden = !st.kids; const is = Load.boxIs(r), sum = $('box').querySelector('summary'); sum.children[0].textContent = is[0]; sum.children[1].textContent = is[1]; $('box').hidden = !is[1];
     for (const a of document.querySelectorAll('[data-more]')) a.href = `${ROOT}cars/${c.id}/`; for (const b of document.querySelectorAll('.l-top .save')) { b.dataset.save = c.id; b.dataset.name = c.name; } Shortlist.paint();
     view.setAttribute('aria-label', `${c.name} from behind. ${w.head} ${w.more}`); if (stage) stage.show(r, fresh); else view.innerHTML = Load.plan(r); $('turn').hidden = !stage;
@@ -29,8 +29,14 @@
     const b = [...st.bag.values()], k = b.map(([t]) => t.id + t.d).join(), box = $('cart'); $('none').hidden = !!b.length; $('empty').hidden = !b.length;
     if (k !== rows) { rows = k; box.innerHTML = Load.cart(b, D.at); } else b.forEach(([, n], i) => { box.children[i].querySelector('output').textContent = n; });
   }
+  // Where nobody can tell for the car on show, its answer names another one: the cheapest that takes the load by its measured trunk, or else by an estimate.
+  function instead(done) {
+    const b = $('says').querySelector('.l-try:disabled'), l = cheap.map(c => R.get(c.id)); if (!b) return; const r = l.slice(0, done ? l.length : l.findIndex(r => !r)).find(Load.sure) || done && l.find(Load.takes);
+    if (r) { b.dataset.car = r.c.id; b.innerHTML = Facts.whole(Load.esc(Load.instead(r))); b.disabled = false; }
+    else if (done) { b.previousElementSibling.textContent = Load.say(R.get(st.car)).more; b.remove(); }
+  }
   function others(mine) {
-    const left = cars.filter(c => !R.has(c.id)), go = () => { if (mine !== job) return; const t = performance.now(); while (left.length && performance.now() - t < 9) { const c = left.shift(); R.set(c.id, judge(c)); } if (left.length) return setTimeout(go); const all = cars.map(c => R.get(c.id)); $('count').textContent = Load.count(all); $('order').textContent = Load.order(all); $('few').innerHTML = Load.few(all, st.car, ROOT); $('lists').innerHTML = Load.lists(all, st.car); fold(); }; go();
+    const left = cheap.filter(c => !R.has(c.id)), go = () => { if (mine !== job) return; const t = performance.now(); while (left.length && performance.now() - t < 9) { const c = left.shift(); R.set(c.id, judge(c)); } instead(!left.length); if (left.length) return setTimeout(go); const all = cars.map(c => R.get(c.id)); $('count').textContent = Load.count(all); $('order').textContent = Load.order(all); $('few').innerHTML = Load.few(all, st.car, ROOT); $('lists').innerHTML = Load.lists(all, st.car); fold(); }; go();
   }
   // On a phone each group shows its first six
   const fold = () => { for (const u of $('lists').querySelectorAll('.l-cards')) { const n = u.children.length; if (n > 7) { u.classList.add('few'); u.insertAdjacentHTML('afterend', `<button type="button" class="btn l-rest">Show all ${n}</button>`); } } };
@@ -51,6 +57,7 @@
   $('sets').addEventListener('click', e => { const s = e.target.closest('button')?.dataset.set; if (s == null) return; set(sets[s]); draw(); });
   const go = id => { st.car = id; draw(true); for (const b of $('all').querySelectorAll('[data-car]')) b.dataset.car === id ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'); };
   $('car').addEventListener('change', e => go(e.target.value));
+  $('says').addEventListener('click', e => { const c = e.target.closest('[data-car]'); if (!c) return; if (!e.detail) $('car').focus({ preventScroll: true }); go(c.dataset.car); });
   for (const b of document.querySelectorAll('[data-go]')) b.addEventListener('click', () => go(order[(order.indexOf(st.car) + +b.dataset.go + order.length) % order.length]));
   $('all').addEventListener('click', e => { const c = e.target.closest('[data-car]'), m = e.target.closest('.l-rest'); if (m) { m.previousElementSibling.classList.remove('few'); m.remove(); } if (c) { go(c.dataset.car); $('top').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); } });
   addEventListener('hashchange', () => { if (read()) draw(true); });

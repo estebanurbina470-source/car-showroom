@@ -265,7 +265,7 @@
   let plans = null, planned = '';
   function bays(cs) {
     const pics = plans ? cs.map(c => top(c, plans)) : [], key = JSON.stringify([cs.map(c => c.id), pics.map(p => p.src), mine.metric]);
-    if (key !== planned) { planned = key; $('presets').innerHTML = F.GARAGES.map(([t, g], i) => { const r = F.fit(cs, g, U); return `<button type="button" id="gp${i}" data-garage="${i}" data-level="${r.level}">${Garage.plan(g, cs, pics, r.each)}<b>${t.replace(' one-car', '')}</b><span>${roomy(g)}</span><em>${['Doesn’t fit', 'Tight', 'Fits'][r.level]}</em></button>`; }).join(''); }
+    if (key !== planned) { planned = key; $('presets').innerHTML = F.GARAGES.map(([t, g], i) => { const r = F.fit(cs, g, U); return `<button type="button" id="gp${i}" data-garage="${i}" data-level="${r.level}">${Garage.plan(g, cs, pics, r.each)}<b>${t.replace(' one-car', '')}</b><span>${roomy(g)}</span><em>${r.level === 2 ? 'Fits' : r.word}</em></button>`; }).join(''); }
     F.GARAGES.forEach(([, g], i) => $('gp' + i).setAttribute('aria-pressed', DIMS.every(([k]) => g[k] === st.garage[k])));
   }
   new IntersectionObserver((e, me) => { if (!e[0].isIntersecting) return; me.disconnect(); get('data/top.json').then(j => { plans = j; if (st.cars.length) bays(parked()); }, () => {}); }, { rootMargin: '900px 0px' }).observe($('garage'));
@@ -273,9 +273,9 @@
     const g = st.garage, cs = parked(), res = F.fit(cs, g, U), says = res.checks.filter((c, i) => res.level === 2 ? !(i % 3) : c[0] === res.level).map(c => c[1]); bays(cs);
     for (const [k, , lo, hi, i] of DIMS) { const [level, text] = res.checks[i]; $('g-' + k).value = g[k]; $('g-' + k).setAttribute('aria-valuetext', U.room(g[k])); $('g-' + k).style.setProperty('--p', (g[k] - lo) / (hi - lo) * 100 + '%'); $('o-' + k).textContent = U.room(g[k]); $('w-' + k).textContent = text; $('w-' + k).dataset.level = level; }
     $('bothL').hidden = st.cars.length !== 2; $('both').checked = st.both; $('bothT').textContent = 'Park both cars side by side'; $('gOwnIs').textContent = roomy(g);
-    $('gVerdict').dataset.level = res.level; $('gVerdict').textContent = F.VERDICT[res.level]; $('gWhy').innerHTML = F.whole(esc(says.join('. ') + '.'));
-    const by = [2, 1, 0].map(l => CARS.filter(c => F.fit([c], g).level === l)); $('gWhoIs').textContent = `${by[0].length + by[1].length} of ${CARS.length}`;
-    $('gAll').innerHTML = ['Fit with room', 'Tight', 'Don’t fit'].map((t, i) => by[i].length ? `<div data-level="${2 - i}"><h3>${t} <span>${by[i].length}</span></h3><p>${by[i].map(c => `<button type="button" id="gc-${c.id}" data-park="${c.id}" aria-pressed="${cs.includes(c)}">${esc(short(c))}</button>`).join('')}</p></div>` : '').join('');
+    $('gVerdict').dataset.level = res.level; $('gVerdict').textContent = res.word; $('gWhy').innerHTML = F.whole(esc(says.join('. ') + '.'));
+    const by = [3, 2, 1, 0].map(k => CARS.filter(c => F.fit([c], g).rank === k)); $('gWhoIs').textContent = `${CARS.length - by[3].length} of ${CARS.length}${by[2].length ? `, ${by[2].length} very tight` : ''}`;
+    $('gAll').innerHTML = ['Fit with room', 'Snug', 'Very tight', 'Don’t fit'].map((t, i) => by[i].length ? `<div data-level="${[2, 1, 1, 0][i]}"><h3>${t} <span>${by[i].length}</span></h3><p>${by[i].map(c => `<button type="button" id="gc-${c.id}" data-park="${c.id}" aria-pressed="${cs.includes(c)}">${esc(short(c))}</button>`).join('')}</p></div>` : '').join('');
     return res;
   }
   function park(enter) { const res = garage(); bay?.show(parked(), st.garage, res, enter && res.level >= 0); }
