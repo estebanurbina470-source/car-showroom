@@ -9,6 +9,11 @@ globalThis.Versions = (() => {
     const l = d.trims.filter(t => t.country === 'CA' && t.price), all = t => t.feesIncluded ? t.price : t.dest ? t.price + t.dest : null, full = l.some(t => t.feesIncluded) && l.every(all), price = t => full ? all(t) : t.price;
     return { list: [...l].sort((a, b) => price(a) - price(b)), full, known: l.some(t => t.dest), price, all };
   }
+  // The cheapest Canadian price, for a row of data/cars.json or for one engine of it. Some files know only special versions so far, and say so: those would make the car look far dearer than it is.
+  function north(d, year, fits = () => true) {
+    const gaps = d.gaps || [], t = d.year === year && !gaps.some(g => /^Canadian prices of the regular versions/.test(g)) && canada(d).list.find(fits); if (!t) return null;
+    return { priceCA: t.price, priceCASrc: d.sources.find(s => s.id === t.src[0]).url, priceCANote: `${gaps.some(g => /Canadian source gives no model year/.test(g)) ? '' : `${d.year} `}${called(t)}, ${t.feesIncluded ? 'delivery and fees included' : t.dest ? `plus C$${t.dest.toLocaleString('en-US')} delivery and fees` : 'plus delivery'}` };
+  }
   // Which trim a row of data/cars.json stands for. None when the file prices another body, such as a pickup with a smaller cab.
   const match = (d, c) => { const l = sale(d).filter(t => t.price === c.price); return l.find(t => c.trim.startsWith(t.name)) || l[0]; };
   // The same trim with a smaller cab, for a pickup whose row is priced with a bigger one than its file. The row stands for that trim and keeps its own price and sizes.
@@ -28,7 +33,7 @@ globalThis.Versions = (() => {
   const has = re => (d, t) => { const l = (d.features || []).filter(f => re.test(f.name)).map(f => at(f.trims, t.id)); return ['standard', 'option'].find(s => l.includes(s)) || (l.length && l.every(s => s === 'none') ? 'none' : undefined); };
   const reach = (v, top) => v == null ? undefined : v >= top ? 'standard' : 'none', four = d => sale(d).some(t => t.drive === '4WD'), tow = d => most(d, t => t.tow), wide = d => most(d, t => spec(d, t, 'screen'));
   // Some files price each trim with one way of driving only, and say so. There, a trim without four-wheel drive may still offer it.
-  const loose = d => (d.gaps || []).some(g => /^prices? of .*(4WD|four-wheel drive|drive combination)/i.test(g));
+  const loose = d => (d.gaps || []).some(g => /^prices? of .*(4WD|four-wheel drive|drive combination)/i.test(g)) || /\b4WD\b[^.]*\bcosts? more\b/.test(d.note || '');
   // Towing limits are worth sorting by only where most of the trims have one.
   const pulls = d => { const l = sale(d), n = l.filter(t => t.tow).length; return n === l.length || (!loose(d) && n >= l.length * .6); };
   // Each wish: its button, how it reads in a sentence, and what a version offers.
@@ -119,5 +124,5 @@ globalThis.Versions = (() => {
     });
     return { draw };
   }
-  return { canada, sale, match, like, loose, pulls, cab, shape, body, bare, long, called, line, table, gains, common, find, wishes, WISHES, rank, and, links, told, open };
+  return { canada, north, sale, match, like, loose, pulls, cab, shape, body, bare, long, called, line, table, gains, common, find, wishes, WISHES, rank, and, links, told, open };
 })();

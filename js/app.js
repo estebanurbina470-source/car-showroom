@@ -46,11 +46,15 @@
   const money = () => ({ miles: miles(), gas: gallon(), power: num('power'), down: num('down'), apr: num('apr'), months: Math.max(1, num('months')), tax: $('tax').value.trim() === '' ? null : num('tax'), insurance: $('insurance').value.trim() === '' ? null : num('insurance') });
   const cost = c => { const i = st.cars.indexOf(c.id); return i < 0 ? F.cost(c, money()) : F.costs(st.cars.map(byId), money())[i]; }, fuelCost = c => F.fuelCost(c, money());
   const clean = l => [...new Set(l)].filter(byId).slice(0, 3);
+  // The cars in an address. `honda-cr-v.us-sport-fwd` also names a version. Side by side, a car without one is the usual one, not the one this device saw last.
+  const named = h => clean(h.split('--').map((t, i, l) => { const [id, v] = t.split('.'); if (byId(id) && (v || l.length > 1 && (!deep(id) || other(id)))) st.version[id] = v || ''; return id; }));
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
   function save() { st.f = { ...Object.fromEntries(FIELDS.map(k => [k, $(k).value])), metric: st.metric }; try { localStorage.setItem(KEY, JSON.stringify(st)); } catch {} }
+  // The version a car is shown as, where it isn't the usual one of its model.
+  const other = id => { const c = byId(id), d = deep(id), t = d && c.base && (Versions.match(d, c.base) || Versions.like(d, c.base)); return t && t.id !== c.version ? c.version : ''; }, spelled = ids => ids.map(id => id + (other(id) && `.${other(id)}`)).join('--');
   // The address names the cars on display, so a copied link opens the same view.
-  function setHash() { const h = '#' + st.cars.join('--') + (ex?.part ? '/' + ex.part : ''); if (location.hash !== h) location.replace(h); }
+  function setHash() { const h = '#' + (st.cars.length > 1 ? spelled(st.cars) : st.cars[0]) + (ex?.part ? '/' + ex.part : ''); if (location.hash !== h) location.replace(h); }
   // The maker's own color that comes closest to the one in the picture.
   const parts = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), apart = (a, b) => { const [p, q] = [parts(a), parts(b)], m = (p[0] + q[0]) / 512; return (2 + m) * (p[0] - q[0]) ** 2 + 4 * (p[1] - q[1]) ** 2 + (3 - m) * (p[2] - q[2]) ** 2; };
   const nearest = (l, id) => { const to = MEDIA[id]?.hex || PAINTS[WORN[id] ?? 1][1]; return l.reduce((b, p, i) => apart(p[1], to) < apart(l[b][1], to) ? i : b, 0); };
@@ -106,7 +110,7 @@
   const SLIM = matchMedia('(max-width:760px)'); addEventListener('resize', () => room()); document.fonts?.ready.then(() => { if (st.cars.length) room(); });
   // The first screen is the car itself.
   function hello() {
-    const cs = st.cars.map(byId), c = cs[0], solo = cs.length === 1, title = solo ? name(c) : cs.map(short).join(', ').replace(/, ([^,]*)$/, ' and $1');
+    const cs = st.cars.map(byId), c = cs[0], solo = cs.length === 1, title = solo ? name(c) : cs.map(c => short(c) + (c.fuel === 'Hybrid' && c.base?.fuel === 'Gas' ? ' Hybrid' : '')).join(', ').replace(/, ([^,]*)$/, ' and $1');
     $('hi').innerHTML = solo ? `<button type="button" data-open="show" aria-haspopup="dialog" aria-label="${esc(title)}. Choose another car">${esc(title)}</button>` : esc(title); $('hi').style.setProperty('--long', title.length); $('onShow').innerHTML = solo ? `${title === short(c) ? '' : `<span>${esc(title.slice(0, -short(c).length)).trim()}&nbsp;</span>`}${esc(short(c))}` : 'The cars'; $('onShow').dataset.name = solo ? title.length > 15 ? short(c) : title : 'The cars';
     $('lead').innerHTML = !solo ? 'Shown at their real size.' : `<span class="yr"${c.trim.length > 21 ? ' data-long' : ''}>${c.year} </span>${deep(c.id) ? `<button type="button" class="ver" data-go="which" aria-label="${esc(c.trim)}, one of ${Versions.sale(deep(c.id)).length} trims. See them all">${esc(c.trim)}</button> ` : esc(c.trim) + ', '}<b>${usd(c.price)}</b> before delivery`; $('hint').textContent = !solo ? '' : !hall ? 'This device can’t show the car in 3D. Every fact and comparison still works.' : 'Drag to turn it';
     $('versusHim').innerHTML = `Compare<span> with ${short(pair()[1]).length > 12 ? '<i>the </i>' : 'the '}${esc(short(pair()[1]))}</span>`; $('keepIt').innerHTML = Shortlist.button(c.id, name(c)); Shortlist.paint($('keepIt')); if (solo) $('swatches').innerHTML = paintChips(); room();
@@ -311,7 +315,9 @@
   function address(ids = st.cars) {
     if (framed) return ''; const d = ids.length === 1 && deep(ids[0]), v = d && byId(ids[0]).version, picks = d ? [...st.want.filter(k => Versions.wishes(d).includes(k)), ...(v !== Versions.sale(d)[0].id ? [v] : [])] : [];
     if (picks.length) return new URL(`#${ids[0]}/which/${picks.join('.')}`, location.href).href; if (ids.length === 1) return new URL(`cars/${ids[0]}/`, root).href;
-    const p = PAIRS.find(p => p.length === ids.length && ids.every(i => p.includes(i))); return p ? new URL(`compare/${p.join('-vs-')}/`, root).href : new URL('#' + ids.join('--'), root).href;
+    // Several cars: the page about the two of them, or the showroom with every version that isn't the usual one.
+    const keys = ids.map(id => { const v = other(id); return !v ? id : v === OWN?.hybrids?.[id]?.version ? `${id}-hybrid` : ''; }), p = PAIRS.find(p => p.length === ids.length && keys.every(k => p.includes(k)));
+    return new URL(p ? `compare/${p.join('-vs-')}/` : '#' + spelled(ids), root).href;
   }
   let mark; const logo = () => mark ??= new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = 'icons/logo-on-dark.svg'; });
   async function picture(ids = st.cars) {
@@ -336,7 +342,9 @@
   function all(fresh) { st.cars = clean(st.cars); st.slot = Math.min(st.slot, st.cars.length - 1); dress(); setHash(); units(); slots(); hello(); card(fresh); numbers(); glance(); bill(); own(); safety(); garage(); versus(); which?.draw(); gets?.draw(); save(); const on = byId(st.cars[st.slot]), two = st.cars.length > 1; $('facts').href = $('factsGo').href = `cars/${on.id}/`; $('factsGo').textContent = two ? `${short(on)} facts` : 'All its facts'; $('facts').textContent = two ? `All about the ${short(on)}` : 'All its facts'; $('afterH').textContent = two ? 'More about them' : `More about the ${short(on)}`; reel?.draw(); tabs.forEach(t => { const s = $(t.dataset.go); if (s) t.hidden = s.hidden; if ('pair' in t.dataset) t.toggleAttribute('data-more', !two); }); }
   // Another version of a car takes its place everywhere on the page.
   function wear(id, v) { const from = document.activeElement?.id; if (byId(id).version === v) { which.draw(); gets.draw(); save(); return; } version(id, v); all(); display(); ex.draw(); $(from)?.focus({ preventScroll: true }); }
-  async function change(list, slot) { st.cars = clean(list); await Promise.all(st.cars.map(load)); st.slot = Math.max(0, Math.min(slot, st.cars.length - 1)); all(true); ex?.draw(); display(); }
+  // A car that isn't in the version asked for yet.
+  const worn = id => deep(id) && st.version[id] !== byId(id).version;
+  async function change(list, slot) { st.cars = clean(list); await Promise.all(st.cars.map(load)); for (const id of st.cars.filter(worn)) version(id, st.version[id]); st.slot = Math.max(0, Math.min(slot, st.cars.length - 1)); all(true); ex?.draw(); display(); }
   function pick(id) { const at = st.cars.indexOf(id); if (at >= 0) { st.slot = at; all(true); return; } const l = [...st.cars]; l[st.slot] = id; change(l, st.slot); }
 
   document.addEventListener('click', e => {
@@ -375,7 +383,7 @@
   $('duelA').addEventListener('change', e => rival(e.target.value, 0)); $('duelB').addEventListener('change', e => rival(e.target.value));
   for (const [k] of DIMS) $('g-' + k).addEventListener('input', e => { st.garage[k] = +e.target.value; park(); save(); });
   $('both').addEventListener('input', e => { st.both = e.target.checked; park(true); save(); });
-  addEventListener('hashchange', () => { const [h, p, x, y] = location.hash.slice(1).split('/'), l = clean(h.split('--')); const go = () => { asked(l[0], p, x); if (p === 'features' && y) gets.show(y); if (p && p !== ex.part && !toSection(p)) explore(p); }; l.length && l.join() !== st.cars.join() ? change(l, 0).then(go) : go(); });
+  addEventListener('hashchange', () => { const [h, p, x, y] = location.hash.slice(1).split('/'), l = named(h); const go = () => { asked(l[0], p, x); if (p === 'features' && y) gets.show(y); if (p && p !== ex.part && !toSection(p)) explore(p); }; l.length && (l.join() !== st.cars.join() || l.some(worn)) ? change(l, 0).then(go) : go(); });
 
   // The section bar marks where you are. It names six parts at most: side by side and the garage only when there are two cars. A phone's list always has them.
   const tabs = [...document.querySelectorAll('.jump [data-go]')], spy = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) tabs.forEach(t => { const on = t.dataset.go === (e.target.id === 'hall' ? 'top' : e.target.id); on ? t.setAttribute('aria-current', 'true') : t.removeAttribute('aria-current'); if (on) { const bar = t.parentNode; bar.scrollTo({ left: t.offsetLeft - bar.clientWidth / 2 + t.offsetWidth / 2, behavior: calm.matches ? 'auto' : 'smooth' }); } }); }, { rootMargin: '-45% 0px -54%' });
@@ -397,10 +405,10 @@
 
   async function start(saved) {
     $('miles').value = 12000; $('gas').value = 3.52;
-    try { [CARS, MEDIA] = await Promise.all([get('data/cars.json'), get('data/media.json').catch(() => ({}))]); let crash; [RECALLS, OWN, PAIRS, crash] = await Promise.all([get('data/recalls.json').catch(() => null), get('data/ownership.json').catch(() => null), get('data/pairs.json').catch(() => []), get('data/crash.json').catch(() => null)]); for (const c of CARS) c.own = OWN?.cars?.[c.id]; F.crashed(CARS, crash); deepIds = await get('data/deep/index.json').catch(() => []); } catch { $('card').innerHTML = '<h2>The cars could not be loaded</h2><p>Check your connection and reload the page.</p>'; return; }
+    try { [CARS, MEDIA] = await Promise.all([get('data/cars.json'), get('data/media.json').catch(() => ({}))]); let crash; [RECALLS, OWN, PAIRS, crash] = await Promise.all([get('data/recalls.json').catch(() => null), get('data/ownership.json').catch(() => null), get('data/pairs.json').catch(() => []), get('data/crash.json').catch(() => null)]); F.owned(CARS, OWN); F.crashed(CARS, crash); deepIds = await get('data/deep/index.json').catch(() => []); } catch { $('card').innerHTML = '<h2>The cars could not be loaded</h2><p>Check your connection and reload the page.</p>'; return; }
     let old = saved; if (!old?.cars) try { old = JSON.parse(localStorage.getItem(KEY)); } catch {}
     if (old?.cars) { st = { ...st, ...old }; if (!F.KEEP.includes(st.years)) st.years = 5; for (const k of FIELDS) if (old.f?.[k] != null) $(k).value = old.f[k]; st.garage = { ...F.GARAGES[1][1], ...Object.fromEntries(DIMS.map(([k, , lo, hi]) => [k, Math.min(hi, Math.max(lo, +st.garage?.[k] || F.GARAGES[1][1][k]))])) }; }
-    const [hc, hp, hw, hx] = location.hash.slice(1).split('/'), h = clean(hc.split('--')); if (h.length) { st.cars = h; st.slot = 0; }
+    const [hc, hp, hw, hx] = location.hash.slice(1).split('/'), h = named(hc); if (h.length) { st.cars = h; st.slot = 0; }
     st.cars = clean(st.cars); if (!st.cars.length) st.cars = [byId('toyota-rav4')?.id || CARS[0].id];
     await Promise.all(st.cars.map(load)); asked(st.cars[0], hp, hw, true);
     $('src').innerHTML = CARS.map(c => `<li>${esc(name(c))}: ${c.src.filter(u => /^https:\/\//.test(u)).map(u => `<a href="${esc(u)}">${esc(new URL(u).hostname.replace('www.', ''))}</a>`).join(', ')}</li>`).join('');

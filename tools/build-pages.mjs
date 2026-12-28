@@ -23,15 +23,16 @@ import { helpPage } from './help-page.mjs';
 import { keptPage } from './kept-page.mjs';
 import { answers, range } from './answers.mjs';
 import { pieces } from './pieces.mjs';
+import { hybridAnswer } from './hybrid.mjs';
 const F = globalThis.Facts, top = new URL('../', import.meta.url), load = f => JSON.parse(readFileSync(new URL(f, top), 'utf8'));
-const CARS = load('data/cars.json'), RECALLS = load('data/recalls.json'), OWN = load('data/ownership.json'), SITE = load('data/site.json'), U = F.units(false), M = F.units(true); for (const c of CARS) c.own = OWN.cars[c.id]; const CRASH = load('data/crash.json'); F.crashed(CARS, CRASH);
+const CARS = load('data/cars.json'), RECALLS = load('data/recalls.json'), OWN = load('data/ownership.json'), SITE = load('data/site.json'), U = F.units(false), M = F.units(true); F.owned(CARS, OWN); const CRASH = load('data/crash.json'); F.crashed(CARS, CRASH);
 // A car with a deep file shows the figures of its confirmed version, as the showroom does.
 for (const id of load('data/deep/index.json')) { const i = CARS.findIndex(c => c.id === id), d = i >= 0 && load(`data/deep/${id}.json`), t = d && (globalThis.Versions.match(d, CARS[i]) || globalThis.Versions.like(d, CARS[i])); if (t) CARS[i] = globalThis.Explore.variant(CARS[i], d, t.id); }
 const crash = c => c.stars ? null : [['front', c.crash?.frontal], ['side', c.crash?.side], ['rollover', c.crash?.rollover]].filter(t => t[1]).map(([t, n]) => `${t} ${n} of 5`).join(', ');
 const byId = id => CARS.find(c => c.id === id);
-const has = f => existsSync(new URL(f, top)), MEDIA = load('data/media.json'), PAIRS = load('data/pairs.json').map(p => p.map(byId)).filter(p => p.every(Boolean)), url = SITE.url.replace(/\/+$/, '');
+const has = f => existsSync(new URL(f, top)), MEDIA = load('data/media.json'), url = SITE.url.replace(/\/+$/, '');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-const { usd, name, short } = F, pairPath = p => `compare/${p.map(c => c.id).join('-vs-')}/`, list = a => a.join(', ').replace(/, ([^,]*)$/, ' and $1');
+const { usd, name, short } = F, pairPath = p => `compare/${p.map(F.key).join('-vs-')}/`, list = a => a.join(', ').replace(/, ([^,]*)$/, ' and $1');
 const and = (v, f) => v == null ? '<span class="soft">Not listed</span>' : f(v), host = u => new URL(u).hostname.replace('www.', ''), src = u => /^https:\/\//.test(u || '') ? `<a href="${esc(u)}">${esc(host(u))}</a>` : '';
 const picture = (kind, id) => has(`pictures/${kind}/${id}.jpg`) ? `pictures/${kind}/${id}.jpg` : null;
 // A car's picture stands on the showroom's floor: a real photo where data/media.json names one, with its maker credited beside it and on the photo credits page, or else a drawing.
@@ -74,7 +75,7 @@ ${main ? `<main>${body}</main>\n${end(root)}\n${dock(root, path)}` : body}
 `;
 }
 const about = c => ({ '@type': 'Car', name: `${c.year} ${name(c)}`, brand: { '@type': 'Brand', name: c.make }, model: c.model, vehicleModelDate: String(c.year), vehicleConfiguration: c.trim, bodyType: { SUV: 'SUV', Sedan: 'Sedan', Truck: 'Pickup truck' }[c.type], fuelType: c.fuel, seatingCapacity: c.seats, vehicleEngine: { '@type': 'EngineSpecification', ...(c.engine && { name: c.engine }), enginePower: { '@type': 'QuantitativeValue', value: c.hp, unitText: 'hp' } }, ...Object.fromEntries([['depth', c.len], ['width', c.wid], ['height', c.hgt]].map(([k, v]) => [k, { '@type': 'QuantitativeValue', value: v, unitCode: 'INH' }])) });
-const versus = (a, b, root) => { const p = PAIRS.find(p => p.includes(a) && p.includes(b)); return p ? root + pairPath(p) : `${root}showroom.html#${a.id}--${b.id}`; };
+const versus = (a, b, root) => root + F.beside(a, b, ADDR);
 const assume = `${F.BASE.miles.toLocaleString('en-US')} miles a year, gas at $${F.BASE.gas} a gallon, power at ${F.BASE.power}¢ per kWh, and a ${F.BASE.months}-month loan at ${F.BASE.apr}% with ${usd(F.BASE.down)} down`;
 
 const V = globalThis.Versions, T = globalThis.Trims, DEEP = Object.fromEntries((has('data/deep/index.json') ? load('data/deep/index.json') : []).map(id => [id, load(`data/deep/${id}.json`)]));
@@ -91,13 +92,22 @@ const crew = (d, t) => +new RegExp(`\\b${t.name} (?:also comes with four doors )
 CARS.forEach((c, i) => { c.cell = i; c.ends = SMALL.cars[c.id]; });
 for (const c of CARS) {
   const d = DEEP[c.id], l = d ? V.sale(d) : [], own = d && (V.match(d, c.base || c)), same = t => !own ? c.type !== 'Truck' || !small(d, t) : V.cab(t) === V.cab(own), a = d && !V.loose(d) && l.find(t => wheels4(t) && same(t)), leg = d && (d.specs || []).find(s => s.key === 'rearLeg')?.values;
-  c.awd = /All|Four/.test(c.drive) ? { price: c.price, name: c.trim } : a ? { price: a.price, name: V.called(a) } : null;
+  c.awd = /All|Four/.test(c.drive) ? { price: c.price, name: c.trim } : a ? { price: a.price, name: V.called(a), id: a.id } : null;
   if (!c.awd && l.some(wheels4)) c.awdUnpriced = 1;
   c.pulls = l.filter(t => t.tow && (same(t) || !own && crew(d, t) || own && at(leg, t.id))).map(t => ({ price: !own && crew(d, t) || t.price, tow: t.tow, name: V.called(t) + (!own && crew(d, t) ? ' four-door' : ''), ...(!same(t) && own && { leg: at(leg, t.id) }) }));
   if (c.tow && !c.pulls.some(t => t.price === c.price)) c.pulls.push({ price: c.price, tow: c.tow, name: c.trim }); c.pulls.sort((a, b) => a.price - b.price);
   if (d) c.get = { blind: got(d, l, /^Blind spot monitor/), cruise: got(d, l, /^Adaptive cruise/), warm: got(d, l.filter(wheels4), /^Heated front seats/) };
 }
-const TOPS = {}; for (const g of BEST.GUIDES) BEST.run(g, CARS).picks.slice(0, 3).forEach((p, i) => (TOPS[p.c.id] ??= []).push([i, g]));
+// The cheapest hybrid of a gas model stands beside it as a car of its own name, in the rankings and side by side, once data/ownership.json knows what it costs to keep.
+// Snow and towing need no second entry: those lists already look through every version.
+const bare$ = t => V.called(t).replace(/\s*\bHybrid\b/, '').trim();
+for (const c of CARS) {
+  const d = DEEP[c.id], t = c.ownHybrid && V.sale(d).find(t => t.id === c.ownHybrid.version); if (!t) continue; const h = globalThis.Explore.variant(c.base || c, d, t.id), kin = V.sale(d).filter(o => o.powertrain === t.powertrain);
+  c.also = [Object.assign(h, { kin: c.model, model: `${c.model} Hybrid`, trim: bare$(t), cell: c.cell, ends: c.ends, awd: null, pulls: [], get: { blind: got(d, kin, /^Blind spot monitor/), cruise: got(d, kin, /^Adaptive cruise/) } }, c.tests?.gas && { backSeat: undefined, backGas: c.backSeat })];
+}
+// The pairs with a page of their own, as cars and as addresses. A hybrid is named with `-hybrid` after its model.
+const ALSO = CARS.flatMap(c => c.also || []), PAIRS = load('data/pairs.json').map(p => p.map(k => [...CARS, ...ALSO].find(c => F.key(c) === k))).filter(p => p.every(Boolean)), ADDR = PAIRS.map(p => p.map(F.key));
+const TOPS = {}; for (const g of BEST.GUIDES) BEST.run(g, CARS).picks.slice(0, 3).forEach((p, i) => (TOPS[p.c.id] ??= []).push([i, g, p.c]));
 
 // Whether a car suits a kind of buyer: its place in that ranking, or the first rule it misses.
 const PLACE = ['first', 'second', 'third'], ORDER = BEST.GUIDES.map(g => [g, BEST.run(g, CARS)]);
@@ -107,17 +117,18 @@ const short$ = (q, c, x) => {
   while (a.length > 1 && a.at(-1) === b.at(-1)) { a.pop(); b.pop(); } return `${but}. The list asks for ${a.join(' ').replace(/ of$/, '')}.`;
 };
 const asFor = c => Object.fromEntries(ORDER.map(([g, r]) => {
-  const i = r.picks.findIndex(p => p.c === c), top = r.picks[0], miss = r.on.find(q => q.ok(c, r.x) !== true), n = r.picks.length, cost = p => `${usd(p.v)} ${g.rank.unit}`, first = t => ` The ${name(top.c)} comes first, at ${t}.`;
-  return [`for ${g.id}`, i >= 0 ? [PLACE[i] ? `It comes ${PLACE[i]} on our list for ${g.by}.` : `It’s on our list for ${g.by}.`, `${i > 2 ? `Number ${i + 1} of ${n}, at ` : ''}${cost(r.picks[i])}${i ? `.${first(usd(top.v))}` : `, the lowest of the ${n} that fit.`}`, `best:${g.id}`] : [`It isn’t on our list for ${g.by}.`, `${miss ? short$(miss, c, r.x) : 'A figure we need isn’t published.'}${first(cost(top))}`, `best:${g.id}`]];
+  const i = r.picks.findIndex(p => p.c.id === c.id), top = r.picks[0], in$ = r.field.find(f => f.c.id === c.id).c, miss = r.on.find(q => q.ok(in$, r.x) !== true), n = r.picks.length, cost = p => `${usd(p.v)} ${g.rank.unit}`, first = t => ` The ${name(top.c)} comes first, at ${t}.`;
+  return [`for ${g.id}`, i >= 0 ? [r.picks[i].c.kin ? `The hybrid ${PLACE[i] ? `comes ${PLACE[i]}` : 'is'} on our list for ${g.by}.` : PLACE[i] ? `It comes ${PLACE[i]} on our list for ${g.by}.` : `It’s on our list for ${g.by}.`, `${i > 2 ? `Number ${i + 1} of ${n}, at ` : ''}${cost(r.picks[i])}${i ? `.${first(usd(top.v))}` : `, the lowest of the ${n} that fit.`}`, `best:${g.id}`] : [`It isn’t on our list for ${g.by}.`, `${miss ? short$(miss, in$, r.x) : 'A figure we need isn’t published.'}${first(cost(top))}`, `best:${g.id}`]];
 }));
-// What the front page's question box can say about each car.
-for (const c of CARS) { mkdirSync(new URL(`cars/${c.id}/`, top), { recursive: true }); writeFileSync(new URL(`cars/${c.id}/answers.json`, top), JSON.stringify({ say: { ...answers(c, { cars: CARS, recalls: RECALLS, deep: DEEP[c.id] }), ...asFor(c) }, ...(DEEP[c.id] && { range: range(DEEP[c.id]) }) })); }
+// What the front page's question box can say about each car, in one file for each maker.
+const SAY = {}; for (const c of CARS) { const mix = hybridAnswer({ F, V, S: globalThis.Steps, U }, c, DEEP[c.id]); (SAY[c.id.split('-')[0]] ??= {})[c.id] = { say: { ...answers(c, { cars: CARS, recalls: RECALLS, deep: DEEP[c.id] }), ...(mix && { mix }), ...asFor(c) }, ...(DEEP[c.id] && { range: range(DEEP[c.id]) }) }; }
+mkdirSync(new URL('cars/', top), { recursive: true }); for (const [m, l] of Object.entries(SAY)) writeFileSync(new URL(`cars/answers-${m}.json`, top), JSON.stringify(l));
 
 // What the pages in their own files need from here.
 const TOP = load('data/top.json'), VERDICTS = has('data/verdicts.json') ? load('data/verdicts.json') : {}, above = Object.fromEntries(CARS.map(c => { const t = MEDIA[c.id]?.top; return [c.id, t ? { size: [c.len * .0254 / (t.fill || 1), t.size[1]], src: Object.values(t.paints)[0] } : TOP[c.id]]; }));
 // What a buyer in Canada has to know before reading the prices: trims without one, and prices that may have moved since.
 const open$ = d => (d.gaps || []).flatMap(g => /^Canadian prices of/.test(g) ? [` We haven’t found ${esc(g)}`] : g.split(/(?<=\.) /).filter(s => /may have gone up/.test(s)).map(s => ` ${esc(s)}`)).join('');
-const KIT = { F, V, T, day: F.day, or: a => a.join(', ').replace(/, ([^,]*)$/, ' or $1'), MEDIA, open$, S: globalThis.Steps, Signs: globalThis.Signs, U, M, CARS, OWN, SITE, PAIRS, esc, usd, name, short, list, cap, and, src, link, still, scene, SCENES, scenic: LIT && AI, heart, credit, notes, photo, solid, versus, pairPath, crash, about, page, picture, top: above, verdicts: VERDICTS, deep: DEEP, places: TOPS, recallData: RECALLS, crashData: CRASH, assume: `With ${assume}` };
+const KIT = { F, V, T, day: F.day, or: a => a.join(', ').replace(/, ([^,]*)$/, ' or $1'), MEDIA, open$, S: globalThis.Steps, Signs: globalThis.Signs, U, M, CARS, ALSO, OWN, SITE, PAIRS, ADDR, esc, usd, name, short, list, cap, and, src, link, still, scene, SCENES, scenic: LIT && AI, heart, credit, notes, photo, solid, versus, pairPath, crash, about, page, picture, top: above, verdicts: VERDICTS, deep: DEEP, places: TOPS, recallData: RECALLS, crashData: CRASH, assume: `With ${assume}` };
 const NEW = load('data/launches.json'); KIT.coming = coming(KIT, NEW);
 for (const c of CARS) out(`cars/${c.id}/`, carPage(KIT, c));
 
@@ -141,10 +152,15 @@ out('shortlist/', keptPage({ ...KIT, BEST, sold: load('data/best.json') }));
 const some = PHOTOS.length ? `${PHOTOS.length < CARS.length ? 'Photos and drawings show' : 'Photos show'} the model, not always the version named. <a href="{{root}}credits/">Photo credits</a>.` : notes(CARS);
 const FRONT = 'manifest.webmanifest', LOGOS = has('pictures/brands/toyota.svg'), LOAN = { down: F.BASE.down, months: F.BASE.months, apr: F.BASE.apr }, loan = `${usd(LOAN.down)} down, ${LOAN.months} months at ${LOAN.apr}%`, rav = byId('toyota-rav4');
 // All-wheel drive: 1 when it is standard, or the cheapest version that has it, where we know the versions.
-const driven = c => !c.awd ? 0 : /All|Four/.test(c.drive) ? 1 : [c.awd.price, c.awd.name];
+// The figures on a car's card for the home page. `aw` is 1 where all its wheels are driven, otherwise what changes with the cheapest version that drives them all.
+const figures = c => ({ p: c.price, d: c.dest ?? 0, mpg: c.mpg ?? null, mi: c.fuel === 'Electric' ? c.range ?? null : null, hp: c.hp, s: c.seats, c: c.cargo ?? null, l: c.legR ?? null, tow: c.tow ?? null, cl: c.clear ?? null, o: Math.round(F.perMile(c)?.all || 0) || null, ins: c.own?.insurance ?? null, k: Math.round(c.own?.left?.[5] || 0) || null });
+const driven = c => {
+  if (/All|Four/.test(c.drive)) return 1; const d = DEEP[c.id], t = c.kin && V.sale(d).find(t => t.powertrain === 'hybrid' && wheels4(t)), a = t ? { id: t.id, price: t.price, name: bare$(t) } : c.awd; if (!a) return 0;
+  const own = figures(c), it = a.id && figures(globalThis.Explore.variant(c.base || c, d, a.id)); return { ...(it && Object.fromEntries(Object.entries(it).filter(([k, x]) => x !== own[k]))), p: a.price, v: a.name, ...(c.kin && { u: a.id }) };
+};
 // Where a car stands in its picture: its middle in front of the light, and long trucks a little smaller, so both ends stay on the screen.
 const placed = ([nose, tail]) => { const s = Math.min(1, .93 / 1.46 / (tail - nose)); return `--fit:${s.toFixed(3)};--dx:${((-.007 - ((nose + tail) / 2 - .465) * s) * 100).toFixed(2)}%`; };
-const card = c => ({ id: c.id, at: placed(c.ends), e: c.ends, b: c.make, n: c.model, y: c.year, p: c.price, d: c.dest ?? 0, mpg: c.mpg ?? null, mi: c.fuel === 'Electric' ? c.range ?? null : null, hp: c.hp, s: c.seats, t: c.type, f: c.fuel, c: c.cargo ?? null, l: c.legR ?? null, tow: c.tow ?? null, len: c.len, cl: c.clear ?? null, st: c.stars ?? null, o: Math.round(F.perMile(c)?.all || 0) || null, i: c.own?.insurance ?? null, k: Math.round(c.own?.left?.[5] || 0) || null, aw: driven(c), ...(photo(c) ? { ph: photo(c) } : MEDIA[c.id]?.credit && { credit: MEDIA[c.id].credit }), ...(MEDIA[c.id]?.big && { big: 1 }), ...(DEEP[c.id] && { nt: V.sale(DEEP[c.id]).length }), ...(solid(c) && { solid: 1 }) });
+const card = c => ({ id: F.key(c), ...(c.kin && { i: c.id, u: c.version, v: c.trim }), at: placed(c.ends), e: c.ends, b: c.make, n: c.model, y: c.year, t: c.type, f: c.fuel, len: c.len, st: c.stars ?? null, ...figures(c), aw: driven(c), ...(photo(c) ? { ph: photo(c) } : MEDIA[c.id]?.credit && { credit: MEDIA[c.id].credit }), ...(MEDIA[c.id]?.big && { big: 1 }), ...(DEEP[c.id] && !c.kin && { nt: V.sale(DEEP[c.id]).length }), ...(solid(c) && { solid: 1 }) });
 const line = `${SITE.name}: compare new cars and see what each one really costs`, sum = `Buying a car? Ask us first. Compare ${CARS.length} new cars by price, size, gas mileage and what they cost to own, with a source behind every number.`;
 // One strong picture of the car that turns in the showroom, where there is one (`close` in data/media.json). It comes between the dark first screen and the light pages.
 const NEAR = MEDIA[rav.id]?.close, close = !NEAR ? '' : `<section class="close night" data-clear><picture><source media="(max-width:760px)" srcset="${NEAR.tall}"><img src="${NEAR.wide}" width="2400" height="1350" loading="lazy" alt="${esc(NEAR.alt)}"></picture>
@@ -153,7 +169,7 @@ const icons = root => `<link rel="manifest" href="${root}${FRONT}"><link rel="ap
 writeFileSync(new URL('index.html', top), page({ path: '', title: line, about: sum, styles: ['look', 'parts', 'front', 'who', 'help'],
   more: `${icons('')}<link rel="preload" as="image" href="pictures/room/studio-wide-night.webp" media="(min-width:900px),(min-width:761px) and (orientation:landscape)"><link rel="preload" as="image" href="pictures/room/studio-tall-night.webp" media="(max-width:760px),(max-width:899px) and (orientation:portrait)"><meta name="claude:search" content="The front page of a car research site, set in a dark showroom. A curved carousel of car brands opens into each brand's cars, with prices and key facts. An ask box answers plain questions such as an SUV under 30,000 dollars with a big trunk. Below are a price finder, two cars side by side with a reason to pick each, and best sellers. Also a car comparison and car finder.">`,
   body: fill(readFileSync(new URL('pages/home.html', top), 'utf8'), { close, two: PAIRS[0].map((c, i) => pieces(KIT).swap(c, i ? 'Second car' : 'First car', i ? 'or ' : '')).join(' '), who: WHO(''), soon: soonRow(KIT, NEW), loan, count: CARS.length, month: SITE.month, first: still(rav, '', '(max-width:760px) 142vw, (max-width:899px) and (orientation:portrait) 142vw, 79vw').replace('<img ', `<img fetchpriority="high" style="${placed(rav.ends)}" `), some: some.replace('{{root}}', ''), pictures: some.replace('{{root}}', '') + (LIT ? ' The scenes with each kind of buyer were made with AI.' : '') }),
-  scripts: `<script type="application/json" id="data">${JSON.stringify({ brands: load('data/brands.json'), cars: CARS.map(card), best: load('data/best.json'), loan: LOAN, pairs: PAIRS.map(p => p.map(c => c.id)), logos: LOGOS, who: Object.fromEntries(BEST.GUIDES.map(g => { const r = BEST.run(g, CARS); return [g.id, { h: g.h, win: g.win, ...(!g.rank.sure && { unit: g.rank.unit }), l: r.picks.map(p => [p.c.id, Math.round(p.v), ...(g.ver ? [g.ver(p.c, r.x)] : [])]) }]; })) }).replace(/</g, '\\u003c')}</script><script src="js/ask.js"></script><script src="js/wall.js"></script><script src="js/duel.js"></script><script src="js/front.js"></script>` }));
+  scripts: `<script type="application/json" id="data">${JSON.stringify({ brands: load('data/brands.json'), cars: CARS.map(card), also: ALSO.map(card), best: load('data/best.json'), loan: LOAN, pairs: ADDR, logos: LOGOS, who: Object.fromEntries(BEST.GUIDES.map(g => { const r = BEST.run(g, CARS); return [g.id, { h: g.h, win: g.win, ...(!g.rank.sure && { unit: g.rank.unit }), l: r.picks.map(p => [F.key(p.c), Math.round(p.v), ...(g.ver ? [g.ver(p.c, r.x)] : [])]) }]; })) }).replace(/</g, '\\u003c')}</script><script src="js/ask.js"></script><script src="js/wall.js"></script><script src="js/duel.js"></script><script src="js/front.js"></script>` }));
 
 out('help/', helpPage({ ...KIT, some, brands: load('data/brands.json').map(b => ({ name: b.name, ...(b.soon && { soon: b.soon }) })) }));
 out('coming/', soonPage(KIT, NEW));

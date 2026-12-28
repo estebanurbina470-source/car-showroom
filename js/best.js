@@ -8,7 +8,7 @@ globalThis.Best = (() => {
   // A rule marked `fixed` is what the page is about, so it cannot be switched off.
   const STARS = { id: 'crash', say: '5-star crash rating', ok: c => c.stars ? c.stars >= 5 : null, but: c => c.stars ? `${c.stars} of 5 stars in the crash tests` : 'No overall crash rating yet', shy: () => true, brief: c => c.stars ? `${c.stars} of 5 stars` : 'Not rated yet' };
   // The insurance institute's front crash test has had a passenger in the back seat since 2022. A car that keeps that passenger safe gets Good or Acceptable.
-  const WEAK = { Poor: 'the lowest result', Marginal: 'the second-lowest result' }, BACK = { id: 'back', say: 'Back seat crash test', ok: c => c.backSeat ? !WEAK[c.backSeat] : null, but: c => c.backSeat ? `${c.backSeat}, ${WEAK[c.backSeat]}, for the passenger in back in the insurance institute’s front crash test` : 'No crash test result with a passenger in back', shy: () => true, brief: c => c.backSeat || 'No result yet' };
+  const WEAK = { Poor: 'the lowest result', Marginal: 'the second-lowest result' }, BACK = { id: 'back', say: 'Back seat crash test', ok: c => c.backSeat ? !WEAK[c.backSeat] : null, but: c => c.backSeat ? `${c.backSeat}, ${WEAK[c.backSeat]}, for the passenger in back in the insurance institute’s front crash test` : c.kin ? 'No crash test result for the hybrid with a passenger in back' : 'No crash test result with a passenger in back', shy: () => true, brief: c => c.backSeat || 'No result yet' };
   const LEG = n => ({ id: 'leg', say: `${n} in of rear legroom`, ok: c => c.legR == null ? null : c.legR >= n, but: c => c.legR == null ? 'No published rear legroom' : `${c.legR} in of rear legroom`, shy: c => c.legR >= n - 2, brief: c => c.legR == null ? 'Not published' : `${c.legR} in` });
   const TRUNK = n => ({ id: 'trunk', say: `${n} cu ft of trunk`, ok: c => F.cargoRow(c) % 3 === 0 || c.cargo == null ? null : c.cargo >= n, but: c => c.type === 'Truck' ? 'An open bed, no trunk' : F.cargoRow(c) === 3 ? 'Trunk size known only behind the third row' : c.cargo == null ? 'No published trunk size' : `${c.cargo} cu ft of trunk`, shy: c => F.cargoRow(c) && (c.cargo == null || c.cargo >= n - 4), brief: c => c.type === 'Truck' ? 'Open bed' : F.cargoRow(c) === 3 ? 'Third row up only' : c.cargo == null ? 'Not published' : `${c.cargo} cu ft` });
 
@@ -68,14 +68,21 @@ globalThis.Best = (() => {
   const WANT = { blind: 'Blind spot warning', cruise: 'Adaptive cruise control', warm: 'Heated front seats' };
   const guide = id => GUIDES.find(g => g.id === id), say = (r, x) => typeof r.say === 'function' ? r.say(x) : r.say;
 
+  // Costs to own are estimates, so two of them this close say nothing about which car is cheaper.
+  const TIE = 500, close = (r, gap) => !r.g.rank.sure && gap < TIE;
+  // A model stands in a ranking once: with its cheapest version, or with its hybrid (`also`) where that costs less or is the only one that gets in. `other` is the one left out, if it would have got in too.
+  function stand(c, g, x, on) {
+    const [r, o] = [c, ...(c.also || [])].map(c => ({ c, v: g.rank.of(c, x), miss: on.filter(q => q.ok(c, x) !== true) })).sort((a, b) => (a.v == null) - (b.v == null) || a.miss.length - b.miss.length || a.v - b.v);
+    if (o?.v != null && !r.miss.length && !o.miss.length) r.other = o; return r;
+  }
   // Runs a guide. x: { dial, off: [ids of rules switched off], road: an electric car charges on the road }.
   function run(g, cars, x = {}) {
     x = { dial: g.dial.at, off: g.off || [], road: false, ...x }; const on = g.rules.filter(r => !x.off.includes(r.id));
-    const all = cars.map(c => ({ c, v: g.rank.of(c, x), miss: on.filter(r => r.ok(c, x) !== true) })).filter(r => r.v != null).sort((a, b) => a.v - b.v || a.c.price - b.c.price), picks = all.filter(r => !r.miss.length), third = picks[Math.min(2, picks.length - 1)];
+    const field = cars.map(c => stand(c, g, x, on)), all = field.filter(r => r.v != null).sort((a, b) => a.v - b.v || a.c.price - b.c.price), picks = all.filter(r => !r.miss.length), third = picks[Math.min(2, picks.length - 1)];
     // Just missed: it would be in the first three but for one rule, and it was close or not rated yet.
     const near = all.filter(r => r.miss.length === 1 && r.miss[0].shy(r.c, x) && (!third || r.v < third.v)).slice(0, 3);
-    let left = cars; const steps = on.map(r => { left = left.filter(c => r.ok(c, x) === true); return [say(r, x), left.length]; });
-    return { g, x, on, picks, near, steps, total: cars.length };
+    let left = field.map(r => r.c); const steps = on.map(r => { left = left.filter(c => r.ok(c, x) === true); return [say(r, x), left.length]; });
+    return { g, x, on, picks, near, steps, field, total: cars.length };
   }
   // Who comes first at every place of the dial, as stretches: [{ from, to, c }].
   function spans(r, cars) {
@@ -87,15 +94,18 @@ globalThis.Best = (() => {
 
   const edges = (c, r) => r.picks.length < 3 ? [] : r.g.edge.filter(k => { const f = EDGE[k][0], l = r.picks.map(p => f(p.c, r.x)), v = f(c, r.x); return v != null && v !== -1 && l.every(o => o != null) && l.filter(o => o >= v).length === 1; }).slice(0, 2).map(k => EDGE[k][1](c, r.x));
   function why(i, r) {
-    const { c, v } = r.picks[i], top = r.picks[0], next = r.picks[1], e = edges(c, r), gap = Math.round(i ? v - top.v : next ? next.v - v : 0), of = c => `the ${esc(short(c))}`;
+    const { c, v, other } = r.picks[i], top = r.picks[0], next = r.picks[1], e = edges(c, r), gap = Math.round(i ? v - top.v : next ? next.v - v : 0), of = c => `the ${esc(short(c))}`, more = other && Math.round(other.v - v);
     if (e.length > 1) e[1] = e[1].replace(' of these', '');
-    return [i ? gap ? `${usd(gap)} more than ${of(top.c)}.` : `The same as ${of(top.c)}.` : next ? gap ? `${usd(gap)} less than the next one, ${of(next.c)}.` : `The same as ${of(next.c)}.` : 'The only one that has it all.', e.length && `${cap(e.join(', and '))}.`].filter(Boolean).join(' ');
+    return [!i && !next ? 'The only one that has it all.' : !gap ? `The same as ${of((i ? top : next).c)}.` : close(r, gap) ? `About the same as ${of((i ? top : next).c)}, ${usd(gap)} apart.` : i ? `${usd(gap)} more than ${of(top.c)}.` : `${usd(gap)} less than the next one, ${of(next.c)}.`, other && `The ${c.kin ? 'gas version' : 'hybrid'} ${close(r, more) ? 'costs about the same' : `comes to ${usd(more)} more`}.`, e.length && `${cap(e.join(', and '))}.`].filter(Boolean).join(' ');
   }
   // The cheapest version with one more thing worth having, where every cheaper one is known to go without it.
   const extra = (g, c) => { const w = g.want && c.get?.[g.want]; return w ? w === 1 ? `${WANT[g.want]} is included.` : `${WANT[g.want]} comes with the ${esc(w[0])}, ${usd(w[1])}.` : ''; };
 
   // A weak result for the passenger in back is said wherever such a car is ranked, also where it is no rule.
-  const warn = c => WEAK[c.backSeat] ? `<p class="b-warn">${esc(BACK.but(c))}.</p>` : '';
+  // So is a resale figure we had to work out, because the ranking leans on it.
+  const warn = c => (c.kin && c.own?.leftGuess?.includes('5') ? `<p class="b-warn">This hybrid is new, so what it will be worth in five years is our estimate.</p>` : '') + (WEAK[c.backSeat] ? `<p class="b-warn">${esc(BACK.but(c))}.</p>` : WEAK[c.backGas] ? `<p class="b-warn">The gas version got ${c.backGas}, ${WEAK[c.backGas]}, for the passenger in back in the insurance institute’s front crash test. The hybrid has no result of its own.</p>` : '');
+  // The page of a car. A hybrid of a gas model has its part of the model's page.
+  const page = (c, root) => `${root}cars/${c.id}/${c.kin ? '#hybrid' : ''}`;
 
   const count = r => `${r.picks.length || 'None'} of ${r.total} cars ${r.picks.length === 1 ? 'fits' : 'fit'}.`;
   // In words, when the dial changes nothing or little.
@@ -112,20 +122,20 @@ globalThis.Best = (() => {
   const road = (c, v, s, url, pic) => `<a class="road" href="${url}" tabindex="-1" aria-hidden="true" style="--x:${s.at(v).toFixed(4)};${ends(c)}"><i>${pic}</i><b>${usd(v)}</b></a>`;
   // One car in the ranking. `pic` draws its picture and `save` its button, which differ between the builder and the browser.
   function row(i, r, s, { root, pic, save = () => '' }) {
-    const { c, v } = r.picks[i], { g, x } = r, url = `${root}cars/${c.id}/`, bits = g.bits.map(k => BIT[k](c, x)).filter(Boolean), ver = g.ver?.(c, x) || c.trim;
+    const { c, v } = r.picks[i], { g, x } = r, url = page(c, root), bits = g.bits.map(k => BIT[k](c, x)).filter(Boolean), ver = g.ver?.(c, x) || c.trim;
     return `<li data-id="${c.id}"><div class="told"><h3><span>${i + 1}</span><a href="${url}">${esc(F.name(c))}</a> <small>${esc(ver)}</small></h3><p>${why(i, r)}${extra(g, c) ? ` ${extra(g, c)}` : ''}</p>${warn(c)}<ul>${bits.map(b => `<li><b>${b[0]}</b> ${b[1]}</li>`).join('')}</ul></div>${road(c, v, s, url, pic(c, i))}${save(c)}</li>`;
   }
   // The ones that would be up there but for one rule stand on the same scale, faded.
-  const missed = (r, s, { root, pic }) => r.near.map(n => { const url = `${root}cars/${n.c.id}/`, q = n.miss[0]; return `<li data-id="${n.c.id}"><div class="told"><h3><a href="${url}">${esc(F.name(n.c))}</a></h3><p>${esc(q.but(n.c, r.x))}.</p>${q.fixed ? '' : `<button type="button" class="btn" data-rule="${q.id}">Count it anyway</button>`}</div>${road(n.c, n.v, s, url, pic(n.c, 9))}</li>`; }).join('');
+  const missed = (r, s, { root, pic }) => r.near.map(n => { const url = page(n.c, root), q = n.miss[0]; return `<li data-id="${n.c.id}"><div class="told"><h3><a href="${url}">${esc(F.name(n.c))}</a></h3><p>${esc(q.but(n.c, r.x))}.</p>${q.fixed ? '' : `<button type="button" class="btn" data-rule="${q.id}">Count it anyway</button>`}</div>${road(n.c, n.v, s, url, pic(n.c, 9))}</li>`; }).join('');
   // The three in front, with their names.
-  const three = (r, root) => r.picks.slice(0, 3).map((p, i) => `<li><a href="${root}cars/${p.c.id}/">${esc(F.name(p.c))}</a><span>${usd(p.v)}${i ? '' : ` ${r.g.rank.unit}`}</span></li>`).join('');
+  const three = (r, root) => r.picks.slice(0, 3).map((p, i) => `<li><a href="${page(p.c, root)}">${esc(F.name(p.c))}</a><span>${usd(p.v)}${i ? '' : ` ${r.g.rank.unit}`}</span></li>`).join('');
   // Who is first where: one car for each stretch of the dial.
   const firsts = (r, l, pic) => l.length < 2 ? '' : l.map(s => `<li><button type="button" data-at="${s.from <= r.g.dial.at && s.to >= r.g.dial.at ? r.g.dial.at : s.from}" aria-pressed="${s.from <= r.x.dial && s.to >= r.x.dial}"><i>${pic(s.c, 9)}</i><b>${esc(short(s.c))}</b><span>${esc(stretch(r.g.dial, s))}</span></button></li>`).join('');
   // Every car on the site, at the rule that stopped it, and at the end the ones that passed them all.
-  const wee = (c, t, root, rows) => `<li><a href="${root}cars/${c.id}/"><i style="--c:${c.cell % 6};--r:${Math.floor(c.cell / 6) / (rows - 1)}"></i><b>${esc(short(c))}</b><span>${esc(t)}</span></a></li>`;
-  function falls(r, cars, root) {
-    let left = cars; const rows = Math.ceil(cars.length / 6), x = r.x, l = r.on.map(q => { const gone = left.filter(c => q.ok(c, x) !== true); left = left.filter(c => q.ok(c, x) === true); return [say(q, x), gone, c => q.brief(c, x), left.length]; });
+  const wee = (c, t, root, rows) => `<li><a href="${page(c, root)}"><i style="--c:${c.cell % 6};--r:${Math.floor(c.cell / 6) / (rows - 1)}"></i><b>${esc(short(c))}</b><span>${esc(t)}</span></a></li>`;
+  function falls(r, root) {
+    let left = r.field.map(f => f.c); const rows = Math.ceil(r.total / 6), x = r.x, l = r.on.map(q => { const gone = left.filter(c => q.ok(c, x) !== true); left = left.filter(c => q.ok(c, x) === true); return [say(q, x), gone, c => q.brief(c, x), left.length]; });
     return l.filter(e => e[1].length).map(([t, gone, b, n]) => `<li><div><h3>${esc(t)}</h3><p>${gone.length === 1 ? 'One car stops here' : `${gone.length} cars stop here`}, ${n} ${n === 1 ? 'goes' : 'go'} on.</p></div><ul>${gone.map(c => wee(c, b(c), root, rows)).join('')}</ul></li>`).join('') + (r.picks.length ? `<li class="in"><div><h3>All of it</h3><p>${r.picks.length === 1 ? 'One car' : `${r.picks.length} cars`}, in order of cost.</p></div><ul>${r.picks.map(p => wee(p.c, usd(p.v), root, rows)).join('')}</ul></li>` : '');
   }
-  return { GUIDES, WANT, guide, run, spans, say, why, count, same, scale, axis, row, missed, three, firsts, falls, feet, ends, YEARS };
+  return { GUIDES, WANT, WEAK, guide, page, run, spans, say, why, count, same, scale, axis, row, missed, three, firsts, falls, feet, ends, YEARS };
 })();

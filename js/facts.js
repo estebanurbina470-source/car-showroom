@@ -31,7 +31,7 @@ globalThis.Facts = (() => {
 
   const cents1 = v => { const c = Math.round(v * 100); return c < 100 ? c + '¢' : '$' + (c / 100).toFixed(2); };
   // Everything the car costs while you keep it, minus what it is still worth, shared over every mile driven.
-  // `c.own` comes from data/ownership.json. Null when a part has no figure, because the answer would look better than it is.
+  // `c.own` comes from data/ownership.json, and a hybrid version of a gas model has figures of its own there (js/explore.js takes those over). Null when a part has no figure, because the answer would look better than it is.
   const KEEP = [5, 7, 10];
   function perMile(c, a = BASE, years = 5) {
     const k = cost(c, a), year = fuelCost(c, a), driven = a.miles * years, left = c.own?.left?.[years]; if (k.dest == null || year == null || left == null || !driven) return null;
@@ -43,9 +43,9 @@ globalThis.Facts = (() => {
   }
   // How each estimated part was worked out, in plain words, with its source.
   function why(c, k, part, own, a = BASE) {
-    if (part === 'lost') return [`${usd(c.price)} new, about ${usd(k.worth)} after ${k.years} years: cars like it keep ${Math.round(k.left)}% of their price. ${k.guess ? `The source gives 5 years only for this one, so ${k.years} years is our estimate from similar cars. ` : ''}The figures come from earlier versions of this model, so yours may differ.`, c.own.leftSrc];
-    if (part === 'insurance') return a.insurance != null ? [`Your own figure: ${usd(a.insurance)} a year for ${k.years} years.`, null] : [`${usd(c.own.insurance)} a year is the US average for a new one, for a 40-year-old with a clean record and good credit driving 10,000 miles a year. Your age, state and record change it a lot.`, c.own.insuranceSrc || own?.insuranceSrc];
-    if (part === 'upkeep') return [`${c.own.upkeep}¢ a mile is AAA’s 2026 average for a ${c.own.kind}, not for this exact car. Older cars usually need more, so 7 and 10 years may run higher.`, own?.upkeepSrc];
+    if (part === 'lost') return [`${usd(c.price)} new, about ${usd(k.worth)} after ${k.years} years: cars like it keep ${Math.round(k.left)}% of their price. ${k.guess ? c.own.leftHow ? `${c.own.leftHow} ` : `The source gives 5 years only for this one, so ${k.years} years is our estimate from similar cars. ` : ''}The figures come from earlier versions of this model, so yours may differ.`, c.own.leftSrc];
+    if (part === 'insurance') return a.insurance != null ? [`Your own figure: ${usd(a.insurance)} a year for ${k.years} years.`, null] : [`${usd(c.own.insurance)} a year is ${c.own.insuranceHow ? 'our estimate of ' : ''}the US average for a new one, for a 40-year-old with a clean record and good credit driving 10,000 miles a year. ${c.own.insuranceHow ? `${c.own.insuranceHow} ` : ''}Your age, state and record change it a lot.`, c.own.insuranceSrc || own?.insuranceSrc];
+    if (part === 'upkeep') return [`${c.own.upkeep}¢ a mile ${c.own.upkeepRead ? `is what Edmunds counts for the ${c.own.upkeepRead}` : `is our estimate${/^the average/.test(c.own.upkeepHow) ? `: ${c.own.upkeepHow}, because we found no figure for this one` : `. ${c.own.upkeepHow.replace(/\.$/, '')}`}`}. It covers service, repairs and tires in the first 5 years, at 15,000 miles a year. Older cars usually need more, so 7 and 10 years may run higher.`, c.own.upkeepSrc || null];
     if (part === 'interest') return [`Interest paid in ${Math.min(k.months, k.years * 12)} months at ${a.apr}%, with ${usd(a.down)} down.${k.months > k.years * 12 ? ' Selling the car pays off the rest of the loan.' : ''}`, null];
     if (part === 'fuel') return [`${Math.round(a.miles).toLocaleString('en-US')} miles a year at ${c.kwh ? `${c.kwh} kWh per 100 miles and ${a.power}¢ per kWh` : `${c.mpg} mpg and $${a.gas.toFixed(2)} a gallon`}.${c.evOnly ? ' It counts gas alone, so charging at home would lower it.' : ''}`, c.src?.[0]];
     if (part === 'dest') return [shipping(c), c.destSrc];
@@ -118,5 +118,13 @@ globalThis.Facts = (() => {
   const GRADES = ['Poor', 'Marginal', 'Acceptable', 'Good'], grade = v => 1 + Math.min(...String(v).replace(/, by trim$|\+$/g, '').split(' or ').map(w => GRADES.indexOf(w))), graded = r => Object.entries(TESTS).filter(([k]) => r?.[k]).map(([k, t]) => [t, r[k]]), bars = v => { const n = grade(v); return `<span class="grade" data-g="${n}" aria-hidden="true">${'<i class="on"></i>'.repeat(n)}${'<i></i>'.repeat(4 - n)}</span>`; };
   // Adds those results to the cars: `tests` is what the institute found, `backSeat` its result for a passenger in back.
   const crashed = (cars, d) => { for (const c of cars) { const r = d?.cars?.[c.id]; if (!r) continue; c.tests = r; if (r.award) c.iihs ||= r.award; const b = r.ratings?.['Front crash, moderate overlap']; if (b) c.backSeat = b; } };
-  return { usd, name, short, DRIVE, KINDS, BASE, units, cost, costs, perMile, KEEP, why, GUESSED, cents: cents1, absent, fuelCost, cargoKind, cargoRow, hasFuel, mates, gaps, rivals, MIRRORS, GARAGES, fit, VERDICT, TESTS, grade, graded, bars, crashed, whole, recallLine, day, shipping };
+  // What each car costs to keep: its own figures, and those of its hybrid version, which has a worth, an insurance price and an upkeep of its own.
+  const owned = (cars, d) => { for (const c of cars) { c.own = d?.cars?.[c.id]; const h = d?.hybrids?.[c.id]; if (h) c.ownHybrid = h; } };
+  // A car by its address. The hybrid of a gas model stands beside it as a car of its own name: `kin` is then the name of the model (tools/build-pages.mjs).
+  const key = c => c.kin ? `${c.id}-hybrid` : c.id;
+  // The name a car is saved under: a hybrid of a gas model is kept as the model.
+  const line = c => name({ ...c, model: c.kin || c.model });
+  // Where two cars stand side by side: on a page of their own, where data/pairs.json gives them one, or else in the showroom, each in the version meant where the model has a hybrid too. `pairs` holds two addresses each.
+  const beside = (a, b, pairs) => { const l = [a, b].map(key), p = pairs.find(p => l.every(k => p.includes(k))); return p ? `compare/${p.join('-vs-')}/` : `showroom.html#${[a, b].map(c => c.id + (c.version && (c.kin || c.also) ? `.${c.version}` : '')).join('--')}`; };
+  return { usd, name, short, DRIVE, KINDS, BASE, units, cost, costs, perMile, KEEP, why, GUESSED, cents: cents1, absent, fuelCost, cargoKind, cargoRow, hasFuel, mates, gaps, rivals, MIRRORS, GARAGES, fit, VERDICT, TESTS, grade, graded, bars, crashed, owned, key, line, beside, whole, recallLine, day, shipping };
 })();

@@ -1,6 +1,6 @@
 // Pieces that the car pages, the side by side pages and the trims pages share: features as signs, a car in a garage from above, and the scales with a mark for every car.
 export function pieces(kit) {
-  const { F, S, Signs, U, CARS, esc, usd, name, short, top, versus } = kit;
+  const { F, S, Signs, U, CARS, ALSO, esc, usd, name, short, top, versus } = kit;
   const whole = F.whole, text = s => whole(esc(s).replace(/&#39;/g, '’')), icons = l => `<ul class="signs">${l.map(i => `<li>${Signs.icon(i.icon)}<span>${text(i.text)}</span></li>`).join('')}</ul>`, sign = f => ({ icon: Signs.of(f.name)[0], text: S.plain(f) });
   // A car's name in a title, with an invisible list of all cars on top (js/duel.js fills it), so another car can be picked.
   const swap = (c, label, lead = '') => `<label class="swap">${lead}<b><i>${text(name(c).slice(0, -short(c).length))}</i>${text(short(c))}</b><select aria-label="${label}"></select></label>`;
@@ -9,7 +9,8 @@ export function pieces(kit) {
   // The number large and its unit small.
   const num = s => String(s).replace(/^([\d.,$]+) (.+)$/, '$1<small> $2</small>'), star = n => `<span class="stars" aria-hidden="true">${'★'.repeat(n)}<i>${'★'.repeat(5 - n)}</i></span>`;
   // Another car named in our words leads to the page that puts the two next to each other. Only the first one becomes a link.
-  const linked = (c, s, root) => { let t = text(s); for (const o of CARS.filter(o => o !== c).sort((a, b) => name(b).length - name(a).length)) for (const n of [name(o), short(o)]) { const at = t.indexOf(text(n)); if (at >= 0 && !/<a /.test(t) && !/[\w-]/.test(t[at + text(n).length] || '')) return t.slice(0, at) + `<a href="${versus(c, o, root)}">${text(n)}</a>` + t.slice(at + text(n).length); } return t; };
+  // A hybrid is held against the hybrid of the car the page is about, where that has one.
+  const linked = (c, s, root) => { let t = text(s); for (const o of [...CARS, ...ALSO].filter(o => o.id !== c.id).sort((a, b) => name(b).length - name(a).length)) for (const n of [name(o), short(o)]) { const at = t.indexOf(text(n)); if (at >= 0 && !/<a /.test(t) && !/[\w-]/.test(t[at + text(n).length] || '')) return t.slice(0, at) + `<a href="${versus(o.kin && c.also?.[0] || c, o, root)}">${text(n)}</a>` + t.slice(at + text(n).length); } return t; };
 
   // What cars of one kind are held against each other on: its name, the word for it in a sentence, the figure, which way is better, how it reads, a word for either end, and how a lead reads.
   const measures = c => [['Price', 'price', o => o.price, -1, usd, ['lowest', 'highest'], n => `${usd(n)} less`], c.fuel === 'Electric' ? ['Range', 'range', o => o.range, 1, U.dist, ['longest', 'shortest'], n => `${U.dist(n)} further`] : ['Gas mileage', 'gas mileage', o => o.fuel === 'Electric' ? null : o.mpg, 1, U.mpg, ['best', 'worst'], n => `${U.mpg(n)} better`],
@@ -42,8 +43,10 @@ export function pieces(kit) {
   // Each of the institute's results as four small bars and its word, the one with a passenger in back first. `about` says what the results don't cover.
   const graded = v => `${F.bars(v)}<span>${esc(v)}</span>`;
   const institute = c => { const l = F.graded(c.tests?.ratings), more = `${c.tests?.note ? `${text(c.tests.note)} ` : ''}`; return l.length ? `<h3>In the insurance institute’s tests</h3><ul class="grades">${l.map(([t, v]) => `<li><span>${t}</span><b>${graded(v)}</b></li>`).join('')}</ul><p class="note">Good is the best result, then Acceptable, Marginal and Poor. ${more}Checked ${esc(F.day(kit.crashData.checked))}. ${kit.link('See the results', c.tests.src)}.</p>` : more ? `<p class="note">${more}${kit.link('See its results', c.tests.src)}.</p>` : ''; };
+  // What the institute's results leave out. A passenger in back was tested only with the gas engine in some models: their hybrids have no result, and the gas version's is told.
+  const covers = c => `${(c.tests?.note || '').replace(c.backGas ? / The result with a passenger in back is for the gas engine only\./ : /$^/, '')}${c.backGas ? ` With a passenger in back the gas version got ${c.backGas}, ${globalThis.Best.WEAK[c.backGas]}. The hybrid has no result of its own.` : ''}`;
   // Two of them as a page's title, each on a line of its own. The longer line sets the size of the letters.
   // Long names leave out the makes on a small phone (css/sheet.css), and `--m` is the longest line then.
   const versusTitle = ([a, b]) => { const [n, m] = [name, short].map(f => Math.max(f(a).length, f(b).length + 3)); return `<h1 style="--n:${n};--m:${m}"${n > 18 ? ' class="long"' : ''}>${swap(a, 'First car')} ${swap(b, 'Second car', 'or ')}</h1>`; };
-  return { text, whole, swap, versusTitle, icons, sign, near$, nth, num, star, linked, measures, scale, garage, recalls, calls, tests, rated, tested, award, graded, institute };
+  return { text, whole, swap, versusTitle, icons, sign, near$, nth, num, star, linked, measures, scale, garage, recalls, calls, tests, rated, tested, award, graded, institute, covers };
 }

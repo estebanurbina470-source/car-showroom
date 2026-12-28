@@ -18,5 +18,11 @@
 ["chevrolet-equinox","honda-cr-v"],
 ["kia-telluride","toyota-grand-highlander"],
 ["ford-explorer","kia-telluride"],
-["nissan-sentra","hyundai-elantra"]
+["nissan-sentra","hyundai-elantra"],
+["toyota-rav4","honda-cr-v-hybrid"],
+["toyota-camry","honda-accord-hybrid"],
+["toyota-corolla-hybrid","honda-civic-hybrid"],
+["toyota-rav4","hyundai-tucson-hybrid"],
+["hyundai-tucson-hybrid","kia-sportage-hybrid"],
+["subaru-forester-hybrid","toyota-rav4"]
 ]

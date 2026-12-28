@@ -33,7 +33,7 @@ globalThis.Help = (() => {
 
   // How far this person drives a year. It changes what fuel, upkeep and lost value add up to.
   const miles = n => n.who === 'work' ? 32500 : n.use.includes('commute') ? 24200 : BASE.miles;
-  const as = (c, v) => ({ ...c, price: v.p, mpg: v.m, kwh: v.k, fuel: v.f }), pay = (c, v) => F.cost(as(c, v)).pay, own = (c, v, n) => F.perMile(as(c, v), { ...BASE, miles: miles(n) })?.all ?? null;
+  const as = (c, v) => ({ ...c, price: v.p, mpg: v.m, kwh: v.k, fuel: v.f, ...(c.ownHybrid && kind(v) === 'Hybrid' && { own: c.ownHybrid }) }), pay = (c, v) => F.cost(as(c, v)).pay, own = (c, v, n) => F.perMile(as(c, v), { ...BASE, miles: miles(n) })?.all ?? null;
 
   // What the car has to have. `ok` answers true, false, or null where nobody has published it. `got` says it of a car that has it, `but` of one that doesn't, and `near` whether it was close.
   // `soft` rules are ours, not the visitor's, so they can be switched off.
@@ -212,8 +212,8 @@ if (typeof document !== 'undefined' && document.getElementById('talk')) {
 
   // One car asked about by name gets the answer its own page would give (js/ask.js).
   const asks = Ask(cars.map(c => ({ id: c.id, b: c.make, n: c.model, y: c.year, p: c.price, d: c.dest ?? 0, t: c.type, f: c.fuel })), brands, c => F.cost({ price: c.p, dest: c.d }).pay), known = {};
-  const facts = id => known[id] ??= fetch(`${root}cars/${id}/answers.json`).then(x => x.ok ? x.json() : null).catch(() => null).then(a => { if (!a) delete known[id]; return a; });
-  const page = (c, x) => { const [k, o] = (x.to || '').split(':'); return k === 'best' ? ['See the whole list', `${root}best/${o}/`] : { safety: ['Its safety record', `${root}cars/${c.id}/#safety`], cost: ['Every cost', `${root}cars/${c.id}/#cost`], canada: ['Canadian prices', `${root}cars/${c.id}/trims/#canada`], versions: ['Every trim', `${root}cars/${c.id}/trims/`], trims: ['Every trim', `${root}cars/${c.id}/trims/`] }[k] || [`More on the ${short(c)}`, `${root}cars/${c.id}/`]; };
+  const facts = id => { const m = id.split('-')[0]; return (known[m] ??= fetch(`${root}cars/answers-${m}.json`).then(x => x.ok ? x.json() : null).catch(() => null).then(a => { if (!a) delete known[m]; return a; })).then(a => a?.[id] || null); };
+  const page = (c, x) => { const [k, o] = (x.to || '').split(':'); return k === 'best' ? ['See the whole list', `${root}best/${o}/`] : { safety: ['Its safety record', `${root}cars/${c.id}/#safety`], cost: ['Every cost', `${root}cars/${c.id}/#cost`], hybrid: ['Gas or hybrid', `${root}cars/${c.id}/#hybrid`], canada: ['Canadian prices', `${root}cars/${c.id}/trims/#canada`], versions: ['Every trim', `${root}cars/${c.id}/trims/`], trims: ['Every trim', `${root}cars/${c.id}/trims/`] }[k] || [`More on the ${short(c)}`, `${root}cars/${c.id}/`]; };
 
   async function byRules(text) {
     const my = turn, q = asks.read(text), h = H.hear(text, n, NAMES), it = /\b(?:it|its|that one|this one)\b/i.test(text) && !h.heard.length && r.picks[0] && step() == null ? r.picks[0].c : null, c = q.cars.length === 1 ? BY[q.cars[0].id] : !q.cars.length ? it : null;

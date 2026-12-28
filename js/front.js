@@ -2,11 +2,12 @@
 // Every figure comes from data/cars.json, handed over by tools/build-pages.mjs in #data.
 {
   const $ = i => document.getElementById(i), calm = matchMedia('(prefers-reduced-motion:reduce)').matches, touch = matchMedia('(hover:none)').matches, narrow = matchMedia('(max-width:760px),(max-width:899px) and (orientation:portrait)');
-  const { brands, cars, best, loan, pairs, logos, who } = JSON.parse($('data').textContent), BY = Object.fromEntries(cars.map(c => [c.id, c])), ALL = [...cars].sort((a, b) => a.p - b.p);
+  const { brands, cars, also, best, loan, pairs, logos, who } = JSON.parse($('data').textContent), BY = Object.fromEntries([...cars, ...also].map(c => [c.id, c])), // `also`: the hybrids of gas models, each a car of its own. `i` is then the model and `u` the version.
+    ALL = [...cars].sort((a, b) => a.p - b.p);
   const B = brands.map(b => ({ name: b.name, cars: (b.cars || []).map(id => BY[id]).filter(Boolean), soon: b.soon || [] }));
-  const usd = n => '$' + n.toLocaleString('en-US'), full = c => `${c.b} ${c.n}`, pic = c => `pictures/cars/${c.id}.webp`, img = (c, sizes, more = '') => `<img style="${c.at}" ${more} src="${pic(c)}"${c.big ? ` srcset="${pic(c)} 1100w, pictures/cars/big/${c.id}.webp 2200w" sizes="${sizes}"` : ''} width="1100" height="630" alt="">`, slow = calm ? 'auto' : 'smooth', KIND = { SUV: ['SUV', 'SUVs'], Truck: ['truck', 'trucks'], Sedan: ['sedan', 'sedans'] };
+  const usd = n => '$' + n.toLocaleString('en-US'), full = Duel.full, of = Duel.of, pic = c => `pictures/cars/${of(c)}.webp`, img = (c, sizes, more = '') => `<img style="${c.at}" ${more} src="${pic(c)}"${c.big ? ` srcset="${pic(c)} 1100w, pictures/cars/big/${of(c)}.webp 2200w" sizes="${sizes}"` : ''} width="1100" height="630" alt="">`, slow = calm ? 'auto' : 'smooth', KIND = { SUV: ['SUV', 'SUVs'], Truck: ['truck', 'trucks'], Sedan: ['sedan', 'sedans'] };
   const pay = c => { const owed = Math.max(0, c.p + (c.d || 0) - loan.down), i = loan.apr / 1200; return owed * i / (1 - (1 + i) ** -loan.months); }, monthly = c => 'about ' + usd(Math.round(pay(c))) + ' a month';
-  const room = c => c.solid ? `showroom.html#${c.id}${c.pick ? `/which/${c.pick}` : ''}` : `cars/${c.id}/`; // where "Explore it" leads
+  const room = c => c.i ? `showroom.html#${c.i}/features/${c.u}` : c.solid ? `showroom.html#${c.id}${c.pick ? `/which/${c.pick}` : ''}` : `cars/${c.id}/`; // where "Explore it" leads
   const WIDE = '(max-width:760px) 142vw, (max-width:899px) and (orientation:portrait) 142vw, 79vw'; let kind = '', set = null, ci = -1, cur = 0, pos = 0, view = 0, stand = 0, running = false, timer = 0, raf = 0;
 
   // Brand carousel: the names stand on the inside of a round wall, R wide, seen from P away.
@@ -90,20 +91,20 @@
     ci = -1; const e = $('rail').children[i]; $('rail').scrollLeft = e.offsetLeft - ($('rail').clientWidth - e.offsetWidth) / 2; settle(i); }); if (!still) $(s.b ? 'back' : 'info').focus({ preventScroll: true });
   }
   function settle(i) {
-    if (i === ci) return; ci = i; const l = set.cars, c = l[i]; [...$('rail').children].forEach((s, k) => s.classList.toggle('on', k === i)); mark('#' + c.id);
+    if (i === ci) return; ci = i; const l = set.cars, c = l[i]; [...$('rail').children].forEach((s, k) => s.classList.toggle('on', k === i)); mark('#' + of(c));
     if (set.told) return reply(c, set.told);
-    const f = [c.mi ? ['Range', c.mi, 'mi'] : c.mpg ? ['Gas mileage', c.mpg, 'mpg'] : 0, ['Power', c.hp, 'hp'], ['Seats', c.s, '']].filter(Boolean), of = l.length > 1 ? `${i + 1} of ${l.length}` : '', why = set.why(c);
-    $('info').innerHTML = `<div><p class="pos">${set.b ? `${c.y}${of ? `, ${of} from ${c.b}` : `, the only ${c.b} here so far`}` : `${of}${of && why ? ': ' : ''}${why}`}</p><h2>${full(c)}</h2><p class="from">${c.v ? `${c.v}, ` : 'From '}${usd(c.p)} before delivery, ${monthly(c)}</p><div class="acts"><a class="btn main" id="xp" href="${room(c)}">Explore it</a><button type="button" class="btn" id="vs">Compare</button>${set.more ? `<a class="btn" href="${set.more[1]}">${set.more[0]}</a>` : c.nt ? `<a class="btn" href="cars/${c.id}/trims/">${c.nt} trims</a>` : ''}${Shortlist.button(c.id, full(c))}</div></div><dl class="key">${f.map(x => `<div><dt>${x[0]}</dt><dd>${x[1]}${x[2] ? ` <small>${x[2]}</small>` : ''}</dd></div>`).join('')}</dl>`; Shortlist.paint($('info'));
+    const f = [c.mi ? ['Range', c.mi, 'mi'] : c.mpg ? ['Gas mileage', c.mpg, 'mpg'] : 0, ['Power', c.hp, 'hp'], ['Seats', c.s, '']].filter(Boolean), nth = l.length > 1 ? `${i + 1} of ${l.length}` : '', why = set.why(c);
+    $('info').innerHTML = `<div><p class="pos">${set.b ? `${c.y}${nth ? `, ${nth} from ${c.b}` : `, the only ${c.b} here so far`}` : `${nth}${nth && why ? ': ' : ''}${why}`}</p><h2>${full(c)}</h2><p class="from">${c.v ? `${c.v}, ` : 'From '}${usd(c.p)} before delivery, ${monthly(c)}</p><div class="acts"><a class="btn main" id="xp" href="${room(c)}">Explore it</a><button type="button" class="btn" id="vs">Compare</button>${set.more ? `<a class="btn" href="${set.more[1]}">${set.more[0]}</a>` : c.i ? `<a class="btn" href="${Duel.page(c)}">Or gas?</a>` : c.nt ? `<a class="btn" href="cars/${c.id}/trims/">${c.nt} trims</a>` : ''}${Shortlist.button(of(c), full(c.i ? BY[c.i] : c))}</div></div><dl class="key">${f.map(x => `<div><dt>${x[0]}</dt><dd>${x[1]}${x[2] ? ` <small>${x[2]}</small>` : ''}</dd></div>`).join('')}</dl>`; Shortlist.paint($('info'));
     $('vs').onclick = () => versus(c); $('pcar').hidden = i === 0; $('ncar').hidden = i === l.length - 1; note(c); if (set.extra) $('info').querySelector('.from').after(Object.assign(document.createElement('small'), { textContent: set.extra }));
   }
   // The answer to a question about one car: large, with a line around it, where to read more, and what to ask next.
-  const MORE = { canada: ['See its Canadian prices', c => `cars/${c.id}/trims/#canada`], safety: ['See its safety record', c => `cars/${c.id}/#safety`], cost: ['See every cost', c => `cars/${c.id}/#cost`], facts: ['See all its facts', c => `cars/${c.id}/#facts`], garage: ['Try your own garage', c => `showroom.html#${c.id}/garage`], versions: ['Compare every trim', c => c.nt ? `cars/${c.id}/trims/` : `cars/${c.id}/`], room: ['See it in each color', c => `showroom.html#${c.id}`] };
+  const MORE = { canada: ['See its Canadian prices', c => `cars/${c.id}/trims/#canada`], safety: ['See its safety record', c => `cars/${c.id}/#safety`], cost: ['See every cost', c => `cars/${c.id}/#cost`], facts: ['See all its facts', c => `cars/${c.id}/#facts`], hybrid: ['Try it with your miles', c => `cars/${c.id}/#hybrid`], garage: ['Try your own garage', c => `showroom.html#${c.id}/garage`], versions: ['Compare every trim', c => c.nt ? `cars/${c.id}/trims/` : `cars/${c.id}/`], room: ['See it in each color', c => `showroom.html#${c.id}`] };
   function reply(c, x) {
     const [pair, other] = (x.to || '').split(':'), [label, to] = pair === 'best' ? ['See the whole list', `best/${other}/`] : other ? ['See both in 3D', `showroom.html#${c.id}--${other}`] : pair === 'trims' ? ['See both trims side by side', `cars/${c.id}/trims/#${x.picks.join('.')}`] : x.picks ? ['See what you get', `showroom.html#${c.id}/which/${x.picks.join('.')}`] : MORE[pair] ? [MORE[pair][0], MORE[pair][1](c)] : ['Explore it', room(c)];
     $('info').innerHTML = `<div><h2></h2><p class="from"></p></div><div class="acts"><a class="btn main" id="xp" href="${to}">${label}</a><button type="button" class="btn" id="vs">Compare</button></div><div class="try follow" role="group" aria-label="Ask next">${x.next.map(([t, q]) => `<button type="button" data-q="${q}">${t}</button>`).join('')}</div>`;
     $('info').querySelector('h2').textContent = x.h; $('info').querySelector('.from').textContent = x.p; $('vs').onclick = () => versus(c); $('pcar').hidden = $('ncar').hidden = true; note(c);
   }
-  const versus = c => { const p = pairs.find(p => p.includes(c.id)), o = p ? p.find(x => x !== c.id) : ALL.filter(x => x.t === c.t && x !== c).sort((x, y) => Math.abs(x.p - c.p) - Math.abs(y.p - c.p))[0].id; duel(c.id, o); $('duel').scrollIntoView({ behavior: slow }); };
+  const versus = c => { const p = pairs.find(p => p.includes(c.id)), o = p ? p.find(x => x !== c.id) : ALL.filter(x => x.t === c.t && x.id !== of(c)).sort((x, y) => Math.abs(x.p - c.p) - Math.abs(y.p - c.p))[0].id; duel(c.id, o); $('duel').scrollIntoView({ behavior: slow }); };
   const slideTo = i => $('rail').children[i]?.scrollIntoView({ behavior: slow, inline: 'center', block: 'nearest' });
   $('rail').addEventListener('scroll', () => { wall.rest(); const r = $('rail'), m = r.scrollLeft + r.clientWidth / 2, off = s => Math.abs(s.offsetLeft + s.offsetWidth / 2 - m); let b = 0; [...r.children].forEach((s, k) => { if (off(s) < off(r.children[b])) b = k; }); if ($('stage').dataset.s === 'cars') settle(b); }, { passive: true });
   $('rail').addEventListener('click', e => { const k = e.target.closest('[data-k]'); if (k) +k.dataset.k === ci ? $('xp').click() : slideTo(+k.dataset.k); }); $('pcar').onclick = () => slideTo(ci - 1); $('ncar').onclick = () => slideTo(ci + 1);
@@ -116,10 +117,11 @@
 
   // Ask box. js/ask.js reads the question: one car gets an answer, two stand side by side, anything else is a list of cars.
   const { read, about, NEED } = Ask(cars, brands, pay), told = {}; let turn = 0;
-  const known = c => told[c.id] ??= fetch(`cars/${c.id}/answers.json`).then(r => r.ok ? r.json() : null).catch(() => null).then(a => { if (!a) delete told[c.id]; return a; });
+  // The answers about all cars of a maker come in one file.
+  const known = c => { const m = c.id.split('-')[0]; return (told[m] ??= fetch(`cars/answers-${m}.json`).then(r => r.ok ? r.json() : null).catch(() => null).then(a => { if (!a) delete told[m]; return a; })).then(a => a?.[c.id] || null); };
   async function ask(q) {
     const my = ++turn, r = read(q), hint = t => { $('hint').textContent = t; $('hint').hidden = !t; }, more = r.part ? 'Add a car’s name to ask about features like that.' : r.left?.length ? `I didn’t use “${r.left.join(' ')}”.` : ''; hint('');
-    if (r.cars.length > 1) { duel(r.cars[0].id, r.cars[1].id); $('duel').scrollIntoView({ behavior: slow }); return; }
+    if (r.cars.length > 1) { const two = r.cars.slice(0, 2).map(c => r.mix?.includes(c) && also.find(h => h.i === c.id)?.id || c.id); duel(...two); $('duel').scrollIntoView({ behavior: slow }); return; }
     if (r.cars.length) { const c = r.cars[0], a = !r.only && await known(c); if (my !== turn) return; return a ? list({ cars: [c], title: q.trim(), told: about(c, r, a), why: () => '' }) : open(c.id); }
     if (r.who && !r.needs.length && !r.seats && !r.awd) {
       // A kind of buyer: the ranking of its own page, narrowed by whatever else was asked.
@@ -132,13 +134,13 @@
     if (!any && r.brands.length) { const i = B.findIndex(b => b.name === r.brands[0]); auto(false); go(i); if (!B[i].cars.length) return hint(`We don’t have ${B[i].name} yet. It’s coming soon.`); return enter(0, more); }
     if (!any) return hint(r.part ? 'Add a car’s name to ask about features like that.' : /mini-?vans?/i.test(q) ? 'We don’t have minivans yet.' : /\breliab\w*/i.test(q) ? 'We can’t rank cars by that yet. These are too new to know.' : q.trim() ? 'I can’t answer that one yet. Try a car, a type, a price, or what matters to you.' : 'Type a car, a budget, or what matters to you.');
     // Asked for all-wheel drive, a car whose versions we know joins with its cheapest one that has it.
-    const four = c => !r.awd || c.aw === 1 ? c : c.aw ? { ...c, p: c.aw[0], v: c.aw[1], pick: 'awd' } : null, kin = ALL.filter(c => (!r.brands.length || r.brands.includes(c.b)) && (!r.type || c.t === r.type) && (!r.fuel || c.f === r.fuel || r.fuel === 'Hybrid' && c.f === 'Mild hybrid') && (!r.seats || c.s >= r.seats)), base = kin.map(four).filter(Boolean), fit = base.filter(c => (!r.max || c.p <= r.max) && (!r.mo || pay(c) <= r.mo));
+    const four = c => !r.awd || c.aw === 1 ? c : c.aw ? { ...c, ...c.aw, pick: 'awd' } : null, kin = (r.fuel === 'Hybrid' || r.needs.length ? [...ALL, ...also] : ALL).filter(c => (!r.brands.length || r.brands.includes(c.b)) && (!r.type || c.t === r.type) && (!r.fuel || c.f === r.fuel || r.fuel === 'Hybrid' && c.f === 'Mild hybrid') && (!r.seats || c.s >= r.seats)), base = kin.map(four).filter(Boolean), fit = base.filter(c => (!r.max || c.p <= r.max) && (!r.mo || pay(c) <= r.mo));
     const what0 = [r.brands.join(' and '), r.fuel && r.fuel.toLowerCase(), r.type ? KIND[r.type][1] : 'cars'].filter(Boolean).join(' '), ks = r.needs.length ? r.needs : ['p'], has = fit.filter(c => ks.every(k => NEED[k][1](c) != null));
     const what = what0[0].toUpperCase() + what0.slice(1) + (r.awd ? ' with all-wheel drive' : '') + (r.seats ? `${r.awd ? ' and' : ' with'} ${r.seats} seats or more` : '') + (r.max ? ` under ${usd(r.max)}` : '') + (r.mo ? ` under ${usd(r.mo)} a month` : '');
     if (!has.length) { const c = [...base].sort((a, b) => a.p - b.p)[0]; return hint(!fit.length && c ? `Nothing here fits that. The closest is the ${full(c)}, ${usd(c.p)}, ${monthly(c)}. ${more}` : fit.length ? 'We don’t have that figure for these cars yet, so I can’t rank them.' : `We don’t have ${what[0].toLowerCase() + what.slice(1)} yet.`); }
-    const rank = (c, k) => has.filter(o => NEED[k][1](o) > NEED[k][1](c)).length, score = c => ks.reduce((t, k) => t + rank(c, k), 0); has.sort((a, b) => score(a) - score(b) || a.p - b.p); auto(false);
-    const gone = fit.length - has.length, two = r.awd ? kin.length - base.length : 0, extra = [more, gone && `${gone} left out: a figure isn’t published.`, two && `${two} left out: we only know their two-wheel drive version.`].filter(Boolean).join(' ');
-    list({ cars: has, title: `${what}, ${ks.map(k => NEED[k][0]).join(' and ')} first`, extra, why: c => [...ks.filter(k => k !== 'p').map(k => NEED[k][2](c)), r.mo && monthly(c)].filter(Boolean).join(', ') });
+    const rank = (c, k) => has.filter(o => NEED[k][1](o) > NEED[k][1](c)).length, score = c => ks.reduce((t, k) => t + rank(c, k), 0); has.sort((a, b) => score(a) - score(b) || a.p - b.p); auto(false); const once = l => new Set(l.map(of)).size, shown = has.filter((c, i) => has.findIndex(o => of(o) === of(c)) === i);
+    const gone = once(fit) - once(has), two = r.awd ? once(kin) - once(base) : 0, extra = [more, gone && `${gone} left out: a figure isn’t published.`, two && `${two} left out: we only know their two-wheel drive version.`].filter(Boolean).join(' ');
+    list({ cars: shown, title: `${what}, ${ks.map(k => NEED[k][0]).join(' and ')} first`, extra, why: c => [...ks.filter(k => k !== 'p').map(k => NEED[k][2](c)), r.mo && monthly(c)].filter(Boolean).join(', ') });
   }
   $('askf').addEventListener('submit', e => { e.preventDefault(); $('q').blur(); trying(false); ask($('q').value); }); for (const x of ['try', 'info']) $(x).addEventListener('click', e => { const b = e.target.closest('.try button'); if (b) { trying(false); $('q').value = b.dataset.q || b.textContent; ask($('q').value); } }); 
   // Questions to try show while the box is in use, and go when you turn to something else.
@@ -160,9 +162,9 @@
 
   // Two cars, one plain answer at a time (js/duel.js).
   const POP = [['toyota-rav4', 'honda-cr-v'], ['ford-f-150', 'chevrolet-silverado-1500'], ['toyota-camry', 'honda-accord'], ['tesla-model-y', 'hyundai-ioniq-5'], ['kia-telluride', 'toyota-grand-highlander'], ['toyota-corolla', 'honda-civic']];
-  const table = Duel.table({ cars, pairs, say: (c, i, why) => `<p><b>Choose the <span>${Duel.short(c)}</span></b> ${Duel.list(why)}</p>` }), title = Duel.names([...document.querySelectorAll('#duel .swap')], ALL.map(c => [c.id, full(c)]).sort((a, b) => a[1].localeCompare(b[1])), x => duel(...x));
+  const table = Duel.table({ cars: [...cars, ...also], pairs, say: (c, i, why) => `<p><b>Choose the <span>${Duel.short(c)}</span></b> ${Duel.list(why)}</p>` }), title = Duel.names([...document.querySelectorAll('#duel .swap')], [...ALL, ...also].map(c => [c.id, full(c)]).sort((a, b) => a[1].localeCompare(b[1])), x => duel(...x));
   function duel(a, b) {
-    title([a, b]); Duel.put(table(a, b)); $('pair').innerHTML = [BY[a], BY[b]].map(c => `<a href="cars/${c.id}/" data-id="${c.id}" aria-label="See the ${full(c)}">${img(c, '(max-width:760px) 66vw, 62vw', 'loading="lazy"')}</a>`).join('');
+    title([a, b]); Duel.put(table(a, b)); $('pair').innerHTML = [BY[a], BY[b]].map(c => `<a href="${Duel.page(c)}"${c.i ? '' : ` data-id="${c.id}"`} aria-label="See the ${full(c)}">${img(c, '(max-width:760px) 66vw, 62vw', 'loading="lazy"')}</a>`).join('');
     [...$('pairs').children].forEach((x, i) => x.setAttribute('aria-pressed', POP[i].join() === [a, b].join()));
   }
   $('pairs').innerHTML = POP.map(p => `<button type="button" aria-pressed="false">${BY[p[0]].n} or ${BY[p[1]].n}</button>`).join(''); $('pairs').addEventListener('click', e => { const i = [...$('pairs').children].indexOf(e.target.closest('button')); if (i >= 0) duel(...POP[i]); });

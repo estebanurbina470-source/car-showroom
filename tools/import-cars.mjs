@@ -41,13 +41,7 @@ for (const c of cars) {
   if (!c.note) delete c.note;
 }
 // Where a car's trims file has Canadian prices for the same model year, the row takes the cheapest from it, so every page says the same.
-// Some files know only special versions so far, and say so. Those would make the car look far dearer than it is, so they are left alone.
-for (const c of cars) {
-  const f = new URL(`deep/${c.id}.json`, here), d = existsSync(f) && JSON.parse(readFileSync(f, 'utf8')); if (!d || d.year !== c.year || (d.gaps || []).some(g => /^Canadian prices of the regular versions/.test(g))) continue;
-  const [t] = globalThis.Versions.canada(d).list; if (!t) continue;
-  c.priceCA = t.price; c.priceCASrc = d.sources.find(s => s.id === t.src[0]).url;
-  c.priceCANote = `${(d.gaps || []).some(g => /Canadian source gives no model year/.test(g)) ? '' : `${d.year} `}${globalThis.Versions.called(t)}, ${t.feesIncluded ? 'delivery and fees included' : t.dest ? `plus C$${t.dest.toLocaleString('en-US')} delivery and fees` : 'plus delivery'}`;
-}
+for (const c of cars) { const f = new URL(`deep/${c.id}.json`, here), d = existsSync(f) && JSON.parse(readFileSync(f, 'utf8')); if (d) Object.assign(c, globalThis.Versions.north(d, c.year)); }
 writeFileSync(new URL('cars.json', here), '[\n' + cars.map(c => JSON.stringify(c)).join(',\n') + '\n]\n');
 console.log(`${cars.length} cars written`);
 
