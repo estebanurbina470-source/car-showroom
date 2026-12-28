@@ -37,6 +37,9 @@
 .b-falls ul{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:20px 16px}.b-falls a{display:block;text-decoration:none;line-height:1.3}.b-falls i{display:block;aspect-ratio:300/143;margin-bottom:5px;background:url(../pictures/cars/small.webp) calc(var(--c)*20%) calc(var(--r)*100%)/600% auto no-repeat;transition:opacity .25s,filter .25s}.b-falls b{display:block;font-size:16px;font-weight:560}.b-falls span{font-size:15px;color:var(--soft)}
 .b-falls>li:not(.in) i{opacity:.5;filter:grayscale(1)}@media(hover:hover){.b-falls a:hover i{opacity:1!important;filter:none!important}.b-falls a:hover b{text-decoration:underline 1px;text-underline-offset:4px}}
 
+/* A scene from this buyer's life, from edge to edge */
+.b-scene{background:var(--tint)}.b-scene img{width:100%;height:auto;max-height:88svh;aspect-ratio:2/1;object-fit:cover}@media(max-width:760px){.b-scene img{aspect-ratio:4/5;max-height:none}}
+
 .b-tips{list-style:none}.b-tips li{max-width:46ch;font-size:clamp(20px,1.75vw,28px);line-height:1.36;letter-spacing:-.012em;text-wrap:pretty}.b-tips li+li{margin-top:1.3em}.b-tips a{font-size:16px;letter-spacing:0;color:var(--soft);white-space:nowrap;text-underline-offset:4px;text-decoration-thickness:1px}
 
 @media(max-width:1240px){.b-bar{flex-wrap:wrap}.b-top{--bar:124px}}

@@ -17,7 +17,7 @@
   let went = false; const car = i => i.src.match(/cars\/(?:big\/)?([a-z0-9-]+)\.webp/)?.[1], cars = () => [...document.images].filter(car), free = v => { for (const i of cars()) i.style.viewTransitionName = v; };
   addEventListener('click', e => {
     const a = e.target.closest?.('a[href]'); if (calm || !a || e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey || a.target || a.origin !== location.origin || a.pathname === location.pathname) return;
-    const to = a.pathname + a.hash, own = a.querySelector('img'), ids = (to.match(/compare\/([a-z0-9-]+)-vs-([a-z0-9-]+)/) || to.match(/(?:\/cars\/|showroom\.html#)([a-z0-9-]+)(?:\/|$)/) || [, own && /\/best\//.test(to) && car(own)]).slice(1), far = i => { const r = i.getBoundingClientRect(); return Math.hypot(r.left + r.width / 2 - innerWidth / 2, r.top + r.height / 2 - innerHeight / 2); };
+    const to = a.pathname + a.hash, own = a.dataset.car, ids = (to.match(/compare\/([a-z0-9-]+)-vs-([a-z0-9-]+)/) || to.match(/(?:\/cars\/|showroom\.html#)([a-z0-9-]+)(?:\/|$)/) || [, own]).slice(1), far = i => { const r = i.getBoundingClientRect(); return Math.hypot(r.left + r.width / 2 - innerWidth / 2, r.top + r.height / 2 - innerHeight / 2); };
     free('none'); went = true; ids.forEach((id, n) => { const i = cars().filter(i => { const r = i.getBoundingClientRect(); return car(i) === id && r.width && r.bottom > 40 && r.top < innerHeight - 40 && r.right > 40 && r.left < innerWidth - 40; }).sort((x, y) => a.contains(y) - a.contains(x) || far(x) - far(y))[0]; if (i) i.style.viewTransitionName = n ? 'car-b' : 'car'; });
   });
   addEventListener('pageswap', () => { if (!went) free('none'); }); addEventListener('pageshow', e => { if (e.persisted) { went = false; free(''); } });

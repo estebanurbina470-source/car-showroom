@@ -29,7 +29,8 @@ Then open the address it prints. Opening `index.html` directly will not work, be
 | `pages/home.html`, `css/front.css`, `js/front.js` | The home page (the builder adds the menu and footer and writes `index.html`; edit the source, not the result), its look, and the brand wall, price finder and side by side |
 | `js/wall.js` | The turning room behind the cars: one lamp per car. Used on the home page, `coming/` and `shortlist/` |
 | `js/ask.js`, `tools/answers.mjs` | The question box: which car, versions and topic a question is about (fixed rules, no AI), and the answers about each car. The page builder writes them to `cars/<id>/answers.json` from the same data as the car's page |
-| `js/who.js`, `css/who.css` | "Who's it for?", the list of buyers on the home page and `best/` |
+| `js/who.js`, `css/who.css` | "Who's it for?": nine kinds of buyer on the home page and `best/`, each with a scene from their life, and the same scenes as cards at the end of a ranking |
+| `data/scenes.json` | What each of those scenes shows and which part to keep in view. The pictures (`pictures/scenes/<id>-tall`, `-1600` and `-2400.webp`, made with AI) are not in this repository; without them the car that comes first stands there |
 | `pages/showroom.html`, `css/hall.css`, `css/floor.css`, `js/app.js` | The showroom page, written to `showroom.html`: the hall with the car, the sections below it, and choosing cars, sharing and saved settings |
 | `js/showroom.js`, `js/studio.js`, `js/solid.js` | The room for drawn cars and for two or three cars of any kind, the room for a solid car made from photos (`solid` in `data/media.json`), and that car. Both rooms answer to the same calls, and `enter()` in `js/app.js` picks one |
 | `js/body.js` | The 3D cars: our own design per body type, sized from each car's measurements |
