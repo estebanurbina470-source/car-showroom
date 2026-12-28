@@ -107,8 +107,16 @@ globalThis.Facts = (() => {
     return { level: Math.min(...checks.map(c => c[0])), checks, back, side, each, door: door - MIRRORS };
   }
   // How much a recall list can say: nothing here is a judgement on the car.
+  // Names such as CR-V and F-150 stay on one line: a word joiner after the hyphen. Links stay as they are.
+  const whole = s => s.replace(/(<[^>]*>)|\b([A-Z]{1,2})-(?=[A-Z0-9])/g, (m, tag, l) => tag || `${l}-\u2060`);
   const recallLine = (c, r) => { const l = r?.cars?.[c.id]; return !l ? 'Recalls not checked yet' : l.length ? `${l.length} ${l.length > 1 ? 'recalls cover' : 'recall covers'} some ${c.year} ${short(c)}s` : 'Recalls: none found, check your VIN'; };
   const day = s => { const [y, m, d] = String(s).split('-').map(Number); return y && m && d ? `${['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][m - 1]} ${d}, ${y}` : ''; };
   const VERDICT = ['Doesn’t fit', 'Tight fit', 'Fits with room'];
-  return { usd, name, short, DRIVE, KINDS, BASE, units, cost, costs, perMile, KEEP, why, GUESSED, cents: cents1, absent, fuelCost, cargoKind, cargoRow, hasFuel, mates, gaps, rivals, MIRRORS, GARAGES, fit, VERDICT, recallLine, day, shipping };
+
+  // The insurance institute's crash tests in plain words, the one with a passenger in the back seat first, and how good a result is: 4 is the best, 1 the worst. A result that depends on the trim counts as its lower one.
+  const TESTS = { 'Front crash, moderate overlap': 'Front crash, with a passenger in back', 'Front crash, small overlap': 'Front crash, on one corner', 'Side crash': 'Side crash', Headlights: 'Headlights', 'Avoiding other cars': 'Braking for other cars', 'Avoiding pedestrians': 'Braking for people on foot', 'Seat belt reminders': 'Seat belt reminders', 'Child seat anchors': 'Fitting a child seat' };
+  const GRADES = ['Poor', 'Marginal', 'Acceptable', 'Good'], grade = v => 1 + Math.min(...String(v).replace(/, by trim$|\+$/g, '').split(' or ').map(w => GRADES.indexOf(w))), graded = r => Object.entries(TESTS).filter(([k]) => r?.[k]).map(([k, t]) => [t, r[k]]), bars = v => { const n = grade(v); return `<span class="grade" data-g="${n}" aria-hidden="true">${'<i class="on"></i>'.repeat(n)}${'<i></i>'.repeat(4 - n)}</span>`; };
+  // Adds those results to the cars: `tests` is what the institute found, `backSeat` its result for a passenger in back.
+  const crashed = (cars, d) => { for (const c of cars) { const r = d?.cars?.[c.id]; if (!r) continue; c.tests = r; if (r.award) c.iihs ||= r.award; const b = r.ratings?.['Front crash, moderate overlap']; if (b) c.backSeat = b; } };
+  return { usd, name, short, DRIVE, KINDS, BASE, units, cost, costs, perMile, KEEP, why, GUESSED, cents: cents1, absent, fuelCost, cargoKind, cargoRow, hasFuel, mates, gaps, rivals, MIRRORS, GARAGES, fit, VERDICT, TESTS, grade, graded, bars, crashed, whole, recallLine, day, shipping };
 })();

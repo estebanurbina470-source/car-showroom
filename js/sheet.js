@@ -1,8 +1,8 @@
 // The reading pages: marks the part you are reading in the bar, switches the trim we would get between countries, and names the marks on the scales.
 {
-  const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, bar = document.querySelector('.jump'), links = bar ? [...bar.querySelectorAll('a[href^="#"]')] : [], parts = links.map(a => document.getElementById(a.hash.slice(1)));
-  // The last part whose top has passed the upper third of the window is the one being read.
-  let now = null; const mark = () => { const i = parts.reduce((n, p, k) => p && p.getBoundingClientRect().top < innerHeight * .34 ? k : n, 0); if (i === now) return; now = i; links.forEach((a, k) => k === i && k ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')); const a = links[i]; if (a && bar.scrollWidth > bar.clientWidth) bar.scrollTo({ left: a.offsetLeft - bar.clientWidth / 2 + a.offsetWidth / 2, behavior: calm ? 'instant' : 'smooth' }); };
+  const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, bar = document.querySelector('.jump'), links = bar ? [...bar.querySelectorAll('a[href^="#"]')] : [], parts = [...document.querySelectorAll('section[id]')];
+  // The last part whose top has passed the upper third of the window is the one being read. A part that the bar leaves out marks nothing.
+  let now = null; const mark = () => { const p = parts.filter(p => p.getBoundingClientRect().top < innerHeight * .34).pop(); if (p === now) return; now = p; const i = links.findIndex(a => p && a.hash === '#' + p.id); links.forEach((a, k) => k === i && k ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')); const a = links[i]; if (a && bar.scrollWidth > bar.clientWidth) bar.scrollTo({ left: a.offsetLeft - bar.clientWidth / 2 + a.offsetWidth / 2, behavior: calm ? 'instant' : 'smooth' }); };
   if (bar) { addEventListener('scroll', mark, { passive: true }); addEventListener('resize', mark); mark(); }
 
   document.addEventListener('click', e => { const b = e.target.closest('[data-to]'); if (!b) return; for (const o of b.parentNode.children) o.setAttribute('aria-pressed', o === b); for (const p of b.closest('section').querySelectorAll('[data-land]')) p.hidden = p.dataset.land !== b.dataset.to; });

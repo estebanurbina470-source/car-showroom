@@ -1,13 +1,13 @@
 // The front page: a carousel of brands that opens into one brand's cars, an ask box, a price finder and two cars side by side.
 // Every figure comes from data/cars.json, handed over by tools/build-pages.mjs in #data.
 {
-  const $ = i => document.getElementById(i), calm = matchMedia('(prefers-reduced-motion:reduce)').matches, touch = matchMedia('(hover:none)').matches;
+  const $ = i => document.getElementById(i), calm = matchMedia('(prefers-reduced-motion:reduce)').matches, touch = matchMedia('(hover:none)').matches, narrow = matchMedia('(max-width:760px),(max-width:899px) and (orientation:portrait)');
   const { brands, cars, best, loan, pairs, logos, who } = JSON.parse($('data').textContent), BY = Object.fromEntries(cars.map(c => [c.id, c])), ALL = [...cars].sort((a, b) => a.p - b.p);
   const B = brands.map(b => ({ name: b.name, cars: (b.cars || []).map(id => BY[id]).filter(Boolean), soon: b.soon || [] }));
   const usd = n => '$' + n.toLocaleString('en-US'), full = c => `${c.b} ${c.n}`, pic = c => `pictures/cars/${c.id}.webp`, img = (c, sizes, more = '') => `<img style="${c.at}" ${more} src="${pic(c)}"${c.big ? ` srcset="${pic(c)} 1100w, pictures/cars/big/${c.id}.webp 2200w" sizes="${sizes}"` : ''} width="1100" height="630" alt="">`, slow = calm ? 'auto' : 'smooth', KIND = { SUV: ['SUV', 'SUVs'], Truck: ['truck', 'trucks'], Sedan: ['sedan', 'sedans'] };
   const pay = c => { const owed = Math.max(0, c.p + (c.d || 0) - loan.down), i = loan.apr / 1200; return owed * i / (1 - (1 + i) ** -loan.months); }, monthly = c => 'about ' + usd(Math.round(pay(c))) + ' a month';
   const room = c => c.solid ? `showroom.html#${c.id}${c.pick ? `/which/${c.pick}` : ''}` : `cars/${c.id}/`; // where "Explore it" leads
-  const WIDE = '(max-width:760px) 142vw, 79vw'; let kind = '', two = ['toyota-rav4', 'honda-cr-v'], set = null, ci = -1, cur = 0, pos = 0, view = 0, stand = 0, running = false, timer = 0, raf = 0;
+  const WIDE = '(max-width:760px) 142vw, (max-width:899px) and (orientation:portrait) 142vw, 79vw'; let kind = '', two = ['toyota-rav4', 'honda-cr-v'], set = null, ci = -1, cur = 0, pos = 0, view = 0, stand = 0, running = false, timer = 0, raf = 0;
 
   // Brand carousel: the names stand on the inside of a round wall, R wide, seen from P away.
   // Logo heights, in carousel text sizes, so that wide and tall logos look equally big.
@@ -32,12 +32,12 @@
     const im = el.firstChild; if (!im.complete) { im.className = 'wait'; im.onload = () => { im.className = ''; }; }
   }
   // Beside the words a car passes into the dark on its way out. On a phone it has the whole width to itself.
-  function lay() { const g = gap(), wide = W > 760; for (const [k, { el }] of row) { const d = k - view, off = Math.abs(d) > .96; el.style.visibility = off ? 'hidden' : ''; if (!off) { el.style.transform = `translate3d(${(d * g).toFixed(1)}px,0,0)`; el.style.opacity = wide && d < 0 ? Math.max(0, 1 + (d + .02) * 3.6).toFixed(3) : ''; } } wall.rest(); }
+  function lay() { const g = gap(), wide = !narrow.matches; for (const [k, { el }] of row) { const d = k - view, off = Math.abs(d) > .96; el.style.visibility = off ? 'hidden' : ''; if (!off) { el.style.transform = `translate3d(${(d * g).toFixed(1)}px,0,0)`; el.style.opacity = wide && d < 0 ? Math.max(0, 1 + (d + .02) * 3.6).toFixed(3) : ''; } } wall.rest(); }
   // Once at rest, the cars on either side are fetched, so the next one is there when it is asked for.
   function rest() { for (const [k, { el }] of [...row]) if (Math.abs(k - stand) > 1) { el.remove(); row.delete(k); } for (const s of [1, -1]) seat(stand + s, wrap(cur + s)); lay(); }
   function show() {
     const b = B[cur], c = b.cars[0]; N.forEach((n, i) => n.setAttribute('aria-pressed', i === cur));
-    $('models').innerHTML = c ? `<p><b>${b.name}</b></p>` + b.cars.map((m, i) => `<button type="button" data-c="${i}" style="--i:${i}">${m.n}<span>${usd(m.p)}</span></button>`).join('') : `<p><b>${b.name}</b> is coming soon</p>` + b.soon.map(m => `<p>${m}</p>`).join(''); $('models').scrollLeft = 0; note(c);
+    $('now').innerHTML = c ? `<button type="button"><b>${full(c)}</b><span>from ${usd(c.p)}</span></button>` : `<p><b>${b.name}</b><span>Coming soon</span></p>`; note(c);
   }
   const note = c => { const p = c?.ph; if (p) $('credit').innerHTML = `<span>${p.shows} shown.</span> <span>Photo: <a href="${p.link}">${p.by}</a>, <a href="${p.terms}">${p.license}</a></span>`; else $('credit').textContent = c?.credit || (c ? 'Drawn from its real measurements, not the real styling' : ''); };
   const stop = () => { cancelAnimationFrame(raf); raf = 0; };
@@ -70,7 +70,7 @@
     el.addEventListener('pointerup', drop); el.addEventListener('pointercancel', drop);
   }
   hold($('band'), true); hold($('car'), false);
-  $('models').addEventListener('pointerdown', () => auto(false)); $('models').addEventListener('click', e => { const m = e.target.closest('[data-c]'); if (m) enter(+m.dataset.c); });
+  $('now').addEventListener('click', e => { if (e.target.closest('button')) { auto(false); enter(0); } });
 
   // One brand's cars, or the answer to a question, swiped side to side. The address names the car on display, so Back returns to it.
   const mode = s => { $('stage').dataset.s = s; if (s !== 'brands') auto(false); }, mark = h => history.replaceState(null, '', h || location.pathname + location.search);
@@ -140,13 +140,16 @@
     const gone = fit.length - has.length, two = r.awd ? kin.length - base.length : 0, extra = [more, gone && `${gone} left out: a figure isn’t published.`, two && `${two} left out: we only know their two-wheel drive version.`].filter(Boolean).join(' ');
     list({ cars: has, title: `${what}, ${ks.map(k => NEED[k][0]).join(' and ')} first`, extra, why: c => [...ks.filter(k => k !== 'p').map(k => NEED[k][2](c)), r.mo && monthly(c)].filter(Boolean).join(', ') });
   }
-  $('askf').addEventListener('submit', e => { e.preventDefault(); $('q').blur(); ask($('q').value); }); for (const x of ['try', 'info']) $(x).addEventListener('click', e => { const b = e.target.closest('.try button'); if (b) { $('q').value = b.dataset.q || b.textContent; ask($('q').value); } }); $('q').addEventListener('focus', () => auto(false));
+  $('askf').addEventListener('submit', e => { e.preventDefault(); $('q').blur(); trying(false); ask($('q').value); }); for (const x of ['try', 'info']) $(x).addEventListener('click', e => { const b = e.target.closest('.try button'); if (b) { trying(false); $('q').value = b.dataset.q || b.textContent; ask($('q').value); } }); 
+  // Questions to try show while the box is in use, and go when you turn to something else.
+  const trying = on => $('try').classList.toggle('on', on), say = $('try').parentNode; $('q').addEventListener('focus', () => { auto(false); trying(true); });
+  document.addEventListener('pointerdown', e => { if (!say.contains(e.target)) trying(false); }); say.addEventListener('focusout', e => { if (e.relatedTarget && !say.contains(e.relatedTarget)) trying(false); }); say.addEventListener('keydown', e => { if (e.key === 'Escape') trying(false); });
 
   // Price finder and best sellers
   const tile = (c, t, s, e = '') => `<a class="tile" href="cars/${c.id}/" data-id="${c.id}">${e}<i>${img(c, '450px', 'loading="lazy"')}</i><b>${t}</b><span>${s}</span></a>`;
   function cash() {
     const v = +$('cash').value, at = $('cash'); at.style.setProperty('--p', (v - at.min) / (at.max - at.min) * 100 + '%'); const l = ALL.filter(c => c.p <= v && (!kind || c.t === kind)); $('n').textContent = `${l.length} ${kind ? KIND[kind][l.length === 1 ? 0 : 1] : l.length === 1 ? 'car' : 'cars'}`; $('max').textContent = usd(v); document.querySelectorAll('#types button').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === kind));
-    $('fits').innerHTML = l.reverse().map(c => tile(c, full(c), `${usd(c.p)}, ${monthly(c)}`)).join('') || '<p>None at this price. Slide to the right to see more.</p>'; $('fits').scrollLeft = 0;
+    $('fits').innerHTML = l.reverse().map(c => tile(c, full(c), `<strong>${usd(c.p)}</strong> <small>${monthly(c)}</small>`)).join('') || '<p>None at this price. Slide to the right to see more.</p>'; $('fits').scrollLeft = 0;
   }
   $('cash').addEventListener('input', cash); $('types').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { kind = b.dataset.t; cash(); } });
   $('tops').innerHTML = best.map((t, i) => tile(BY[t.id], t.name, `${t.sold} sold`, `<em>${i + 1}</em>`)).join('');

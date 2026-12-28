@@ -1,8 +1,7 @@
 // Pieces that the car pages, the side by side pages and the trims pages share: features as signs, a car in a garage from above, and the scales with a mark for every car.
 export function pieces(kit) {
   const { F, S, Signs, U, CARS, esc, usd, name, short, top, versus } = kit;
-  // Names such as CR-V and F-150 stay on one line: a word joiner after the hyphen.
-  const whole = s => s.replace(/\b([A-Z]{1,2})-(?=[A-Z0-9])/g, '$1-\u2060'), text = s => whole(esc(s).replace(/&#39;/g, '’')), icons = l => `<ul class="signs">${l.map(i => `<li>${Signs.icon(i.icon)}<span>${text(i.text)}</span></li>`).join('')}</ul>`, sign = f => ({ icon: Signs.of(f.name)[0], text: S.plain(f) });
+  const whole = F.whole, text = s => whole(esc(s).replace(/&#39;/g, '’')), icons = l => `<ul class="signs">${l.map(i => `<li>${Signs.icon(i.icon)}<span>${text(i.text)}</span></li>`).join('')}</ul>`, sign = f => ({ icon: Signs.of(f.name)[0], text: S.plain(f) });
   // Estimated totals are rounded: a dollar more or less would promise what nobody can know.
   const near$ = n => usd(Math.round(n / 100) * 100), nth = n => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
   // The number large and its unit small.
@@ -37,6 +36,9 @@ export function pieces(kit) {
   const tests = c => [['Front crash', c.crash?.frontal], ['Side crash', c.crash?.side], ['Rollover', c.crash?.rollover]].filter(x => x[1]);
   const rated = c => `<div><p class="s-big">${c.stars ? `${star(c.stars)}<b>${c.stars} of 5 stars overall</b>` : `<b>No overall crash rating yet</b>`}</p><p class="s-who">${c.stars ? 'From the US government’s crash tests.' : tests(c).length ? 'The US government has finished only some of its tests.' : `The US government has not rated this ${c.year} version.`}</p></div>`;
   const tested = c => tests(c).length ? `<dl class="tests">${tests(c).map(([t, n]) => `<div><dt>${t}</dt><dd>${star(n)}${n} of 5</dd></div>`).join('')}</dl>` : '';
-  const award = c => `<div class="s-iihs">${c.iihs ? `<b>${esc(c.iihs)}</b><p>Award from the Insurance Institute for Highway Safety.</p>` : `<b>No Insurance Institute award</b><p>We found none listed for this ${c.year} version. The Insurance Institute for Highway Safety gives them to cars that do well in its own tests.</p>`}</div>`;
-  return { text, whole, icons, sign, near$, nth, num, star, linked, measures, scale, garage, recalls, calls, tests, rated, tested, award };
+  const award = c => `<div class="s-iihs">${c.iihs ? `<b>${esc(c.iihs)}</b><p>Award from the Insurance Institute for Highway Safety.</p>` : `<b>No Insurance Institute award</b><p>The Insurance Institute for Highway Safety lists none for this ${c.year} version.</p>`}</div>`;
+  // Each of the institute's results as four small bars and its word, the one with a passenger in back first. `about` says what the results don't cover.
+  const graded = v => `${F.bars(v)}<span>${esc(v)}</span>`;
+  const institute = c => { const l = F.graded(c.tests?.ratings), more = `${c.tests?.note ? `${text(c.tests.note)} ` : ''}`; return l.length ? `<h3>In the insurance institute’s tests</h3><ul class="grades">${l.map(([t, v]) => `<li><span>${t}</span><b>${graded(v)}</b></li>`).join('')}</ul><p class="note">Good is the best result, then Acceptable, Marginal and Poor. ${more}Checked ${esc(F.day(kit.crashData.checked))}. ${kit.link('See the results', c.tests.src)}.</p>` : more ? `<p class="note">${more}${kit.link('See its results', c.tests.src)}.</p>` : ''; };
+  return { text, whole, icons, sign, near$, nth, num, star, linked, measures, scale, garage, recalls, calls, tests, rated, tested, award, graded, institute };
 }

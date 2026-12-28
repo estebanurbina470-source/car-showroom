@@ -29,7 +29,7 @@ Then open the address it prints. Opening `index.html` directly will not work, be
 | `pages/home.html`, `css/front.css`, `js/front.js` | The home page (the builder adds the menu and footer and writes `index.html`; edit the source, not the result), its look, and the brand wall, price finder and side by side |
 | `js/wall.js` | The turning room behind the cars: one lamp per car. Used on the home page, `coming/` and `shortlist/` |
 | `js/ask.js`, `tools/answers.mjs` | The question box: which car, versions and topic a question is about (fixed rules, no AI), and the answers about each car. The page builder writes them to `cars/<id>/answers.json` from the same data as the car's page |
-| `js/who.js`, `css/who.css` | "Who's it for?": nine kinds of buyer on the home page and `best/`, each with a scene from their life, and the same scenes as cards at the end of a ranking |
+| `css/who.css` | "Who's it for?": nine kinds of buyer as photographs from edge to edge, on the home page, on `best/` and at the end of a ranking |
 | `data/scenes.json` | What each of those scenes shows and which part to keep in view. The pictures (`pictures/scenes/<id>-tall`, `-1600` and `-2400.webp`, made with AI) are not in this repository; without them the car that comes first stands there |
 | `pages/showroom.html`, `css/hall.css`, `css/floor.css`, `js/app.js` | The showroom page, written to `showroom.html`: the hall with the car, the sections below it, and choosing cars, sharing and saved settings |
 | `js/showroom.js`, `js/studio.js`, `js/solid.js` | The room for drawn cars and for two or three cars of any kind, the room for a solid car made from photos (`solid` in `data/media.json`), and that car. Both rooms answer to the same calls, and `enter()` in `js/app.js` picks one |
@@ -45,6 +45,7 @@ Then open the address it prints. Opening `index.html` directly will not work, be
 | `tools/kept-page.mjs`, `js/list.js`, `js/shortlist.js`, `css/list.css` | The shortlist: hearts and the count in the header on every page, and the page itself |
 | `js/facts.js` | The sums and wording: cost, differences, garage fit. Shared by the showroom and the page builder |
 | `data/cars.json`, `data/recalls.json` | Every car on the site, and its recalls in the US and Canada, made by `tools/import-cars.mjs` |
+| `data/crash.json` | What the Insurance Institute for Highway Safety found in its own crash tests, per car, with what a result does not cover, made by `tools/import-crash.mjs` |
 | `data/deep/`, `data/verdicts.json`, `data/picks.json`, `data/launches.json` | Every trim of each car, what we think of it and the trim to get, and the coming cars, each brought in and checked by its own tool in `tools/` |
 | `data/site.json`, `data/pairs.json`, `data/brands.json`, `data/best.json`, `data/sales.json` | The site's name and web address, matchups with their own page, the brands on the wall, the best sellers, and units sold with their source |
 | `data/small.json`, `data/top.json` | Where each car's nose and tail are in its picture, and the size of each picture from above |
@@ -67,6 +68,10 @@ If a car's size or price changed, retake the link pictures first (needs Playwrig
 
     npx serve . &
     node tools/make-pictures.mjs http://localhost:3000/
+
+## Crash tests
+
+The government's stars come with the car table. The insurance institute's results are a file of their own: `node tools/import-crash.mjs path/to/iihs.json` checks each car and result, leaves out results for an older design, and writes `data/crash.json`. What a result does not cover is in `SAY` in that script, because the pages say it too. `Facts.TESTS` gives each test its plain name and puts the front crash with a passenger in back first. In `js/best.js` the rule `BACK` asks for Good or Acceptable in that test on the lists for families and for three kids, and every other list says so where a car did worse.
 
 ## New and coming cars
 
@@ -103,6 +108,7 @@ Only use pictures and models licensed for a public commercial website. Manufactu
 - `around`: wide photos to look around from inside the car. They take the place of the Inside row (`js/cabin.js`). `base` is their folder, `note` the line under them, `size` the car's length and width in tenths of a meter, and `places` the photos in the order you meet them when you keep turning right. Each has the `part` whose figure stands under it, its `name`, `src` (the file name; `-w.webp` for computers and `-t.webp` for phones are added), `size` in pixels, `wide` (how many degrees across the whole photo saw), `lean` (how far it looks up, minus for down), `cut` (the part of the width that was kept, counted from the left), and for the plan `eye` (meters times ten from the middle of the car, to the right and to the rear) and `head` (degrees from straight ahead, clockwise). Set `wide` right and doors and wheels straighten as you turn to them. A photo that saw less than about 60 degrees leaves too little to turn in.
 - `stand`: the car alone, cut out of the showroom's first view (`src` and `big`). It stands in the showroom until 3D is ready, exactly where the 3D car will be, so nothing jumps. Its place is worked out in `css/hall.css` from the same camera as `js/podium.js`; change one and the other has to follow.
 - `close`: one strong picture for the home page, `wide` and `tall`, with `alt`.
+- `wide`: photos from edge to edge between two parts of the car's page. Each has `after` (the part it follows, `verdict` or `safety`), `wide` for computers, `tall` for phones, `alt`, a heading `h` and a line `p`.
 - `top`: the car seen from above, for the features section.
 
 ## How things move

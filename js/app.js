@@ -179,16 +179,18 @@
 
   // Safety: official ratings and recalls, in plain words and never as a ranking.
   const sentence = s => s ? s[0] + s.slice(1).toLowerCase() : '';
+  // The insurance institute's results for the version on show, or for the car where nobody tells the versions apart.
+  const institute = c => c.version && deep(c.id)?.safety?.find(s => s.source === 'IIHS' && s.trims.includes(c.version)) || c.tests;
   function safety() {
     const cs = st.cars.map(byId), note = `A recall covers some cars of a model, not all of them, and more recalls doesn’t mean a less safe car. <a href="${esc(/^https:/.test(RECALLS?.vinCheck) ? RECALLS.vinCheck : 'https://www.nhtsa.gov/recalls')}">Check one car by its VIN</a>.`;
     $('safe').innerHTML = cs.map((c, i) => {
-      const l = RECALLS?.cars?.[c.id], urgent = l?.some(r => r.doNotDrive || r.parkOutside), crash = !c.stars && [['Front crash', c.crash?.frontal], ['Side crash', c.crash?.side], ['Rollover', c.crash?.rollover]].filter(t => t[1]), tests = c.version && deep(c.id)?.safety?.find(s => s.source === 'IIHS' && s.trims.includes(c.version));
+      const l = RECALLS?.cars?.[c.id], urgent = l?.some(r => r.doNotDrive || r.parkOutside), crash = !c.stars && [['Front crash', c.crash?.frontal], ['Side crash', c.crash?.side], ['Rollover', c.crash?.rollover]].filter(t => t[1]), tests = institute(c), graded = F.graded(tests?.ratings);
       return `<article><h3>${esc(name(c))}</h3><div>
       <p class="stars">${c.stars ? `<span aria-hidden="true">${'★'.repeat(c.stars)}<i>${'★'.repeat(5 - c.stars)}</i></span>${proof('s-' + i, `data-safe="stars" data-car="${c.id}"`, `${c.stars} of 5 stars`, 'Government crash rating, ' + name(c))}` : crash?.length ? `<b class="none">Government crash tests. No overall rating yet</b>` : `<b class="none">No overall government rating for the ${c.year}${c.type === 'Truck' ? ' in this cab' : ''} yet</b>`}</p>
       ${crash?.length ? `<dl class="tests">${crash.map(([t, n]) => `<div><dt>${t}</dt><dd><span class="stars" aria-hidden="true">${'★'.repeat(n)}<i>${'★'.repeat(5 - n)}</i></span>${proof(`c-${t[0]}-${i}`, `data-safe="crash" data-car="${c.id}"`, `${n} of 5`, `${t}, ${name(c)}`)}</dd></div>`).join('')}</dl>` : ''}
-      </div><div><p class="iihs">${tests && !c.iihs ? `<b>${esc(tests.award || 'No award for ' + (/\d{4}/.exec(tests.year)?.[0] || c.year))}</b><small>Insurance Institute for Highway Safety. ${esc(tests.plain)}</small>` : c.iihs ? `${proof('i-' + i, `data-safe="iihs" data-car="${c.id}"`, esc(c.iihs), 'Insurance institute award, ' + name(c))}<small>Insurance Institute for Highway Safety</small>` : '<span>No Insurance Institute award found</span>'}</p>
-      ${tests ? `<div data-fold="tests-${i}"><h4 class="tap" data-head>All ${Object.keys(tests.ratings).length} test results</h4><dl class="tests rest">${Object.entries(tests.ratings).map(([t, v], j) => `<div><dt>${esc(t)}</dt><dd>${proof(`t-${j}-${i}`, `data-safe="tests" data-car="${c.id}"`, esc(v), `${t}, ${name(c)}`)}</dd></div>`).join('')}</dl></div>` : ''}
-      </div><div><p class="rec"><b>${esc(F.recallLine(c, RECALLS))}</b>${urgent ? ' <strong>Includes a warning not to drive or to park outside.</strong>' : ''}${cs.length > 1 ? '' : `<small>${note}</small>`}</p>
+      </div><div><p class="iihs">${c.iihs ? proof('i-' + i, `data-safe="iihs" data-car="${c.id}"`, esc(c.iihs), 'Insurance institute award, ' + name(c)) : `<b>${graded.length ? `No award for ${/\d{4}/.exec(tests.year)?.[0] || c.year}` : 'No results yet'}</b>`}<small>Insurance Institute for Highway Safety. ${esc(tests?.plain || tests?.note || '')}</small></p>
+      ${graded.length ? `<div data-fold="tests-${i}"><h4 class="tap" data-head>All ${graded.length} test results</h4><dl class="tests rest">${graded.map(([t, v], j) => `<div><dt>${esc(t)}</dt><dd>${F.bars(v)}${proof(`t-${j}-${i}`, `data-safe="tests" data-car="${c.id}"`, esc(v), `${t}, ${name(c)}`)}</dd></div>`).join('')}</dl></div>` : ''}
+      </div><div><p class="rec"><b>${F.whole(esc(F.recallLine(c, RECALLS)))}</b>${urgent ? ' <strong>Includes a warning not to drive or to park outside.</strong>' : ''}${cs.length > 1 ? '' : `<small>${note}</small>`}</p>
       ${l?.length ? l.map(r => `<details><summary>${esc(sentence(String(r.part || 'Recall').split(':').slice(0, 2).join(', ')))}<small>${esc(F.day(r.date))}</small></summary><p>${esc(r.summary)}</p><p>${esc(r.risk)}</p><p>${esc(r.fix)}</p><p>Recall number ${esc(r.id)}</p></details>`).join('') : ''}</div></article>`;
     }).join('');
     $('safeNote').hidden = cs.length < 2; $('safeNote').innerHTML = note; document.dispatchEvent(new Event('folds'));
@@ -204,7 +206,7 @@
     if (field === 'warrantyBasic') { from = [c.warrantySrc]; how = c.warrantyPower ? `Engine and transmission: ${c.warrantyPower}.` : ''; }
     if (field === 'stars') { from = ['https://www.nhtsa.gov/ratings']; how = 'The US government’s overall rating for this model year and body.'; }
     if (field === 'iihs') { from = ['https://www.iihs.org/ratings']; how = 'Award from the insurance industry’s own crash tests.'; }
-    if (field === 'crash' || field === 'tests') { const s = field === 'crash' ? c.crash : deep(c.id).safety.find(s => s.source === 'IIHS' && s.trims.includes(c.version)); from = s.src.map(k => deep(c.id).sources.find(o => o.id === k)?.url); how = s.plain; }
+    if (field === 'crash' || field === 'tests') { const s = field === 'crash' ? c.crash : institute(c); from = [s.src].flat().map(k => /^https:/.test(k) ? k : deep(c.id).sources.find(o => o.id === k)?.url); how = s.plain || s.note || ''; }
     if (r && !field) from = [...c.src, c.destSrc, ...(r.from?.(c) || [])];
     if (d.own) { const [text, url] = F.why(c, perMile(c), d.own, OWN, money()); how = text; from = [url]; }
     const links = [...new Set(from.filter(Boolean))].map(link).join('');
@@ -214,7 +216,7 @@
 
   function units() {
     U = F.units(st.metric);
-    $('metric').setAttribute('aria-pressed', st.metric); $('milesL').textContent = st.metric ? 'Kilometers per year' : 'Miles per year'; $('gasL').textContent = st.metric ? 'Gas, $ per liter' : 'Gas, $ per gallon';
+    $('metric').textContent = st.metric ? 'Use US units' : 'Use metric units'; $('milesL').textContent = st.metric ? 'Kilometers per year' : 'Miles per year'; $('gasL').textContent = st.metric ? 'Gas, $ per liter' : 'Gas, $ per gallon';
   }
 
   const toHall = () => scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' });
@@ -313,7 +315,7 @@
     $('pickFor').textContent = add ? `Compare the ${short(c)} with` : 'Choose a car'; $('pickFrom').innerHTML = add ? list('Closest rivals', near) + list('All other cars', rest) : [['SUVs', 'SUV'], ['Sedans', 'Sedan'], ['Pickups', 'Truck']].map(([t, k]) => list(t, rest.filter(o => o.type === k))).join(''); $('picker').showModal(); $('picker').scrollTop = 0;
   }
 
-  function all(fresh) { st.cars = clean(st.cars); st.slot = Math.min(st.slot, st.cars.length - 1); dress(); setHash(); units(); slots(); hello(); card(fresh); numbers(); glance(); bill(); own(); safety(); garage(); versus(); which?.draw(); gets?.draw(); save(); $('facts').href = `cars/${st.cars[st.slot]}/`; reel?.draw(); tabs.forEach(t => { const s = $(t.dataset.go); if (s) t.hidden = s.hidden; }); }
+  function all(fresh) { st.cars = clean(st.cars); st.slot = Math.min(st.slot, st.cars.length - 1); dress(); setHash(); units(); slots(); hello(); card(fresh); numbers(); glance(); bill(); own(); safety(); garage(); versus(); which?.draw(); gets?.draw(); save(); const on = byId(st.cars[st.slot]), two = st.cars.length > 1; $('facts').href = `cars/${on.id}/`; $('facts').textContent = two ? `All about the ${short(on)}` : 'All its facts'; $('afterH').textContent = two ? 'More about them' : `More about the ${short(on)}`; reel?.draw(); tabs.forEach(t => { const s = $(t.dataset.go); if (s) t.hidden = s.hidden || 'pair' in t.dataset && !two; }); }
   // Another version of a car takes its place everywhere on the page.
   function wear(id, v) { const from = document.activeElement?.id; if (byId(id).version === v) { which.draw(); gets.draw(); save(); return; } version(id, v); all(); display(); ex.draw(); $(from)?.focus({ preventScroll: true }); }
   async function change(list, slot) { st.cars = clean(list); await Promise.all(st.cars.map(load)); st.slot = Math.max(0, Math.min(slot, st.cars.length - 1)); all(true); ex?.draw(); display(); }
@@ -357,7 +359,7 @@
   $('both').addEventListener('input', e => { st.both = e.target.checked; park(true); save(); });
   addEventListener('hashchange', () => { const [h, p, x, y] = location.hash.slice(1).split('/'), l = clean(h.split('--')); const go = () => { asked(l[0], p, x); if (p === 'features' && y) gets.show(y); if (p && p !== ex.part && !toSection(p)) explore(p); }; l.length && l.join() !== st.cars.join() ? change(l, 0).then(go) : go(); });
 
-  // The section bar marks where you are.
+  // The section bar marks where you are. It names six parts at most: side by side and the garage only when there are two cars.
   const tabs = [...document.querySelectorAll('.jump [data-go]')], spy = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) tabs.forEach(t => { const on = t.dataset.go === (e.target.id === 'hall' ? 'top' : e.target.id); on ? t.setAttribute('aria-current', 'true') : t.removeAttribute('aria-current'); if (on) { const bar = t.parentNode; bar.scrollTo({ left: t.offsetLeft - bar.clientWidth / 2 + t.offsetWidth / 2, behavior: calm.matches ? 'auto' : 'smooth' }); } }); }, { rootMargin: '-45% 0px -54%' });
   for (const id of ['hall', 'outside', 'inside', 'features', 'which', 'compare', 'safety', 'garage', 'money']) spy.observe($(id));
 
@@ -377,7 +379,7 @@
 
   async function start(saved) {
     $('miles').value = 12000; $('gas').value = 3.52;
-    try { [CARS, MEDIA] = await Promise.all([get('data/cars.json'), get('data/media.json').catch(() => ({}))]); [RECALLS, OWN, PAIRS] = await Promise.all([get('data/recalls.json').catch(() => null), get('data/ownership.json').catch(() => null), get('data/pairs.json').catch(() => [])]); for (const c of CARS) c.own = OWN?.cars?.[c.id]; deepIds = await get('data/deep/index.json').catch(() => []); } catch { $('card').innerHTML = '<h2>The cars could not be loaded</h2><p>Check your connection and reload the page.</p>'; return; }
+    try { [CARS, MEDIA] = await Promise.all([get('data/cars.json'), get('data/media.json').catch(() => ({}))]); let crash; [RECALLS, OWN, PAIRS, crash] = await Promise.all([get('data/recalls.json').catch(() => null), get('data/ownership.json').catch(() => null), get('data/pairs.json').catch(() => []), get('data/crash.json').catch(() => null)]); for (const c of CARS) c.own = OWN?.cars?.[c.id]; F.crashed(CARS, crash); deepIds = await get('data/deep/index.json').catch(() => []); } catch { $('card').innerHTML = '<h2>The cars could not be loaded</h2><p>Check your connection and reload the page.</p>'; return; }
     let old = saved; if (!old?.cars) try { old = JSON.parse(localStorage.getItem(KEY)); } catch {}
     if (old?.cars) { st = { ...st, ...old }; if (!F.KEEP.includes(st.years)) st.years = 5; for (const k of FIELDS) if (old.f?.[k] != null) $(k).value = old.f[k]; st.garage = { ...F.GARAGES[1][1], ...Object.fromEntries(DIMS.map(([k, , lo, hi]) => [k, Math.min(hi, Math.max(lo, +st.garage?.[k] || F.GARAGES[1][1][k]))])) }; }
     const [hc, hp, hw, hx] = location.hash.slice(1).split('/'), h = clean(hc.split('--')); if (h.length) { st.cars = h; st.slot = 0; }

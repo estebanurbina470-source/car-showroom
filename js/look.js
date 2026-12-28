@@ -10,8 +10,8 @@
   }
   addEventListener('scroll', look, { passive: true }); addEventListener('resize', look); document.addEventListener('look', look); look();
 
-  // A heading below the first screen comes up softly as you reach it.
-  if (!calm && 'IntersectionObserver' in window) { const seen = new IntersectionObserver(l => { for (const e of l) if (e.isIntersecting) { seen.unobserve(e.target); e.target.classList.add('up'); } }, { rootMargin: '0px 0px -5% 0px' }); for (const h of document.querySelectorAll('[data-rise]')) if (h.getBoundingClientRect().top > innerHeight * .95) { h.classList.add('low'); seen.observe(h); } }
+  // A heading below the first screen comes up softly as you reach it, and a large photograph (data-near) settles into its frame.
+  if (!calm && 'IntersectionObserver' in window) { const seen = new IntersectionObserver(l => { for (const e of l) if (e.isIntersecting) { seen.unobserve(e.target); e.target.classList.add('up'); } }, { rootMargin: '0px 0px -5% 0px' }); for (const h of document.querySelectorAll('[data-rise],[data-near]')) if (h.getBoundingClientRect().top > innerHeight * .95) { h.classList.add(h.dataset.near == null ? 'low' : 'loom'); seen.observe(h); } }
 
   // On a phone a row marked data-fold shows only its head (data-head) until you tap it. On wider screens, and without this script, everything is open.
   // A page that draws such rows itself sends `folds` when it has; a row with a name (data-fold="garage") is then open again if it was.

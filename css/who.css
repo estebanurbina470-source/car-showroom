@@ -1,30 +1,23 @@
-/* Who the car is for: nine kinds of buyer, each with a scene from their life and the car that comes first for them.
-   On the front page it is one section, on best/ it fills the first screen (.whole). On a phone the scenes themselves are the list. */
-.who{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:0 clamp(36px,5vw,88px);padding-inline:var(--g);background:var(--paper)}.who .in{align-self:center;padding-block:clamp(36px,6svh,104px)}.who .lead{margin-top:clamp(12px,1.8svh,24px)}.who ul{margin-top:clamp(22px,3.8svh,56px)}
-.who ul{list-style:none}.who li a{display:flex;justify-content:space-between;align-items:baseline;gap:4px 24px;padding:clamp(9px,calc((100svh - 640px)/22),19px) 0;border-top:1px solid var(--line);color:var(--lose);text-decoration:none;transition:color .2s}.who li:last-child a{border-bottom:1px solid var(--line)}
-.who li i{display:none}.who li b{font-size:clamp(23px,2.05vw,34px);font-weight:560;font-stretch:108%;letter-spacing:-.022em;line-height:1.15}.who li span{flex:none;font-size:16px;color:var(--soft);transition:color .2s}.who li .on,.who li .on span{color:var(--ink)}@media(hover:none){.who li a{color:var(--ink)}}
+/* Who the car is for: a photograph from the life of each kind of buyer, set flush from edge to edge, with the car that comes first for them.
+   All nine on the front page (.who) and on best/ (.who.whole), the other eight at the end of a ranking (.tiles alone). Without the photographs the cars stand there instead (.drawn). */
+.who{padding-top:var(--gap);background:var(--paper);overflow-x:clip}.who>:is(h1,h2,.lead,.note){margin-inline:var(--g)}.who .lead{margin-top:14px}.who .tiles{margin-inline:0}
+.tiles{list-style:none;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:2px;margin:clamp(36px,4.4vw,72px) calc(var(--g)*-1) 0}.tiles li{grid-column:span 3}
+.tiles a{position:relative;display:block;height:clamp(300px,27vw,500px);overflow:hidden;background:#17191a;color:#fff;text-decoration:none}.tiles img{width:100%;height:100%;object-fit:cover;transition:transform .6s var(--ease)}@media(hover:hover){.tiles a:hover img{transform:scale(1.025)}}
+.tiles a::after{content:"";position:absolute;inset:0;background:linear-gradient(#0b0c0d00 46%,#0b0c0dc4)}
+.tiles span{position:absolute;z-index:1;inset:auto 18px clamp(16px,1.6vw,26px) clamp(18px,1.9vw,32px)}.tiles b{display:block;font-size:clamp(20px,1.6vw,26px);font-weight:450;font-stretch:108%;letter-spacing:-.018em;line-height:1.2;text-wrap:balance}.tiles small{display:block;margin-top:4px;font-size:16px;line-height:1.35;color:#e4e6e7}
+/* Large to small: two, three, four in a row */
+@media(min-width:900px){.who li:nth-child(-n+2){grid-column:span 6}.who li:nth-child(-n+2) a{height:clamp(380px,40vw,720px)}.who li:nth-child(-n+2) b{font-size:clamp(24px,2.3vw,38px);line-height:1.12}.who li:nth-child(n+3):nth-child(-n+5){grid-column:span 4}}
+.tiles.drawn a{background:var(--tint);color:var(--ink)}.tiles.drawn a::after{display:none}.tiles.drawn img{object-fit:contain;object-position:50% 34%}.tiles.drawn small{color:var(--soft)}
 
-/* The scene runs to the screen's edge. In its corner stands the car that comes first, on the page's own floor. */
-.who .view{position:relative;min-height:min(100svh,1000px);margin-right:calc(var(--g)*-1);overflow:hidden;background:var(--tint)}.who .view>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.who .view>div{position:absolute;z-index:9999;left:-1px;bottom:-1px;width:min(470px,82%);height:138px;background:var(--paper)}
-.who .view p{position:absolute;inset:0;display:grid;grid-template-columns:186px minmax(0,1fr);grid-template-rows:1fr auto auto 1fr;gap:0 18px;padding:12px 20px 0 0;font-size:16px;line-height:1.35;color:var(--text);opacity:0;transition:opacity .08s}.who .view p.on{opacity:1;transition:opacity .2s .09s}
-.who .view b{grid-area:2/2;margin-bottom:3px;font-size:clamp(20px,1.6vw,25px);font-weight:560;font-stretch:108%;letter-spacing:-.022em;line-height:1.15;color:var(--ink)}.who .view span{grid-area:3/2;text-wrap:balance}.who .view p i{grid-area:1/1/5/2;position:relative;overflow:hidden}.who .view p img{position:absolute;width:134%;max-width:none;left:50%;bottom:-8%;transform:translateX(-46%)}
+/* The page of its own opens with them */
+.whole{padding-top:clamp(112px,10vw,164px)}.whole h1{font-size:clamp(38px,4.9vw,84px)}.whole .note{margin-block:28px clamp(48px,5vw,84px)}
 
-.whole{padding-top:72px}.whole .in{align-self:start;padding-block:clamp(22px,4.4svh,84px) clamp(26px,4svh,64px)}.whole h1{font-size:clamp(40px,5.6vw,96px)}.whole .note{margin-top:22px}
-.whole .view{position:sticky;top:72px;align-self:start;min-height:0;height:calc(100svh - 72px);max-height:1080px}
-
-/* The same scenes as cards: the other buyers at the end of a ranking */
-.buyers{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(30px,3vw,48px) clamp(16px,1.9vw,30px);margin-top:clamp(28px,3vw,52px)}
-.buyers a{display:block;text-decoration:none}:is(.buyers,.who li) i{overflow:hidden;aspect-ratio:4/5;background:var(--tint)}.buyers i{display:block}:is(.buyers,.who li) img{width:100%;height:100%;object-fit:cover;transition:transform .6s var(--ease)}:is(.buyers i,.who li i,.who .view)>img[src*="/cars/"]{object-fit:contain}
-.buyers b{display:block;margin-top:14px;font-size:clamp(19px,1.6vw,25px);font-weight:560;font-stretch:108%;letter-spacing:-.02em;line-height:1.2}.buyers span{display:block;margin-top:3px;font-size:16px;color:var(--soft)}@media(hover:hover){.buyers a:hover img{transform:scale(1.03)}}
-
-@media(max-width:1180px){.who li span{display:none}}
 @media(max-width:899px){
  /* One row to swipe through */
- .who{display:block}.who .view{display:none}.who .in{padding-block:var(--gap)}
- :is(.who ul,.buyers){display:flex;gap:14px;margin:28px calc(var(--g)*-1) 0;padding-inline:var(--g);overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-left:var(--g);scrollbar-width:none}:is(.who ul,.buyers)::-webkit-scrollbar{display:none}:is(.who,.buyers) li{flex:none;width:min(66vw,300px);scroll-snap-align:start}
- .who li a,.who li:last-child a{display:block;padding:0;border:0;color:var(--ink)}.who li i{display:block}.who li b{display:block;margin-top:13px;font-size:20px;line-height:1.2}.who li span,.who li .on span{display:block;margin-top:3px;color:var(--soft)}
+ .tiles,.who .tiles{display:flex;gap:10px;margin:28px calc(var(--g)*-1) 0;padding-inline:var(--g);overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-left:var(--g);scrollbar-width:none}.who .tiles{margin-inline:0}.tiles::-webkit-scrollbar{display:none}
+ .tiles li{flex:none;width:min(80vw,400px);scroll-snap-align:start}.tiles a{height:auto;aspect-ratio:4/5}.tiles span{inset:auto 18px 18px}.tiles b{font-size:24px}
+ .who{padding-bottom:var(--gap)}
  /* On best/ all nine at once, the first one large */
- .whole .in{padding-block:clamp(28px,5svh,56px) var(--gap)}.whole .in ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 14px;margin:26px 0 0;padding:0;overflow:visible}.whole li{width:auto}.whole li:first-child{grid-column:1/-1}.whole li:first-child i{aspect-ratio:1/1.02}.whole li:first-child b{font-size:25px}.whole .note{margin-top:34px}
+ .whole{padding:104px 0 0}.whole .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;padding:0;overflow:visible}.whole .tiles li{width:auto;grid-column:auto}.whole .tiles li:first-child{grid-column:1/-1}.whole .tiles li:first-child a{aspect-ratio:1}.whole .tiles span{inset:auto 12px 14px 14px}.whole .tiles li:first-child span{inset:auto 18px 18px var(--g)}.whole li:nth-child(n+2) b{font-size:19px}.whole li:nth-child(n+2) small{font-size:15px}
 }
-@media(min-width:600px) and (max-width:899px){.whole .in ul{grid-template-columns:repeat(3,minmax(0,1fr))}.whole li:first-child{grid-column:auto}.whole li:first-child i{aspect-ratio:4/5}.whole li:first-child b{font-size:20px}}
+@media(min-width:600px) and (max-width:899px){.whole .tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.whole .tiles li:first-child{grid-column:1/-1}.whole .tiles li:first-child a{aspect-ratio:16/10}.whole .tiles li:nth-child(n+8) a{aspect-ratio:1}}
