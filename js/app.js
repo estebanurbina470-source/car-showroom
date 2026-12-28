@@ -67,14 +67,19 @@
   // What it costs to own: everything paid over the years you keep it, minus what it is still worth, split into its parts.
   const perMile = c => F.perMile(c, money(), st.years), whole = n => Math.round(n).toLocaleString('en-US'), up = t => t[0].toUpperCase() + t.slice(1);
   function own() {
-    const cs = st.cars.map(byId), ks = cs.map(perMile), many = cs.length > 1, known = ks.filter(Boolean), most = Math.max(...known.flatMap(k => k.parts.map(p => p[2]))), rough = p => F.GUESSED.includes(p) && !(p === 'insurance' && money().insurance != null), was = [...document.querySelectorAll('#own .bar i')].map(b => b.style.transform);
+    const cs = st.cars.map(byId), ks = cs.map(perMile), many = cs.length > 1, known = ks.filter(Boolean), most = Math.max(...known.flatMap(k => k.parts.map(p => p[2]))), rough = p => F.GUESSED.includes(p) && !(p === 'insurance' && money().insurance != null), was = [...document.querySelectorAll('#split .bar i')].map(b => b.style.transform);
     const dist = st.metric ? Math.round(miles() * 1.609) : miles(), span = st.metric ? 'kilometers' : 'miles'; for (const y of F.KEEP) $('y' + y).setAttribute('aria-pressed', st.years === y);
     const story = (c, k) => k ? `<p class="sum">${usd(k.all)}</p><p>to own it for ${st.years} years and ${whole(dist * st.years)} ${span}, after selling it for about ${usd(k.worth)}. That is about ${st.metric ? F.cents(k.all / k.driven / 1.609) + ' a kilometer' : k.text + ' a mile'}.</p>` : `<p class="sum">${usd(c.price)}</p><p>before delivery. We can’t work out the cost of owning it yet, because ${c.dest == null ? 'its delivery charge' : 'its fuel use'} isn’t listed.</p>`;
     const bar = (c, i, p) => { const at = ks[i].parts.find(x => x[0] === p); return `${many ? `<small>${esc(short(c))}</small>` : ''}<div class="bar${rough(p) ? ' rough' : ''}"><i style="transform:scaleX(${(at[2] / most).toFixed(4)})"></i></div>${proof(`o-${p}-${i}`, `data-own="${p}" data-car="${c.id}"`, usd(at[2]), up(at[1]) + (many ? `, ${name(c)}` : ''))}`; };
     const parts = known[0]?.parts.map(([p]) => [p, [...new Set(known.map(k => k.parts.find(x => x[0] === p)?.[1]).filter(Boolean))].join(' or ')]) || [];
-    $('own').innerHTML = `<div class="sums">${cs.map((c, i) => `<div><h3>${esc(name(c))}</h3><p>${esc(`${c.year} ${c.trim}`)}</p>${story(c, ks[i])}</div>`).join('')}</div>${known.length ? `<div class="split${many ? ' many' : ''}"><h3>Where the money goes</h3><ul>${parts.map(([p, t]) => `<li><span>${up(t)}</span>${cs.map((c, i) => !ks[i] ? '' : many ? `<div class="each">${bar(c, i, p)}</div>` : bar(c, i, p)).join('')}</li>`).join('')}</ul>
-      <p>Hatched bars are estimates. Tap an amount to see how we got it. Not counted: ${known[0].tax == null ? 'sales tax, ' : ''}registration, parking and dealer fees.</p></div>` : ''}`;
-    glide('#own .bar i', was);
+    $('own').innerHTML = cs.map((c, i) => `<div><h3>${esc(name(c))}</h3><p>${esc(`${c.year} ${c.trim}`)}</p>${story(c, ks[i])}</div>`).join('');
+    $('split').className = many ? 'split many' : 'split'; $('split').innerHTML = known.length ? `<h3>Where the money goes</h3><ul>${parts.map(([p, t]) => `<li><span>${up(t)}</span>${cs.map((c, i) => !ks[i] ? '' : many ? `<div class="each">${bar(c, i, p)}</div>` : bar(c, i, p)).join('')}</li>`).join('')}</ul>
+      <p>Hatched bars are estimates. Tap an amount to see how we got it. Not counted: ${known[0].tax == null ? 'sales tax, ' : ''}registration, parking and dealer fees.</p>` : '';
+    // The numbers behind the total in one line, and the total again under the fields, because on a phone it is out of sight while you type.
+    const m = money(), fuels = [cs.some(c => c.fuel !== 'Electric') && `gas at $${num('gas').toFixed(2)} a ${st.metric ? 'liter' : 'gallon'}`, cs.some(c => c.kwh) && `power at ${m.power}¢ a kWh`].filter(Boolean);
+    $('costNote').textContent = `${whole(dist)} ${span} a year, ${fuels.join(', ')}, ${usd(m.down)} down, ${m.months} months at ${m.apr}%.`;
+    $('makes').innerHTML = known.length ? `Over ${st.years} years that makes ${Versions.and(cs.map((c, i) => ks[i] && `<b>${usd(ks[i].all)}</b>${many ? ` for the ${esc(short(c))}` : ''}`).filter(Boolean))}.` : '';
+    glide('#split .bar i', was);
   }
   // Bars drawn again start from where they were, so a change shows as movement.
   function glide(where, was) {
@@ -175,18 +180,18 @@
   // Safety: official ratings and recalls, in plain words and never as a ranking.
   const sentence = s => s ? s[0] + s.slice(1).toLowerCase() : '';
   function safety() {
-    const cs = st.cars.map(byId);
+    const cs = st.cars.map(byId), note = `A recall covers some cars of a model, not all of them, and more recalls doesn’t mean a less safe car. <a href="${esc(/^https:/.test(RECALLS?.vinCheck) ? RECALLS.vinCheck : 'https://www.nhtsa.gov/recalls')}">Check one car by its VIN</a>.`;
     $('safe').innerHTML = cs.map((c, i) => {
       const l = RECALLS?.cars?.[c.id], urgent = l?.some(r => r.doNotDrive || r.parkOutside), crash = !c.stars && [['Front crash', c.crash?.frontal], ['Side crash', c.crash?.side], ['Rollover', c.crash?.rollover]].filter(t => t[1]), tests = c.version && deep(c.id)?.safety?.find(s => s.source === 'IIHS' && s.trims.includes(c.version));
       return `<article><h3>${esc(name(c))}</h3><div>
       <p class="stars">${c.stars ? `<span aria-hidden="true">${'★'.repeat(c.stars)}<i>${'★'.repeat(5 - c.stars)}</i></span>${proof('s-' + i, `data-safe="stars" data-car="${c.id}"`, `${c.stars} of 5 stars`, 'Government crash rating, ' + name(c))}` : crash?.length ? `<b class="none">Government crash tests. No overall rating yet</b>` : `<b class="none">No overall government rating for the ${c.year}${c.type === 'Truck' ? ' in this cab' : ''} yet</b>`}</p>
       ${crash?.length ? `<dl class="tests">${crash.map(([t, n]) => `<div><dt>${t}</dt><dd><span class="stars" aria-hidden="true">${'★'.repeat(n)}<i>${'★'.repeat(5 - n)}</i></span>${proof(`c-${t[0]}-${i}`, `data-safe="crash" data-car="${c.id}"`, `${n} of 5`, `${t}, ${name(c)}`)}</dd></div>`).join('')}</dl>` : ''}
       </div><div><p class="iihs">${tests && !c.iihs ? `<b>${esc(tests.award || 'No award for ' + (/\d{4}/.exec(tests.year)?.[0] || c.year))}</b><small>Insurance Institute for Highway Safety. ${esc(tests.plain)}</small>` : c.iihs ? `${proof('i-' + i, `data-safe="iihs" data-car="${c.id}"`, esc(c.iihs), 'Insurance institute award, ' + name(c))}<small>Insurance Institute for Highway Safety</small>` : '<span>No Insurance Institute award found</span>'}</p>
-      ${tests ? `<dl class="tests">${Object.entries(tests.ratings).map(([t, v], j) => `<div><dt>${esc(t)}</dt><dd>${proof(`t-${j}-${i}`, `data-safe="tests" data-car="${c.id}"`, esc(v), `${t}, ${name(c)}`)}</dd></div>`).join('')}</dl>` : ''}
-      </div><div><p class="rec"><b>${esc(F.recallLine(c, RECALLS))}</b>${urgent ? ' <strong>Includes a warning not to drive or to park outside.</strong>' : ''}</p>
+      ${tests ? `<div data-fold="tests-${i}"><h4 class="tap" data-head>All ${Object.keys(tests.ratings).length} test results</h4><dl class="tests rest">${Object.entries(tests.ratings).map(([t, v], j) => `<div><dt>${esc(t)}</dt><dd>${proof(`t-${j}-${i}`, `data-safe="tests" data-car="${c.id}"`, esc(v), `${t}, ${name(c)}`)}</dd></div>`).join('')}</dl></div>` : ''}
+      </div><div><p class="rec"><b>${esc(F.recallLine(c, RECALLS))}</b>${urgent ? ' <strong>Includes a warning not to drive or to park outside.</strong>' : ''}${cs.length > 1 ? '' : `<small>${note}</small>`}</p>
       ${l?.length ? l.map(r => `<details><summary>${esc(sentence(String(r.part || 'Recall').split(':').slice(0, 2).join(', ')))}<small>${esc(F.day(r.date))}</small></summary><p>${esc(r.summary)}</p><p>${esc(r.risk)}</p><p>${esc(r.fix)}</p><p>Recall number ${esc(r.id)}</p></details>`).join('') : ''}</div></article>`;
     }).join('');
-    $('safeNote').innerHTML = `A recall covers some cars of a model, not all of them, and more recalls doesn’t mean a less safe car. <a href="${esc(/^https:/.test(RECALLS?.vinCheck) ? RECALLS.vinCheck : 'https://www.nhtsa.gov/recalls')}">Check one car by its VIN</a>.`;
+    $('safeNote').hidden = cs.length < 2; $('safeNote').innerHTML = note; document.dispatchEvent(new Event('folds'));
   }
 
   // Receipts: where a number comes from.

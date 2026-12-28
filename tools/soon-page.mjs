@@ -5,7 +5,7 @@ import { pieces } from './pieces.mjs';
 const KIND = { 'all-new': 'All-new', redesign: 'Redesigned', refresh: 'Updated' }, BODY = { Truck: 'pickup', Sedan: 'sedan' }, POWER = { 'range-extended electric': 'electric with a backup gas engine' };
 const TYPES = [['', 'All of them'], ['SUV', 'SUVs'], ['Truck', 'Pickups'], ['Sedan', 'Sedans'], ['hybrid', 'Hybrids'], ['electric', 'Electric']], SMALL = /^(kia-(ev3|seltos)|mitsubishi-eclipse)/, LAND = [['us', 'United States'], ['ca', 'Canada']];
 // Where a covered car stands in its picture (left and right edge, floor) and how large it is shown in a row of the list, so that none is cut off.
-const PLACE = { suv: [.108, .77, .778, 134], truck: [.034, .833, .803, 119], sedan: [.082, .79, .787, 130], large: [.076, .793, .79, 129], small: [.114, .767, .773, 132], pickup: [.084, .8, .784, 127] };
+const PLACE = { suv: [.108, .77, .778, 134], truck: [.016, .845, .813, 115], sedan: [.082, .79, .787, 130], large: [.053, .79, .794, 126], small: [.114, .767, .773, 132], pickup: [.084, .8, .784, 127] };
 const sit = s => { const [l, r, y, w] = PLACE[s]; return `width:${w}%;left:${((100 - (l + r) * w) / 2).toFixed(1)}%;bottom:${((2 - (1 - y) * w * 630 / 1100) / .525).toFixed(1)}%`; };
 export function coming(kit, D) {
   const { CARS, esc, usd, or, day } = kit, { text } = pieces(kit), year = +D.checked.slice(0, 4), all = l => l.new.join(' ');
