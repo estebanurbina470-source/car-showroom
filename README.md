@@ -6,7 +6,7 @@ It is a plain website: no build step, no server code and no database. Any web ho
 ## The pages
 
 1. **Home** (`index.html`): the wall of brands with their cars, in a dark round room that turns as you go from car to car; a box that answers plain questions about one car or finds a list (fixed rules, no AI; it says which words it did not use); the nine kinds of buyer we rank cars for; cars under a price you set; two cars side by side; the next ten new cars to arrive; and the ten best sellers.
-2. **Showroom** (`showroom.html`): one car in 3D, in daylight or with the lights off. Below it: every feature trim by trim, side by side, safety, garage and cost. `showroom.html#honda-cr-v` opens another car, `#toyota-rav4--honda-cr-v` puts two next to each other, `#toyota-rav4/wheels` opens a part, `#toyota-rav4/garage` a section and `#toyota-rav4/features/us-se-awd` the features of one trim. `#toyota-rav4/which/awd.warm.us-se-awd` opens the version finder with all-wheel drive and heated seats ticked, and that version on the page.
+2. **Showroom** (`showroom.html`): one car in 3D, in daylight or with the lights off. Below it: the car outside and inside, picture by picture, every feature trim by trim, side by side, safety, garage and cost. `showroom.html#honda-cr-v` opens another car, `#toyota-rav4--honda-cr-v` puts two next to each other, `#toyota-rav4/wheels` opens a part, `#toyota-rav4/garage` a section and `#toyota-rav4/features/us-se-awd` the features of one trim. `#toyota-rav4/which/awd.warm.us-se-awd` opens the version finder with all-wheel drive and heated seats ticked, and that version on the page.
 3. **Every car** (`cars/`), a page for each car (`cars/<id>/`: should you buy it, the trim to get, where it stands among its own kind, safety, size, cost, facts), every trim of it with every spec (`cars/<id>/trims/`), and a page for each popular matchup (`compare/<id>-vs-<id>/`).
 4. **Best for you** (`best/`): a ranking for each kind of buyer (`best/families/`, `best/taxi-and-ride-share/` and seven more). A page shows its rules, how many cars each rule leaves, the cars that just miss, and a dial that changes the ranking. `best/towing/#at-7000` opens it at that figure.
 5. **Coming soon** (`coming/`): new, redesigned and coming cars for the US and Canada, each under a cover, with its date, price, what is new and where we read it. `coming/#canada` opens the Canadian order and `coming/#honda-cr-v-2028` one car.
@@ -24,18 +24,17 @@ Then open the address it prints. Opening `index.html` directly will not work, be
 
 | Path | What it holds |
 | --- | --- |
-| `css/look.css`, `js/look.js` | What every page shares: lettering, colors, header, footer, buttons, tabs, the heart; the header's color over dark and light parts, and headings that rise line by line |
+| `css/look.css`, `js/look.js` | What every page shares: lettering, colors, header, footer, buttons, tabs, the heart; the header's color over dark and light parts, headings that come up softly, and the way from page to page (below) |
 | `css/parts.css` | Pieces that several pages share, such as sliders, folded lists and the small windows |
 | `pages/home.html`, `css/front.css`, `js/front.js` | The home page (the builder adds the menu and footer and writes `index.html`; edit the source, not the result), its look, and the brand wall, price finder and side by side |
 | `js/wall.js` | The turning room behind the cars: one lamp per car. Used on the home page, `coming/` and `shortlist/` |
-| `css/ride.css`, `js/ride.js` | The ride around one car on the home page. Only there when finished pictures of the ride exist (`film` in `data/media.json`) |
 | `js/ask.js`, `tools/answers.mjs` | The question box: which car, versions and topic a question is about (fixed rules, no AI), and the answers about each car. The page builder writes them to `cars/<id>/answers.json` from the same data as the car's page |
 | `js/who.js`, `css/who.css` | "Who's it for?", the list of buyers on the home page and `best/` |
 | `pages/showroom.html`, `css/hall.css`, `css/floor.css`, `js/app.js` | The showroom page, written to `showroom.html`: the hall with the car, the sections below it, and choosing cars, sharing and saved settings |
 | `js/showroom.js`, `js/studio.js`, `js/solid.js` | The room for drawn cars and for two or three cars of any kind, the room for a solid car made from photos (`solid` in `data/media.json`), and that car. Both rooms answer to the same calls, and `enter()` in `js/app.js` picks one |
 | `js/body.js` | The 3D cars: our own design per body type, sized from each car's measurements |
-| `js/trip.js`, `js/tags.js`, `js/garage.js`, `js/card.js` | The steps through the car, the names written around it, the garage check and the share picture |
-| `js/explore.js`, `js/panels.js`, `js/relief.js` | Every spec on the part it describes, the drawing for each part, and photos in 3D |
+| `js/podium.js`, `js/tags.js`, `js/garage.js`, `js/card.js` | The car on the first screen and its two views, the names written around it, the garage check and the share picture |
+| `js/explore.js`, `js/panels.js`, `js/reel.js` | Every spec on the part it describes (in a sheet over the page), the drawing for each part, and the two rows of pictures, Outside and Inside |
 | `js/gets.js`, `js/steps.js`, `js/signs.js`, `js/scenes.js`, `js/inside.js`, `css/gets.css` | Every feature, trim by trim: what one trim has over another, one icon and one plain name per feature, and what it does, drawn from above on the road or inside the car |
 | `tools/car-page.mjs`, `tools/pair-page.mjs`, `tools/list-page.mjs`, `tools/pieces.mjs`, `css/sheet.css`, `js/sheet.js`, `js/cars.js` | The reading pages: one car, two cars, the list of every car, and what they share |
 | `tools/trims-page.mjs`, `js/trims.js`, `js/versions.js`, `css/trims.css` | Every spec, trim by trim: what each step up adds, and a table where a line runs as far as the figure stays the same. In the browser the same code filters it and compares up to four trims (`trims/#us-le-fwd.us-se-fwd`). `js/versions.js` finds the cheapest version that has all you want |
@@ -50,7 +49,7 @@ Then open the address it prints. Opening `index.html` directly will not work, be
 | `pictures/cars/`, `pictures/top/`, `pictures/room/` | Our own renders: each car at real size on one canvas and from above (generic shapes, not the real styling), covered cars (`cover-*.webp`), and the empty rooms |
 | `cars/`, `compare/`, `best/`, `coming/`, `shortlist/`, `pictures/share/` | Pages and link pictures made by the tools. Don't edit them by hand |
 | `data/media.json` | Real photos or 3D models, per car, and who made them |
-| `vendor/` | three.js r147 and Lenis (both MIT license), and the Mona Sans typeface (SIL Open Font License) |
+| `vendor/` | three.js r147 (MIT license) and the Mona Sans typeface (SIL Open Font License) |
 
 ## Add or update cars
 
@@ -98,7 +97,16 @@ Add an entry to `data/media.json` under the car's id, which is its make and mode
 
 Only use pictures and models licensed for a public commercial website. Manufacturer press photos are usually for editorial use only.
 
-`ride` puts real photos on the scroll ride, one per stop (`start`, `size`, `power`, `lights`, `wheels`, `front-seats`, `screen`, `rear-seats`, `cargo`, `underneath`, `safety`, `end`). A stop without a photo keeps the drawn car. Each photo has `src`, `alt`, `by`, `license`, `link` (its source page), and `cut: true` when the background was removed. `x`, `y` place it, `zx`, `zy` are the point the camera moves toward, `tx`, `ty` place the big number (all in percent), and `phone` holds different values for phones, where a photo fills the space above the facts instead of the whole screen. `zoom` and `w` make it larger, `light` brightens it (1 is as taken), `say` replaces the card's sentence, and `credit` replaces the credit line. `ride.colors` is a list of `name`, `hex` and `src`: cut-outs of the same view in other paint, used by every stop marked `colors: true`. `depth` is a gray picture of the same shape saying how near each point is (white is nearest); with it the photo is drawn in 3D (`js/relief.js`), and `range` sets the nearest and farthest distance. `cam` puts a cut-out on the hall's own floor, with a true reflection and shadow, inside the ribbed room with the light frame: it says where the photo's camera stood around the car (`yaw`, `pitch`, `away` in meters), its lens (`f`, `cx`, `cy` in pixels of a `w` by `h` picture) and the `near` and `far` distances of the depth picture. Work these out by matching the wheels, whose real size and spacing are known. `sun` (0.2 to 1) sets how bright the room is at that stop. `frames` is a list of cut-outs taken all the way around, for a car that turns fully, and `from` is where the turn starts (0 to 1). A `model` needs no photos: the ride uses it directly. `ride.parts` adds photos for the panels that open from a part (`fuel`, `lights`, `wheels`, `towing`, `outside`, `versions`); `lights` and `wheels` also serve their stops. Only add photos whose license allows it: this repository is public.
+- `parts`: a photo for each part of the car in the rows Outside and Inside and in the sheet with its facts, by the part's id in `PARTS` (`js/explore.js`): `wide` (1760 by 1100), `tall` (for phones), `alt`, `credit` and `link`. A part without a photo shows its drawing.
+- `stand`: the car alone, cut out of the showroom's first view (`src` and `big`). It stands in the showroom until 3D is ready, exactly where the 3D car will be, so nothing jumps. Its place is worked out in `css/hall.css` from the same camera as `js/podium.js`; change one and the other has to follow.
+- `close`: one strong picture for the home page, `wide` and `tall`, with `alt`.
+- `top`: the car seen from above, for the features section.
+
+## How things move
+
+Scrolling only moves the page. Swiping goes to the next picture, car or brand, and the names, lamps and cars of the home page move as one row (`js/front.js`, one number for all of them). Nothing melts into anything else.
+
+From page to page the old page leaves, the new one comes up softly, and the header stays. The car you press goes along: its picture glides to its place on the next page. `css/look.css` names those places (`view-transition-name: car`), and `js/look.js` names the picture it starts from. Browsers that can't do this load the page as usual, and people who ask for less motion only get the fade.
 
 ## Exploring one car
 
@@ -114,4 +122,4 @@ Canadian trims have `country: "CA"` and ids that start with `ca-`. Their prices 
 
 ## Pictures in the panels
 
-`js/panels.js` draws one picture for each part of a car: the car in a 9 by 18 foot parking space, a horsepower dial, the driver's legroom, the back seat shared by two or three people, both screens at their real sizes, the trunk with the seats up or folded, ramp angles and a 6-inch curb, crash results where the hit lands, and a receipt for the years you keep it. The ride and "Explore every part" use the same pictures. Everything in them comes from the car's own figures, and a figure nobody confirmed for the chosen version is left out. The parking space and curb are common US sizes, not legal minimums.
+`js/panels.js` draws one picture for each part of a car: the car in a 9 by 18 foot parking space, a horsepower dial, the driver's legroom, the back seat shared by two or three people, both screens at their real sizes, the trunk with the seats up or folded, ramp angles and a 6-inch curb, crash results where the hit lands, and a receipt for the years you keep it. The rows of pictures and the sheet with a part's facts use the same drawings. Everything in them comes from the car's own figures, and a figure nobody confirmed for the chosen version is left out. The parking space and curb are common US sizes, not legal minimums.

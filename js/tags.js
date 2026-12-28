@@ -11,7 +11,7 @@ globalThis.Tags = (() => {
     let items = [];
     const show = i => { for (const n of root.children) n.classList.toggle('on', +n.dataset.i === i); };
     function draw(list, where, fresh) {
-      items = list; const W = root.clientWidth, H = root.clientHeight; root.hidden = !list.length; if (!list.length || !W) return root.replaceChildren();
+      items = list; root.hidden = !list.length; const W = root.clientWidth, H = root.clientHeight; if (!list.length || !W) return root.replaceChildren();
       const at = apart(list.map(o => where(o.key)), W < 620 ? 32 : 28, W, H);
       root.innerHTML = list.map((o, i) => `<button type="button" class="pip" data-i="${i}"${o.tap ? ` data-feat="${o.tap}"` : ''} style="left:${at[i][0].toFixed(1)}px;top:${at[i][1].toFixed(1)}px"><i></i><b>${o.icon}<span>${o.text}</span></b></button>`).join('');
       // The name stands over its dot, or under it near the top, and never leaves the picture.

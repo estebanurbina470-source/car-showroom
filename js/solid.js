@@ -57,7 +57,7 @@ const Solid = (() => {
       // lights off: only the lamp overhead is left, so what faces up keeps its light and the sides sink into the dark
       vec3 N = normalize(turn * N0), P = turn * p, V = normalize(turn * V0); float dusk = (.20 + .62 * vl.x * smoothstep(-.1, .6, N0.y) + .16 * max(0., N0.y)) * mix(.55, 1., vl.y), fr = pow(1. - clamp(dot(N, V), 0., 1.), 4.);
       vec3 night = unfilm(min(lit_, .82)) * .6 * dusk + env(P, reflect(-V, N), .12) * (.02 + .34 * fr) * vl.y * .6 * clamp(E * 4. + pane + top, .1, 1.); night += mix(vec3(3.4, .09, .04) * tail, vec3(7., 7.6, 8.2) * lamps, step(p.x, 0.)) * G;
-      gl_FragColor = vec4(mix(night * power, noon(lit_), day), .05 + p.y * .45); if (solidity < 1.) gl_FragColor.a = solidity; }`;
+      gl_FragColor = vec4(mix(night * power, noon(lit_), day), 1. + p.y * .45); if (solidity < 1.) gl_FragColor.a = solidity; }`;
   // The wheels are round, so they can roll: their faces come from a photo taken straight on. While they stand still, the two photos of the car show on them too.
   const WHEEL_V = VIEWS + `attribute vec4 tone; centroid varying vec3 p, n, q; centroid varying vec4 ab; varying vec4 t; uniform mat4 hub; void main(){ q = position; t = tone; vec4 w = hub * vec4(position, 1.); p = w.xyz; n = mat3(hub) * normal; ab = both(vec3(p.xy, abs(p.z))); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`;
   const WHEEL_F = ROOM + PHOTO + `uniform sampler2D face; uniform vec3 fit; uniform vec4 near; uniform float solidity, still; centroid varying vec3 p, n, q; centroid varying vec4 ab; varying vec4 t;
@@ -66,7 +66,7 @@ const Solid = (() => {
       else { C = pow(t.rgb, vec3(2.2)) * (kind > 2.5 ? .35 : .8); if (kind < 1.5) { float a = atan(q.y, q.x), groove = 0.; for (int i = 0; i < 4; i++) groove = max(groove, smoothstep(.0055, .0035, abs(q.z - (-.052 + .0373 * float(i) * 1.02)))); float cut = smoothstep(.10, .04, abs(fract(a * 11.14 + q.z * 3.) - .5)) * smoothstep(.028, .05, abs(q.z - .004)); C *= (1. - .85 * groove * step(.36, r)) * (1. - .5 * cut * step(.355, r)); } }
       if (kind > 1.5 && kind < 2.5 && p.y > 1.3) C += .03 * smoothstep(.5, 1., N0.y);
       C *= arch; vec2 k = smoothstep(vec2(.62), vec2(.95), p.z > 0. ? near.xy : near.zw) * still * step(kind, 1.5) * smoothstep(.0, .25, max(N0.z * sign(p.z), abs(N0.x))) * step(p.y, 1.3); C = mix(C, shown(spot(ab.xy, 0.)), k.x); C = mix(C, shown(spot(ab.zw, 1.)), k.y);
-      vec3 night = unfilm(min(C, .82)) * .6 * (.22 + .4 * max(0., N0.y)) + env(P, reflect(-V, N), .28) * (.012 + .3 * fr) * arch * .5; gl_FragColor = vec4(mix(night * power, noon(C), day), .05 + p.y * .45); if (solidity < 1.) gl_FragColor.a = solidity; }`;
+      vec3 night = unfilm(min(C, .82)) * .6 * (.22 + .4 * max(0., N0.y)) + env(P, reflect(-V, N), .28) * (.012 + .3 * fr) * arch * .5; gl_FragColor = vec4(mix(night * power, noon(C), day), 1. + p.y * .45); if (solidity < 1.) gl_FragColor.a = solidity; }`;
 
   // A car's files are read once, however many rooms show it.
   const files = {};

@@ -4,10 +4,10 @@
   const $ = i => document.getElementById(i), calm = matchMedia('(prefers-reduced-motion:reduce)').matches, touch = matchMedia('(hover:none)').matches;
   const { brands, cars, best, loan, pairs, logos, who } = JSON.parse($('data').textContent), BY = Object.fromEntries(cars.map(c => [c.id, c])), ALL = [...cars].sort((a, b) => a.p - b.p);
   const B = brands.map(b => ({ name: b.name, cars: (b.cars || []).map(id => BY[id]).filter(Boolean), soon: b.soon || [] }));
-  const usd = n => '$' + n.toLocaleString('en-US'), full = c => `${c.b} ${c.n}`, pic = c => `pictures/cars/${c.id}.webp`, img = (c, sizes, more = '') => `<img ${more} src="${pic(c)}"${c.big ? ` srcset="${pic(c)} 1100w, pictures/cars/big/${c.id}.webp 2200w" sizes="${sizes}"` : ''} width="1100" height="630" alt="">`, slow = calm ? 'auto' : 'smooth', KIND = { SUV: ['SUV', 'SUVs'], Truck: ['truck', 'trucks'], Sedan: ['sedan', 'sedans'] };
+  const usd = n => '$' + n.toLocaleString('en-US'), full = c => `${c.b} ${c.n}`, pic = c => `pictures/cars/${c.id}.webp`, img = (c, sizes, more = '') => `<img style="${c.at}" ${more} src="${pic(c)}"${c.big ? ` srcset="${pic(c)} 1100w, pictures/cars/big/${c.id}.webp 2200w" sizes="${sizes}"` : ''} width="1100" height="630" alt="">`, slow = calm ? 'auto' : 'smooth', KIND = { SUV: ['SUV', 'SUVs'], Truck: ['truck', 'trucks'], Sedan: ['sedan', 'sedans'] };
   const pay = c => { const owed = Math.max(0, c.p + (c.d || 0) - loan.down), i = loan.apr / 1200; return owed * i / (1 - (1 + i) ** -loan.months); }, monthly = c => 'about ' + usd(Math.round(pay(c))) + ' a month';
   const room = c => c.solid ? `showroom.html#${c.id}${c.pick ? `/which/${c.pick}` : ''}` : `cars/${c.id}/`; // where "Explore it" leads
-  const WIDE = '(max-width:760px) 142vw, 79vw'; let kind = '', two = ['toyota-rav4', 'honda-cr-v'], set = null, ci = -1, cur = 0, pos = 0, running = false, timer = 0, raf = 0;
+  const WIDE = '(max-width:760px) 142vw, 79vw'; let kind = '', two = ['toyota-rav4', 'honda-cr-v'], set = null, ci = -1, cur = 0, pos = 0, view = 0, stand = 0, running = false, timer = 0, raf = 0;
 
   // Brand carousel: the names stand on the inside of a round wall, R wide, seen from P away.
   // Logo heights, in carousel text sizes, so that wide and tall logos look equally big.
@@ -17,50 +17,77 @@
   function measure() {
     W = $('band').clientWidth; R = Math.max(520, W * .85 + 120); const P = R * 1.12; $('ring').style.perspective = P + 'px';
     const fs = parseFloat(getComputedStyle(N[0]).fontSize); let x = 0; at = N.map(n => { const w = n.offsetWidth, m = x + w / 2; x += w + fs * 1.15; return m; }); total = x;
-    pos = at[cur]; place(); wall.hang();
+    stop(); pos = at[cur]; view = stand; place(); wall.hang(); lay();
   }
   const near = d => ((d % total) + total * 1.5) % total - total / 2;
 
-  // The room turns behind the cars (js/wall.js). A lamp stands right behind the car: beside the words, or in the middle once the cars have the floor.
+  // The room is one long round wall with a lamp every `gap`, and in front of each lamp stands a brand's car. Going on to the next brand moves the names, the lamps and the cars together, by one stand.
+  // `stand` is where you are going and `view` where you are, both counted in stands. js/wall.js draws the lamps.
   const inCars = () => $('stage').dataset.s === 'cars', along = () => { const [a, b] = $('rail').children; return b ? $('rail').scrollLeft / (b.offsetLeft - a.offsetLeft) : 0; };
-  const wall = Wall($('wall'), gap => $('wall').clientWidth / 2 + (inCars() ? -along() * gap : $('car').offsetLeft + $('car').offsetWidth * .49 - W / 2));
+  const wall = Wall($('wall'), gap => inCars() ? $('wall').clientWidth / 2 - along() * gap : $('wall').clientWidth / 2 + $('car').offsetLeft + $('car').offsetWidth * .49 - W / 2 - view * gap), gap = () => wall.gap || $('wall').clientHeight * .8;
   function place() { N.forEach((n, i) => { const t = near(at[i] - pos) / R; if (Math.abs(t) > 1.25) { n.style.visibility = 'hidden'; return; } n.style.visibility = ''; n.style.transform = `translate(-50%,-50%) translateZ(${R}px) rotateY(${-t}rad) translateZ(${-R}px)`; }); }
-  // One car stands here at a time, its middle in front of the light. A long truck is drawn a little smaller, so that it clears the words and keeps both ends on the screen.
-  const fit = m => { const [nose, tail] = m.e, s = Math.min(1, .93 / 1.46 / (tail - nose)); return `--fit:${s.toFixed(3)};--dx:${((-.007 - ((nose + tail) / 2 - .465) * s) * 100).toFixed(2)}%`; };
+  const row = new Map([[0, { b: 0, el: $('car').firstElementChild }]]), wrap = i => (i % B.length + B.length) % B.length;
+  function seat(k, b) {
+    const was = row.get(k); if (was?.b === b) return; was?.el.remove(); const c = B[b].cars[0], el = document.createElement('i'); el.className = c ? '' : 'soon'; el.style.visibility = 'hidden'; el.innerHTML = img(c || B[3].cars[0], WIDE); el.firstChild.alt = c ? full(c) : ''; $('car').append(el); row.set(k, { b, el });
+    const im = el.firstChild; if (!im.complete) { im.className = 'wait'; im.onload = () => { im.className = ''; }; }
+  }
+  // Beside the words a car passes into the dark on its way out. On a phone it has the whole width to itself.
+  function lay() { const g = gap(), wide = W > 760; for (const [k, { el }] of row) { const d = k - view, off = Math.abs(d) > .96; el.style.visibility = off ? 'hidden' : ''; if (!off) { el.style.transform = `translate3d(${(d * g).toFixed(1)}px,0,0)`; el.style.opacity = wide && d < 0 ? Math.max(0, 1 + (d + .02) * 3.6).toFixed(3) : ''; } } wall.rest(); }
+  // Once at rest, the cars on either side are fetched, so the next one is there when it is asked for.
+  function rest() { for (const [k, { el }] of [...row]) if (Math.abs(k - stand) > 1) { el.remove(); row.delete(k); } for (const s of [1, -1]) seat(stand + s, wrap(cur + s)); lay(); }
   function show() {
     const b = B[cur], c = b.cars[0]; N.forEach((n, i) => n.setAttribute('aria-pressed', i === cur));
-    $('models').innerHTML = c ? `<p><b>${b.name}</b></p>` + b.cars.map((m, i) => `<button type="button" data-c="${i}" style="--i:${i}">${m.n}<span>${usd(m.p)}</span></button>`).join('') : `<p><b>${b.name}</b> is coming soon</p>` + b.soon.map(m => `<p>${m}</p>`).join(''); $('models').scrollLeft = 0;
-    $('car').className = 'car' + (c ? '' : ' soon'); const [old, ...gone] = [...$('car').children].reverse(), m = c || B[3].cars[0]; if (!old.src.endsWith(pic(m)) || !old.style.length) { gone.forEach(g => g.remove()); old.insertAdjacentHTML('afterend', img(m, WIDE, `style="${fit(m)}"`)); old.nextSibling.alt = c ? full(c) : ''; old.alt = ''; old.className = 'gone'; setTimeout(() => old.remove(), old.src.endsWith(pic(m)) || calm ? 0 : 450); } note(c);
+    $('models').innerHTML = c ? `<p><b>${b.name}</b></p>` + b.cars.map((m, i) => `<button type="button" data-c="${i}" style="--i:${i}">${m.n}<span>${usd(m.p)}</span></button>`).join('') : `<p><b>${b.name}</b> is coming soon</p>` + b.soon.map(m => `<p>${m}</p>`).join(''); $('models').scrollLeft = 0; note(c);
   }
   const note = c => { const p = c?.ph; if (p) $('credit').innerHTML = `<span>${p.shows} shown.</span> <span>Photo: <a href="${p.link}">${p.by}</a>, <a href="${p.terms}">${p.license}</a></span>`; else $('credit').textContent = c?.credit || (c ? 'Drawn from its real measurements, not the real styling' : ''); };
-  function go(i, ms = 900, from) {
-    cur = (i + B.length) % B.length; const side = near(at[cur] - (from ?? pos)) < 0 ? -1 : 1; $('car').style.setProperty('--way', side); wall.turn(ms * 1.4, side); show(); cancelAnimationFrame(raf); const a = pos, d = near(at[cur] - pos), t0 = performance.now(); if (calm) { pos = at[cur]; place(); return; }
-    const f = t => { const p = Math.min(1, Math.max(0, (t - t0) / ms)); pos = a + d * (1 - (1 - p) ** 4); place(); if (p < 1) raf = requestAnimationFrame(f); }; raf = requestAnimationFrame(f);
+  const stop = () => { cancelAnimationFrame(raf); raf = 0; };
+  // Everything moves by one curve, like a weight on a soft spring. It starts at the speed your finger had.
+  function glide(ms, speed = 0) {
+    stop(); const to = at[cur], left = near(pos - to), far = view - stand, k = 6800 / ms, t0 = performance.now(), end = () => { raf = 0; pos = to; view = stand; place(); rest(); }; if (calm) return end();
+    const f = t => { const s = Math.max(0, t - t0) / 1000, e = Math.exp(-k * s), off = (far + (speed + k * far) * s) * e, part = Math.abs(far) > .001 ? off / far : (1 + k * s) * e; if (s * k > 9) return end(); view = stand + off; pos = to + left * part; place(); lay(); raf = requestAnimationFrame(f); }; raf = requestAnimationFrame(f);
   }
+  // On to a brand, however far along the wall its name is: its car is always the next one.
+  function go(i, ms = 900) { i = wrap(i); if (i !== cur) { const side = near(at[i] - pos) < 0 ? -1 : 1; let k = stand + side; while (row.has(k) && row.get(k).b !== i && Math.abs(k - view) < .96) k += side; seat(k, i); stand = k; cur = i; show(); } glide(ms); }
   function auto(on) {
-    running = on; clearInterval(timer); if (on) timer = setInterval(() => { if (document.hidden || $('stage').dataset.s !== 'brands' || document.querySelector('.band:hover,.under:hover,.say:hover')) return; const more = B[cur + 1]?.cars.length; go(more ? cur + 1 : 0, more ? 900 : 1600); }, 5500);
+    running = on; clearInterval(timer); if (on) timer = setInterval(() => { if (document.hidden || $('stage').dataset.s !== 'brands' || document.querySelector('.band:hover,.under:hover,.say:hover,.car:hover')) return; const more = B[cur + 1]?.cars.length; go(more ? cur + 1 : 0, more ? 900 : 1600); }, 5500);
     $('play').setAttribute('aria-label', on ? 'Pause the carousel' : 'Play the carousel'); $('pp').setAttribute('d', on ? 'M9 6v12M15 6v12' : 'M8 5.5l10 6.5-10 6.5z');
   }
   const pick = i => { auto(false); go(i); };
   $('prev').onclick = () => pick(cur - 1); $('next').onclick = () => pick(cur + 1); $('play').onclick = () => auto(!running);
-  let drag = null; const band = $('band');
-  band.addEventListener('pointerdown', e => { if (e.button) return; auto(false); cancelAnimationFrame(raf); wall.stop(); drag = { x: e.clientX, p: pos, d: 0, moved: 0, i: e.target.closest('[data-i]')?.dataset.i }; band.setPointerCapture(e.pointerId); });
-  band.addEventListener('pointermove', e => { if (!drag) return; const d = e.clientX - drag.x; drag.moved = Math.max(drag.moved, Math.abs(d)); wall.by(d - drag.d); drag.d = d; pos = drag.p - d; place(); });
-  const drop = e => {
-    if (!drag) return; const g = drag; drag = null;
-    if (g.moved < 7 && g.i != null && e.type === 'pointerup') { if (+g.i === cur) return enter(0); go(+g.i); setTimeout(() => cur === +g.i && $('stage').dataset.s === 'brands' && enter(0), 750); return; }
-    let b = 0; at.forEach((x, i) => { if (Math.abs(near(x - pos)) < Math.abs(near(at[b] - pos))) b = i; }); if (b === cur && g.moved > 40) b = (cur + (pos > g.p ? 1 : -1) + B.length) % B.length; go(b, 600, b === cur ? undefined : g.p);
-  };
-  band.addEventListener('pointerup', drop); band.addEventListener('pointercancel', drop);
+  // Drag the names or the car itself. Either way both move, and you land on a brand.
+  let drag = null; const step = i => near(at[wrap(i + 1)] - at[wrap(i)]), posOf = u => { const i = Math.floor(u); return at[wrap(i)] + (u - i) * step(i); };
+  const uOf = (p, by) => { let b = 0, least = Infinity; at.forEach((x, i) => { const d = ((p - x) % total + total) % total; if (d < least) { least = d; b = i; } }); const u = b + least / step(b); return u + B.length * Math.round((by - u) / B.length); };
+  function hold(el, names) {
+    el.addEventListener('pointerdown', e => { if (e.button || inCars()) return; auto(false); const u = cur + view - stand; if (Math.abs(uOf(pos, cur) - u) > .5) return; stop(); drag = { x: e.clientX, p: pos, v: view, u, at: stand, b: cur, moved: 0, i: e.target.closest('[data-i]')?.dataset.i, t: e.timeStamp, speed: 0 }; el.setPointerCapture(e.pointerId); }); // Not while it is still crossing a long stretch of the wall
+    el.addEventListener('pointermove', e => {
+      if (!drag) return; const g = drag, d = e.clientX - g.x, u0 = g.now ?? g.u, u = names ? uOf(g.p - d, u0) : g.u - d / gap(), dt = Math.max(4, e.timeStamp - g.t); g.moved = Math.max(g.moved, Math.abs(d)); g.speed = g.speed * .4 + (u - u0) / dt * 600; g.t = e.timeStamp; g.now = u;
+      view = g.v + u - g.u; pos = posOf(u); for (const k of [Math.floor(view), Math.ceil(view)]) if (!row.has(k)) seat(k, wrap(g.b + k - g.at)); place(); lay();
+    });
+    const drop = e => {
+      if (!drag) return; const g = drag; drag = null; if (g.moved < 7) { if (e.type !== 'pointerup') return glide(600); if (!names || g.i === String(cur)) { if (B[cur].cars.length) enter(0); else glide(600); return; } if (g.i == null) return glide(600); go(+g.i); const i = cur; setTimeout(() => cur === i && !inCars() && $('stage').dataset.s === 'brands' && enter(0), 800); return; }
+      const u = g.now ?? g.u, fast = e.timeStamp - g.t < 80 ? g.speed : 0; let n = Math.round(u + Math.max(-.45, Math.min(.45, fast * .16))); if (n === g.b && g.moved > 40) n += Math.sign(u - g.b); const k = g.at + n - g.b; seat(k, wrap(n)); stand = k; if (wrap(n) !== cur) { cur = wrap(n); show(); } glide(800, fast);
+    };
+    el.addEventListener('pointerup', drop); el.addEventListener('pointercancel', drop);
+  }
+  hold($('band'), true); hold($('car'), false);
   $('models').addEventListener('pointerdown', () => auto(false)); $('models').addEventListener('click', e => { const m = e.target.closest('[data-c]'); if (m) enter(+m.dataset.c); });
 
   // One brand's cars, or the answer to a question, swiped side to side. The address names the car on display, so Back returns to it.
   const mode = s => { $('stage').dataset.s = s; if (s !== 'brands') auto(false); }, mark = h => history.replaceState(null, '', h || location.pathname + location.search);
+  // Between a brand and its cars the same car glides from one place to the other together with the room. Any other car comes from the next lamp, as the one before it leaves.
+  function pass(same, still, swap) {
+    const room = document.querySelector('.hall'), car = () => (inCars() ? $('rail').children[ci] : row.get(stand)?.el)?.querySelector('img'), mid = el => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, r.width]; }, a = car() && mid(car()), h = room.getBoundingClientRect().top, was = inCars() ? $('rail') : $('car');
+    swap(); const now = inCars() ? $('rail') : $('car'), way = inCars() ? 1 : -1; if (calm || still || !a || now === was) return wall.turn(now === was && !calm ? 800 : 0, now === was ? way : 0);
+    const b = mid(car()), up = h - room.getBoundingClientRect().top, r = now.getBoundingClientRect(), move = { duration: 800, easing: 'cubic-bezier(.23,1,.32,1)' }, at = (x, y) => `${x.toFixed(1)}px ${y.toFixed(1)}px`; room.animate([{ translate: at(0, up) }, { translate: at(0, 0) }], move); wall.turn(800, same ? 0 : way);
+    if (same) { now.style.transformOrigin = at(b[0] - r.left, b[1] - r.top); now.animate([{ translate: at(a[0] - b[0], a[1] - b[1]), scale: a[2] / b[2] }, { translate: at(0, 0), scale: 1 }], move); }
+    else { const g = Math.max(gap(), innerWidth); now.animate([{ translate: at(way * g, up) }, { translate: at(0, 0) }], move); was.animate([{ translate: at(0, 0), opacity: 1, visibility: 'visible' }, { translate: at(-way * g, -up), opacity: 0, visibility: 'visible' }], move); }
+    if (inCars()) [...$('rail').children].forEach((s, k) => { if (k !== ci) s.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 600, easing: 'ease-out' }); });
+  }
   function enter(i = 0, extra) { const b = B[cur]; if (b.cars.length) list({ cars: b.cars, b: b.name, extra, why: () => '' }, i); }
   function list(s, i = 0, still) {
-    set = s; mode('cars'); $('mark').hidden = !(s.b && logos); $('asked').hidden = !!(s.b && logos); if (s.b && logos) { $('mark').src = logo(s.b); $('mark').alt = s.b; } else $('asked').textContent = s.b || s.title; $('stage').classList.toggle('told', !!s.told); $('back').textContent = s.b ? 'All brands' : 'Ask again';
-    $('rail').innerHTML = s.cars.map((c, k) => `<button type="button" class="slide" data-k="${k}" aria-label="${full(c)}">${img(c, WIDE, k > i + 2 ? 'loading="lazy"' : '')}</button>`).join('');
-    ci = -1; const e = $('rail').children[i]; $('rail').scrollLeft = e.offsetLeft - ($('rail').clientWidth - e.offsetWidth) / 2; settle(i); wall.turn(900); if (!still) $(s.b ? 'back' : 'info').focus({ preventScroll: true });
+    const same = !still && s.b && !i; pass(same, still, () => { set = s; mode('cars'); $('mark').hidden = !(s.b && logos); $('asked').hidden = !!(s.b && logos); if (s.b && logos) { $('mark').src = logo(s.b); $('mark').alt = s.b; } else $('asked').textContent = s.b || s.title; $('stage').classList.toggle('told', !!s.told); $('back').textContent = s.b ? 'All brands' : 'Ask again';
+    $('rail').innerHTML = s.cars.map((c, k) => `<button type="button" class="slide${k === i ? ' on' : ''}" data-k="${k}" aria-label="${full(c)}">${img(c, WIDE, k > i + 2 ? 'loading="lazy"' : '')}</button>`).join('');
+    ci = -1; const e = $('rail').children[i]; $('rail').scrollLeft = e.offsetLeft - ($('rail').clientWidth - e.offsetWidth) / 2; settle(i); }); if (!still) $(s.b ? 'back' : 'info').focus({ preventScroll: true });
   }
   function settle(i) {
     if (i === ci) return; ci = i; const l = set.cars, c = l[i]; [...$('rail').children].forEach((s, k) => s.classList.toggle('on', k === i)); mark('#' + c.id);
@@ -80,8 +107,8 @@
   const slideTo = i => $('rail').children[i]?.scrollIntoView({ behavior: slow, inline: 'center', block: 'nearest' });
   $('rail').addEventListener('scroll', () => { wall.rest(); const r = $('rail'), m = r.scrollLeft + r.clientWidth / 2, off = s => Math.abs(s.offsetLeft + s.offsetWidth / 2 - m); let b = 0; [...r.children].forEach((s, k) => { if (off(s) < off(r.children[b])) b = k; }); if ($('stage').dataset.s === 'cars') settle(b); }, { passive: true });
   $('rail').addEventListener('click', e => { const k = e.target.closest('[data-k]'); if (k) +k.dataset.k === ci ? $('xp').click() : slideTo(+k.dataset.k); }); $('pcar').onclick = () => slideTo(ci - 1); $('ncar').onclick = () => slideTo(ci + 1);
-  const out = () => { const asked = !set.b; mode('brands'); show(); wall.turn(900); mark(); if (asked) { $('q').focus({ preventScroll: true }); $('q').select(); } else (touch ? $('next') : $('play')).focus({ preventScroll: true }); }; $('back').onclick = out;
-  function open(id, still) { const i = B.findIndex(b => b.cars.some(c => c.id === id)); if (i < 0) return; auto(false); cur = i; pos = at[i] || 0; place(); show(); const b = B[i]; list({ cars: b.cars, b: b.name, why: () => '' }, b.cars.findIndex(c => c.id === id), still); if (!still) scrollTo({ top: 0, behavior: slow }); }
+  const out = () => { const asked = !set.b; pass(asked ? false : !ci, false, () => { mode('brands'); note(B[cur].cars[0]); }); mark(); if (asked) { $('q').focus({ preventScroll: true }); $('q').select(); } else (touch ? $('next') : $('play')).focus({ preventScroll: true }); }; $('back').onclick = out;
+  function open(id, still) { const i = B.findIndex(b => b.cars.some(c => c.id === id)); if (i < 0) return; auto(false); stop(); if (row.get(stand)?.b !== i) { for (const { el } of row.values()) el.remove(); row.clear(); stand = view = 0; seat(0, i); } cur = i; pos = at[i] || 0; view = stand; place(); show(); rest(); const b = B[i]; list({ cars: b.cars, b: b.name, why: () => '' }, b.cars.findIndex(c => c.id === id), still); if (!still) scrollTo({ top: 0, behavior: slow }); }
   $('stage').addEventListener('keydown', e => {
     const s = $('stage').dataset.s, arrow = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (e.key === 'Escape' && s !== 'brands') return out(); if (!arrow || e.target.matches('input')) return;
     if (s === 'cars') { e.preventDefault(); const n = ci + arrow; $('rail').children[n]?.focus({ preventScroll: true }); slideTo(n); } else if (e.target.closest('.band,.under')) { e.preventDefault(); pick(cur + arrow); }
@@ -145,5 +172,5 @@
 
   const start = BY[location.hash.slice(1)]; show(); measure(); duel(...two); cash();
   if (start) open(start.id, true); else { if (!calm) { pos -= total * .16; place(); go(cur, 1900); } auto(!calm && !touch); }
-  document.fonts?.ready.then(measure); addEventListener('load', measure); new ResizeObserver(() => { if ($('band').clientWidth !== W) measure(); }).observe($('band'));
+  document.fonts?.ready.then(measure); addEventListener('load', () => { measure(); if (!raf) rest(); }); new ResizeObserver(() => { if ($('band').clientWidth !== W) measure(); }).observe($('band'));
 }

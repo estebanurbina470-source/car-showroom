@@ -1,4 +1,4 @@
-// Shared by every page in the new look: the header's color over dark and light parts, and headings that rise line by line.
+// Shared by every page in the new look: the header's color over dark and light parts, and headings that come up softly.
 {
   const head = document.querySelector('.site-head'), foot = document.querySelector('.site-foot'), bar = document.querySelector('.jump,.e-bar,.b-dial'), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
   // The header is white over a part marked .night and ink over the rest. It gets a background once something scrolls under it, and leaves the footer, a page's own bar and the head of a long table alone.
@@ -10,15 +10,15 @@
   }
   addEventListener('scroll', look, { passive: true }); addEventListener('resize', look); document.addEventListener('look', look); look();
 
-  // Each line of a heading gets its own frame to rise from. When all are up, the plain text comes back, so it wraps again when the window changes.
-  function lines(h) {
-    const plain = h.innerHTML; for (const n of [...h.childNodes]) if (n.nodeType === 3) n.replaceWith(...n.textContent.split(/(\s+)/).filter(Boolean).map(w => /^\s+$/.test(w) ? ' ' : Object.assign(document.createElement('span'), { textContent: w })));
-    const rows = []; let top = null; for (const n of [...h.childNodes]) { if (n.nodeName === 'BR') { n.remove(); top = null; continue; } const t = n.nodeType === 1 ? n.offsetTop : top; if (t !== top || !rows.length) { rows.push([]); top = t; } rows.at(-1).push(n); }
-    h.replaceChildren(...rows.map((r, i) => { const l = document.createElement('span'), s = document.createElement('span'); l.className = 'ln'; l.style.setProperty('--i', i); s.append(...r); l.append(s); return l; }));
-    return () => { h.getBoundingClientRect(); for (const l of h.children) l.classList.add('up'); setTimeout(() => { h.innerHTML = plain; }, 1000 + rows.length * 70); };
-  }
-  if (!calm && 'IntersectionObserver' in window) document.fonts.ready.then(() => {
-    const rise = new Map, seen = new IntersectionObserver(l => { for (const e of l) if (e.isIntersecting) { seen.unobserve(e.target); rise.get(e.target)(); } }, { rootMargin: '0px 0px -8% 0px' });
-    for (const h of document.querySelectorAll('[data-rise]')) if (!h.querySelector('select,output,a,button') && h.getBoundingClientRect().top > innerHeight * .92) { rise.set(h, lines(h)); seen.observe(h); }
+  // A heading below the first screen comes up softly as you reach it.
+  if (!calm && 'IntersectionObserver' in window) { const seen = new IntersectionObserver(l => { for (const e of l) if (e.isIntersecting) { seen.unobserve(e.target); e.target.classList.add('up'); } }, { rootMargin: '0px 0px -5% 0px' }); for (const h of document.querySelectorAll('[data-rise]')) if (h.getBoundingClientRect().top > innerHeight * .95) { h.classList.add('low'); seen.observe(h); } }
+
+  // The car you press goes along: its picture glides to its place on the next page while the rest fades. Pages without that car, and every other way of leaving, just fade.
+  let went = false; const car = i => i.src.match(/cars\/(?:big\/)?([a-z0-9-]+)\.webp/)?.[1], cars = () => [...document.images].filter(car), free = v => { for (const i of cars()) i.style.viewTransitionName = v; };
+  addEventListener('click', e => {
+    const a = e.target.closest?.('a[href]'); if (calm || !a || e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey || a.target || a.origin !== location.origin || a.pathname === location.pathname) return;
+    const to = a.pathname + a.hash, own = a.querySelector('img'), ids = (to.match(/compare\/([a-z0-9-]+)-vs-([a-z0-9-]+)/) || to.match(/(?:\/cars\/|showroom\.html#)([a-z0-9-]+)(?:\/|$)/) || [, own && /\/best\//.test(to) && car(own)]).slice(1), far = i => { const r = i.getBoundingClientRect(); return Math.hypot(r.left + r.width / 2 - innerWidth / 2, r.top + r.height / 2 - innerHeight / 2); };
+    free('none'); went = true; ids.forEach((id, n) => { const i = cars().filter(i => { const r = i.getBoundingClientRect(); return car(i) === id && r.width && r.bottom > 40 && r.top < innerHeight - 40 && r.right > 40 && r.left < innerWidth - 40; }).sort((x, y) => a.contains(y) - a.contains(x) || far(x) - far(y))[0]; if (i) i.style.viewTransitionName = n ? 'car-b' : 'car'; });
   });
+  addEventListener('pageswap', () => { if (!went) free('none'); }); addEventListener('pageshow', e => { if (e.persisted) { went = false; free(''); } });
 }

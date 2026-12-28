@@ -51,7 +51,7 @@ const Showroom = (() => {
     floor.rotation.x = -Math.PI / 2; scene.add(floor);
     const shade = new T.Mesh(new T.CircleGeometry(12, 48), new T.ShadowMaterial({ opacity: .55 })); shade.rotation.x = -Math.PI / 2; shade.position.y = .002; shade.receiveShadow = true; scene.add(shade);
 
-    // A photo of the car stands in the hall: the floor mirrors it, and a soft shadow holds it down. The photo itself is drawn on top by trip.js, so its colors stay true.
+    // A photo of the car stands in the hall: the floor mirrors it, and a soft shadow holds it down. The photo itself is drawn on top of the hall, so its colors stay true.
     const guests = new T.Group(); guests.visible = false; scene.add(guests);
     const stain = new T.Mesh(new T.PlaneGeometry(6.4, 3.2).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ map: Solid.shadow(), transparent: true, depthWrite: false })); stain.position.y = .008; stain.visible = false; scene.add(stain);
 
@@ -195,7 +195,7 @@ const Showroom = (() => {
       const p = power, sunny = (sun0 - .22) / .78, dim = mix(.2, 1, sunny) * clamp((p - .25) * 1.8, 0, 1), day = noon * clamp(p * 3 - .5, 0, 1);
       exposure = mix(clamp(p * 1.3 - .3, .02, 1) * mix(.45, 1.02, sunny), 1.13, day); for (const u of [floor.material.uniforms, wallM.uniforms, final.uniforms]) u.day.value = day;
       floor.material.uniforms.dim.value = p * mix(.4, 1, sunny); wallM.uniforms.k.value = mix(.12, 1, dim) * clamp(p * 3, 0, 1); sun.intensity = mix(.9 * p * dim, 1.15, day); shade.material.opacity = mix(.55, .34, day); ink.color.setScalar(mix(.58, .03, day));
-      const e = day > .5 ? noonLight : night; if (scene.environment !== e) scene.environment = e; for (const { car } of items) if (car.solid) { car.solid.uniforms.day.value = day; car.solid.uniforms.gain.value = exposure; }
+      const e = day > .5 ? noonLight : night; if (scene.environment !== e) scene.environment = e; for (const { car } of items) if (car.solid) { car.solid.uniforms.day.value = day; car.solid.uniforms.gain.value = exposure; car.solid.uniforms.power.value = mix(1.9, 1, day); /* as bright as the drawn cars next to it */ }
     }
     const project = (x, y, z, it) => { const n = strips(), H = host.clientHeight / n; v.set(x, y, z).project(cam); return [(v.x + 1) / 2 * host.clientWidth, (1 - v.y) / 2 * H + (n > 1 && it ? items.indexOf(it) * H : 0), v.z < 1]; };
     function size() { const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return; stale = true; wake(); }

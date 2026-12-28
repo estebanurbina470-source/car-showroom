@@ -1,4 +1,4 @@
-// One picture per part of the car, drawn from that car's own figures. Used on the ride and in "Explore every part".
+// One picture per part of the car, drawn from that car's own figures. Used in the rows of pictures and in the sheet with a part's facts.
 // A picture whose main figure is missing is left out, and a part of one that nobody confirmed is not drawn.
 const Panels = (() => {
   const F = Facts, { usd } = F, W = 332, r1 = v => Math.round(v * 10) / 10, clamp = (v, a, b) => Math.min(b, Math.max(a, v));
