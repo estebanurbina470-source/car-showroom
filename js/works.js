@@ -42,14 +42,18 @@ const Works = (() => {
     return { see: it.querySelector('.i-see'), names: [all, ...it.querySelectorAll('.i-see button')], say: it.querySelector('.i-say'), none: it.querySelector('template').content.children };
   }
 
-  // On a car's own page. An address such as #works/engine opens with that part lit, and #works/hybrid/battery with the hybrid.
-  // A model that is also sold as a hybrid has both, one behind the other. The switch goes from one to the other, and the part that was chosen stays chosen where the other one has it too.
+  // On a page of its own: a car's, or "How cars work". An address such as #works/engine opens with that part lit, and #works/hybrid/battery with the hybrid.
+  // Where gas, hybrid and electric stand in one place, the switch goes from one to the other, and the part that was chosen stays chosen where the next one has it too.
   const all = document.getElementById('works');
-  if (all) {
-    const two = all.matches('.i-two'), cars = two ? [...all.children] : [all], each = cars.map(s => open([s])), same = { gearbox: 'motors', motors: 'gearbox' }; let at = 0;
-    const has = (i, id) => each[i].names.some(b => b.dataset.i === id), show = (i, id = each[at].on) => { at = i; all.classList.toggle('second', i > 0); cars.forEach((s, n) => { s.inert = n !== i; }); each[i].pick(has(i, id) ? id : has(i, same[id]) ? same[id] : 'all'); };
-    if (two) { all.classList.add('live'); show(0); all.addEventListener('click', e => { const b = e.target.closest('[data-kind]'), i = b && cars.findIndex(s => s.dataset.kind === b.dataset.kind); if (b && i !== at) { show(i); cars[i].querySelector(`.tabs [data-kind=${b.dataset.kind}]`).focus({ preventScroll: true }); } }); }
-    const go = () => { const [, kind, id] = location.hash.match(/^#works(?:\/(gas|hybrid))?(?:\/([a-z]+))?$/) || [], i = kind && two ? cars.findIndex(s => s.dataset.kind === kind) : 0; if (!kind && !id) return; show(i, id || 'all'); all.scrollIntoView(); }; go(); addEventListener('hashchange', go);
+  if (all?.matches('.i-works,.i-kinds')) {
+    const more = all.matches('.i-kinds'), cars = more ? [...all.children] : [all], kinds = cars.map(s => s.dataset.kind), each = cars.map(s => open([s])), same = { gearbox: ['motors', 'motor'], motors: ['gearbox', 'motor'], motor: ['motors', 'gearbox'] }, near = () => all.classList.add('i-near'); let at = 0;
+    const has = (i, id) => each[i].names.some(b => b.dataset.i === id), show = (i, id = each[at].on) => { at = i; if (i) near(); cars.forEach((s, n) => { s.inert = n !== i; s.classList.toggle('i-at', n === i); s.classList.toggle('i-under', n < i); }); each[i].pick([id, ...(same[id] || [])].find(id => has(i, id)) || 'all'); };
+    if (more) {
+      all.classList.add('live'); show(0); all.addEventListener('pointerover', e => { if (e.target.closest('[data-kind]:not(section)')) near(); });
+      all.addEventListener('click', e => { const b = e.target.closest('.tabs [data-kind]'), i = b ? kinds.indexOf(b.dataset.kind) : at; if (i !== at) { show(i); cars[i].querySelector(`.tabs [data-kind=${kinds[i]}]`).focus({ preventScroll: true }); } });
+      if ('IntersectionObserver' in window) { let wait; new IntersectionObserver((l, o) => { clearTimeout(wait); if (l.at(-1).isIntersecting) wait = setTimeout(() => { o.disconnect(); near(); }, 1200); }).observe(cars[0].querySelector('.i-see')); } else near();
+    }
+    const go = () => { const [name, ...rest] = location.hash.slice(1).split('/'), kind = more ? kinds.indexOf(rest[0]) : -1, id = rest[kind < 0 ? 0 : 1]; if (name !== 'works' || !rest.length) return; show(Math.max(kind, 0), id || 'all'); all.scrollIntoView(); }; go(); addEventListener('hashchange', go);
   }
   // Where the names stand in one row that is wider than the screen, the chosen one comes to its middle.
   const middle = (row, b) => { const r = b.getBoundingClientRect(), o = row.getBoundingClientRect(); row.scrollBy({ left: r.left + r.width / 2 - o.left - o.width / 2, behavior: 'smooth' }); };
