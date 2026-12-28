@@ -76,7 +76,7 @@ ${here ? `<link rel="canonical" href="${esc(here)}">\n<meta property="og:url" co
 ${img ? `<meta property="og:image" content="${esc(img)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">\n` : ''}<link rel="preload" as="font" type="font/woff2" href="${root}vendor/mona-sans/mona-sans.woff2" crossorigin>
 <style>@view-transition{navigation:auto}</style>${styles.map(f => `<link rel="stylesheet" href="${root}css/${f}.css">`).join('')}<link rel="icon" href="${root}icons/favicon.svg" type="image/svg+xml">${more}
 ${data ? `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>\n` : ''}</head><body>
-${head(root, path, !/^(?!.*\bdawn\b).*\bnight\b/.test(body.match(/class="([^"]*)"/)?.[1] || ''))}
+${head(root, path, !/^(?!.*\bdawn\b).*\b(night|lit)\b/.test(body.match(/class="([^"]*)"/)?.[1] || ''))}
 ${main ? `<main>${tidy(body)}</main>\n${tidy(end(root))}\n${dock(root, path)}` : tidy(body)}
 <script src="${root}js/list.js"></script><script src="${root}js/look.js"></script>${scripts}</body></html>
 `;

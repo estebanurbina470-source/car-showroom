@@ -1,8 +1,8 @@
 // Best cars by type of buyer: the rules, the ranking and the wording.
 // Shared by tools/build-pages.mjs, which writes each page, and js/guide.js, where a visitor can switch a rule off or move the dial.
 globalThis.Best = (() => {
-  // `feet` rounds a length up, so that a car never reads as short enough for a spot it doesn't fit.
-  const F = Facts, { usd, short, BASE } = F, YEARS = 5, num = n => n.toLocaleString('en-US'), feet = n => { n = Math.ceil(n - .01); return `${Math.floor(n / 12)} ft ${n % 12} in`; }, cap = t => t[0].toUpperCase() + t.slice(1), lower = t => t.replace(/^(?:No|It|An?|We|Trunk) /, w => w.toLowerCase());
+  // A ranking shows its first FEW cars, and its scale of cost covers at least the first SPAN. `feet` rounds a length up, so that a car never reads as short enough for a spot it doesn't fit.
+  const F = Facts, { usd, short, BASE } = F, YEARS = 5, FEW = 3, SPAN = 7, num = n => n.toLocaleString('en-US'), feet = n => { n = Math.ceil(n - .01); return `${Math.floor(n / 12)} ft ${n % 12} in`; }, cap = t => t[0].toUpperCase() + t.slice(1), lower = t => t.replace(/^(?:No|It|An?|We|Trunk) /, w => w.toLowerCase());
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
   // What a car has to have. `ok` answers true or false, or null where nobody has published the figure. `but` says how it falls short, and `shy` whether that was close.
@@ -96,10 +96,16 @@ globalThis.Best = (() => {
   const stretch = (d, s) => d.span ? d.span(s.from, s.to) : s.from === s.to ? d.tell(s.from) : `${d.show(s.from)} to ${d.tell(s.to)}`;
 
   const edges = (c, r) => r.picks.length < 3 ? [] : r.g.edge.filter(k => { const f = EDGE[k][0], l = r.picks.map(p => f(p.c, r.x)), v = f(c, r.x); return v != null && v !== -1 && l.every(o => o != null) && l.filter(o => o >= v).length === 1; }).slice(0, 2).map(k => EDGE[k][1](c, r.x));
+  // How far a car is from the first one, and the first one from the next.
+  function apart(i, r) {
+    const { v } = r.picks[i], [top, next] = r.picks, gap = Math.round(i ? v - top.v : next ? next.v - v : 0), of = `the ${esc(short((i ? top : next || top).c))}`;
+    return !i && !next ? 'The only one that has it all.' : !gap ? `The same as ${of}.` : close(r, gap) ? `About the same as ${of}, ${usd(gap)} apart.` : i ? `${usd(gap)} more than ${of}.` : `${usd(gap)} less than the next one, ${of}.`;
+  }
+  // What else there is to say about it in the ranking. The first car's lead is said beside its large picture.
   function why(i, r) {
-    const { c, v, other, out } = r.picks[i], top = r.picks[0], next = r.picks[1], e = edges(c, r), gap = Math.round(i ? v - top.v : next ? next.v - v : 0), of = c => `the ${esc(short(c))}`, more = other && Math.round(other.v - v);
+    const { c, v, other, out } = r.picks[i], e = edges(c, r), more = other && Math.round(other.v - v);
     if (e.length > 1) e[1] = e[1].replace(' of these', '');
-    return [!i && !next ? 'The only one that has it all.' : !gap ? `The same as ${of((i ? top : next).c)}.` : close(r, gap) ? `About the same as ${of((i ? top : next).c)}, ${usd(gap)} apart.` : i ? `${usd(gap)} more than ${of(top.c)}.` : `${usd(gap)} less than the next one, ${of(next.c)}.`, other && `${c.kin ? 'With the gas engine' : 'As a hybrid'} it costs ${close(r, more) ? 'about the same' : `${usd(more)} more`}.`, out && `The ${c.kin ? 'gas version' : 'hybrid'} is left out: ${out.miss.length ? lower(out.miss[0].but(out.c, r.x)) : 'we don’t know all its costs yet'}.`, e.length && `${cap(e.join(', and '))}.`].filter(Boolean).join(' ');
+    return [i && apart(i, r), other && `${c.kin ? 'With the gas engine' : 'As a hybrid'} it costs ${close(r, more) ? 'about the same' : `${usd(more)} more`}.`, out && `The ${c.kin ? 'gas version' : 'hybrid'} is left out: ${out.miss.length ? lower(out.miss[0].but(out.c, r.x)) : 'we don’t know all its costs yet'}.`, e.length && `${cap(e.join(', and '))}.`].filter(Boolean).join(' ');
   }
   // The cheapest version with one more thing worth having, where every cheaper one is known to go without it.
   const extra = (g, c) => { const w = g.want && c.get?.[g.want], many = /s$/.test(WANT[g.want]); return w ? w === 1 ? `${WANT[g.want]} ${many ? 'are' : 'is'} included.` : `${WANT[g.want]} ${many ? 'come' : 'comes'} with the ${esc(w[0])}, ${usd(w[1])}.` : ''; };
@@ -113,9 +119,9 @@ globalThis.Best = (() => {
   const count = r => `${r.picks.length || 'None'} of ${r.total} cars ${r.picks.length === 1 ? 'fits' : 'fit'}.`;
   // In words, when the dial changes nothing or little.
   const same = (r, l) => l.length === 1 ? [`The ${esc(F.name(l[0].c))} stays first.`, `From ${esc(stretch(r.g.dial, { from: r.g.dial.min, to: r.g.dial.max }))}, nothing changes.`] : ['First place changes hands.', 'Tap a car to put the dial there.'];
-  // The scale of a ranking: where it starts and ends, and a line for every round amount in between.
-  function scale(r, n) {
-    const v = [...r.picks.slice(0, n), ...r.near].map(p => p.v), hi = Math.max(...v), lo = Math.min(...v), step = [250, 500, 1000, 2000, 2500, 5000, 10000, 20000].find(s => (hi - lo) / s <= 4.5) || 50000, from = Math.floor(lo / step) * step, to = Math.max(hi, from + step), lines = [];
+  // The scale of a ranking: where it starts and ends, and a line for every round amount in between. It covers the first `n` cars and, where their list is open, the ones that just missed.
+  function scale(r, n, near) {
+    const v = [...r.picks.slice(0, n), ...(near ? r.near : [])].map(p => p.v), hi = Math.max(...v), lo = Math.min(...v), step = [250, 500, 1000, 2000, 2500, 5000, 10000, 20000].find(s => (hi - lo) / s <= 4.5) || 50000, from = Math.floor(lo / step) * step, to = Math.max(hi, from + step), lines = [];
     for (let t = from; t <= to; t += step) lines.push(t); return { from, to, lines, at: t => (t - from) / (to - from) };
   }
   const axis = s => s.lines.map(t => `<i style="--x:${s.at(t).toFixed(4)}"><b>${usd(t)}</b></i>`).join('');
@@ -130,8 +136,13 @@ globalThis.Best = (() => {
   }
   // The ones that would be up there but for one rule stand on the same scale, faded.
   const missed = (r, s, { root, pic }) => r.near.map(n => { const url = page(n.c, root), q = n.miss[0]; return `<li data-id="${n.c.id}"><div class="told"><h3><a href="${url}">${esc(F.name(n.c))}</a></h3><p>${esc(q.but(n.c, r.x))}.</p>${q.fixed ? '' : `<button type="button" class="btn" data-rule="${q.id}">Count it anyway</button>`}</div>${road(n.c, n.v, s, url, pic(n.c, 9))}</li>`; }).join('');
-  // The three in front, with their names.
-  const three = (r, root) => r.picks.slice(0, 3).map((p, i) => `<li><a href="${page(p.c, root)}">${esc(F.name(p.c))}</a><span>${usd(p.v)}${i ? '' : ` ${r.g.rank.unit}`}</span></li>`).join('');
+  // The answer: the first car by name, what it costs and how far ahead it is. `pairs` says which two cars have a page of their own.
+  function first(r, root, pairs) {
+    const [a, b] = r.picks.map(p => p.c); if (!a) return '<h2>No car here has all of that.</h2><p>Move the dial, or switch a rule off.</p>'; const url = page(a, root), n = F.name(a);
+    return `<h2 style="--m:${n.length}"><a href="${url}">${esc(n)}</a></h2><p class="b-cost"><b>${usd(r.picks[0].v)}</b> ${r.g.rank.unit}</p><p class="b-lead">${apart(0, r)}</p><p class="acts"><a class="btn main" href="${url}">All about it</a>${b ? `<a class="btn" href="${root}${F.beside(a, b, pairs)}">${esc(short(a))} or ${esc(short(b))}</a>` : ''}</p>`;
+  }
+  // The closed lines under the first cars of a ranking.
+  const rest = n => `${n === 1 ? 'One more car fits' : `${n} more cars fit`}`, missing = n => `${n === 1 ? 'One car' : `${n} cars`} just missed`;
   // Who is first where: one car for each stretch of the dial.
   const firsts = (r, l, pic) => l.length < 2 ? '' : l.map(s => `<li><button type="button" data-at="${s.from <= r.g.dial.at && s.to >= r.g.dial.at ? r.g.dial.at : s.from}" aria-pressed="${s.from <= r.x.dial && s.to >= r.x.dial}"><i>${pic(s.c, 9)}</i><b>${esc(short(s.c))}</b><span>${esc(stretch(r.g.dial, s))}</span></button></li>`).join('');
   // Every car on the site, at the rule that stopped it, and at the end the ones that passed them all.
@@ -140,5 +151,5 @@ globalThis.Best = (() => {
     let left = r.field.map(f => f.c); const rows = Math.ceil(r.total / 6), x = r.x, l = r.on.map(q => { const gone = left.filter(c => q.ok(c, x) !== true); left = left.filter(c => q.ok(c, x) === true); return [say(q, x), gone, c => q.brief(c, x), left.length]; });
     return l.filter(e => e[1].length).map(([t, gone, b, n]) => `<li><div><h3>${esc(t)}</h3><p>${gone.length === 1 ? 'One car stops here' : `${gone.length} cars stop here`}, ${n} ${n === 1 ? 'goes' : 'go'} on.</p></div><ul>${gone.map(c => wee(c, b(c), root, rows)).join('')}</ul></li>`).join('') + (r.picks.length ? `<li class="in"><div><h3>All of it</h3><p>${r.picks.length === 1 ? 'One car' : `${r.picks.length} cars`}, in order of cost.</p></div><ul>${r.picks.map(p => wee(p.c, usd(p.v), root, rows)).join('')}</ul></li>` : '');
   }
-  return { GUIDES, WANT, WEAK, guide, trip, page, run, spans, say, why, count, same, scale, axis, row, missed, three, firsts, falls, feet, ends, YEARS };
+  return { GUIDES, WANT, WEAK, guide, trip, page, run, spans, say, count, same, scale, axis, row, missed, first, rest, missing, firsts, falls, feet, ends, YEARS, FEW, SPAN };
 })();

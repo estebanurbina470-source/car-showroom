@@ -143,7 +143,9 @@ globalThis.Facts = (() => {
   const key = c => c.kin ? `${c.id}-hybrid` : c.id;
   // The name a car is saved under: a hybrid of a gas model is kept as the model.
   const line = c => name({ ...c, model: c.kin || c.model });
-  // Where two cars stand side by side: on a page of their own, where data/pairs.json gives them one, or else in the showroom, each in the version meant where the model has a hybrid too. `pairs` holds two addresses each.
-  const beside = (a, b, pairs) => { const l = [a, b].map(key), p = pairs.find(p => l.every(k => p.includes(k))); return p ? `compare/${p.join('-vs-')}/` : `showroom.html#${[a, b].map(c => c.id + (c.version && (c.kin || c.also) ? `.${c.version}` : '')).join('--')}`; };
-  return { usd, name, short, DRIVE, KINDS, BASE, SPAN, mine, keep, forCar, changed, held, far, pump, units, cost, costs, perMile, KEEP, why, GUESSED, cents: cents1, absent, fuelCost, cargoKind, cargoRow, hasFuel, mates, LEAD, gaps, rivals, MIRRORS, GARAGES, fit, VERDICT, TESTS, UNSAID, asHybrid, grade, graded, bars, crashed, owned, key, line, beside, whole, recallLine, day, shipping };
+  // Where two cars stand side by side: on a page of their own, where data/pairs.json gives them one, or else on the page for any two. `pairs` holds two addresses each.
+  const beside = (a, b, pairs) => { const l = [a, b].map(key), p = pairs.find(p => l.every(k => p.includes(k))); return p ? `compare/${p.join('-vs-')}/` : `compare/#${l.join('--')}`; };
+  // The same two in the showroom, each in the version meant where the model has a hybrid too.
+  const hall = (a, b) => `showroom.html#${[a, b].map(c => c.id + (c.version && (c.kin || c.also) ? `.${c.version}` : '')).join('--')}`;
+  return { usd, name, short, DRIVE, KINDS, BASE, SPAN, mine, keep, forCar, changed, held, far, pump, units, cost, costs, perMile, KEEP, why, GUESSED, cents: cents1, absent, fuelCost, cargoKind, cargoRow, hasFuel, mates, LEAD, gaps, rivals, MIRRORS, GARAGES, fit, VERDICT, TESTS, UNSAID, asHybrid, grade, graded, bars, crashed, owned, key, line, beside, hall, whole, recallLine, day, shipping };
 })();

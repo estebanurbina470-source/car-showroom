@@ -1,11 +1,11 @@
 {
-  "families": { "alt": "A mother and her child walk to school along a street of maple trees", "at": "64% 90%" },
-  "three-kids": { "alt": "Three children put their shoes on by the front door while a parent ties the youngest one’s lace", "at": "74% 82%" },
-  "first-car": { "alt": "A young woman smiles at the car key in her hand", "at": "50% 35%" },
+  "families": { "alt": "A mother and her child walk to school along a street of maple trees", "at": "52% 90%", "up": "69%" },
+  "three-kids": { "alt": "Three children put their shoes on by the front door while a parent ties the youngest one’s lace", "at": "74% 82%", "up": "38%" },
+  "first-car": { "alt": "A young woman smiles at the car key in her hand", "at": "50% 35%", "up": "18%" },
   "taxi-and-ride-share": { "alt": "A driver at the wheel on a rainy night in the city", "at": "12% 34%" },
   "long-commutes": { "alt": "Light trails on a highway through farmland at dawn", "at": "70% 90%" },
-  "snow-and-dirt-roads": { "alt": "Tire tracks in fresh snow lead to a cabin in the woods", "at": "50% 74%" },
-  "towing": { "alt": "Two people sit beside a small camper by a lake at dusk", "at": "40% 98%" },
+  "snow-and-dirt-roads": { "alt": "Tire tracks in fresh snow lead to a cabin in the woods", "at": "50% 74%", "up": "82%" },
+  "towing": { "alt": "Two people sit beside a small camper by a lake at dusk", "at": "40% 98%", "up": "72%" },
   "city-parking": { "alt": "A parking space between parked cars on a narrow street, seen from above", "at": "50% 34%" },
-  "tall-drivers": { "alt": "A very tall man ducks to get through his front door", "at": "41% 74%" }
+  "tall-drivers": { "alt": "A very tall man ducks to get through his front door", "at": "41% 74%", "up": "32%" }
 }

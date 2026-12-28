@@ -6,7 +6,7 @@ import { costPart, slim } from './cost.mjs';
 // tools/build-pages.mjs calls it once per pair in data/pairs.json. The look is css/sheet.css, the scripts js/sheet.js and js/compare.js.
 export function pairPage(kit, p) {
   const { F, V, S, U, CARS, ALSO, PAIRS, ADDR, esc, usd, name, short, list, cap, and, src, still, heart, notes, about, page, picture, top, verdicts, spoken, deep, pairPath, crash } = kit, { text, whole, versusTitle, icons, sign, near$, num, measures, scale, garage, star, tests, recalls, graded } = pieces(kit);
-  const { Duel } = globalThis, root = '../../', path = pairPath(p), [a, b] = p, hall = root + F.beside(a, b, []), title = p.map(name).join(' vs. '), gaps = F.gaps(p, CARS), v = p.map(spoken), both = f => p.map(f).join(''), home = c => globalThis.Best.page(c, root);
+  const { Duel } = globalThis, root = '../../', path = pairPath(p), [a, b] = p, hall = root + F.hall(a, b), title = p.map(name).join(' vs. '), gaps = F.gaps(p, CARS), v = p.map(spoken), both = f => p.map(f).join(''), home = c => globalThis.Best.page(c, root);
   // The same two with the other kind of engine, where that is a page too.
   const twin = PAIRS.find(o => o !== p && o.every((c, i) => c.id === p[i].id)), mix = twin && p.some((c, i) => !c.kin && !twin[i].kin), one = mix && short(p.find((c, i) => c.kin || twin[i].kin)).replace(/ Hybrid$/, ''), kin = p.some(c => c.kin), engines = twin ? `<div class="tabs" role="group" aria-label="Which engine">${[[kin ? twin : p, mix ? `${one} with gas` : 'With gas engines'], [kin ? p : twin, mix ? `${one} Hybrid` : 'As hybrids']].map(([o, t]) => `<a href="${o === p ? '#top' : root + pairPath(o)}"${o === p ? ' aria-current="page"' : ''}>${text(t)}</a>`).join('')}</div>` : '';
 
