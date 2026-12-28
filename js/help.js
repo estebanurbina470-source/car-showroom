@@ -5,19 +5,20 @@ globalThis.Help = (() => {
   const F = Facts, { usd, BASE } = F, num = n => n.toLocaleString('en-US'), WEAK = ['Poor', 'Marginal'];
   const and = l => l.length < 2 ? l[0] || '' : `${l.slice(0, -1).join(', ')} and ${l.at(-1)}`, inch = n => `${+n.toFixed(1)} in`;
 
-  // The questions, in order. `set` is what an answer changes in the needs, and `say` how it reads in the list of answers.
+  // The questions, in order. `set` is what an answer changes in the needs. `pics` names its photographs, one per answer, and `cars` shows a car on each.
+  // `none` is the way past a question for someone who has no preference: a plain line under the answers.
   const WHO = { me: 'One or two people', kids: 'A family', three: 'Three kids or more', work: 'Passengers, for work' };
   const USE = { commute: 'A long commute', city: 'City parking', snow: 'Snow and dirt roads', tow: 'Towing', bags: 'Lots of bags', tall: 'A tall driver' };
   const TYPE = { SUV: 'SUV', Sedan: 'Sedan', Truck: 'Pickup' }, FUEL = { Gas: 'Gas', Hybrid: 'Hybrid', Electric: 'Electric' };
   const WANT = { warm: 'Heated seats', blind: 'Blind spot warning', cruise: 'Adaptive cruise control', gate: 'Power tailgate', glass: 'Moonroof or glass roof', camera: '360-degree camera', awd: 'All-wheel drive' };
   const SORT = { own: 'Cheapest to own', price: 'Lowest price', gas: 'Best gas mileage', leg: 'Most back seat room' };
   const ASK = [
-    { id: 'who', q: 'Who’s riding with you?', set: Object.entries(WHO).map(([k, t]) => [k, t]) },
+    { id: 'who', q: 'Who’s riding with you?', pics: 'who', set: Object.entries(WHO).map(([k, t]) => [k, t]) },
     { id: 'max', q: 'What do you want to spend?', set: [[25000, 'Under $25,000'], [30000, 'Under $30,000'], [35000, 'Under $35,000'], [40000, 'Under $40,000'], [50000, 'Under $50,000'], [0, 'No limit']] },
-    { id: 'use', q: 'What does it have to handle?', many: true, none: 'Nothing special', set: Object.entries(USE) },
+    { id: 'use', q: 'What does it have to handle?', many: true, pics: 'use', none: 'Nothing special', set: Object.entries(USE) },
     { id: 'tow', q: 'How heavy is the trailer?', when: n => n.use.includes('tow'), set: [[1500, 'Up to 1,500 lb'], [3500, 'Up to 3,500 lb'], [5000, 'Up to 5,000 lb'], [7500, 'Up to 7,500 lb'], [9000, 'Up to 9,000 lb']] },
-    { id: 'type', q: 'Any kind you have in mind?', set: [...Object.entries(TYPE), ['', 'Show me any kind']] },
-    { id: 'fuel', q: 'What should it run on?', set: [...Object.entries(FUEL), ['', 'Whatever fits best']] },
+    { id: 'type', q: 'Any kind you have in mind?', cars: true, none: 'Show me any kind', set: Object.entries(TYPE) },
+    { id: 'fuel', q: 'What should it run on?', none: 'Whatever fits best', set: Object.entries(FUEL) },
   ];
   // `done` lists the questions that have an answer, also when the answer was "no limit".
   const fresh = () => ({ done: [], who: '', max: 0, mo: 0, use: [], tow: 0, type: '', fuel: '', want: [], brand: [], not: [], off: [], sort: '' });
@@ -122,7 +123,7 @@ globalThis.Help = (() => {
 })();
 
 if (typeof document !== 'undefined' && document.getElementById('talk')) {
-  const $ = i => document.getElementById(i), H = Help, F = Facts, { usd, name, short } = F, { cars, brands, some } = JSON.parse($('data').textContent), root = '../', BY = Object.fromEntries(cars.map(c => [c.id, c])), NAMES = brands.map(b => b.name), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const $ = i => document.getElementById(i), H = Help, F = Facts, { usd, name, short } = F, { cars, brands, some, scenes } = JSON.parse($('data').textContent), root = '../', BY = Object.fromEntries(cars.map(c => [c.id, c])), NAMES = brands.map(b => b.name), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]), dot = s => /[.?!]$/.test(s) ? s : s + '.', near$ = n => usd(Math.round(n / 100) * 100), the = c => `the ${short(c)}`;
   const img = (c, sizes, lazy) => { const at = `${root}pictures/cars/`; return `<img src="${at}${c.id}.webp"${c.big ? ` srcset="${at}${c.id}.webp 1100w, ${at}big/${c.id}.webp 2200w" sizes="${sizes}"` : ''} width="1100" height="630" alt="${esc(name(c))}"${lazy ? ' loading="lazy"' : ''}>`; };
 
@@ -136,24 +137,31 @@ if (typeof document !== 'undefined' && document.getElementById('talk')) {
   const mind = Promise.resolve(globalThis.claude?.use?.('sample')).catch(() => null).then(s => { brain = s || null; note(); return brain; });
   const note = () => { $('by').textContent = brain ? 'Fixed rules pick the cars. AI reads what you type and answers from our figures. It can make mistakes.' : 'Fixed rules pick the cars, not AI.'; };
 
-  const step = () => open && H.ASK.find(a => a.id === open) || H.next(n);
+  // The question on screen. One that can't change anything any more is passed over: with one car left there is nothing to ask, and a kind or a fuel is only asked for where two of them still have cars.
+  // Whoever has had a result stays with it: a rule switched off doesn't bring a kind or a fuel up again.
+  let asked = null, over = false; const step = () => asked, left = (a, v) => H.run(take(structuredClone(n), a.id, v), cars).picks, worth = a => !['type', 'fuel'].includes(a.id) || !over && a.set.filter(([k]) => left(a, k).length).length > 1;
+  const find = () => open && H.ASK.find(a => a.id === open) || (n.done.length && r.picks.length < 2 ? null : H.ASK.find(a => !n.done.includes(a.id) && (!a.when || a.when(n)) && worth(a)));
   // What was just answered, said back before the next question.
   const nod = id => ({ who: { me: 'Just the front seats, then.', kids: 'Room and safety first, then.', three: 'Then you need a third row.', work: 'Then every mile counts.' }[n.who], max: n.max ? `${usd(n.max)}, got it.` : n.mo ? `${usd(n.mo)} a month, got it.` : 'No limit, got it.', use: n.use.length ? 'Good to know.' : 'An easy life, then.', tow: `${n.tow.toLocaleString('en-US')} pounds, got it.`, type: n.type ? `${{ SUV: 'An SUV', Sedan: 'A sedan', Truck: 'A pickup' }[n.type]}, then.` : 'Any kind it is.', fuel: 'Got it.' })[id];
 
   // The answers so far. A tap opens the question again, or takes away something that was typed.
+  let mine = [];
   function answers() {
-    const l = []; for (const a of H.ASK) if (n.done.includes(a.id) && (!a.when || a.when(n))) l.push([`data-ask="${a.id}"`, { who: H.WHO[n.who] || 'Anyone', max: n.max ? `Under ${usd(n.max)}` : n.mo ? `Under ${usd(n.mo)} a month` : 'No limit', use: n.use.map(k => H.USE[k]).join(', ') || 'Nothing special', tow: n.tow ? `${n.tow.toLocaleString('en-US')} lb trailer` : 'Any trailer', type: H.TYPE[n.type] || 'Any kind', fuel: H.FUEL[n.fuel] || 'Any fuel' }[a.id], 'Change']);
+    const l = mine = []; for (const a of H.ASK) if (n.done.includes(a.id) && (!a.when || a.when(n))) l.push([`data-ask="${a.id}"`, { who: H.WHO[n.who] || 'Anyone', max: n.max ? `Under ${usd(n.max)}` : n.mo ? `Under ${usd(n.mo)} a month` : 'No limit', use: n.use.map(k => H.USE[k]).join(', ') || 'Nothing special', tow: n.tow ? `${n.tow.toLocaleString('en-US')} lb trailer` : 'Any trailer', type: H.TYPE[n.type] || 'Any kind', fuel: H.FUEL[n.fuel] || 'Any fuel' }[a.id], 'Change']);
     for (const k of n.want) l.push([`data-cut="want:${k}"`, H.WANT[k], 'Remove']); for (const k of n.brand) l.push([`data-cut="brand:${esc(k)}"`, k, 'Remove']); for (const k of n.not) l.push([`data-cut="not:${esc(k)}"`, `No ${{ Truck: 'pickups', SUV: 'SUVs', Sedan: 'sedans', Electric: 'electric', Hybrid: 'hybrids', Gas: 'gas-only' }[k] || k}`, 'Remove']);
     $('said').hidden = !l.length; $('said').innerHTML = l.map(([at, t, do_]) => `<button type="button" ${at} aria-label="${do_}: ${esc(t)}">${esc(t)}${do_ === 'Remove' ? '<i aria-hidden="true">×</i>' : ''}</button>`).join('') + '<button type="button" class="again" data-again>Start over</button>';
   }
 
-  // Every car on the lot. The ones that no longer fit go grey, and a tap says why.
+  // Every car on the lot. The ones that no longer fit go grey. On a phone the lot is one row of the cars still in, best first: the others leave it and the rest close up.
   function lot() {
-    const fit = new Set(r.picks.map(p => p.c.id)); for (const b of $('cars').querySelectorAll('button')) { const on = fit.has(b.dataset.car); b.classList.toggle('out', !on); b.setAttribute('aria-label', `${name(BY[b.dataset.car])}, ${on ? 'fits' : 'doesn’t fit'}`); }
-    const k = r.picks.length, all = !r.on.some(q => !q.soft); $('count').innerHTML = `<b>${k}</b> ${k === 1 ? 'car' : 'cars'} ${n.done.length || !all ? k === 1 ? 'still fits' : 'still fit' : 'to start with'}`;
+    const rank = new Map(r.picks.map((p, i) => [p.c.id, i])), all = [...$('cars').children], at = li => li.offsetWidth ? li.getBoundingClientRect().left : null, was = matchMedia('(max-width:899px)').matches && !$('lot').classList.contains('all') ? all.map(at) : null;
+    for (const li of all) { const b = li.firstElementChild, i = rank.get(b.dataset.car), on = i != null; li.classList.toggle('out', !on); li.style.setProperty('--o', on ? i : 99); b.setAttribute('aria-label', `${name(BY[b.dataset.car])}, ${on ? 'fits' : 'doesn’t fit'}`); }
+    if (was) { $('cars').scrollLeft = 0; if (!calm) all.forEach((li, i) => { const x = at(li), d = was[i] != null && x != null ? was[i] - x : 0; if (d) li.animate([{ transform: `translateX(${Math.max(-innerWidth, Math.min(innerWidth, d))}px)` }, { transform: 'none' }], { duration: 300, easing: 'cubic-bezier(.23,1,.32,1)' }); }); }
+    const k = r.picks.length, start = !n.done.length && !r.on.some(q => !q.soft); $('count').innerHTML = `<b>${k}</b> ${k === 1 ? 'car' : 'cars'} ${start ? 'to start with' : k === 1 ? 'still fits' : 'still fit'}`; $('every').hidden = k === cars.length;
   }
   const why = id => { const a = r.all.find(a => a.c.id === id); return `<a href="${root}cars/${id}/">${esc(name(a.c))}</a>, ${usd(a.v.p)}. ${esc(a.miss.length ? a.miss.slice(0, 2).map(q => dot(q.but(a.c, a.v))).join(' ') : 'Still in.')}`; };
-  function reason(id) { held = null; for (const b of $('cars').querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.car === id); $('why').innerHTML = why(id); }
+  function reason(id) { held = null; for (const b of $('cars').querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.car === id); $('why').innerHTML = why(id); $('why').classList.add('on'); }
+  $('every').addEventListener('click', () => { const on = $('lot').classList.toggle('all'); $('every').textContent = on ? 'Only what fits' : `Show all ${cars.length}`; $('every').setAttribute('aria-expanded', on); });
   // With a mouse, pointing at a car is enough to read it. What stood there comes back when the mouse leaves.
   let held = null; $('cars').addEventListener('pointerover', e => { const id = e.pointerType === 'mouse' && e.target.closest?.('button')?.dataset.car; if (id) { held ??= $('why').innerHTML; $('why').innerHTML = why(id); } });
   $('cars').addEventListener('pointerleave', () => { if (held != null) $('why').innerHTML = held; held = null; });
@@ -167,16 +175,16 @@ if (typeof document !== 'undefined' && document.getElementById('talk')) {
     $('sort').hidden = two.length < 2; $('sort').innerHTML = Object.entries(H.SORT).map(([k, t]) => `<button type="button" data-sort="${k}" aria-pressed="${k === s}">${t}</button>`).join('');
     $('list').innerHTML = two.map((p, i) => {
       const t = H.trim(p, r.on), ticks = H.why(p, r.on), buy = !t || t.same ? `<p><b>Get this one.</b> The ${esc(p.v.n)} is ${t ? 'the trim we would buy' : 'its cheapest version with all of that'}.</p>` : `<p><b>The trim we would buy: ${esc(t.v.n)}, ${usd(t.v.p)}.</b> ${esc(t.why)}</p>`;
-      return `<li data-id="${p.c.id}"><a class="h-pic" href="${root}cars/${p.c.id}/" tabindex="-1" aria-hidden="true">${img(p.c, '(max-width:899px) 100vw, 40vw', true)}</a><div><h3><a href="${root}cars/${p.c.id}/">${esc(name(p.c))}</a>${Shortlist.button(p.c.id, name(p.c))}</h3><p class="h-cash">${esc(p.v.n)}, <b>${usd(p.v.p)}</b>, about ${usd(H.pay(p.c, p.v))} a month</p>${p.c.say ? `<p class="h-tell">${esc(p.c.say)}</p>` : ''}<p>${cost(p)}</p></div><div><ul class="h-ticks">${ticks.map(t => `<li>${esc(t)}</li>`).join('')}</ul>${p.c.but?.length ? `<p class="h-but"><b>The catch</b> ${p.c.but.map(b => esc(dot(b))).join(' ')}</p>` : ''}${buy}</div></li>`;
+      return `<li data-id="${p.c.id}"><a class="h-pic" href="${root}cars/${p.c.id}/" tabindex="-1" aria-hidden="true">${img(p.c, '(max-width:899px) 100vw, 40vw', true)}</a><div><h3><a href="${root}cars/${p.c.id}/">${esc(name(p.c))}</a>${Shortlist.button(p.c.id, name(p.c))}</h3><p class="h-cash">${esc(p.v.n)}, <b>${usd(p.v.p)}</b>, about ${usd(H.pay(p.c, p.v))} a month</p>${p.c.say ? `<p class="h-tell">${esc(p.c.say)}</p>` : ''}<p>${cost(p)}</p></div>${i ? `<div data-fold="why-${p.c.id}"><h4 class="tap" data-head>Why it fits, and the catch</h4><div class="rest">` : '<div><div>'}<ul class="h-ticks">${ticks.map(t => `<li>${esc(t)}</li>`).join('')}</ul>${p.c.but?.length ? `<p class="h-but"><b>The catch</b> ${p.c.but.map(b => esc(dot(b))).join(' ')}</p>` : ''}${buy}</div></div></li>`;
     }).join('') || `<li class="none"><p>No car we cover has all of that${r.drop.length ? '. Give up one of these and it works again:' : ', even without one of your answers. Start with the one that matters most.'}</p></li>`;
     $('acts').innerHTML = [two.length > 1 && `<a class="btn main" href="${root}compare/#${two[0].c.id}--${two[1].c.id}">${esc(short(two[0].c))} or ${esc(short(two[1].c))}, side by side</a>`, ...r.drop.map(d => `<button type="button" class="btn" data-drop="${d.r.id}">Without “${esc(d.r.say)}”: ${d.n} ${d.n === 1 ? 'car' : 'cars'}</button>`)].filter(Boolean).join('');
     $('near').hidden = !r.near.length; $('nearly').innerHTML = r.near.map(a => `<li><a href="${root}cars/${a.c.id}/">${img(a.c, '300px', true)}<b>${esc(name(a.c))}</b><span>${usd(a.v.p)}. ${esc(dot(a.miss[0].but(a.c, a.v)))}</span></a></li>`).join('');
     // Rules that come from an answer are plain words; the ones we added can be switched off here.
     const all = H.rules({ ...n, off: [] }), soft = all.filter(q => q.soft), hard = all.filter(q => !q.soft); $('ticks').innerHTML = soft.map(q => `<button type="button" data-rule="${q.id}" aria-pressed="${!n.off.includes(q.id)}"><i></i>${esc(q.say)}</button>`).join('');
     $('left').innerHTML = hard.length ? `<p class="lead">From your answers: ${esc(H.and(hard.map(q => low(q.say))))}.</p>` : ''; const m = H.miles(n);
-    $('how').innerHTML = F.whole(`A car whose figure nobody has published doesn’t pass. Prices are for the version named, before delivery. A month: price and delivery, ${usd(F.BASE.down)} down, ${F.BASE.months} months at ${F.BASE.apr}%, without tax and insurance. Five years to own is our estimate for ${m.toLocaleString('en-US')} miles a year: lost value, delivery, loan interest, gas or charging, insurance and upkeep.${n.who === 'work' ? ' Insurance for paid driving costs more and isn’t in it.' : ''} ${some}`); Shortlist.paint($('list'));
+    $('how').innerHTML = F.whole(`A car whose figure nobody has published doesn’t pass. Prices are for the version named, before delivery. A month: price and delivery, ${usd(F.BASE.down)} down, ${F.BASE.months} months at ${F.BASE.apr}%, without tax and insurance. Five years to own is our estimate for ${m.toLocaleString('en-US')} miles a year: lost value, delivery, loan interest, gas or charging, insurance and upkeep.${n.who === 'work' ? ' Insurance for paid driving costs more and isn’t in it.' : ''} ${some}`); Shortlist.paint($('list')); document.dispatchEvent(new Event('folds'));
   }
-  const low = s => /^(?:An?|No|Under|Made|Tows|All|Runs|Heated|Blind|Adaptive|Power|Moonroof|Electric)\b/.test(s) ? s[0].toLowerCase() + s.slice(1) : s;
+  const low = s => /^(?:An?|No|Under|Made|Tows|All|Runs|Heated|Blind|Adaptive|Power|Moonroof|Electric|Hybrid|Gas|Snow|Lots|City|Towing|Long|Room|Passengers)\b/.test(s) ? s[0].toLowerCase() + s.slice(1) : s;
 
   // What to say above the result: the first car and what puts it there.
   function verdict() {
@@ -187,24 +195,37 @@ if (typeof document !== 'undefined' && document.getElementById('talk')) {
 
   // Quick ways to change your mind, once there is a result.
   function twists() {
-    const l = [], p = r.picks[0]; if (!p) return r.drop.map(d => [`data-drop="${d.r.id}"`, `Without “${d.r.say}”`]); const kin = r.picks[1];
+    const l = [], p = r.picks[0]; if (!p) return r.drop.length ? r.drop.map(d => [`data-drop="${d.r.id}"`, `Without “${d.r.say}”`]) : mine.map(([at, t, do_]) => [at, `${do_ === 'Remove' ? 'Without' : 'Change'} “${t}”`]); const kin = r.picks[1];
     if (n.max ? n.max > 25000 : p.v.p > 27000) l.push(['data-do="less"', 'Spend less']); if (!n.fuel && H.kind(p.v) !== 'Hybrid' && !n.not.includes('Hybrid')) l.push(['data-do="hybrid"', 'Hybrids only']); if (!p.v.a && !n.want.includes('awd')) l.push(['data-do="awd"', 'With all-wheel drive']); if (!n.want.includes('warm')) l.push(['data-do="warm"', 'With heated seats']);
     l.push([`data-q="Is the ${esc(name(p.c))} safe?"`, `Is ${the(p.c)} safe?`]); if (kin) l.push([`data-q="What is wrong with the ${esc(name(p.c))}?"`, 'What’s the catch?']); return l.slice(0, 6);
   }
 
+  // One answer given, on a copy of the needs or on the needs themselves.
+  const take = (o, id, v) => { if (id === 'max') { o.max = +v; o.mo = 0; } else o[id] = id === 'tow' ? +v : v; return done(o, id); };
+  // The answers to a question: photographs, cars, or plain buttons that say how many cars would be left.
+  function choices(s, has) {
+    const pics = scenes && s.pics, rows = Math.ceil(cars.length / 6) - 1;
+    $('opts').className = `h-opts${pics ? ` pics ${s.pics}` : s.cars ? ' cars' : s.many || s.id === 'who' ? '' : ' left'}`;
+    return s.set.map(([k, t], i) => {
+      const on = s.many || has(k) ? ` aria-pressed="${has(k)}"` : ''; if (pics) return `<button type="button" data-v="${k}"${on} style="--x:${i % 2 * 100}%;--y:${Math.floor(i / 2) / (Math.ceil(s.set.length / 2) - 1) * 100}%"><span>${esc(t)}</span></button>`;
+      if (s.many || s.id === 'who') return `<button type="button" data-v="${k}"${on}>${esc(t)}</button>`; const l = left(s, k), m = l.length, own = s.cars && (l[0]?.c || cars.find(c => c.type === k));
+      return `<button type="button" data-v="${k}"${on}${m ? '' : ' class="nil"'}${own ? ` style="--c:${own.cell % 6};--r:${Math.floor(own.cell / 6) / rows}"` : ''}>${esc(t)}<small>${m || 'No'} ${m === 1 ? 'car' : 'cars'}</small></button>`;
+    }).join('') + (s.many ? `<button type="button" class="${n.use.length ? 'go' : 'skip'}" data-next>${n.use.length ? 'That’s all' : s.none}</button>` : s.none ? `<button type="button" class="skip" data-v="">${s.none}</button>` : '');
+  }
+
   function draw(moved) {
-    r = H.run(n, cars); const s = step(), last = n.done.at(-1); document.body.classList.toggle('h-done', !s); answers(); lot();
+    r = H.run(n, cars); if (!n.done.length) over = false; const s = asked = find(), last = n.done.at(-1); over ||= !s; document.body.classList.toggle('h-done', !s); answers(); lot();
     if (s) {
       $('picks').hidden = $('rules').hidden = $('first').hidden = true; $('lot').hidden = false; const has = k => s.many ? n.use.includes(k) : n.done.includes(s.id) && String(n[s.id] || '') === String(k || '');
-      $('say').textContent = told?.h || (last ? nod(last) || 'Got it.' : 'Let’s find your car.'); $('ask').textContent = s.q; $('opts').className = 'h-opts'; $('opts').setAttribute('aria-labelledby', 'ask');
-      $('opts').innerHTML = s.set.map(([k, t]) => `<button type="button" data-v="${k}"${s.many || has(k) ? ` aria-pressed="${has(k)}"` : ''}>${esc(t)}</button>`).join('') + (s.many ? `<button type="button" class="go" data-next>${n.use.length ? 'That’s all' : s.none}</button>` : '');
+      $('say').textContent = told?.h || (last ? nod(last) || 'Got it.' : 'Let’s find your car.'); $('ask').textContent = s.q; $('opts').setAttribute('aria-labelledby', 'ask'); $('opts').innerHTML = choices(s, has);
     } else {
       matches(); const [h, p, more] = verdict(); $('say').textContent = told?.h || h; $('ask').textContent = told ? '' : p; $('opts').className = 'h-opts twist'; $('opts').removeAttribute('aria-labelledby'); $('opts').setAttribute('aria-label', 'Change your mind or ask'); $('opts').innerHTML = twists().map(([at, t]) => `<button type="button" ${at}>${esc(t)}</button>`).join(''); if (!told) told = more ? { p: more, own: 1 } : null;
     }
-    $('ask').hidden = !$('ask').textContent; $('more').hidden = !told?.p; $('more').textContent = told?.p || ''; if (told?.to) { const a = document.createElement('a'); a.href = told.to[1]; a.textContent = told.to[0]; $('more').hidden = false; $('more').append(' ', a); }
-    $('textL').textContent = s ? 'Or say it in your own words' : 'Ask about a car, or change your mind'; $('text').placeholder = s ? 'Two kids, a dog, snow, under $40,000' : r.picks[0] ? `How big is the ${short(r.picks[0].c)}’s trunk?` : 'No limit on price'; $('why').textContent = 'Tap a car to see if it still fits.'; for (const b of $('cars').querySelectorAll('[aria-pressed]')) b.removeAttribute('aria-pressed');
+    // After the first answer the question is the large line and what we say back stands small above it. A reply to something typed stays large.
+    $('talk').className = !s ? '' : told?.p && !told.soft ? 'reply' : last || told ? 'next' : ''; $('ai').hidden = !(s && scenes && s.pics); $('ask').hidden = !$('ask').textContent; $('more').hidden = !told?.p; $('more').textContent = told?.p || ''; if (told?.to) { const a = document.createElement('a'); a.href = told.to[1]; a.textContent = told.to[0]; $('more').hidden = false; $('more').append(' ', a); }
+    $('textL').textContent = s ? 'Or say it in your own words' : 'Ask about a car, or change your mind'; $('text').placeholder = s ? 'Two kids, a dog, snow, under $40,000' : r.picks[0] ? `How big is the ${short(r.picks[0].c)}’s trunk?` : 'No limit on price'; $('why').textContent = 'Tap a car to see if it still fits.'; $('why').classList.remove('on'); for (const b of $('cars').querySelectorAll('[aria-pressed]')) b.removeAttribute('aria-pressed');
     const at = pack(n); try { history.replaceState(null, '', at ? '#' + at : location.pathname + location.search); } catch {}
-    if (moved) { if (!calm) $('talk').animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.23,1,.32,1)' }); if ($('top').getBoundingClientRect().top < -80) scrollTo({ top: 0, behavior: calm ? 'instant' : 'smooth' }); }
+    if (moved) { if (!calm) $('talk').animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.23,1,.32,1)' }), $('opts').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: 'ease-out' }); if ($('top').getBoundingClientRect().top < -80) scrollTo({ top: 0, behavior: calm ? 'instant' : 'smooth' }); }
     document.dispatchEvent(new Event('look'));
   }
   // Every change goes through here: what is said about it, then the page. Focus goes to the new line, so a screen reader and the keyboard follow.
@@ -225,7 +246,7 @@ if (typeof document !== 'undefined' && document.getElementById('talk')) {
       const x = asks.about(asks.read(it ? `${name(c)} ${text}` : text).cars[0], asks.read(it ? `${name(c)} ${text}` : text), a); return set(n, { h: x.h, p: x.p, to: page(c, x) });
     }
     if (!h.heard.length) return set(n, q.gone ? { h: `We don’t have the ${q.gone} yet.`, p: `We cover ${cars.length} new cars for now.` } : /mini-?vans?/i.test(text) ? { h: 'We don’t have minivans yet.', p: 'A three-row SUV comes closest here.' } : { h: 'We didn’t get that.', p: 'Try who rides with you, a budget, what you do with the car, or the name of a car.' });
-    const left = h.left.length ? ` We didn’t use “${h.left.slice(0, 5).join(' ')}”.` : ''; set(h.n, H.next(h.n) ? { h: 'Got it.', p: `We heard: ${H.and(h.heard.map(t => low(t)))}.${left}` } : left ? { p: left.trim() } : null);
+    const left = h.left.length ? ` We didn’t use “${h.left.slice(0, 5).join(' ')}”.` : ''; set(h.n, H.next(h.n) ? { h: 'Got it.', p: `We heard: ${H.and(h.heard.map(t => low(t)))}.${left}`, soft: 1 } : left ? { p: left.trim() } : null);
   }
 
   // The AI gets two tools and nothing else: the picker above, and the facts about one car. It never sees or writes a figure that isn't ours.
@@ -257,8 +278,8 @@ Needs right now: ${JSON.stringify({ who: n.who, max_price: n.max, max_month: n.m
     const b = e.target.closest('[data-v],[data-next],[data-ask],[data-cut],[data-again],[data-car],[data-sort],[data-rule],[data-drop],[data-do],[data-q]'); if (!b || b.closest('a')) return; const d = b.dataset, o = structuredClone(n), s = step();
     if (d.car) return reason(d.car); if (d.q) return send(d.q); turn++; stop?.abort(); $('talk').classList.remove('busy');
     if (d.v != null) {
-      if (s.many) { n.use = n.use.includes(d.v) ? n.use.filter(k => k !== d.v) : [...n.use, d.v]; if (!n.use.includes('tow')) { n.tow = 0; n.done = n.done.filter(k => k !== 'tow'); } b.setAttribute('aria-pressed', n.use.includes(d.v)); $('opts').querySelector('.go').textContent = n.use.length ? 'That’s all' : s.none; r = H.run(n, cars); lot(); return; }
-      if (s.id === 'max') { o.max = +d.v; o.mo = 0; } else o[s.id] = s.id === 'tow' ? +d.v : d.v; return set(done(o, s.id));
+      if (s.many) { n.use = n.use.includes(d.v) ? n.use.filter(k => k !== d.v) : [...n.use, d.v]; if (!n.use.includes('tow')) { n.tow = 0; n.done = n.done.filter(k => k !== 'tow'); } b.setAttribute('aria-pressed', n.use.includes(d.v)); const go = $('opts').querySelector('[data-next]'); go.className = n.use.length ? 'go' : 'skip'; go.textContent = n.use.length ? 'That’s all' : s.none; r = H.run(n, cars); lot(); return; }
+      return set(take(o, s.id, d.v));
     }
     if ('next' in d) return set(done(o, 'use')); if ('again' in d) { talk = []; return set(H.fresh()); }
     if (d.ask) { open = d.ask; told = { h: 'Let’s change that.' }; draw(true); return $('say').focus({ preventScroll: true }); }
