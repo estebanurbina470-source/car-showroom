@@ -9,7 +9,7 @@ export function trimsPage(kit, c, d) {
   // The first screen: the car, how many trims there are and what they cost.
   const wide = (.137 + .00253 * c.len).toFixed(3), hero = `<section class="c-top t-top" id="top"><div class="c-say"><h1><small>${esc(full)}</small> Trim by trim</h1><p class="lead">${all.length > 1 ? `${all.length} versions, from ${usd(low$)} to ${usd(top$)}.` : `One version, at ${usd(low$)}.`}</p></div>
 <figure class="c-pic" style="--f:${wide};--k:${((c.len / 190) ** .6).toFixed(3)};--c:${c.type === 'Truck' ? 44.2 : 45.7}%">${still(c, root, `(max-width:899px) ${Math.round(94 / wide)}vw, ${Math.round(50 / wide)}vw`)}</figure>
-<div class="c-buy"><p class="acts"><a class="btn main" href="#specs">Every spec</a><a class="btn" href="${hall}/which">Find my trim</a><a class="btn" href="../">All about the ${text(short(c))}</a></p></div><p class="c-by">${credit(c)}</p></section>`;
+<div class="c-buy"><p class="acts"><a class="btn main" href="#specs">Every spec</a><a class="btn" href="../#which">Find my trim</a><a class="btn" href="../">All about the ${text(short(c))}</a></p></div><p class="c-by">${credit(c)}</p></section>`;
 
   // One row per trim, each held against the one below it. A tap on a feature shows it on the car.
   const R = V.table(d), at = (t, i) => `${hall}/features/${esc(t.id)}${i && S.tail(i) ? '/' + S.tail(i) : ''}`, item = (t, i) => `<li><a href="${at(t, i)}">${Signs.icon(i.icon)}<span>${text(i.text)}</span></a></li>`;
