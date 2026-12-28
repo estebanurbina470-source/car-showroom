@@ -1,7 +1,8 @@
 {
   "note": "What only the owner of the site can say. null: not decided yet. While \"draft\" is true the pages show a dashed box where an answer is missing; when it is false they leave that part out.",
   "draft": true,
-  "founder": { "name": null, "photo": null, "words": null },
+  "why": ["So you know everything you need before you buy.", "Buying a car should start with understanding it. We’re building GoodMile to teach people what they need to know before they buy, and to show it in a way that’s good to look at.", "The research comes first, and we want it to be as complete as we can make it. Services like insurance and loans come after that."],
+  "founder": { "name": null, "photo": null },
   "email": null,
   "registered": null,
   "promise": null
