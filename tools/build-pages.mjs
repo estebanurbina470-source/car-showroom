@@ -154,7 +154,7 @@ for (const p of PAIRS) out(pairPath(p), pairPage(KIT, p));
 for (const g of BEST.GUIDES) out(`best/${g.id}/`, bestPage(KIT, g));
 
 // The way in: a photograph for every kind of buyer, with the car that comes first for them (css/who.css). On best/ the first five are wide on a computer; on the front page all nine are small, so they fit one screen.
-const whole = t => esc(t).replace(/(\w)-(\w)/g, '$1-\u2060$2'), WHO = root => `<ul class="tiles${LIT ? '' : ' drawn'}">${BEST.GUIDES.map((g, i) => { const c = BEST.run(g, CARS).picks[0].c; return `<li><a href="${root}best/${g.id}/" data-car="${c.id}">${scene(g.id, c, root, !root ? '' : i < 2 ? '50vw' : i < 5 ? '34vw' : '', { lazy: !root || i > 1 })}<span><b>${whole(g.who)}</b><small>${esc(name(c))}</small></span></a></li>`; }).join('')}</ul>`;
+const whole = t => esc(t).replace(/(\w)-(\w)/g, '$1-\u2060$2'), WHO = root => `<ul class="tiles${LIT ? '' : ' drawn'}">${BEST.GUIDES.map((g, i) => { const c = BEST.run(g, CARS).picks[0].c; return `<li><a href="${root}best/${g.id}/" data-car="${c.id}">${scene(g.id, c, root, !root ? '' : i < 2 ? '50vw' : i < 5 ? '34vw' : '', { lazy: !root || i > 1, more: root && !i ? ' fetchpriority="high"' : '' })}<span><b>${whole(g.who)}</b><small>${esc(name(c))}</small></span></a></li>`; }).join('')}</ul>`;
 out('best/', page({ path: 'best/', title: `Best new cars for every kind of buyer`, about: `The best new cars for families, first-time buyers, taxi drivers, long commutes, snow, towing and more, ranked by what they cost and how they measure.`, styles: ['look', 'who'],
   body: `<section class="who whole"><h1>Who’s it for?</h1><p class="sub">Pick one. We rank all ${CARS.length} cars for it.</p>
 ${WHO('../')}${LIT ? `<p class="note">${AI}</p>` : ''}</section>${band('../')}` }));

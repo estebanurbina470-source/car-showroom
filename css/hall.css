@@ -17,7 +17,7 @@
 .strip>*{pointer-events:none}.strip :is(button,a){pointer-events:auto}
 .say{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:0 clamp(32px,6vw,104px);align-items:end;padding-bottom:clamp(14px,2.6svh,26px)}
 .say h1{font-size:clamp(30px,min(4.4vw,8.2svh,76vw/var(--long,11)),76px);white-space:nowrap}.say h1 button{font:inherit;letter-spacing:inherit;text-align:left}.say h1 button::after,.ver::after{content:"";display:inline-block;width:.24em;height:.24em;margin:0 .1em .2em .3em;border:solid;border-width:0 .055em .055em 0;transform:rotate(45deg);transition:transform .2s var(--ease)}
-#lead{margin-top:clamp(4px,1svh,12px);font-size:19px;line-height:1.4;color:var(--text)}#lead b{font-weight:500;color:var(--ink)}
+#lead{min-height:1.4em;margin-top:clamp(4px,1svh,12px);font-size:19px;line-height:1.4;color:var(--text)}#lead b{font-weight:500;color:var(--ink)}
 .ver{min-height:44px;margin:-10px 4px -10px 0;font-weight:500;color:var(--ink);text-decoration:underline 1px color-mix(in srgb,currentColor 45%,#0000);text-underline-offset:6px}.ver::after{width:.42em;height:.42em;margin:0 .2em .16em .45em;border-width:0 1.6px 1.6px 0}
 @media(hover:hover){.say h1 button:hover::after{transform:translateY(.05em) rotate(45deg)}}
 .say .acts{flex-wrap:nowrap;gap:0 14px;margin-top:6px}#versusHim span{white-space:pre}#versusHim i{font-style:normal}@media(max-width:480px){#versusHim{padding-inline:min(30px,4.2vw)}#versusHim i{display:none}}
