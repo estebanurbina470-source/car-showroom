@@ -33,7 +33,7 @@
   // Until a new paint is ready the last one stays, or the plain picture in the paint the car opens in.
   function mixed(c, own, p) {
     if (!own?.open) return { src: `pictures/top/${c.id}.webp` }; const [one, two] = mixes(c, own, p), got = Coat.now(...one), roof = two && Coat.now(...two), key = one.join() + two;
-    if ((!got || two && !roof) && mixing !== key) { mixing = key; mix(c, own).then(() => { if (mixing === key) { mixing = ''; gets.draw(); } }, () => {}); }
+    if ((!got || two && !roof) && mixing !== key) { mixing = key; mix(c, own).then(() => { if (mixing === key) { mixing = ''; gets.draw(); garage(); } }, () => {}); }
     return { ...(got || Coat.last(c.id) || { src: `pictures/top/${c.id}.webp` }), black: roof?.src };
   }
   const paintsOf = c => { const l = c.version && deep(c.id)?.colors?.filter(p => p.country !== 'CA' && p.trims.includes(c.version)); return l?.length ? l.map(p => [p.name, p.hex, p.adds, p.roof, Steps.old(p)]) : PAINTS; };
@@ -257,17 +257,24 @@
     if (photo) { const s = MEDIA[st.cars[st.slot]].spin, k = ((Math.round(yaw / (Math.PI * 2) * s.length) % s.length) + s.length) % s.length; if (photo.k !== k) { photo.k = k; photo.src = s[k]; } }
   }
 
-  // Garage check. Sizes are kept in inches.
-  const DIMS = [['len', 'Length inside', 180, 336], ['wid', 'Width inside', 102, 336], ['doorW', 'Door width', 84, 216], ['doorH', 'Door height', 72, 120]], gTags = [];
+  // Garage check. Sizes are kept in inches. The last number says which of the four checks in F.fit a size decides.
+  const DIMS = [['len', 'Length inside', 180, 336, 0], ['wid', 'Width inside', 102, 336, 3], ['doorW', 'Door width', 84, 216, 1], ['doorH', 'Door height', 72, 120, 2]], gTags = [];
   const parked = () => st.both && st.cars.length === 2 ? st.cars.map(byId) : [byId(st.cars[st.slot])];
+  const roomy = g => { const l = [g.wid, g.len].map(n => mine.metric ? (n * .0254).toFixed(1) + ' m' : U.room(n)); return (l.every(t => /^[\d.]+ \w+$/.test(t)) ? [l[0].replace(/ .*/, ''), l[1]] : l).join(' by '); };
+  // Three garages to tap, from above and at one scale, each with the car in it and its answer. They are drawn again only when the car or its paint changes. The cars come in once the part is near (data/top.json has their sizes from above).
+  let plans = null, planned = '';
+  function bays(cs) {
+    const pics = plans ? cs.map(c => top(c, plans)) : [], key = JSON.stringify([cs.map(c => c.id), pics.map(p => p.src), mine.metric]);
+    if (key !== planned) { planned = key; $('presets').innerHTML = F.GARAGES.map(([t, g], i) => { const r = F.fit(cs, g, U); return `<button type="button" id="gp${i}" data-garage="${i}" data-level="${r.level}">${Garage.plan(g, cs, pics, r.each)}<b>${t.replace(' one-car', '')}</b><span>${roomy(g)}</span><em>${['Doesn’t fit', 'Tight', 'Fits'][r.level]}</em></button>`; }).join(''); }
+    F.GARAGES.forEach(([, g], i) => $('gp' + i).setAttribute('aria-pressed', DIMS.every(([k]) => g[k] === st.garage[k])));
+  }
+  new IntersectionObserver((e, me) => { if (!e[0].isIntersecting) return; me.disconnect(); get('data/top.json').then(j => { plans = j; if (st.cars.length) bays(parked()); }, () => {}); }, { rootMargin: '900px 0px' }).observe($('garage'));
   function garage() {
-    const g = st.garage, cs = parked(), res = F.fit(cs, g, U), two = cs.length > 1;
-    for (const [k, , lo, hi] of DIMS) { $('g-' + k).value = g[k]; $('g-' + k).setAttribute('aria-valuetext', U.room(g[k])); $('g-' + k).style.setProperty('--p', (g[k] - lo) / (hi - lo) * 100 + '%'); $('o-' + k).textContent = U.room(g[k]); }
-    $('presets').innerHTML = F.GARAGES.map(([t, p], i) => `<button type="button" id="gp${i}" data-garage="${i}" aria-pressed="${DIMS.every(([k]) => p[k] === g[k])}">${t}</button>`).join('');
-    $('bothL').hidden = st.cars.length !== 2; $('both').checked = st.both; $('bothT').textContent = 'Park both cars side by side';
-    $('gVerdict').dataset.level = res.level; $('gVerdict').innerHTML = `<b>${F.VERDICT[res.level]}</b><span>${esc(cs.map(name).join(' and '))}</span>`;
-    $('gWhy').innerHTML = res.checks.map(([l, t]) => `<li data-level="${l}">${esc(t)}</li>`).join('');
-    const by = [2, 1, 0].map(l => CARS.filter(c => F.fit([c], g).level === l));
+    const g = st.garage, cs = parked(), res = F.fit(cs, g, U), says = res.checks.filter((c, i) => res.level === 2 ? !(i % 3) : c[0] === res.level).map(c => c[1]); bays(cs);
+    for (const [k, , lo, hi, i] of DIMS) { const [level, text] = res.checks[i]; $('g-' + k).value = g[k]; $('g-' + k).setAttribute('aria-valuetext', U.room(g[k])); $('g-' + k).style.setProperty('--p', (g[k] - lo) / (hi - lo) * 100 + '%'); $('o-' + k).textContent = U.room(g[k]); $('w-' + k).textContent = text; $('w-' + k).dataset.level = level; }
+    $('bothL').hidden = st.cars.length !== 2; $('both').checked = st.both; $('bothT').textContent = 'Park both cars side by side'; $('gOwnIs').textContent = roomy(g);
+    $('gVerdict').dataset.level = res.level; $('gVerdict').textContent = F.VERDICT[res.level]; $('gWhy').innerHTML = F.whole(esc(says.join('. ') + '.'));
+    const by = [2, 1, 0].map(l => CARS.filter(c => F.fit([c], g).level === l)); $('gWhoIs').textContent = `${by[0].length + by[1].length} of ${CARS.length}`;
     $('gAll').innerHTML = ['Fit with room', 'Tight', 'Don’t fit'].map((t, i) => by[i].length ? `<div data-level="${2 - i}"><h3>${t} <span>${by[i].length}</span></h3><p>${by[i].map(c => `<button type="button" id="gc-${c.id}" data-park="${c.id}" aria-pressed="${cs.includes(c)}">${esc(short(c))}</button>`).join('')}</p></div>` : '').join('');
     return res;
   }

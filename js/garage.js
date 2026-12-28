@@ -2,6 +2,17 @@
 const Garage = (() => {
   const T = THREE, IN = .0254, TINT = [0xff6f61, 0xffc46b, 0xf1f3f3], EDGE = 0x5d6264; // Too small, tight, fits. Only a problem gets a color.
 
+  // Where each car stands, in inches from the middle: nose in, a foot from the back wall when there is room, and the same space beside and between. Two cars that are too wide together stand door to door and reach through the walls.
+  function spots(list, g, each) { const free = Math.max(0, each); let z = -Math.max(g.wid, list.reduce((s, c) => s + c.wid, 0)) / 2; return list.map(c => { const gap = Math.max(0, Math.min(12, (g.len - c.len) / 2)); z += free + c.wid / 2; const at = z; z += c.wid / 2; return { x: gap + c.len / 2 - g.len / 2, z: at }; }); }
+
+  // The garage from straight above, back wall on top. `pics` are the cars from above, each with its size in meters and the nose to the left.
+  const WALL = 5, n = v => +v.toFixed(1);
+  function plan(g, list, pics, each) {
+    const w = g.wid + WALL * 2, h = g.len + WALL * 2, jamb = (w - g.doorW) / 2, m = WALL / 2;
+    const cars = pics.length ? spots(list, g, each).map((s, i) => { const [l, b] = pics[i].size.map(v => v / IN); return `<image href="${pics[i].src}" x="${n(-l / 2)}" y="${n(-b / 2)}" width="${n(l)}" height="${n(b)}" transform="translate(${n(w / 2 + s.z)} ${n(h / 2 + s.x)}) rotate(90)"/>`; }).join('') : '';
+    return `<svg viewBox="0 0 ${w} ${h}" aria-hidden="true"><path class="floor" d="M${m} ${m}H${w - m}V${h - m}H${m}Z"/><path class="door" d="M${jamb} ${h - m}H${w - jamb}"/>${cars}<path class="wall" d="M${jamb} ${h - m}H${m}V${m}H${w - m}V${h - m}H${w - jamb}"/></svg>`;
+  }
+
   // x runs from the back wall (-) to the door (+); z across.
   function build(g, levels, spill) {
     const root = new T.Group(), L = g.len * IN, W = g.wid * IN, dw = Math.min(g.doorW, g.wid) * IN, dh = g.doorH * IN, H = Math.max(96, g.doorH + 12) * IN, made = [], walls = [];
@@ -42,15 +53,13 @@ const Garage = (() => {
     for (const n of ['pointerup', 'pointercancel']) host.addEventListener(n, () => { drag = null; });
     host.addEventListener('keydown', e => { const m = { ArrowLeft: [-.2, 0], ArrowRight: [.2, 0], ArrowUp: [0, .12], ArrowDown: [0, -.12] }[e.key]; if (!m) return; e.preventDefault(); yaw += m[0]; pitch = Math.min(1.5, Math.max(.05, pitch + m[1])); wake(); });
     return {
-      // Parks nose in, a foot from the back wall when there is room.
       show(list, g, result, enter) {
         box?.dispose(); const longest = Math.max(...list.map(c => c.len)); box = build(g, result.checks.map(c => c[0]), Math.max(0, longest - g.len) * IN);
-        const free = Math.max(0, result.each); let z = -Math.max(g.wid, list.reduce((s, c) => s + c.wid, 0)) / 2; // Two cars that are too wide together stand door to door and reach through the walls
-        cars = list.map(c => { const gap = Math.max(0, Math.min(12, (g.len - c.len) / 2)); z += free + c.wid / 2; const at = z; z += c.wid / 2; return { id: c.id, c, x: (gap + c.len / 2 - g.len / 2) * IN, z: at * IN, L: c.len * IN, W: c.wid * IN, H: c.hgt * IN }; });
+        cars = spots(list, g, result.each).map((s, i) => { const c = list[i]; return { id: c.id, c, x: s.x * IN, z: s.z * IN, L: c.len * IN, W: c.wid * IN, H: c.hgt * IN }; });
         if (enter) { drive = 0; last = 0; } tries = 0; wake();
       },
       wake,
     };
   }
-  return { open };
+  return { open, plan };
 })();

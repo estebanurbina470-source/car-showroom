@@ -8,7 +8,7 @@ import { costPart } from './cost.mjs';
 // One car's page: whether to buy it, which trim to get, where it stands among its own kind, and every fact with its source.
 // tools/build-pages.mjs calls it once per car. The look is css/sheet.css; js/sheet.js marks the part on screen, switches country and names the marks on the scales; js/pick.js moves the list of trims and the cost.
 export function carPage(kit, c) {
-  const { F, V, S, Signs, U, M, CARS, OWN, SITE, PAIRS, MEDIA, esc, usd, name, short, list, cap, and, src, link, still, heart, credit, versus, about, page, picture, top, verdicts, spoken, deep, places } = kit, { text, icons, six, sign, near$, nth, num, linked, measures, scale, garage, calls, rated, tested, award, institute } = pieces(kit);
+  const { F, V, S, Signs, U, M, CARS, OWN, SITE, PAIRS, MEDIA, esc, usd, name, short, list, cap, and, src, link, still, heart, credit, versus, about, page, picture, top, verdicts, spoken, deep, places } = kit, { text, icons, six, sign, near$, nth, num, linked, measures, scale, sized, calls, rated, tested, award, institute } = pieces(kit);
   const root = '../../', full = `${c.year} ${name(c)}`, v = verdicts[c.id], d = deep[c.id], k = F.cost(c), own = F.perMile(c), ev = c.fuel === 'Electric', all = d ? V.sale(d) : [], T = d && V.table(d), hall = `${root}showroom.html#${c.id}`, north = d ? V.canada(d) : { list: [] }, near = F.rivals(c, CARS).slice(0, 4), kinds = F.KINDS[c.type];
 
   // The first screen: the car, what we think of it in one line, what it costs.
@@ -67,8 +67,10 @@ ${every.length + partly.length + some.length ? watchPart(kit, pieces(kit), c, ro
   // What its owners report to the US safety agency, on a see-through drawing.
   const said = ownersPart(kit, c, root);
 
-  // Three common garages, drawn from above at one scale with the car in them.
-  const size = `<section class="sec" id="size"><div class="open"><h2 data-rise>Will it fit?</h2><p class="sub">Three common garages, drawn to scale.</p></div>${top[c.id] ? `<ul class="g3">${F.GARAGES.map(g => garage(c, g, root)).join('')}</ul>` : ''}<dl class="c-key z-key">${[['Length', c.len], ['Width without mirrors', c.wid], ['Height', c.hgt]].map(([t, n]) => `<div><dt>${t}</dt><dd>${num(U.len(n))}</dd><dd class="too">${M.len(n)}</dd></div>`).join('')}</dl><p class="acts"><a class="btn" href="${hall}/garage">Measure it against your own garage</a></p>${kit.loaded(c, root)}</section>`;
+  // Its size: one sentence about garages, because the three to try stand in the showroom, and what goes in the trunk.
+  const [small, usual] = F.GARAGES.map(([, g]) => F.fit([c], g)), room = usual.checks[0][1], parks = ['Not in a standard garage', 'Tight in a standard garage', 'Fits a standard garage'][usual.level];
+  const inGarage = `<b>${usual.level === 2 ? 'It fits a standard one-car garage' : usual.level ? 'It’s tight in a standard one-car garage' : 'It doesn’t fit a standard one-car garage'}</b>${usual.level === 2 ? `, with ${U.room(usual.back)} left behind it` : `: ${room[0].toLowerCase() + room.slice(1)}`}. ${usual.level === 2 ? ['It’s too big for a small one.', 'A small one is tight.', 'A small one works too.'][small.level] : small.level ? '' : 'It’s too big for a small one.'}`;
+  const size = `<section class="sec" id="size"><div class="open"><h2 data-rise>Will it fit?</h2><p class="sub">Your garage, and what you carry.</p></div><div class="z-two"><div class="z-one">${top[c.id] ? `<a class="z-pic" href="${hall}/garage" tabindex="-1" aria-hidden="true">${sized(c, root)}</a>` : ''}<div><h3>In your garage</h3><p>${inGarage}</p><p class="note">${U.len(c.len)} long, ${U.len(c.wid)} wide without the mirrors and ${U.len(c.hgt)} tall (${[c.len, c.wid, c.hgt].map(n => M.len(n).replace(/ cm$/, '')).join(' x ')} cm).</p><a class="btn" href="${hall}/garage">Try your own garage</a></div></div>${kit.loaded(c, root)}</div></section>`;
 
   // What it costs to own, every part of it on one scale, with the visitor's own numbers beside it.
   const cost = costPart(kit, [c], { tint: true, trims: D.trims.map(t => [t.i, t.cab ? `${t.cab[0]}, ${usd(t.cab[1])}` : `${t.n}, ${usd(t.p)}`]) });

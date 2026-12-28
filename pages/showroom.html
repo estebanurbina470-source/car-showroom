@@ -20,18 +20,17 @@
   <div class="g-side"><div class="tabs" id="getsTabs" role="group" aria-label="Kind of feature"></div><div class="haves" id="getsList" role="group" aria-label="Features"></div><button type="button" class="btn" id="getsAll" hidden>More features</button><p id="getsKey"></p></div></div>
  <details class="more g-steps" id="getsRange"><summary>Every trim, step by step</summary><h3 id="getsRise"></h3><ol id="getsSteps"></ol></details>
  <p class="note" id="getsNote"></p></section>
-<section class="sec night" id="garage"><div class="open"><h2>Will it fit my garage?</h2><p class="sub">Everything is drawn at real size.</p></div>
- <div class="bay"><div id="gStage" tabindex="0" role="application" aria-label="3D view of the car in the garage. Drag or use the arrow keys to turn it."><canvas></canvas></div>
- <div class="gset"><p id="gVerdict" aria-live="polite"></p><ul id="gWhy"></ul><div class="tabs" id="presets" role="group" aria-label="Garage size"></div>
- <label class="tick" id="bothL"><input type="checkbox" id="both"><span id="bothT"></span></label>
- <div data-fold="garage"><h3 class="tap" data-head>Set your own size</h3><div class="rest">
- <div class="dim"><label for="g-len">Length inside</label><output id="o-len" for="g-len"></output><button type="button" id="less-len" data-dim="len" data-by="-1" aria-label="Length inside, one inch less">−</button><input type="range" id="g-len" min="180" max="336" step="1"><button type="button" id="more-len" data-dim="len" data-by="1" aria-label="Length inside, one inch more">+</button></div>
- <div class="dim"><label for="g-wid">Width inside</label><output id="o-wid" for="g-wid"></output><button type="button" id="less-wid" data-dim="wid" data-by="-1" aria-label="Width inside, one inch less">−</button><input type="range" id="g-wid" min="102" max="336" step="1"><button type="button" id="more-wid" data-dim="wid" data-by="1" aria-label="Width inside, one inch more">+</button></div>
- <div class="dim"><label for="g-doorW">Door width</label><output id="o-doorW" for="g-doorW"></output><button type="button" id="less-doorW" data-dim="doorW" data-by="-1" aria-label="Door width, one inch less">−</button><input type="range" id="g-doorW" min="84" max="216" step="1"><button type="button" id="more-doorW" data-dim="doorW" data-by="1" aria-label="Door width, one inch more">+</button></div>
- <div class="dim"><label for="g-doorH">Door height</label><output id="o-doorH" for="g-doorH"></output><button type="button" id="less-doorH" data-dim="doorH" data-by="-1" aria-label="Door height, one inch less">−</button><input type="range" id="g-doorH" min="72" max="120" step="1"><button type="button" id="more-doorH" data-dim="doorH" data-by="1" aria-label="Door height, one inch more">+</button></div>
- </div></div>
-</div></div>
- <details class="more"><summary>Which cars fit this garage</summary><div id="gAll"></div></details></section>
+<section class="sec night" id="garage"><div class="open"><h2>Will it fit my garage?</h2><p class="sub">Tap the one like yours.</p></div>
+ <div class="bay"><div class="bays" id="presets" role="group" aria-label="Garage size"></div>
+ <div id="gStage" tabindex="0" role="application" aria-label="3D view of the car in the garage. Drag or use the arrow keys to turn it."><canvas></canvas></div>
+ <div class="bay-say"><p id="gVerdict" aria-live="polite"></p><p id="gWhy"></p><label class="tick" id="bothL"><input type="checkbox" id="both"><span id="bothT"></span></label></div>
+ <div class="bay-more"><details class="more" id="gOwn"><summary><span>Set your own size</span><em id="gOwnIs"></em></summary><div>
+ <div class="dim"><label for="g-len">Length inside</label><output id="o-len" for="g-len"></output><button type="button" id="less-len" data-dim="len" data-by="-1" aria-label="Length inside, one inch less">−</button><input type="range" id="g-len" min="180" max="336" step="1" aria-describedby="w-len"><button type="button" id="more-len" data-dim="len" data-by="1" aria-label="Length inside, one inch more">+</button><small id="w-len"></small></div>
+ <div class="dim"><label for="g-wid">Width inside</label><output id="o-wid" for="g-wid"></output><button type="button" id="less-wid" data-dim="wid" data-by="-1" aria-label="Width inside, one inch less">−</button><input type="range" id="g-wid" min="102" max="336" step="1" aria-describedby="w-wid"><button type="button" id="more-wid" data-dim="wid" data-by="1" aria-label="Width inside, one inch more">+</button><small id="w-wid"></small></div>
+ <div class="dim"><label for="g-doorW">Door width</label><output id="o-doorW" for="g-doorW"></output><button type="button" id="less-doorW" data-dim="doorW" data-by="-1" aria-label="Door width, one inch less">−</button><input type="range" id="g-doorW" min="84" max="216" step="1" aria-describedby="w-doorW"><button type="button" id="more-doorW" data-dim="doorW" data-by="1" aria-label="Door width, one inch more">+</button><small id="w-doorW"></small></div>
+ <div class="dim"><label for="g-doorH">Door height</label><output id="o-doorH" for="g-doorH"></output><button type="button" id="less-doorH" data-dim="doorH" data-by="-1" aria-label="Door height, one inch less">−</button><input type="range" id="g-doorH" min="72" max="120" step="1" aria-describedby="w-doorH"><button type="button" id="more-doorH" data-dim="doorH" data-by="1" aria-label="Door height, one inch more">+</button><small id="w-doorH"></small></div>
+ </div></details>
+ <details class="more" id="gWho"><summary><span>Which cars fit</span><em id="gWhoIs"></em></summary><div id="gAll"></div></details></div></div></section>
 <section class="sec tint" id="compare"><h2 class="vs"><select id="duelA" aria-label="First car"></select><span>or</span><select id="duelB" aria-label="Car to compare with"></select></h2>
  <div class="tabs" id="topics" role="group" aria-label="What to compare"></div>
  <div class="pair" id="duelPic"></div>

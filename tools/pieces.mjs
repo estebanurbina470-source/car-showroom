@@ -48,5 +48,11 @@ export function pieces(kit) {
   // Two of them as a page's title, each on a line of its own. The longer line sets the size of the letters.
   // Long names leave out the makes on a small phone (css/sheet.css), and `--m` is the longest line then.
   const versusTitle = ([a, b]) => { const [n, m] = [name, short].map(f => Math.max(f(a).length, f(b).length + 3)); return `<h1 style="--n:${n};--m:${m}"${n > 18 ? ' class="long"' : ''}>${swap(a, 'First car')} ${swap(b, 'Second car', 'or ')}</h1>`; };
-  return { text, whole, swap, versusTitle, icons, six, sign, near$, nth, num, star, linked, measures, scale, garage, recalls, calls, tests, rated, tested, award, graded, institute };
+  // The car from above with its length and width, every car at the same scale. The width leaves out the mirrors, so its line runs from door to door.
+  function sized(c, root) {
+    const pic = top[c.id]; if (!pic) return ''; const [pl, pw] = pic.size.map(n => n / .0254), W = 318, H = 164, all = c.len + 66, x0 = (W - all) / 2, x1 = x0 + c.len, mid = (H - 26) / 2, y0 = mid - c.wid / 2, y1 = mid + c.wid / 2, low = Math.max(y1, mid + pw / 2) + 9, side = x1 + 12, end = (x, y, up) => up ? `M${r1(x - 3.5)} ${r1(y)}h7` : `M${r1(x)} ${r1(y - 3.5)}v7`;
+    return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(`The ${name(c)} from above: ${U.len(c.len)} long, ${U.len(c.wid)} wide without the mirrors.`)}"><image href="${root}${pic.src || `pictures/top/${c.id}.webp`}" x="${r1(x0 + c.len / 2 - pl / 2)}" y="${r1(mid - pw / 2)}" width="${r1(pl)}" height="${r1(pw)}"/><path d="M${r1(x0)} ${r1(low)}H${r1(x1)}${end(x0, low)}${end(x1, low)}M${r1(side)} ${r1(y0)}V${r1(y1)}${end(side, y0, 1)}${end(side, y1, 1)}"/><text x="${r1(x0 + c.len / 2)}" y="${r1(low + 15)}" text-anchor="middle">${U.len(c.len)}</text><text x="${r1(side + 7)}" y="${r1(mid + 4)}">${U.len(c.wid)}</text></svg>`;
+  }
+
+  return { text, whole, swap, sized, versusTitle, icons, six, sign, near$, nth, num, star, linked, measures, scale, garage, recalls, calls, tests, rated, tested, award, graded, institute };
 }
