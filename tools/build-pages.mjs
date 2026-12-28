@@ -10,6 +10,7 @@ import '../js/steps.js';
 import '../js/trims.js';
 import '../js/best.js';
 import '../js/list.js';
+import '../js/help.js';
 import '../js/duel.js';
 import { carPage } from './car-page.mjs';
 import { pairPage } from './pair-page.mjs';
@@ -18,6 +19,7 @@ import { trimsPage } from './trims-page.mjs';
 import { listPage } from './list-page.mjs';
 import { bestPage } from './best-page.mjs';
 import { soonPage, soonRow, coming } from './soon-page.mjs';
+import { helpPage } from './help-page.mjs';
 import { keptPage } from './kept-page.mjs';
 import { answers, range } from './answers.mjs';
 import { pieces } from './pieces.mjs';
@@ -45,7 +47,7 @@ const scene = (id, c, root, sizes, { alt = '', narrow = 899, lazy = true, more =
 // One header and one footer for every page. The logo is icons/logo-on-dark.svg; its lettering is drawn, so a new company name needs a new file.
 const brand = (root, both) => `<a class="brand" href="${root || './'}"><img${both ? ' class="d"' : ''} src="${root}icons/logo-on-dark.svg" width="471" height="106" alt="${esc(SITE.name)}">${both ? `<img class="l" src="${root}icons/logo-on-light.svg" width="471" height="106" alt="">` : ''}</a>`;
 // The same links on every page. Small screens keep them in a menu. js/list.js counts the saved cars.
-const NAV = [['Best for you', 'best/'], ['Compare', 'compare/'], ['Find by price', '#find'], ['Every car', 'cars/'], ['Coming soon', 'coming/']], { HEART, button: heart } = globalThis.Shortlist;
+const NAV = [['Help me choose', 'help/'], ['Best for you', 'best/'], ['Compare', 'compare/'], ['Every car', 'cars/'], ['Coming soon', 'coming/']], { HEART, button: heart } = globalThis.Shortlist;
 // The showroom stands next to the home page, whose sections two of these links open.
 const links = (root, at) => NAV.map(([t, to]) => `<a href="${at === 'showroom.html' && to[0] === '#' ? './' : root}${to}"${at === to ? ' aria-current="page"' : to.endsWith('/') && at?.startsWith(to) ? ' aria-current="true"' : ''}>${t}</a>`).join('');
 const head = (root, at, day) => `<header class="site-head${day ? ' day' : ''}"><div class="in">${brand(root, true)}<nav aria-label="Site">${links(root, at)}</nav><a class="kept" href="${root}shortlist/" aria-label="Shortlist"${at === 'shortlist/' ? ' aria-current="page"' : ''}>${HEART}<span>Shortlist</span><b hidden></b></a>${/^(index\.html)?$/.test(at) ? '' : `<a class="seek" href="${root || './'}#q" aria-label="Ask about a car"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.6" cy="10.6" r="6.1"/><path d="m15.2 15.2 4.8 4.8"/></svg></a>`}</div></header>`;
@@ -76,7 +78,7 @@ const versus = (a, b, root) => { const p = PAIRS.find(p => p.includes(a) && p.in
 const assume = `${F.BASE.miles.toLocaleString('en-US')} miles a year, gas at $${F.BASE.gas} a gallon, power at ${F.BASE.power}¢ per kWh, and a ${F.BASE.months}-month loan at ${F.BASE.apr}% with ${usd(F.BASE.down)} down`;
 
 const V = globalThis.Versions, T = globalThis.Trims, DEEP = Object.fromEntries((has('data/deep/index.json') ? load('data/deep/index.json') : []).map(id => [id, load(`data/deep/${id}.json`)]));
-for (const d of ['cars', 'compare', 'best', 'shortlist', 'coming']) rmSync(new URL(d + '/', top), { recursive: true, force: true });
+for (const d of ['help', 'cars', 'compare', 'best', 'shortlist', 'coming']) rmSync(new URL(d + '/', top), { recursive: true, force: true });
 const out = (path, html) => { mkdirSync(new URL(path, top), { recursive: true }); writeFileSync(new URL(path + 'index.html', top), html); };
 
 // Best cars by type of buyer, ranked by js/best.js: the figures it needs beyond those of the car's row, and where each car comes in the first three.
@@ -148,11 +150,12 @@ const line = `${SITE.name}: compare new cars and see what each one really costs`
 const NEAR = MEDIA[rav.id]?.close, close = !NEAR ? '' : `<section class="close night" data-clear><picture><source media="(max-width:760px)" srcset="${NEAR.tall}"><img src="${NEAR.wide}" width="2400" height="1350" loading="lazy" alt="${esc(NEAR.alt)}"></picture>
 <h2 data-rise>The ${esc(rav.model)}, up close.<span class="sub">Turn it, look inside, see all ${V.sale(DEEP[rav.id]).length} trims.</span></h2><div><p class="acts"><a class="btn main" href="showroom.html#${rav.id}">Open the showroom</a></p></div><p class="credit">${credit(rav)}</p></section>\n`;
 const icons = root => `<link rel="manifest" href="${root}${FRONT}"><link rel="apple-touch-icon" href="${root}icons/icon-180.png">`, fill = (html, o) => Object.entries(o).reduce((t, [k, v]) => t.replaceAll(`{{${k}}}`, () => v), html).replaceAll('GoodMile', esc(SITE.name)).trim();
-writeFileSync(new URL('index.html', top), page({ path: '', title: line, about: sum, styles: ['look', 'parts', 'front', 'who'],
+writeFileSync(new URL('index.html', top), page({ path: '', title: line, about: sum, styles: ['look', 'parts', 'front', 'who', 'help'],
   more: `${icons('')}<link rel="preload" as="image" href="pictures/room/studio-wide-night.webp" media="(min-width:900px),(min-width:761px) and (orientation:landscape)"><link rel="preload" as="image" href="pictures/room/studio-tall-night.webp" media="(max-width:760px),(max-width:899px) and (orientation:portrait)"><meta name="claude:search" content="The front page of a car research site, set in a dark showroom. A curved carousel of car brands opens into each brand's cars, with prices and key facts. An ask box answers plain questions such as an SUV under 30,000 dollars with a big trunk. Below are a price finder, two cars side by side with a reason to pick each, and best sellers. Also a car comparison and car finder.">`,
   body: fill(readFileSync(new URL('pages/home.html', top), 'utf8'), { close, two: PAIRS[0].map((c, i) => pieces(KIT).swap(c, i ? 'Second car' : 'First car', i ? 'or ' : '')).join(' '), who: WHO(''), soon: soonRow(KIT, NEW), loan, count: CARS.length, month: SITE.month, first: still(rav, '', '(max-width:760px) 142vw, (max-width:899px) and (orientation:portrait) 142vw, 79vw').replace('<img ', `<img fetchpriority="high" style="${placed(rav.ends)}" `), some: some.replace('{{root}}', ''), pictures: some.replace('{{root}}', '') + (LIT ? ' The scenes with each kind of buyer were made with AI.' : '') }),
   scripts: `<script type="application/json" id="data">${JSON.stringify({ brands: load('data/brands.json'), cars: CARS.map(card), best: load('data/best.json'), loan: LOAN, pairs: PAIRS.map(p => p.map(c => c.id)), logos: LOGOS, who: Object.fromEntries(BEST.GUIDES.map(g => { const r = BEST.run(g, CARS); return [g.id, { h: g.h, win: g.win, ...(!g.rank.sure && { unit: g.rank.unit }), l: r.picks.map(p => [p.c.id, Math.round(p.v), ...(g.ver ? [g.ver(p.c, r.x)] : [])]) }]; })) }).replace(/</g, '\\u003c')}</script><script src="js/ask.js"></script><script src="js/wall.js"></script><script src="js/duel.js"></script><script src="js/front.js"></script>` }));
 
+out('help/', helpPage({ ...KIT, some, brands: load('data/brands.json').map(b => ({ name: b.name, ...(b.soon && { soon: b.soon }) })) }));
 out('coming/', soonPage(KIT, NEW));
 out('compare/', comparePage({ ...KIT, some }));
 out('cars/', listPage({ ...KIT, SALES: load('data/sales.json'), some, loan }));
@@ -172,7 +175,7 @@ writeFileSync(new URL('showroom.html', top), page({ path: 'showroom.html', title
     model: solid(rav) ? `<p>The ${esc(name(rav))} is measured from photos of the real car and turns in 3D. ${esc(MEDIA[rav.id].credit)}. Its right side is a mirror image of its left side.</p>` : '' }).replace(/(<dialog[^]*)$/, '</main>\n' + end('', 'showroom.html') + '\n' + dock('', 'showroom.html') + '\n$1')}`,
   scripts: ['vendor/three.min', 'vendor/Reflector', 'vendor/GLTFLoader', 'js/facts', 'js/body', 'js/showroom', 'js/solid', 'js/studio', 'js/garage', 'js/card', 'js/panels', 'js/explore', 'js/versions', 'js/signs', 'js/steps', 'js/inside', 'js/scenes', 'js/tags', ...(SEAT ? ['js/seat'] : []), 'js/gets', 'js/podium', 'js/cabin', 'js/reel', 'js/app'].map(f => `<script src="${f}.js"></script>`).join('') }));
 const app = new URL('manifest.webmanifest', top); writeFileSync(app, JSON.stringify({ ...JSON.parse(readFileSync(app, 'utf8')), name: SITE.name, short_name: SITE.name }, null, 2) + '\n');
-const paths = ['', 'best/', ...BEST.GUIDES.map(g => `best/${g.id}/`), 'compare/', 'cars/', 'coming/', 'showroom.html', ...CARS.map(c => `cars/${c.id}/`), ...PAIRS.map(pairPath)];
+const paths = ['', 'help/', 'best/', ...BEST.GUIDES.map(g => `best/${g.id}/`), 'compare/', 'cars/', 'coming/', 'showroom.html', ...CARS.map(c => `cars/${c.id}/`), ...PAIRS.map(pairPath)];
 if (url) writeFileSync(new URL('sitemap.xml', top), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${paths.map(p => `<url><loc>${esc(`${url}/${p}`)}</loc></url>`).join('\n')}\n</urlset>\n`); else rmSync(new URL('sitemap.xml', top), { force: true });
 writeFileSync(new URL('robots.txt', top), `User-agent: *\nAllow: /\n${url ? `Sitemap: ${url}/sitemap.xml\n` : ''}`);
 console.log(`${CARS.length} car pages, ${PAIRS.length} comparison pages${url ? ', site map' : '. Add the web address to data/site.json for the site map and link pictures'}`);

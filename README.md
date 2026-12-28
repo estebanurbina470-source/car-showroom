@@ -13,6 +13,8 @@ It is a plain website: no build step, no server code and no database. Any web ho
 6. **Coming soon** (`coming/`): new, redesigned and coming cars for the US and Canada, each under a cover, with its date, price, what is new and where we read it. `coming/#canada` opens the Canadian order and `coming/#honda-cr-v-2028` one car.
 7. **Shortlist** (`shortlist/`): up to six cars, side by side, with a note for each and one favorite. The list stays in the visitor's browser. Sending it makes a link that holds the whole list, so there is no account and nothing is stored on a server; the other person can mark a pick and send it back the same way.
 
+The guide (`help/`, "Help me choose") asks up to six questions, lets the cars that don't fit drop out, and names one to start with, with two more, what each has of what was asked for, its catch, the trim we would buy and the ones that just missed. The answers stay in the address: `help/#who-kids--max-40000--use-snow` opens with them given.
+
 Cost is one part among the others, and it leads no car's page. The best-pick pages are the exception: among the cars that have everything asked for, the one that costs the least to own comes first, and the page says so.
 
 ## Run it on your computer
@@ -44,6 +46,7 @@ Then open the address it prints. Opening `index.html` directly will not work, be
 | `tools/car-page.mjs`, `tools/pair-page.mjs`, `tools/list-page.mjs`, `tools/pieces.mjs`, `css/sheet.css`, `js/sheet.js`, `js/cars.js` | The reading pages: one car, two cars, the list of every car, and what they share |
 | `tools/trims-page.mjs`, `js/trims.js`, `js/versions.js`, `css/trims.css` | Every spec, trim by trim: what each step up adds, and a table where a line runs as far as the figure stays the same. In the browser the same code filters it and compares up to four trims (`trims/#us-le-fwd.us-se-fwd`). `js/versions.js` finds the cheapest version that has all you want |
 | `tools/best-page.mjs`, `js/best.js`, `js/guide.js`, `css/best.css` | The nine rankings: each one's rules, its dial, what it is sorted by, and the reasons it gives. A car with a figure missing is left out and named, never guessed |
+| `tools/help-page.mjs`, `js/help.js`, `css/help.css` | The guide. Every version of a car goes along with its price, so all-wheel drive or a hybrid is priced as the version that has it. Fixed rules pick the cars (`rules` and `run` in `js/help.js`) and read typed messages (`hear`). Where the page may ask Claude (`claude.use('sample')`, only in the private previews), AI reads and answers typed messages, with two tools that return our own figures; if that fails the fixed rules take over. A public site needs a small server of its own for that part |
 | `tools/soon-page.mjs`, `js/soon.js`, `css/soon.css` | New and coming cars, the row of them on the home page, and the note on a car whose next version is on its way |
 | `tools/kept-page.mjs`, `js/list.js`, `js/shortlist.js`, `css/list.css` | The shortlist: hearts and the count in the header on every page, and the page itself |
 | `js/facts.js` | The sums and wording: cost, differences, garage fit. Shared by the showroom and the page builder |
