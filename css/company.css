@@ -1,0 +1,36 @@
+/* The pages about the company: about/, numbers/ and money/ (tools/company-pages.mjs) */
+.c-top{padding-top:var(--finds)}.c-top>.sub{margin-top:.06em}
+h2>.sub{font-size:1em}.two>h2{align-self:start}
+.c-list{display:grid}.c-list>div{padding:26px 0 28px;border-top:1px solid var(--line)}.c-list dt,.plans h3,.gaps h3{font-size:clamp(20px,1.6vw,25px);font-weight:450;font-stretch:108%;letter-spacing:-.018em;line-height:1.2}.c-list dd,.gaps p,.plans p{margin-top:8px;max-width:58ch;color:var(--soft);text-wrap:pretty}
+.c-text p{max-width:56ch;font-size:clamp(18px,1.4vw,22px);line-height:1.5;color:var(--text);text-wrap:pretty}.c-text p+p{margin-top:20px}.c-text .btn{font-size:17px}
+
+/* The parking lot: every car from above, each as long as it is next to the longest */
+.lot{display:grid;grid-template-columns:repeat(7,1fr);gap:clamp(10px,1.3vw,24px) clamp(10px,1.6vw,30px);margin-top:clamp(40px,5vw,84px);list-style:none}.lot a{display:grid;align-items:center;height:100%;border-radius:var(--r)}.lot img{width:calc(var(--l)*100%);transition:translate .45s var(--ease)}@media(hover:hover){.lot a:hover img{translate:-5% 0}}
+@media(max-width:899px){.lot{grid-template-columns:repeat(4,1fr);gap:12px 10px;margin-top:34px}}
+
+/* What the owner of the site still has to say. Only drafts show it (data/company.json) */
+.wait{max-width:620px;margin-top:26px;padding:22px 24px 24px;border:1.5px dashed color-mix(in srgb,var(--ink) 48%,var(--paper));border-radius:var(--r)}.wait+.wait{margin-top:16px}.wait b{display:block;margin-bottom:8px;font-size:15px;font-weight:560}.wait p{color:var(--text);text-wrap:pretty}.wait .say{margin-top:10px;color:var(--soft)}.wait.shot{display:flex;flex-direction:column;justify-content:flex-end;width:100%;max-width:420px;aspect-ratio:4/5;margin:0}
+.c-story img{width:100%;max-width:420px;border-radius:var(--r)}.c-story .by{margin-top:26px;font-weight:500}
+.c-vow h2{max-width:20ch;font-size:clamp(36px,4.6vw,84px)}.c-vow .wait{max-width:none;margin:0;padding:clamp(24px,3vw,48px)}.c-vow .say{max-width:18ch;margin-top:18px;font-size:clamp(34px,4.6vw,80px);font-weight:430;font-stretch:112%;letter-spacing:-.022em;line-height:1.06;color:var(--ink)}
+
+/* One car and the way back from each of its numbers */
+.trail{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:0 clamp(32px,4vw,72px);align-items:start;margin-top:clamp(24px,3vw,48px)}.trail figure{position:sticky;top:96px}.trail img{width:calc(100% + var(--g));max-width:none;margin-left:calc(var(--g)*-1)}.trail figcaption{font-size:14px;line-height:1.45;color:var(--soft)}.trail figcaption b{display:block;margin-bottom:2px;font-size:17px;font-weight:500;color:var(--ink)}
+.t-list{border-bottom:1px solid var(--line)}.t-list details{border-top:1px solid var(--line)}.t-list summary{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:70px;list-style:none;cursor:pointer}.t-list summary::-webkit-details-marker{display:none}.t-list .fig{font-size:clamp(22px,1.9vw,30px);white-space:nowrap;color:var(--lose)}.t-list [open] .fig{color:var(--ink)}.t-list [open] summary span{font-weight:500}@media(hover:hover){.t-list summary:hover .fig{color:var(--ink)}}
+.t-list details>div{padding:0 0 26px;animation:appear .2s}.t-list details p{max-width:46ch;color:var(--soft);text-wrap:pretty}.t-list details p+p{margin-top:10px}.t-list .sure{display:flex;align-items:center;gap:10px;font-weight:500;color:var(--ink)}
+/* Full: official. Half: taken from something close. Striped, as everywhere on the site: an estimate. */
+.sure::before{content:"";flex:none;width:28px;height:12px;border-radius:2px;background:var(--go)}.sure[data-sure=M]::before{background:linear-gradient(90deg,var(--go) 50%,#0a6b5038 50%)}.sure[data-sure=E]::before{background:repeating-linear-gradient(120deg,var(--go) 0 3px,#0a6b5030 3px 7px)}
+
+.kinds{display:flex;gap:3px;height:clamp(40px,5vw,76px);margin-top:clamp(34px,4vw,64px)}.kinds i:nth-child(1){background:#0e1112}.kinds i:nth-child(2){background:#6d777a}.kinds i:nth-child(3){background:#b3babc}
+.k-list,.plans,.gaps,.order{list-style:none}.k-list{display:grid;grid-template-columns:repeat(3,1fr);gap:32px clamp(28px,4vw,72px);margin-top:28px}.k-list h3{margin-top:8px;font-size:19px;letter-spacing:-.01em}.k-list p{margin-top:6px;max-width:34ch;color:var(--soft)}.k-list li{position:relative;padding-top:20px}.k-list li::before{content:"";position:absolute;top:0;width:28px;height:6px;background:#0e1112}.k-list li:nth-child(2)::before{background:#6d777a}.k-list li:nth-child(3)::before{background:#b3babc}
+.gaps{columns:2;column-gap:clamp(40px,7vw,120px);margin-top:clamp(30px,3.8vw,64px)}.gaps li{break-inside:avoid;padding:24px 0 28px;border-top:1px solid var(--line)}.gaps b{font-weight:500;color:var(--ink)}
+
+.zero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 clamp(32px,6vw,110px);align-items:end;margin-top:clamp(36px,5vw,90px)}.zero b{font-size:clamp(150px,27vw,460px);font-weight:400;font-stretch:112%;letter-spacing:-.05em;line-height:.8;margin-left:-.04em}.zero .lead{margin:0;padding-bottom:.4em}
+.plans{display:grid;grid-template-columns:repeat(4,1fr);gap:0 clamp(24px,2.6vw,44px);margin-top:clamp(34px,4.4vw,72px)}.plans li{padding-top:22px;border-top:1px solid var(--line)}.plans b{font-weight:500;color:var(--ink)}
+.order{margin-top:40px}.order li{display:grid;grid-template-columns:1fr auto;gap:10px 20px;align-items:baseline;padding:16px 0}.order i{grid-area:2/1/3/3;width:calc(var(--w)*100%);height:14px;border-radius:2px;background:repeating-linear-gradient(120deg,var(--go) 0 3px,#0a6b5030 3px 7px)}.order span{font-size:19px;font-weight:450}
+.two .lead:first-child{margin-top:0;max-width:44ch}
+
+/* The way to the next of the three */
+.c-next{display:flex;justify-content:space-between;align-items:end;gap:28px;padding:clamp(56px,6.4vw,110px) var(--g);border-top:1px solid var(--line);text-decoration:none}
+
+@media(max-width:899px){.trail{display:block}.trail figure{position:static}.trail img{width:calc(100% + var(--g)*2)}.trail figcaption{margin:-4px 0 26px}.k-list{grid-template-columns:minmax(0,1fr);gap:24px}.gaps{columns:auto;margin-top:26px}.zero{display:block}.zero b{display:block;font-size:44vw}.zero .lead{margin-top:34px;padding:0}.plans{grid-template-columns:minmax(0,1fr);margin-top:28px}.plans li{padding:20px 0 24px}.c-next{display:block}.c-next .btn{margin-top:16px}.two{gap:26px}.wait.shot{max-width:none;aspect-ratio:16/8}}
+@media(prefers-reduced-motion:reduce){.t-list details>div{animation:none}.lot img{transition:none}}

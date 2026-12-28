@@ -22,6 +22,7 @@ import { bestPage } from './best-page.mjs';
 import { soonPage, coming, aged } from './soon-page.mjs';
 import { helpPage } from './help-page.mjs';
 import { keptPage } from './kept-page.mjs';
+import { companyPages, COMPANY } from './company-pages.mjs';
 import { fitPage, band, loader, trunkData } from './fit-page.mjs';
 import { answers, range, gear } from './answers.mjs';
 import { pieces } from './pieces.mjs';
@@ -74,7 +75,7 @@ const head = (root, at, day) => `<header class="site-head${day ? ' day' : ''}"><
 // On phones and small tablets the five main places stand in a bar at the bottom, and the header keeps the logo and the way to the question box.
 const DOCK = [['Home', '', /^(index\.html)?$/, '<path d="M4 11.2 12 4.4l8 6.8v7.9a.9.9 0 0 1-.9.9h-4.6v-5.6h-5V20H4.9a.9.9 0 0 1-.9-.9Z"/>'], ['Find my car', 'help/', NAV[0][2], '<circle cx="12" cy="12" r="8.3"/><path d="m15.7 8.3-2.2 5.2-5.2 2.2 2.2-5.2Z"/>'], ['Compare', 'compare/', /^compare\//, '<path d="M7.6 4.8 4 8.4 7.6 12M4 8.4h13.5M16.4 12 20 15.6l-3.6 3.6M20 15.6H6.5"/>'], ['Cars', 'cars/', /^(cars|coming)\/|^showroom/, '<path d="M5 16.3H3.6v-3.5l2.5-.8 2-3.9a1.6 1.6 0 0 1 1.4-.9h4.9c.5 0 1 .2 1.3.6l3.3 4 1.6.5a1.2 1.2 0 0 1 .8 1.1v2.9H19M9.2 16.3h5.6M6.3 12h12.5"/><circle cx="7.1" cy="16.4" r="2.05"/><circle cx="16.9" cy="16.4" r="2.05"/>']];
 const dock = (root, path) => { const now = (to, re) => re.test(path) ? ` aria-current="${path === to || !to ? 'page' : 'true'}"` : ''; return `<nav class="dock" aria-label="Main">${DOCK.map(([t, to, re, d]) => `<a href="${root + to || './'}"${now(to, re)}><svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>${t}</a>`).join('')}<a class="kept" href="${root}shortlist/" aria-label="Shortlist"${now('shortlist/', /^shortlist\//)}>${HEART}Shortlist<b hidden></b></a></nav>`; };
-const end = (root, at) => `<footer class="site-foot">${brand(root)}<p class="big" data-rise>Every number shows where it came from.</p><p class="plan">Here now: research on ${CARS.length} new cars. Planned: insurance, car loans and cars for sale, each only with the right licenses and partners in place.</p><nav aria-label="Footer">${links(root, at, [...FINDS, ...NAV.slice(1)])}<a href="${root}shortlist/">Shortlist</a>${PHOTOS.length || LIT ? `<a href="${root}credits/">Photo credits</a>` : ''}</nav><p>${esc(SITE.name)} is a car research site. It is not a lender, insurer, broker or dealer, and it does not offer loans, insurance or cars for sale. Costs shown are estimates, not offers. Car and brand names belong to their owners, who do not sponsor ${esc(SITE.name)}.</p></footer>`;
+const end = (root, at) => `<footer class="site-foot">${brand(root)}<p class="big" data-rise>Every number shows where it came from.</p><p class="plan">Here now: research on ${CARS.length} new cars. Planned: insurance, car loans and cars for sale, each only with the right licenses and partners in place.</p><nav aria-label="Footer">${links(root, at, [...FINDS, ...NAV.slice(1)])}<a href="${root}shortlist/">Shortlist</a>${links(root, at, COMPANY)}${PHOTOS.length || LIT ? `<a href="${root}credits/">Photo credits</a>` : ''}</nav><p>${esc(SITE.name)} is a car research site. It is not a lender, insurer, broker or dealer, and it does not offer loans, insurance or cars for sale. Costs shown are estimates, not offers. Car and brand names belong to their owners, who do not sponsor ${esc(SITE.name)}.</p></footer>`;
 
 // In every sentence of a page, what belongs together stays on one line (F.whole). Labels of a word or two are left alone: they stand in narrow places.
 const tidy = html => html.replace(/<(script|style|textarea)\b[^]*?<\/\1>|<[^>]*>|[^<]+/g, m => m[0] === '<' || m.length < 26 ? m : F.whole(m));
@@ -205,6 +206,8 @@ writeFileSync(new URL('index.html', top), page({ path: '', title: line, about: s
 out('help/', helpPage({ ...KIT, some, brands: load('data/brands.json').map(b => ({ name: b.name, ...(b.soon && { soon: b.soon }) })) }));
 out('fit/', fitPage({ ...KIT, DATA: TRUNKS, CRASH })); writeFileSync(new URL('fit/data.json', top), JSON.stringify(trunkData(KIT, TRUNKS, CRASH)));
 out('coming/', soonPage(KIT, NEW));
+// Who we are, where the numbers come from, how we make money.
+for (const [path, html] of Object.entries(companyPages(KIT, { BEST, RECALLS, TRUNKS, INFO: load('data/company.json') }))) out(path, html);
 out('compare/', comparePage({ ...KIT, some }));
 out('cars/', listPage({ ...KIT, SALES, some, loan }));
 
@@ -230,7 +233,7 @@ writeFileSync(new URL('showroom.html', top), page({ path: 'showroom.html', early
     model: solid(rav) ? `<p>The ${esc(name(rav))} is measured from photos of the real car and turns in 3D. ${esc(MEDIA[rav.id].credit)}. Its right side is a mirror image of its left side.</p>` : '' }).replace(/(<dialog[^]*)$/, '</main>\n' + end('', 'showroom.html') + '\n' + dock('', 'showroom.html') + '\n$1')}`,
   scripts: `<script type="application/json" id="told">${JSON.stringify(TOLD).replace(/</g, '\\u003c')}</script>` + ['vendor/three.min', 'vendor/Reflector', 'vendor/GLTFLoader', 'js/facts', 'js/body', 'js/showroom', 'js/solid', 'js/studio', 'js/garage', 'js/card', 'js/panels', 'js/explore', 'js/versions', 'js/signs', 'js/steps', 'js/inside', 'js/extras', 'js/scenes', 'js/tags', 'js/pick', 'js/coat', ...(SEAT ? ['js/seat'] : []), 'js/gets', 'js/podium', 'js/cabin', 'js/reel', 'js/face', 'js/app'].map(f => `<script src="${f}.js"></script>`).join('') }));
 const app = new URL('manifest.webmanifest', top); writeFileSync(app, JSON.stringify({ ...JSON.parse(readFileSync(app, 'utf8')), name: SITE.name, short_name: SITE.name }, null, 2) + '\n');
-const paths = ['', 'help/', 'fit/', 'best/', ...BEST.GUIDES.map(g => `best/${g.id}/`), 'compare/', 'cars/', 'coming/', 'showroom.html', ...CARS.map(c => `cars/${c.id}/`), ...PAIRS.map(pairPath)];
+const paths = ['', 'help/', 'fit/', 'best/', ...BEST.GUIDES.map(g => `best/${g.id}/`), 'compare/', 'cars/', 'coming/', ...COMPANY.map(l => l[1]), 'showroom.html', ...CARS.map(c => `cars/${c.id}/`), ...PAIRS.map(pairPath)];
 if (url) writeFileSync(new URL('sitemap.xml', top), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${paths.map(p => `<url><loc>${esc(`${url}/${p}`)}</loc></url>`).join('\n')}\n</urlset>\n`); else rmSync(new URL('sitemap.xml', top), { force: true });
 writeFileSync(new URL('robots.txt', top), `User-agent: *\nAllow: /\n${url ? `Sitemap: ${url}/sitemap.xml\n` : ''}`);
 console.log(`${CARS.length} car pages, ${PAIRS.length} comparison pages${url ? ', site map' : '. Add the web address to data/site.json for the site map and link pictures'}`);

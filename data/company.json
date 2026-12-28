@@ -1,0 +1,8 @@
+{
+  "note": "What only the owner of the site can say. null: not decided yet. While \"draft\" is true the pages show a dashed box where an answer is missing; when it is false they leave that part out.",
+  "draft": true,
+  "founder": { "name": null, "photo": null, "words": null },
+  "email": null,
+  "registered": null,
+  "promise": null
+}
