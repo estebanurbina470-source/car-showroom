@@ -10,7 +10,7 @@ const PLACE = { suv: [.108, .77, .778, 134], truck: [.016, .845, .813, 115], sed
 const sit = ([l, r, y, w]) => `width:${w}%;left:${((100 - (l + r) * w) / 2).toFixed(1)}%;bottom:${((2 - (1 - y) * w * 630 / 1100) / .525).toFixed(1)}%`;
 // What to add about a photo from before the look a page is about: nothing when it is as new.
 const taken = p => +/\b20\d\d\b/.exec(p.shows)?.[0] || 0;
-export const aged = (l, p) => !taken(p) || taken(p) >= l.year ? '' : l.kind === 'redesign' ? ', the old design' : l.kind !== 'refresh' ? '' : l.new.some(x => /new front/i.test(x)) ? ', the old front' : ', before the update';
+export const aged = (l, p, view = 'front') => !taken(p) || taken(p) >= l.year ? '' : l.kind === 'redesign' ? ', the old design' : l.kind !== 'refresh' ? '' : view === 'front' && l.new.some(x => /new front/i.test(x)) ? ', the old front' : ', before the update';
 export function coming(kit, D) {
   const { CARS, esc, usd, or, day, photo, credit } = kit, { text } = pieces(kit), year = +D.checked.slice(0, 4), all = l => l.new.join(' ');
   // When it comes: a place in the order, and the words for it.

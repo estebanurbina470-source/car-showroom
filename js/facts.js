@@ -131,6 +131,8 @@ globalThis.Facts = (() => {
   // How much a recall list can say: nothing here is a judgement on the car.
   // What belongs together stays on one line: names such as CR-V and F-150, 3.5-liter and 18-inch (a word joiner after the hyphen), and in a sentence also a number with its unit, "a year", a date, and a name with its number, such as Silverado 1500. Tags stay as they are.
   const JOIN = /(<[^>]*>)|\b([A-Z]{1,2}(?=-[A-Z0-9])|\d[\d.,]*(?=-[a-z]))-/g, PAIR = /(<[^>]*>)|(\d(?= (?:months?|years?|miles?|hp|mpg|lb|kWh|gallons?|cu ft)\b)|\.\d(?= in\b)|\bcu(?= ft\b)|\b(?:a|per)(?= (?:year|month|mile|gallon|week|day)\b)|\S(?= - )|\bCC(?= BY\b)|\bSA(?= \d)|©|\S (?:Silverado|Sierra)(?= 1500\b)|\S Model(?= [Y3]\b)|\b(?:January|February|March|April|May|June|July|August|September|October|November|December)(?= \d{1,2}\b)) /g;
+  // What a photo shows, as the line under it: "2025 Model Y shown, European version". `then` is said last: that it is from before the new design.
+  const shows = (p, then = p.then) => { const [what, ...more] = p.shows.replace(/,\s*$/, '').split(/,\s+/); return [`${what} shown`, ...more].join(', ') + (then || ''); };
   const whole = s => s.replace(JOIN, (m, tag, l) => tag || `${l}-\u2060`).replace(PAIR, (m, tag, l) => tag || `${l}\u00a0`);
   const recallLine = (c, r) => { const l = r?.cars?.[c.id]; return !l ? 'Recalls not checked yet' : l.length ? `${l.length} ${l.length > 1 ? 'recalls cover' : 'recall covers'} some ${c.year} ${short(c)}s` : 'Recalls: none found, check your VIN'; };
   const day = s => { const [y, m, d] = String(s).split('-').map(Number); return y && m && d ? `${['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][m - 1]} ${d}, ${y}` : ''; };
@@ -153,5 +155,5 @@ globalThis.Facts = (() => {
   const beside = (a, b, pairs) => { const l = [a, b].map(key), p = pairs.find(p => l.every(k => p.includes(k))); return p ? `compare/${p.join('-vs-')}/` : `compare/#${l.join('--')}`; };
   // The same two in the showroom, each in the version meant where the model has a hybrid too.
   const hall = (a, b) => `showroom.html#${[a, b].map(c => c.id + (c.version && (c.kin || c.also) ? `.${c.version}` : '')).join('--')}`;
-  return { usd, name, short, DRIVE, KINDS, BASE, SPAN, mine, keep, forCar, changed, held, km, far, pump, units, cost, costs, perMile, apart, KEEP, why, GUESSED, cents: cents1, absent, fuelCost, cargoKind, cargoRow, hasFuel, mates, LEAD, gaps, rivals, MIRRORS, GARAGES, fit, TESTS, UNSAID, asHybrid, grade, graded, bars, crashed, owned, key, line, beside, hall, whole, recallLine, day, shipping };
+  return { usd, name, short, DRIVE, KINDS, BASE, SPAN, mine, keep, forCar, changed, held, km, far, pump, units, cost, costs, perMile, apart, KEEP, why, GUESSED, cents: cents1, absent, fuelCost, cargoKind, cargoRow, hasFuel, mates, LEAD, gaps, rivals, MIRRORS, GARAGES, fit, TESTS, UNSAID, asHybrid, grade, graded, bars, crashed, owned, key, line, beside, hall, shows, whole, recallLine, day, shipping };
 })();

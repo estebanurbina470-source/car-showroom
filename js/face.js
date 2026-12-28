@@ -14,7 +14,7 @@ const Face = (() => {
     // Two pictures can share one file, one above the other (`half`). A picture that is cut out stands on the floor, any other fills the screen.
     function picture(m, v) {
       const c = x.car(), old = [...box.children].find(f => f.dataset.car === c.id && f.dataset.face === v); if (old) return old;
-      const p = OF[v](m), f = document.createElement('figure'), at = 'pictures/cars/', alt = esc(p.alt || `${p.shows.replace(/,$/, '')} seen from the front`); f.dataset.car = c.id; f.dataset.face = v; if (v !== 'front' && !p.cut) { f.className = 'whole'; f.dataset.half = p.half ?? ''; }
+      const p = OF[v](m), f = document.createElement('figure'), at = 'pictures/cars/', alt = esc(p.alt || `${p.shows.replace(/,$/, '')} seen from the front`); f.dataset.car = c.id; f.dataset.face = v; if (v !== 'front' && !p.cut) { f.className = 'whole'; f.dataset.half = p.half ?? ''; if (v === 'inside') { f.style.setProperty('--dash', self.stands?.[c.id]?.[4] ?? .16); f.style.setProperty('--wheel', p.wheel ?? .2); } }
       f.innerHTML = v === 'front' ? `<img src="${at}${c.id}.webp"${m.big ? ` srcset="${at}${c.id}.webp 1100w, ${at}big/${c.id}.webp 2200w" sizes="(max-width:760px) 165vw, 99vw"` : ''} width="1100" height="630" alt="${alt}">` : `<img src="${esc(m.views.src)}" width="1600" height="${p.half == null ? 1067 : 2134}" alt="${alt}">`; box.append(f); return f;
     }
     // The one before stays until the next is ready, so the room is never empty in between.
@@ -25,7 +25,7 @@ const Face = (() => {
     function set() {
       const m = real(), v = view(), c = m && x.car(); if (m) { at = v; id = c.id; } const l = m ? list(m) : [];
       row.hidden = l.length + x.solids() < 2; row.innerHTML = l.map(o => `<button type="button" id="face-${o}" data-face="${o}" aria-pressed="${o === v}">${l.length > 1 ? NAMES[o] : 'Photo'}</button>`).join('') + (m && x.solids() ? `<button type="button" id="face-3d" data-face="3d" aria-pressed="${v === '3d'}" aria-label="Turn it in 3D">${v === '3d' ? 'Drag to turn it' : `${TURN}Turn it in 3D`}</button>` : '');
-      const p = on() && OF[v](m), other = c || x.car(); line.innerHTML = p ? `<span>${esc(p.shows.replace(/,$/, ''))} shown${esc(self.older?.[id]?.[v] || '')}.</span> <span>Photo: <a href="${esc(p.link)}">${esc(p.by)}</a>, <a href="${esc(p.terms)}">${esc(p.license)}</a></span>` : other && !x.media(other.id)?.solid ? 'Drawn at real size, not the real styling' : ''; line.hidden = !line.textContent;
+      const p = on() && OF[v](m), other = c || x.car(); line.innerHTML = p ? `<span>${esc(Facts.shows(p, self.older?.[id]?.[v]))}.</span> <span>Photo: <a href="${esc(p.link)}">${esc(p.by)}</a>, <a href="${esc(p.terms)}">${esc(p.license)}</a></span>` : other && !x.media(other.id)?.solid ? 'Drawn at real size, not the real styling' : ''; line.hidden = !line.textContent;
       stage.setAttribute('role', p ? 'group' : 'application'); stage.setAttribute('aria-label', p ? 'Photographs of the car on display. Use the arrow keys for the next one.' : '3D view of the car on display. Drag or use the arrow keys to turn it.');
       if (!on()) return false;
       if (m) ['--n', '--t', '--a', '--z'].forEach((k, i) => box.style.setProperty(k, self.stands?.[id]?.[i] ?? [.1, .8, .16, .76][i])); root.classList.add('shot'); bring(picture(m, v)); if (l.length > 1) ready(m); return true;
