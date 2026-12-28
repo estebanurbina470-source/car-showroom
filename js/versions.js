@@ -65,6 +65,17 @@ globalThis.Versions = (() => {
     const all = sale(d), kinds = new Set(all.filter(t => !plug(t)).map(t => t.powertrain)).size > 1, col = t => plug(t) ? 'Plug-in hybrid' : kinds ? `${t.powertrain[0].toUpperCase()}${t.powertrain.slice(1)} ${t.drive || ''}`.trim() : { FWD: 'Front-wheel drive', RWD: 'Rear-wheel drive', AWD: 'All-wheel drive', '4WD': 'Four-wheel drive' }[t.drive] || 'Price';
     const cols = [...new Set(all.map(col))]; return { cols, rows: [...new Set(all.map(line))].map(n => ({ name: n, adds: all.find(t => line(t) === n).adds, cells: cols.map(k => all.find(t => line(t) === n && col(t) === k)) })) };
   }
+  // A range of seven rows or more is easier to read one kind at a time: by body where the car comes in several, or else by engine. `of` is the kind of a trim, `short` a row's name without the words the kind says already.
+  // Null for a short range, and where many rows hold more than one kind: those are told apart by how they drive.
+  const engine = t => plug(t) ? 'Plug-in' : /hybrid/i.test(t.powertrain) && !/mild/i.test(t.powertrain) ? 'Hybrid' : 'Gas';
+  function split(d, { rows }) {
+    if (rows.length < 7) return null;
+    for (const [what, of, words] of [['Body', t => body(d, t), /\b[24]-door\b|\b(?:sedan|hatchback)\b|^L (?=\S)/gi], ['Engine', engine, /\b(?:plug-in )?hybrid\b|\bplug-in\b/gi]]) {
+      const kinds = rows.map(r => [...new Set(r.cells.filter(Boolean).map(of))]), names = [...new Set(kinds.flat())]; if (names.length < 2 || names.includes('') || kinds.filter(k => k.length > 1).length > rows.length / 4) continue;
+      return { what, names, of, short: r => r.name.replace(cab(r.cells.find(Boolean)), '').replace(words, '').replace(/\s+/g, ' ').trim() || r.name };
+    }
+    return null;
+  }
 
   // The parts people ask about most come first.
   const FIRST = [/^Heated front/, /^Cooled front/, /^Heated rear/, /^Power driver seat/, /tailgate/, /glass roof|moonroof/i, /^360/, /^Wireless phone/, /premium sound/i, /^Parking sensors/, /^All-terrain/, /^Roof rails/, /^Tow hitch/, /^Blind spot/, /^Adaptive cruise/, /emergency braking$/, /^Wireless Apple/, /^Lane centering/, /^LED headlights/, /^Backup camera/, /dash cam/];
@@ -124,5 +135,5 @@ globalThis.Versions = (() => {
     });
     return { draw };
   }
-  return { canada, north, sale, match, like, loose, pulls, cab, shape, body, bare, long, called, line, table, gains, common, find, wishes, WISHES, rank, and, links, told, open };
+  return { canada, north, sale, match, like, loose, pulls, cab, shape, body, bare, long, called, line, table, split, gains, common, find, wishes, WISHES, rank, and, links, told, open };
 })();

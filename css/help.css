@@ -35,7 +35,7 @@
 
 @media(max-width:899px){
  .h-top{display:block;min-height:0;padding:84px var(--g) 28px}.h-talk h1,.h-talk h1+.sub{font-size:clamp(29px,8vw,44px)}.h-talk .lead{margin-top:14px;font-size:18px}.h-opts{gap:8px}.h-opts button{min-height:48px;padding:8px 16px}.h-opts.twist{flex-wrap:nowrap;margin-inline:calc(var(--g)*-1);padding-inline:var(--g);overflow-x:auto;scrollbar-width:none}.h-opts.twist::-webkit-scrollbar{display:none}.h-opts.twist button{flex:none}
- .h-side{margin-top:32px}.h-lot ul{gap:4px 2px;margin:10px -4px}.h-said{margin-top:20px;gap:0 20px}.h-said .again{margin-left:0}
+ .h-side{margin-top:32px}.h-lot ul{gap:10px 2px;margin:12px -4px}.h-lot li button{position:relative}.h-lot li button::after{content:"";position:absolute;inset:-5px -1px}.h-said{margin-top:20px;gap:0 20px}.h-said .again{margin-left:0}
  .h-done .h-top{display:flex;flex-direction:column}.h-done .h-talk{display:contents}.h-done .h-side{order:1;margin:0}.h-done .h-opts{order:2;margin-top:8px}.h-done .h-form{order:3}.h-done .h-note{order:4}.h-done .h-said{order:5}.h-first{width:126%;margin:-7% 0 -12% -17%}
  .h-picks>li{grid-template-columns:minmax(0,1fr);gap:14px}.h-near{grid-template-columns:minmax(0,1fr)}.h-near a{display:grid;grid-template-columns:38% minmax(0,1fr);gap:0 16px}.h-near img{grid-row:1/3;margin:-6% 0 -14%}.h-near b{align-self:end}#ticks{display:grid}
  .h-band .acts{margin-top:22px}.h-band .h-opts a{flex:1 1 40%;padding:8px 16px}

@@ -36,8 +36,10 @@ globalThis.Shortlist = (() => {
     else { l.cars.push({ id, w: '' }); const kept = save(l); tell(kept ? `${name} saved.` : `${name} saved until you close this page.`, null, true); }
     document.dispatchEvent(new Event('shortlist'));
   }
+  // Saving makes the heart beat once, and the number at the shortlist with it.
+  const beat = o => { if (o && !matchMedia('(prefers-reduced-motion:reduce)').matches) o.animate?.([{ transform: 'scale(.8)' }, { transform: 'scale(1.18)', offset: .5 }, { transform: 'none' }], { duration: 300, easing: 'cubic-bezier(.23,1,.32,1)' }); };
   document.addEventListener('click', e => {
-    const b = e.target.closest('[data-save]'); if (b) { e.preventDefault(); toggle(b.dataset.save, b.dataset.name); }
+    const b = e.target.closest('[data-save]'); if (b) { e.preventDefault(); toggle(b.dataset.save, b.dataset.name); if (b.getAttribute('aria-pressed') === 'true') for (const o of [b.querySelector('svg'), ...document.querySelectorAll('.kept b')]) beat(o); }
   });
   addEventListener('storage', e => { if (e.key === KEY) { paint(); document.dispatchEvent(new Event('shortlist')); } }); addEventListener('pageshow', () => paint()); paint();
   return { button, HEART, MAX, NOTE, text, isId, load, save, paint, tell, toggle };

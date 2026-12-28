@@ -38,6 +38,9 @@
   const phone = matchMedia('(max-width:760px)'), opened = new Set(), fold = () => { if (phone.matches) for (const f of document.querySelectorAll('[data-fold]:not(.fold)')) { const h = f.querySelector('[data-head]'), b = document.createElement('button'), on = opened.has(f.dataset.fold); b.type = 'button'; b.append(...h.childNodes); h.append(b); b.setAttribute('aria-expanded', on); f.classList.add('fold'); f.classList.toggle('open', on); } };
   fold(); phone.addEventListener('change', fold); document.addEventListener('folds', fold); document.addEventListener('click', e => { const b = e.target.closest?.('.fold [data-head] button'); if (!b || !phone.matches) return; const f = b.closest('.fold'), on = f.classList.toggle('open'); b.setAttribute('aria-expanded', on); if (f.dataset.fold) opened[on ? 'add' : 'delete'](f.dataset.fold); });
 
+  // A picture that arrives while you look at its place fades in instead of popping up.
+  for (const i of document.images) if (i.loading === 'lazy' && !i.complete) i.addEventListener('load', () => { const r = i.getBoundingClientRect(); if (r.bottom > 0 && r.top < innerHeight) i.animate?.([{ opacity: 0 }, { opacity: getComputedStyle(i).opacity }], { duration: 260, easing: 'ease-out' }); }, { once: true });
+
   // The car you press goes along: its picture glides to its place on the next page while the rest fades. Pages without that car, and every other way of leaving, just fade.
   let went = false; const car = i => i.src.match(/cars\/(?:big\/)?([a-z0-9-]+)\.webp/)?.[1], cars = () => [...document.images].filter(car), free = v => { for (const i of cars()) i.style.viewTransitionName = v; };
   addEventListener('click', e => {

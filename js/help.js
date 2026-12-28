@@ -152,10 +152,11 @@ if (typeof document !== 'undefined' && document.getElementById('talk')) {
     const fit = new Set(r.picks.map(p => p.c.id)); for (const b of $('cars').querySelectorAll('button')) { const on = fit.has(b.dataset.car); b.classList.toggle('out', !on); b.setAttribute('aria-label', `${name(BY[b.dataset.car])}, ${on ? 'fits' : 'doesn’t fit'}`); }
     const k = r.picks.length, all = !r.on.some(q => !q.soft); $('count').innerHTML = `<b>${k}</b> ${k === 1 ? 'car' : 'cars'} ${n.done.length || !all ? k === 1 ? 'still fits' : 'still fit' : 'to start with'}`;
   }
-  function reason(id) {
-    const a = r.all.find(a => a.c.id === id), fits = !a.miss.length; for (const b of $('cars').querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.car === id);
-    $('why').innerHTML = `<a href="${root}cars/${id}/">${esc(name(a.c))}</a>, ${usd(a.v.p)}. ${esc(fits ? 'Still in.' : a.miss.slice(0, 2).map(q => dot(q.but(a.c, a.v))).join(' '))}`;
-  }
+  const why = id => { const a = r.all.find(a => a.c.id === id); return `<a href="${root}cars/${id}/">${esc(name(a.c))}</a>, ${usd(a.v.p)}. ${esc(a.miss.length ? a.miss.slice(0, 2).map(q => dot(q.but(a.c, a.v))).join(' ') : 'Still in.')}`; };
+  function reason(id) { held = null; for (const b of $('cars').querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.car === id); $('why').innerHTML = why(id); }
+  // With a mouse, pointing at a car is enough to read it. What stood there comes back when the mouse leaves.
+  let held = null; $('cars').addEventListener('pointerover', e => { const id = e.pointerType === 'mouse' && e.target.closest?.('button')?.dataset.car; if (id) { held ??= $('why').innerHTML; $('why').innerHTML = why(id); } });
+  $('cars').addEventListener('pointerleave', () => { if (held != null) $('why').innerHTML = held; held = null; });
 
   // The result: one car to look at first, two more, what each has of what was asked for, its catch and the trim to get.
   function matches() {
