@@ -1,15 +1,35 @@
 // compare/ and the pages about one pair: the two names in the title are choosers, and what each car costs to own counts with the visitor's own numbers (js/sums.js).
 // On compare/ the page changes in place, and the address and this device keep the pair. On a page about one pair, the pair you pick opens: on its own page where it has one, on compare/ otherwise.
 {
+  // "Look inside both" (tools/works.mjs): the two cars as glass. One row of names lights the same part in both, and each car says what it has there, or what it has instead. root: the way to the front page.
+  const inside = (box, root) => {
+    const row = box.querySelector('.i-names'), sides = [...box.querySelectorAll('.i-side')], glass = [], has = (g, id) => g.names.some(b => b.dataset.i === id); let ids = [], near = !('IntersectionObserver' in window), at = 'all', busy = false, list = [];
+    // The names, each with the parts that answer to it. Two motors that take the place of a gearbox answer for the gearbox. A part that neither car has gets no name.
+    const names = () => { const some = id => glass.some(g => has(g, id)), said = id => glass.flatMap(g => g.names).find(b => b.dataset.i === id)?.textContent, one = ['battery', 'tank', 'wheels', 'port', 'frame', 'hitch', 'steering', 'gap']; return [['all', 'Power', 'all'], some('engine') && ['engine', said('engine'), 'engine'], some('gearbox') ? ['gearbox', said('gearbox'), 'gearbox', 'motors'] : ['motors', said('motors') || said('motor'), 'motors', 'motor'], some('gearbox') && some('motor') && ['motors', said('motor'), 'motor', 'motors'], ...one.map(id => some(id) && [id, said(id), id])].filter(Boolean); };
+    const light = id => { const [is, , ...parts] = list.find(l => l[0] === id) || list[0]; at = is; busy = true; glass.forEach((g, i) => { const part = parts.find(p => has(g, p)); g.all.pick(part || `no-${is}`); sides[i].querySelector(':scope>.acts a').href = Works.at(ids[i], root, part); }); busy = false; for (const b of row.children) { b.setAttribute('aria-pressed', b.dataset.of === is); if (b.dataset.of === is) Works.middle(row, b); } };
+    async function fill(i) {
+      const id = ids[i], el = sides[i], g = await Works.part(id, root), of = k => +g.see.style.getPropertyValue(`--${k}`); if (ids[i] !== id) return; el.dataset.car = id; el.querySelector('.i-room').replaceChildren(g.see); el.querySelector('.i-say').replaceChildren(...g.say.children, ...g.none);
+      glass[i] = { id, names: g.names, size: of('size'), high: (of('y1') - of('y0')) / (of('x1') - of('x0')) * .5952, all: Works.open([el], part => { if (!busy) light(list.find(l => l.includes(part, 2))[0]); }) };
+    }
+    async function draw() {
+      const want = ids.join(); try { await Promise.all(ids.map((id, i) => glass[i]?.id === id || fill(i))); } catch { if (want === ids.join()) { row.innerHTML = '<p>That didn’t load. Check your connection and <button type="button" class="btn">try again</button></p>'; row.querySelector('button').onclick = draw; } return; }
+      if (want !== ids.join()) return; const pair = box.querySelector('.i-pair'), most = Math.max(...glass.map(g => g.size)); pair.style.setProperty('--most', most); pair.style.setProperty('--room', Math.max(...glass.map(g => g.high * g.size / most))); list = names(); row.replaceChildren(...list.map(([id, t]) => { const b = Object.assign(document.createElement('button'), { type: 'button', textContent: t }); b.dataset.of = id; return b; })); box.classList.add('on'); light(at);
+    }
+    row.addEventListener('click', e => { const id = e.target.dataset.of; if (id) light(id === at ? 'all' : id); });
+    for (const [on, off] of [['pointerover', false], ['pointerout', true]]) row.addEventListener(on, e => { const parts = e.pointerType === 'mouse' && list.find(l => l[0] === e.target.dataset.of)?.slice(2); if (parts) glass.forEach(g => g.all.hint(off ? undefined : parts.find(p => has(g, p)))); });
+    if (!near) { const o = new IntersectionObserver(l => { if (l.some(e => e.isIntersecting)) { o.disconnect(); near = true; draw(); } }, { rootMargin: '700px 0px' }); o.observe(box); }
+    return (x, called) => { ids = x; if (called) sides.forEach((el, i) => { el.querySelector('.i-who span').textContent = called[i]; }); if (near) draw(); };
+  };
+
   const { cars, pairs, lead, two, costs, pics, names = cars.map(c => [c.id, Duel.full(c)]) } = JSON.parse(document.getElementById('data').textContent), KEY = 'goodmile.two', $ = i => document.getElementById(i), root = cars ? '../' : '../../', own = x => pairs.find(p => x.every(id => p.includes(id)));
   const title = Duel.names([...document.querySelectorAll('h1 .swap')], names.sort((a, b) => a[1].localeCompare(b[1])), cars ? x => show(x, true) : x => { const p = own(x); location.href = p ? `${root}compare/${p.join('-vs-')}/` : `${root}compare/#${x.join('--')}`; });
-  let now = two; title(two);
+  let now = two; title(two); const glass = $('inside') && inside($('inside'), root); glass?.(two);
 
   const BY = Object.fromEntries((cars || []).map(c => [c.id, c])), table = cars && Duel.table({ cars, pairs, lead, root, more: 1, say: Duel.said(root, Shortlist.button) }), put = () => { Duel.put(table(...now)); Shortlist.paint(); };
   const still = (c, sizes, alt = '') => { const src = `${root}pictures/cars/`, pic = Duel.of(c); return `<img src="${src}${pic}.webp"${c.big ? ` srcset="${src}${pic}.webp 1100w, ${src}big/${pic}.webp 2200w" sizes="${sizes}"` : ''} width="1100" height="630" alt="${alt}">`; };
   // Only the car that changed gets a new picture; the other one stays as it is.
   function show(x, chosen) {
-    if (x.join() === now.join()) return; const box = $('pair'), was = Object.fromEntries(now.map((id, i) => [id, box.children[i]])); title(x); now = x; put(); sums.draw();
+    if (x.join() === now.join()) return; const box = $('pair'), was = Object.fromEntries(now.map((id, i) => [id, box.children[i]])); title(x); now = x; put(); sums.draw(); glass?.(x, x.map(id => Facts.whole(Facts.short({ make: BY[id].b, model: BY[id].n }))));
     box.replaceChildren(...x.map(id => { if (was[id]) return was[id]; const c = BY[id], a = document.createElement('a'); a.href = root + Duel.page(c); a.setAttribute('aria-label', Duel.full(c)); a.innerHTML = still(c, '(max-width:760px) 64vw, 66vw', Duel.full(c)); if (chosen) a.firstChild.className = 'in'; return a; }));
     x.forEach((id, i) => $('top').style.setProperty(i ? '--sky2' : '--sky', BY[id].sky || '#dde0e1')); box.classList.toggle('tall', x.some(id => BY[id].t === 'Truck')); document.dispatchEvent(new Event('look'));
     if (chosen) { try { localStorage.setItem(KEY, x.join('--')); } catch {} history.replaceState(null, '', '#' + x.join('--')); }

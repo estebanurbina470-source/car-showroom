@@ -5,9 +5,9 @@ import { LOADS, LOSS } from './words.mjs';
 // the weights of trailers and what frost costs an electric car, are the ones of learn/, where their sources stand.
 const COUNT = ['', '', '', 'three', 'four', 'five', 'six', '', 'eight'], WHEELS = /AWD|4WD/;
 
-// The same trim with all four wheels driven, where there is one: what it adds. A sentence that follows another one, or nothing where every version has it.
+// The same trim with all four wheels driven, where there is one: what it adds. For a hybrid beside its gas model, only its own versions count. A sentence that follows another one, or nothing where every version has it.
 export function four({ V, deep, usd }, c) {
-  const sale = deep[c.id] ? V.sale(deep[c.id]) : []; if (['All', 'Four'].includes(c.drive) || !sale.length) return '';
+  const all = deep[c.id] ? V.sale(deep[c.id]) : [], own = c.kin && all.find(t => t.id === c.version)?.powertrain, sale = all.filter(t => !own || t.powertrain === own); if (['All', 'Four'].includes(c.drive) || !sale.length) return '';
   const fours = sale.filter(t => WHEELS.test(t.drive || '')), adds = fours.map(t => { const b = sale.find(o => o.name === t.name && !WHEELS.test(o.drive || '') && V.cab(o) === V.cab(t) && o.powertrain === t.powertrain); return b ? t.price - b.price : 0; }).filter(x => x > 0), it = fours.some(t => /4WD/.test(t.drive)) ? 'Four-wheel drive' : 'All-wheel drive', [lo, hi] = [Math.min(...adds), Math.max(...adds)];
   return adds.length ? ` ${it} adds ${usd(lo)}${hi > lo ? ` to ${usd(hi)}` : ''} on the same trim.` : fours.length ? ` ${it} comes with other trims.` : ' It isn’t sold with all-wheel drive.';
 }

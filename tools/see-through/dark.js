@@ -89,8 +89,8 @@ See.dark = async (things, w, h) => {
 
   // The parts with a name on the page: what lights up for each, in which color, and the point its line leads to
   function parts(is) {
-    const f = body.frame, [a0, a1, R] = [f.arch.x, f.arch.y, f.arch.z], W = body.W, near = x => V(x, R, W / 2 - .02), mix = is.mix, ev = is.engine === 'none', front = !ev && (is.engine === 'across' || is.engine === 'flat' || is.four), back = !front || is.four || is.engine === 'flat', o = {};
-    if (!ev) { o.engine = [['engine', 'engine-top', 'plugs', 'pump'], 'fuel', middle('engine')]; if (mix) { o.motors = [['gearbox', 'power'], 'volt', middle('gearbox')]; o.battery = [['pack'], 'volt', core('pack')]; } else o.gearbox = [['gearbox'], 'fuel', middle('gearbox')]; }
+    const f = body.frame, [a0, a1, R] = [f.arch.x, f.arch.y, f.arch.z], W = body.W, near = x => V(x, R, W / 2 - .02), mix = is.mix, ev = is.engine === 'none', front = !ev && (is.engine === 'across' || is.engine === 'flat' || is.four), back = !front || is.four || is.aft || is.engine === 'flat', o = {};
+    if (!ev) { o.engine = [['engine', 'engine-top', 'plugs', 'pump'], 'fuel', middle('engine')]; if (is.disc) { o.motor = [['stator', 'power'], 'volt', middle('stator')]; o.gearbox = [['gearbox'], 'plain', middle('gearbox')]; } else if (mix) o.motors = [['gearbox', 'power', 'motor-rear'], 'volt', middle('gearbox')]; else o.gearbox = [['gearbox'], 'fuel', middle('gearbox')]; if (mix) o.battery = [['pack'], 'volt', core('pack')]; }
     else { o.battery = [['pack'], 'volt', core('pack')]; o.motor = [['motor'], 'volt', middle('motor')]; }
     o.wheels = [[...(front ? ['front-axle', 'wheels-front'] : []), ...(back ? ['case', 'drive', 'rear-axle', 'wheels-rear'] : [])], mix ? 'plain' : ev ? 'volt' : 'fuel', near(front ? a0 : a1)];
     if (!ev) o.tank = [['tank'], 'fuel', core('tank')]; if (is.port) o.port = [['port'], 'volt', meshes(['port'])[1].getWorldPosition(V())]; if (P.frame) o.frame = [['frame'], 'plain', V(body.L * (q.type === 'Truck' ? .27 : .33), middle('frame').y, W * .235)]; if (P.hitch) o.hitch = [['hitch'], 'plain', V(body.L / 2 + .02, R + .05, 0)];
@@ -101,9 +101,9 @@ See.dark = async (things, w, h) => {
     const f = body.frame, [a0, a1, R] = [f.arch.x, f.arch.y, f.arch.z], s = f.sill, W = body.W, hub = (x, e) => V(x, R, e * (W / 2 - .12)), out = [], line = (k, ...p) => out.push([k, new T.CatmullRomCurve3(p, false, 'catmullrom', .22).getPoints(p.length * 7).map(at).filter((q, i, l) => !i || Math.hypot(q[0] - l[i - 1][0], q[1] - l[i - 1][1]) > 5)]), M = is.engine, both = is.mix ? 'both' : M === 'none' ? 'volt' : 'fuel';
     const pair = (x, z, from) => { for (const e of [1, -1]) line(both, ...from, V(x, R, z), hub(x, e)); };
     if (M === 'none') { const B = core('pack'), m = middle('motor'); line('volt', V(B.x - .7, s + .08, .1), V(B.x + .5, s + .08, .1), V(a1 - .3, R + .02, .1), m); pair(a1, .02, []); return out; }
-    const K = core('tank'), E = middle('engine'), G = middle('gearbox'), D = V(a0, R, G.z); line('fuel', K, V(K.x - .5, s + .02, K.z * .7 + .1), V(a0 + .75, s + .04, .3), V(E.x + .3, E.y - .08, E.z + .12), E);
-    if (is.mix) { const B = core('pack'); line('volt', B, V(B.x - .4, s + .01, B.z * .8 + .06), V(a0 + .7, s + .04, .12), V(G.x + .2, G.y + .05, G.z), G); }
-    line(both === 'both' ? 'fuel' : both, E, G); if (M === 'across') { pair(a0, G.z, [G]); if (is.four) pair(a1, 0, [D, V(a0 + .3, R, .02), V(a1 - .2, R, 0)]); }
+    const K = core('tank'), E = middle('engine'), G = middle('gearbox'), S = is.disc ? middle('stator') : G, D = V(a0, R, G.z); line('fuel', K, V(K.x - .5, s + .02, K.z * .7 + .1), V(a0 + .75, s + .04, .3), V(E.x + .3, E.y - .08, E.z + .12), E);
+    if (is.mix) { const B = core('pack'); line('volt', B, V(B.x - .4, s + .01, B.z * .8 + .06), V(a0 + .7, s + .04, .12), V(S.x + .2, S.y + .05, S.z), S); if (is.aft) { line('volt', B, V(B.x + .4, s + .03, .1), V(a1 - .3, R + .02, .1), middle('motor-rear')); for (const e of [1, -1]) line('volt', V(a1, R, .02), hub(a1, e)); } }
+    line(both === 'both' ? 'fuel' : both, E, S); if (is.disc) line(both, S, G); if (M === 'across') { pair(a0, G.z, [G]); if (is.four) pair(a1, 0, [D, V(a0 + .3, R, .02), V(a1 - .2, R, 0)]); }
     else if (M === 'flat') { pair(a0, 0, [V(E.x + .2, E.y, 0)]); pair(a1, 0, [G, V(a1 - .2, R, 0)]); } else { pair(a1, 0, [G, V(a1 - .25, R + .01, 0)]); if (is.four) pair(a0, .12, [V(G.x + .25, G.y, .2), V(a0 + .25, R, .2)]); } return out;
   }
 

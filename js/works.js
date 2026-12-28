@@ -1,20 +1,57 @@
-// "How the CR-V works" on a car's page (tools/works.mjs): a name, its line, the part that glows and the answer are always chosen together.
-for (const box of document.querySelectorAll('.i-works')) {
-  const see = box.querySelector('.i-see'), pic = box.querySelector('.i-pic'), img = pic.querySelector('img'), names = [...see.querySelectorAll('button')], all = () => box.querySelectorAll('[data-i]'), W = +img.getAttribute('width'), parts = names.map(b => { const o = see.querySelector(`circle[data-i=${b.dataset.i}]`); return { id: b.dataset.i, cut: b.dataset.lit.split(' ').map(Number), at: ['cx', 'cy'].map(k => +o.getAttribute(k)) }; }); let on = 'all';
-  // Every lit part stands in the same picture, below the dark car. Each gets its own small canvas over its place on the car.
-  const light = () => { const k = img.naturalWidth / W; if (!k) return; for (const p of parts) { const { id, cut: [x, y, w, h, X, Y] } = p; const c = Object.assign(document.createElement('canvas'), { width: Math.round(w * k), height: Math.round(h * k) }); c.dataset.i = id; c.style.cssText = `left:${x / W * 100}%;top:${y / pic.clientHeight * pic.clientWidth / W * 100}%;width:${w / W * 100}%`; p.ink = c.getContext('2d', { willReadFrequently: true }); p.ink.drawImage(img, X * k, Y * k, w * k, h * k, 0, 0, c.width, c.height); pic.append(c); } paint(); };
-
+// A car of glass whose parts light up: "How the CR-V works" on a car's page (tools/works.mjs), the X-ray view in the showroom (js/face.js) and "Look inside both" for two cars (js/compare.js).
+// A name, its line, the part that glows and the answer are always chosen together.
+const Works = (() => {
   // At first everything that brings power to the wheels glows, and dots run along its way.
-  const POWER = ['engine', 'gearbox', 'motors', 'battery', 'motor', 'wheels', 'tank'], paint = () => { box.classList.toggle('one', on !== 'all'); for (const el of all()) el.classList.toggle('on', el.dataset.i === on || (el.tagName === 'CANVAS' && on === 'all' && POWER.includes(el.dataset.i))); for (const b of names) b.setAttribute('aria-pressed', b.dataset.i === on); };
-  const pick = id => { on = id; paint(); }, hint = id => { for (const el of see.querySelectorAll('canvas,.i-lines [data-i]')) el.classList.toggle('hint', el.dataset.i === id && id !== on); };
-  // Where on the car someone points: the part that shines brightest there. Where two lie over each other, the one whose own point is nearer.
-  const under = e => { const r = pic.getBoundingClientRect(), k = img.naturalWidth / W, x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.width * W, reach = 14; let best, most = 0; for (const { id, cut: [a, b, w, h], at, ink } of parts) { if (!ink || x < a || y < b || x > a + w || y > b + h) continue; const d = ink.getImageData((x - a - reach) * k, (y - b - reach) * k, reach * 2 * k, reach * 2 * k).data; let sum = 0; for (let i = 0; i < d.length; i += 4) sum += d[i] + d[i + 1] + d[i + 2]; const v = sum / d.length * 4, near = v / (1 + Math.hypot(x - at[0], y - at[1]) / 300); if (v > 60 && near > most) [best, most] = [id, near]; } return best; };
+  const POWER = ['engine', 'gearbox', 'motors', 'battery', 'motor', 'wheels', 'tank'];
 
-  box.classList.add('live'); paint(); if (img.complete && img.naturalWidth) light(); else img.addEventListener('load', light, { once: true });
-  box.addEventListener('click', e => { const b = e.target.closest('button[data-i]'), id = b ? b.dataset.i : e.target.closest('.i-see') && under(e); if (!id) return; hint(); const back = b && !see.contains(b) && names.find(n => n.dataset.i === on); pick(id === on && id !== 'all' && b ? 'all' : id); if (back) back.focus({ preventScroll: true }); });
-  see.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; const id = e.target.closest('button')?.dataset.i || under(e); see.classList.toggle('i-over', !!id); hint(id); }); see.addEventListener('pointerleave', () => hint());
-  // The dots run only while the car is on the screen.
-  if ('IntersectionObserver' in window) new IntersectionObserver(l => box.classList.toggle('run', l.at(-1).isIntersecting)).observe(see); else box.classList.add('run');
-  // An address such as #works/engine opens with that part lit.
-  const go = () => { const id = location.hash.match(/^#works\/([a-z]+)$/)?.[1]; if (names.some(b => b.dataset.i === id)) { pick(id); box.scrollIntoView(); } }; go(); addEventListener('hashchange', go);
-}
+  // boxes: where the pieces stand. The first one holds the picture; the names and the answers may stand somewhere else. told: hears which part is chosen.
+  function open(boxes, told) {
+    const see = boxes[0].querySelector('.i-see'), pic = see.querySelector('.i-pic'), img = pic.querySelector('img'), every = s => boxes.flatMap(b => [...b.querySelectorAll(s)]), tabs = every('button[data-i][aria-pressed]'), names = tabs.filter(b => b.dataset.lit), W = +img.getAttribute('width'), H = see.querySelector('svg').viewBox.baseVal.height;
+    const parts = names.map(b => { const o = see.querySelector(`circle[data-i=${b.dataset.i}]`); return { id: b.dataset.i, cut: b.dataset.lit.split(' ').map(Number), at: ['cx', 'cy'].map(k => +o.getAttribute(k)) }; }); let on = 'all', from = null;
+    // Every lit part stands in the same picture, below the dark car. Each gets its own small canvas over its place on the car.
+    const light = () => { const k = img.naturalWidth / W; if (!k) return; for (const p of parts) { const { id, cut: [x, y, w, h, X, Y] } = p, c = Object.assign(document.createElement('canvas'), { width: Math.round(w * k), height: Math.round(h * k) }); c.dataset.i = id; c.style.cssText = `left:${x / W * 100}%;top:${y / H * 100}%;width:${w / W * 100}%`; p.ink = c.getContext('2d', { willReadFrequently: true }); p.ink.drawImage(img, X * k, Y * k, w * k, h * k, 0, 0, c.width, c.height); pic.append(c); } pic.offsetWidth; /* so that they light up instead of being lit */ paint(); };
+    const paint = () => { for (const b of boxes) b.classList.toggle('one', on !== 'all'); for (const el of every('[data-i]')) el.classList.toggle('on', el.dataset.i === on || (el.tagName === 'CANVAS' && on === 'all' && POWER.includes(el.dataset.i))); for (const b of tabs) b.setAttribute('aria-pressed', b.dataset.i === on); };
+    const pick = id => { on = id; paint(); told?.(id); }, hint = id => { for (const el of see.querySelectorAll('canvas,.i-lines [data-i]')) el.classList.toggle('hint', el.dataset.i === id && id !== on); };
+    // Where on the car someone points: the part that shines brightest there. Where two lie over each other, the one whose own point is nearer.
+    const under = e => { const r = pic.getBoundingClientRect(), k = img.naturalWidth / W, x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.width * W, reach = 14; let best, most = 0; for (const { id, cut: [a, b, w, h], at, ink } of parts) { if (!ink || x < a || y < b || x > a + w || y > b + h) continue; const d = ink.getImageData((x - a - reach) * k, (y - b - reach) * k, reach * 2 * k, reach * 2 * k).data; let sum = 0; for (let i = 0; i < d.length; i += 4) sum += d[i] + d[i + 1] + d[i + 2]; const v = sum / d.length * 4, near = v / (1 + Math.hypot(x - at[0], y - at[1]) / 300); if (v > 60 && near > most) [best, most] = [id, near]; } return best; };
+
+    for (const b of boxes) b.classList.add('live'); paint(); if (img.complete && img.naturalWidth) light(); else img.addEventListener('load', light, { once: true });
+    see.addEventListener('pointerdown', e => { from = e.clientX; });
+    // A box that stays while another car takes its place in it no longer listens for this one.
+    const tap = e => {
+      if (!see.isConnected) { e.currentTarget.removeEventListener('click', tap); return; }
+      const n = e.target.closest('button[data-i]'), id = n ? n.dataset.i : e.target.closest('.i-see') && Math.abs(e.clientX - (from ?? e.clientX)) < 12 && under(e); if (!id) return; // a swipe over the car chooses nothing
+      hint(); const back = n && !tabs.includes(n) && names.find(o => o.dataset.i === on); pick(id === on && id !== 'all' && n ? 'all' : id); if (back) back.focus({ preventScroll: true });
+    }; for (const b of boxes) b.addEventListener('click', tap);
+    see.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; const id = e.target.closest('button')?.dataset.i || under(e); see.classList.toggle('i-over', !!id); hint(id); }); see.addEventListener('pointerleave', () => hint());
+    for (const b of names) if (!see.contains(b)) { b.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') hint(b.dataset.i); }); b.addEventListener('pointerleave', () => hint()); }
+    // The dots run only while the car is on the screen.
+    if ('IntersectionObserver' in window) { const o = new IntersectionObserver(l => { if (see.isConnected) boxes[0].classList.toggle('run', l.at(-1).isIntersecting); else o.disconnect(); }); o.observe(see); } else boxes[0].classList.add('run');
+    return { pick, hint, names, get on() { return on; } };
+  }
+
+  // The same car for another page. It comes from the car's own page, so it is drawn and explained only once. id: a car, or `<car>-hybrid`. root: the way from here to the front page.
+  const kept = {}, home = (id, root = '') => `${root}cars/${id.replace(/-hybrid$/, '')}/`, at$ = (id, root, part) => `${home(id, root)}#works${/-hybrid$/.test(id) ? '/hybrid' : ''}${part && part !== 'all' ? `/${part}` : ''}`;
+  async function part(id, root = '') {
+    const page = home(id, root), is = (await (kept[page] ||= fetch(page).then(r => { if (!r.ok) throw new Error(`${page} ${r.status}`); return r.text(); }).then(t => new DOMParser().parseFromString(t, 'text/html')).catch(e => { delete kept[page]; throw e; }))).querySelector(`.i-works[data-id="${id}"]`), it = document.importNode(is, true), here = u => u.replace(/^(\.\.\/)+/, root);
+    for (const a of it.querySelectorAll('a')) { const h = a.getAttribute('href'); a.setAttribute('href', h[0] === '#' ? page + h : here(h)); }
+    const img = it.querySelector('.i-pic img'); img.loading = 'eager'; img.setAttribute('src', here(img.getAttribute('src')));
+    const all = Object.assign(document.createElement('button'), { type: 'button', textContent: 'Power' }); all.dataset.i = 'all'; all.setAttribute('aria-pressed', true);
+    // The first sentence stands alone, so that a small screen can leave the rest out and lead to it.
+    for (const o of it.querySelectorAll('.i-say>*')) { const p = o.querySelector(':scope>p'), t = p.textContent, end = t.search(/[.?!] /) + 1 || t.length, rest = Object.assign(document.createElement('span'), { className: 'i-rest', textContent: t.slice(end) }), more = Object.assign(document.createElement('a'), { className: 'i-on', textContent: 'More about it' }); more.href = at$(id, root, o.dataset.i); p.replaceChildren(t.slice(0, end), rest, ' ', more); o.querySelector('button')?.remove(); if (o.querySelector('.acts:empty')) o.querySelector('.acts').remove(); }
+    return { see: it.querySelector('.i-see'), names: [all, ...it.querySelectorAll('.i-see button')], say: it.querySelector('.i-say'), none: it.querySelector('template').content.children };
+  }
+
+  // On a car's own page. An address such as #works/engine opens with that part lit, and #works/hybrid/battery with the hybrid.
+  // A model that is also sold as a hybrid has both, one behind the other. The switch goes from one to the other, and the part that was chosen stays chosen where the other one has it too.
+  const all = document.getElementById('works');
+  if (all) {
+    const two = all.matches('.i-two'), cars = two ? [...all.children] : [all], each = cars.map(s => open([s])), same = { gearbox: 'motors', motors: 'gearbox' }; let at = 0;
+    const has = (i, id) => each[i].names.some(b => b.dataset.i === id), show = (i, id = each[at].on) => { at = i; all.classList.toggle('second', i > 0); cars.forEach((s, n) => { s.inert = n !== i; }); each[i].pick(has(i, id) ? id : has(i, same[id]) ? same[id] : 'all'); };
+    if (two) { all.classList.add('live'); show(0); all.addEventListener('click', e => { const b = e.target.closest('[data-kind]'), i = b && cars.findIndex(s => s.dataset.kind === b.dataset.kind); if (b && i !== at) { show(i); cars[i].querySelector(`.tabs [data-kind=${b.dataset.kind}]`).focus({ preventScroll: true }); } }); }
+    const go = () => { const [, kind, id] = location.hash.match(/^#works(?:\/(gas|hybrid))?(?:\/([a-z]+))?$/) || [], i = kind && two ? cars.findIndex(s => s.dataset.kind === kind) : 0; if (!kind && !id) return; show(i, id || 'all'); all.scrollIntoView(); }; go(); addEventListener('hashchange', go);
+  }
+  // Where the names stand in one row that is wider than the screen, the chosen one comes to its middle.
+  const middle = (row, b) => { const r = b.getBoundingClientRect(), o = row.getBoundingClientRect(); row.scrollBy({ left: r.left + r.width / 2 - o.left - o.width / 2, behavior: 'smooth' }); };
+  return { open, part, middle, at: at$ };
+})();
