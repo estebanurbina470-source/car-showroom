@@ -17,7 +17,7 @@ img,svg{display:block}img{max-width:100%;height:auto}[hidden]{display:none!impor
 .sub{display:block;margin-top:.1em;font-weight:430;font-stretch:112%;letter-spacing:-.022em;line-height:1.1;color:var(--lose);text-wrap:balance}h1+.sub{margin-top:.06em}
 
 /* Sections, a larger paragraph, small notes */
-.sec{padding:var(--gap) var(--g);background:var(--paper);overflow-x:clip}.sec.tint{background:var(--tint)}
+.sec{--on:var(--paper);padding:var(--gap) var(--g);background:var(--on);overflow-x:clip}.sec.tint{--on:var(--tint)}
 .lead{margin-top:24px;max-width:36ch;font-size:clamp(19px,1.5vw,24px);line-height:1.42;letter-spacing:-.008em;color:var(--soft);text-wrap:pretty}
 .note{margin-top:32px;max-width:70ch;font-size:15px;color:var(--soft);text-wrap:pretty}
 /* The same for several notes under one another: two columns where there is room */
