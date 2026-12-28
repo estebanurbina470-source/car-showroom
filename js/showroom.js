@@ -87,7 +87,7 @@ const Showroom = (() => {
     const LENS = 28, LONG = 14; let trip = null, from = null, look = 0;
     let items = [], opt = { overlay: false, open: false, lights: false, measure: false, xray: false, aid: '', side: 0, seat: '' };
     let yaw = -.9, pitch = .06, zoom = 1, goal = { yaw: .72, pitch: .085 }, power = calm.matches ? 1 : 0, sun0 = 1, off0 = 0, noon = 1, shift = 0, far = 14, lift = 0, target = new T.Vector3(0, .7, 0), closeUp = 1, focus = new T.Vector3(), aim = new T.Vector3();
-    let roamed = false, stale = false, raf = 0, last = 0, ticking = false, visible = true, idle = false, dirty = true, slow = 0, tweens = [], drag = null;
+    let roamed = false, stale = true, raf = 0, last = 0, ticking = false, visible = true, idle = false, dirty = true, slow = 0, tweens = [], drag = null;
     const v = new T.Vector3(), p3 = new T.Vector3(), a3 = new T.Vector3(), sm = new T.Matrix4();
 
     const wake = () => { dirty = true; if (!raf && visible && !idle && !document.hidden) { if (!ticking) last = 0; raf = requestAnimationFrame(tick); } };
@@ -214,10 +214,10 @@ const Showroom = (() => {
     function greet() { const y0 = goal.yaw; let mine = y0; tween(3.4, k => { if (drag || goal.yaw !== mine) return; mine = goal.yaw = y0 - .36 * Math.sin(Math.PI * 2 * k) * (1 - k * .55); }, t => t * t * (3 - 2 * t)); }
 
     return {
-      // list: [{ id, spec, paint, model? }]
-      async cars(list) {
+      // list: [{ id, spec, paint, model? }]. here: the car stands in its place already instead of driving in.
+      async cars(list, here) {
         const old = items; let fresh = 0;
-        items = list.map(l => { const i = old.findIndex(o => o.id === l.id); if (i >= 0 && old[i].spec === l.spec) return old.splice(i, 1)[0]; const swap = i >= 0; const car = l.model || CarBody.build(l.spec, l.paint); scene.add(car.root); const it = { id: l.id, spec: l.spec, car, goal: new T.Vector3(), open: 0, ghost: 0, lamps: 0, stale: true, fresh: true }; it.wait = swap ? 0 : .15 + .25 * fresh++; return it; });
+        items = list.map(l => { const i = old.findIndex(o => o.id === l.id); if (i >= 0 && old[i].spec === l.spec) return old.splice(i, 1)[0]; const swap = i >= 0; const car = l.model || CarBody.build(l.spec, l.paint); scene.add(car.root); const it = { id: l.id, spec: l.spec, car, goal: new T.Vector3(), open: 0, ghost: 0, lamps: 0, stale: true, fresh: true }; it.wait = swap || here ? 0 : .15 + .25 * fresh++; return it; });
         old.filter(o => !items.some(i => i.car === o.car)).forEach(o => { scene.remove(o.car.root); o.car.dispose(); });
         list.forEach((l, i) => items[i].car.paint(l.paint, l.extra)); this.set({});
         items.filter(i => i.wait).forEach(i => { arrive(i, i.wait); i.wait = 0; });
@@ -267,7 +267,7 @@ const Showroom = (() => {
       },
       // Draws cars on display into another canvas inside a scene of its own (the garage). Returns a projector, or null while a car is loading.
       stage(canvas, { extra, spots, yaw: y, pitch: p, size: [sx, sz, sy] }) {
-        const use = spots.map(s => [items.find(i => i.id === s.id), s]); if (use.some(u => !u[0])) return null;
+        const use = spots.map(s => [items.find(i => i.id === s.id), s]); if (use.some(u => !u[0])) return null; if (stale) resize(); // It may never have drawn the hall itself
         const cw = canvas.clientWidth, ch = canvas.clientHeight, k = Math.min(1, host.clientWidth / cw, host.clientHeight / ch), w = Math.floor(cw * k), h = Math.floor(ch * k); if (w < 2 || h < 2) return null;
         const state = [opt, power, sun0, noon], was = use.map(([i]) => i.car.root.position.clone()), there = use.map(([i]) => i.car.root.visible), hide = [floor, wall, rule, ...items.filter(i => !use.some(u => u[0] === i)).map(i => i.car.root)], shown = hide.map(x => x.visible); hide.forEach(x => { x.visible = false; }); use.forEach(([i]) => { i.car.root.visible = true; });
         use.forEach(([i, s]) => { const x0 = i.at ?? s.x; i.car.roll?.(s.x - x0); i.at = s.x; i.car.root.position.set(s.x, 0, s.z); i.car.look({ open: 0, ghost: 0, lamps: 0 }); }); scene.add(extra); opt = { ...opt, open: false }; power = 1; sun0 = 1; noon = 0; light(); gl.shadowMap.needsUpdate = true;

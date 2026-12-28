@@ -34,7 +34,7 @@ const Podium = (() => {
     // Takes the car, or lets it go when two or three of them stand side by side.
     function set() { const was = on; on = x.solo() && !!x.hall(); if (!on) { if (was) x.hall()?.ride(null); goal = at = from = 0; return; } size = ''; wake(); }
     // The words turn dark while there is daylight.
-    function mark() { const d = (x.hall()?.day ?? 1) > .5; if (d !== day) { day = d; box.classList.toggle('dawn', d); document.dispatchEvent(new Event('look')); } }
+    function mark(d = (x.hall()?.day ?? 1) > .5) { if (d !== day) { day = d; box.classList.toggle('dawn', d); document.dispatchEvent(new Event('look')); } }
     addEventListener('resize', () => { if (on) { size = ''; wake(); } }); document.addEventListener('visibilitychange', wake);
     return { set, mark, get on() { return on; }, get sized() { return on && goal === 1; }, get still() { return at === goal; }, size(v) { if (!on || +v === goal) return; from = at; goal = +v; t0 = performance.now(); wake(); } };
   }
