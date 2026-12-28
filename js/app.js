@@ -179,7 +179,7 @@
   const SAY = JSON.parse($('told').textContent), YEARS = { 5: 'five', 7: 'seven', 10: 'ten' }, near$ = n => usd(Math.round(n / 100) * 100);
   function leads() {
     const cs = st.cars.map(byId), [a, b] = cs, two = cs.length === 2, all = c => [`All about the ${short(c)}`, SAY[c.id].v, `cars/${c.id}/`], ks = cs.map(perMile), over = `over ${YEARS[mine.years]} years`; let l = cs.map(all);
-    if (two) { const d = ks.every(Boolean) && ks[0].all - ks[1].all; l = [['Which one is for you?', 'What each does better, line by line.', beside(a, b)], ['Which costs less to own?', d === false ? 'One figure isn’t published yet.' : Math.abs(d) < F.LEAD.own ? `About the same ${over}.` : `The ${short(d < 0 ? a : b)}, by about ${near$(Math.abs(d))} ${over}.`, beside(a, b, 'cost')], ...l]; }
+    if (two) { const d = ks.every(Boolean) && ks[0].all - ks[1].all; l = [['Which one is for you?', 'What each does better, line by line.', beside(a, b)], ['Which costs less to own?', d === false ? 'One figure isn’t published yet.' : Math.abs(d) < F.LEAD.own ? `About the same ${over}.` : `The ${short(d < 0 ? a : b)}, by about ${usd(F.apart(ks[0].all, ks[1].all))} ${over}.`, beside(a, b, 'cost')], ...l]; }
     if (cs.length < 2) {
       const at = `cars/${a.id}/`, sold = deep(a.id) ? Versions.sale(deep(a.id)) : [], on = a.version ? `/${a.version}` : '', [k] = ks, award = a.iihs?.replace(/ if .*/, '');
       l = [['Should you buy it?', SAY[a.id].v, `${at}#verdict`], sold.length > 1 && ['Which trim?', `${sold.length} trims, from ${usd(sold[0].price)} to ${usd(sold.at(-1).price)}.${SAY[a.id].p}`, `${at}#which${on}`],

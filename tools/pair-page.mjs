@@ -14,7 +14,7 @@ export function pairPage(kit, p) {
   const LEAD = { Price: 'price', Range: 'range', 'Gas mileage': 'mpg', 'Five years to own': 'own', 'Back seat legroom': 'leg', Towing: 'tow', Trunk: 'cargo', Power: 'hp', Length: 'len' }, group = [...p, ...CARS.filter(c => !p.some(o => o.id === c.id) && p.some(o => o.type === c.type))], won = [[], []];
   const rows = measures(a).map(m => {
     const [t, low, get, dir, f, , lead] = m, n = p.map(get), full = n.every(x => x != null), d = full ? (n[0] - n[1]) * dir : 0, i = Math.abs(d) >= F.LEAD[LEAD[t]] ? d > 0 ? 0 : 1 : -1, s = full && scale(p, m, group); if (n.every(x => x == null)) return ''; if (i >= 0) won[i].push(low);
-    const words = i < 0 ? '' : lead(Math.abs(n[0] - n[1]));
+    const words = i < 0 ? '' : lead(Math.abs(n[0] - n[1]), n);
     return `<li><h3>${t}</h3>${p.map((c, k) => `<p class="r-my${i >= 0 && k !== i ? ' n' : ''}">${n[k] == null ? '<span class="none">Not published</span>' : num(f(n[k]))}</p>`).join('')}${s ? s.html : '<div></div>'}<p class="r-say">${i >= 0 ? `<b>${text(short(p[i]))}</b><span>${cap(words)}</span>` : full ? '<b>About the same</b>' : '<b>Can’t compare yet</b>'}</p></li>`;
   }).join('');
   const sum = p.map((c, i) => won[i].length ? `The ${short(c)} wins on ${list(won[i])}.` : '').filter(Boolean).join(' ').replace(/^[^.]*\.$/, '$& The rest is close.') || 'On paper these two are about the same.';
@@ -47,8 +47,8 @@ ${engines}<div class="pair${a.type === 'Truck' ? ' tall' : ''}">${both(c => `<a 
   const said = ownersBeside(kit, p, root);
   const long = a.len - b.len, size = p.every(c => top[c.id]) ? `<section class="sec tint" id="size"><div class="open"><h2 data-rise>${Math.abs(long) < 1 ? 'The same length' : `The ${text(short(long > 0 ? a : b))} is ${U.len(+Math.abs(long).toFixed(1))} longer`}</h2><div class="tabs" role="group" aria-label="Garage size">${F.GARAGES.map(([t], i) => `<button type="button" data-to="g${i}" aria-pressed="${i === 1}">${t}</button>`).join('')}</div></div>${F.GARAGES.map((g, i) => `<ul class="g3 g2" data-land="g${i}"${i === 1 ? '' : ' hidden'} style="--w:${g[1].len + 9}">${both(c => garage(c, g, root, `${text(short(c))}<small>${U.len(c.len)} long, ${U.len(c.wid)} wide, ${U.len(c.hgt)} tall</small>`))}</ul>`).join('')}<p class="acts"><a class="btn" href="${hall}/garage">Measure them against your own garage</a></p></section>` : '';
 
-  // Every part of what each costs to own, on one scale for both, with the visitor's own numbers beside it.
-  const cost = costPart(kit, p);
+  // What each costs to own, both cars on their costs at the same scale.
+  const cost = costPart(kit, p, root);
 
   // Every number in one table, closed until somebody asks for it.
   function table(rows) { return `<table class="t-two" role="table"><thead role="rowgroup"><tr role="row"><td></td>${both(c => `<th scope="col" role="columnheader">${text(short(c))}</th>`)}</tr></thead><tbody role="rowgroup">${rows.map(([t, l]) => `<tr role="row"><th scope="row" role="rowheader">${t}</th>${l.map(x => `<td role="cell">${x}</td>`).join('')}</tr>`).join('')}</tbody></table>`; }

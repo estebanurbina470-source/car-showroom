@@ -72,8 +72,8 @@ ${every.length + partly.length + some.length ? watchPart(kit, pieces(kit), c, ro
   const inGarage = `<b>${usual.level === 2 ? 'It fits a standard one-car garage' : usual.level ? `It’s ${usual.word.toLowerCase()} in a standard one-car garage` : 'It doesn’t fit a standard one-car garage'}</b>${usual.level === 2 ? `, with ${U.room(usual.back)} left behind it` : `: ${room[0].toLowerCase() + room.slice(1)}`}. ${usual.level === 2 ? ['It’s too big for a small one.', 'A small one is very tight.', 'A small one is snug.', 'A small one works too.'][small.rank] : small.level ? '' : 'It’s too big for a small one.'}`;
   const size = `<section class="sec" id="size"><div class="open"><h2 data-rise>Will it fit?</h2><p class="sub">Your garage, and what you carry.</p></div><div class="z-two"><div class="z-one">${top[c.id] ? `<a class="z-pic" href="${hall}/garage" tabindex="-1" aria-hidden="true">${sized(c, root)}</a>` : ''}<div><h3>In your garage</h3><p>${inGarage}</p><p class="note">${U.len(c.len)} long, ${U.len(c.wid)} wide without the mirrors and ${U.len(c.hgt)} tall (${[c.len, c.wid, c.hgt].map(n => M.len(n).replace(/ cm$/, '')).join(' x ')} cm).</p><a class="btn" href="${hall}/garage">Try your own garage</a></div></div>${kit.loaded(c, root)}</div></section>`;
 
-  // What it costs to own, every part of it on one scale, with the visitor's own numbers beside it.
-  const cost = costPart(kit, [c], { tint: true, trims: D.trims.map(t => [t.i, t.cab ? `${t.cab[0]}, ${usd(t.cab[1])}` : `${t.n}, ${usd(t.p)}`]) });
+  // What it costs to own: the car on its costs, and the visitor's own numbers.
+  const cost = costPart(kit, [c], root, { tint: true, trims: D.trims.map(t => [t.i, t.cab ? `${t.cab[0]}, ${usd(t.cab[1])}` : `${t.n}, ${usd(t.p)}`]) });
 
   // What a towing or cargo figure depends on, in the words of the trims file.
   const told = (k, re) => { const n = d?.specs?.find(s => s.key === k)?.note; return n && re.test(n) ? `<small>${text(n.split(/(?<=\.) (?=[A-Z])/).slice(0, 2).join(' '))}</small>` : ''; };
