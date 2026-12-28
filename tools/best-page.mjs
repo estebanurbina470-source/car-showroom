@@ -18,7 +18,7 @@ export function bestPage(kit, g) {
 ${g.tips.length ? `<section class="sec tint"><div class="two"><h2 data-rise>Good to know</h2><ul class="b-tips">${g.tips.map(([t, u]) => `<li>${esc(t)}${u ? ` <a href="${esc(u)}">${esc(HOST(u))}</a>` : ''}</li>`).join('')}</ul></div></section>` : ''}
 <section class="sec"><h2 data-rise>Someone else?</h2><ul class="n-cars">${all.map(([o, c]) => `<li><a href="../${o.id}/"><i>${still(c, root, '(max-width:760px) 66vw, 34vw', true)}</i><b>${esc(o.who)}</b><span>${esc(name(c))} first</span></a></li>`).join('')}</ul></section>`;
   return page({
-    path: `best/${g.id}/`, title: `${g.h}: ${picks.length} picks from ${CARS.length} new cars`, share: picture('share', picks[0].c.id), look: true, styles: ['look', 'parts', 'sheet', 'best'],
+    path: `best/${g.id}/`, title: `${g.h}: ${picks.length} picks from ${CARS.length} new cars`, share: picture('share', picks[0].c.id), styles: ['look', 'parts', 'sheet', 'best'],
     about: `${g.h}, ranked: ${list(picks.slice(0, 3).map(p => `${name(p.c)}, ${usd(p.v)}`))} ${g.rank.unit}. See why, change the rules to match your life, and check the sources.`,
     data: { '@context': 'https://schema.org', '@type': 'ItemList', name: g.h, itemListOrder: 'https://schema.org/ItemListOrderAscending', itemListElement: picks.map((p, i) => ({ '@type': 'ListItem', position: i + 1, item: about(p.c) })) }, body,
     scripts: `<script type="application/json" id="data">${JSON.stringify({ id: g.id, root, cars: CARS.map(lean), pairs: PAIRS.map(p => p.map(c => c.id)) }).replace(/</g, '\\u003c')}</script>${['facts', 'best', 'guide'].map(f => `<script src="${root}js/${f}.js"></script>`).join('')}`,

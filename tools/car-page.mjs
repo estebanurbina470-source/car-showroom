@@ -14,10 +14,13 @@ export function carPage(kit, c) {
 <div class="c-buy"><p><b>${usd(c.price)}</b> for the ${esc(c.trim)}, before delivery and tax. About ${usd(k.pay)} a month.</p><p class="acts"><a class="btn main" href="${hall}">Walk around it</a>${all.length > 1 ? `<a class="btn" href="trims/">All ${all.length} trims</a>` : ''}${heart(c.id, name(c), true)}</p></div>
 <dl class="c-key">${keys.map(([t, n]) => `<div><dt>${t}</dt><dd>${num(n)}</dd></div>`).join('')}</dl><p class="c-by">${credit(c)}</p></section>`;
 
+  // A version we don't describe yet, for people who may want to wait for it.
+  const N = kit.coming, l = N.next(c), soon = l ? `<div class="v-next"><img src="${root}${N.cover(N.shape(l))}" width="1100" height="630" alt="" loading="lazy"><div><h3>${text(N.says(l))}</h3><p>${text(l.new.slice(0, 2).join(' '))}</p><p class="acts"><a class="btn" href="${root}coming/#${l.id}">What we know about it</a></p></div><dl>${[['us', 'United States'], ['ca', 'Canada']].map(([k, t]) => `<div><dt>${t}</dt><dd>${text(l.arrival[k]?.text || 'No date yet')}</dd></div>`).join('')}</dl></div>` : '';
+
   // Should you buy it? Both answers get the same room.
   const [skip, ...then] = v ? v.skip.split(/(?<=[.!?]) (?=[A-Z])/) : [], say = s => text(s).replace(/^(Buy it if|Skip it if)/, '<b>$1</b>'), rows = l => `<ul class="why">${l.map(s => `<li>${linked(c, s, root)}</li>`).join('')}</ul>`, first = (places[c.id] || []).slice().sort((a, b) => a[0] - b[0]);
   const verdict = v ? `<section class="sec tint" id="verdict"><h2 data-rise>Should you buy it?</h2><div class="v-two"><div><p class="v-say">${say(v.for)}</p></div><div><p class="v-say">${say(skip)}</p>${then.length ? `<p class="v-then">${linked(c, then.join(' '), root)}</p>` : ''}</div><div><h3>What’s good</h3>${rows(v.best)}</div><div><h3>What’s not</h3>${rows(v.drawbacks)}</div></div>
-<p class="note">${text(v.basis)} Checked ${esc(F.day(v.checked))}.${first.length ? ` On our lists it comes ${list(first.map(([i, g]) => `${['first', 'second', 'third'][i]} for <a href="${root}best/${g.id}/">${esc(g.by)}</a>`))}.` : ''}</p></section>` : '';
+<p class="note">${text(v.basis)} Checked ${esc(F.day(v.checked))}.${first.length ? ` On our lists it comes ${list(first.map(([i, g]) => `${['first', 'second', 'third'][i]} for <a href="${root}best/${g.id}/">${esc(g.by)}</a>`))}.` : ''}</p>${soon}</section>` : '';
 
   // The trim to get, in each country we have one for.
   const land = (key, p) => {
@@ -64,7 +67,7 @@ ${every.length ? `<h3>On every ${text(short(c))}</h3>${icons(every.map(sign))}` 
   const bar = [verdict && ['verdict', 'Verdict'], T && ['trims', 'Trims'], stands && ['stands', 'Ranking'], ['safety', 'Safety'], ['size', 'Size'], ['cost', 'Cost'], ['facts', 'Facts'], ['next', 'Others']].filter(Boolean);
   const intro = `${full} ${c.trim}: ${usd(c.price)} before delivery, ${c.range ? `${c.range} miles of range` : c.mpg ? `${c.mpg} mpg combined` : `${c.hp} hp`}, ${c.seats} seats. ${v ? v.short : 'Real cost, size, garage fit, crash rating and recalls, with sources.'}`;
   return page({
-    path: `cars/${c.id}/`, title: `${full}: should you buy it?`, about: intro, share: picture('share', c.id), data: { '@context': 'https://schema.org', ...about(c) }, look: true, styles: ['look', 'parts', 'sheet'], scripts: `<script src="${root}js/sheet.js"></script>`,
+    path: `cars/${c.id}/`, title: `${full}: should you buy it?`, about: intro, share: picture('share', c.id), data: { '@context': 'https://schema.org', ...about(c) }, styles: ['look', 'parts', 'sheet'], scripts: `<script src="${root}js/sheet.js"></script>`,
     body: `${hero}\n<nav class="jump" aria-label="On this page"><a href="#top">${text(short(c))}</a>${bar.map(([to, t]) => `<a href="#${to}">${t}</a>`).join('')}</nav>\n${verdict}\n${pick}\n${table}\n${stands}\n${safety}\n${size}\n${cost}\n${book}\n${next}`,
   });
 }

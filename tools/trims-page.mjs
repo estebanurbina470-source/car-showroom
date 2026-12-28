@@ -36,7 +36,7 @@ ${ca ? `<p class="note" data-only="CA" hidden>Prices are in Canadian dollars${no
 <p class="acts"><a class="btn main" href="../">All about the ${text(short(c))}</a>${pairs.slice(0, 3).map(o => `<a class="btn" href="${versus(c, o, root)}">${text(`${short(c)} or ${short(o)}?`)}</a>`).join('')}</p></section>`;
 
   return page({
-    path: `cars/${c.id}/trims/`, title: `${full} trims compared, spec by spec`, share: picture('share', c.id), look: true, styles: ['look', 'parts', 'sheet', 'trims'],
+    path: `cars/${c.id}/trims/`, title: `${full} trims compared, spec by spec`, share: picture('share', c.id), styles: ['look', 'parts', 'sheet', 'trims'],
     about: `Every ${full} trim side by side: ${all.length} trims from ${usd(low$)} to ${usd(top$)}, what each step up adds, and ${count} specs and features with their sources.`,
     data: { '@context': 'https://schema.org', '@type': 'ItemList', name: `${full} trims`, itemListElement: all.map((t, i) => ({ '@type': 'ListItem', position: i + 1, item: { '@type': 'Car', name: `${full} ${V.called(t)}`, vehicleConfiguration: V.called(t), offers: { '@type': 'Offer', price: t.price, priceCurrency: 'USD' } } })) },
     body: [hero, steps, specs, end].join('\n'),

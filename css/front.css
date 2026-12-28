@@ -2,7 +2,7 @@
 .stage{position:relative;height:100svh;min-height:600px;max-height:1180px;overflow:hidden;isolation:isolate}
 .hall{--H:max(126svh,74vw,880px);--hz:61%;position:absolute;z-index:-2;left:50%;top:var(--hz);height:var(--H);aspect-ratio:1800/1050;margin-top:calc(var(--H)*-.567);transform:translateX(-50%);background:url(../pictures/room/studio-wide-night.webp) center/100% 100%;transition:top .8s var(--ease)}
 .stage[data-s=cars] .hall{--hz:52%}
-/* Lamps along the foot of the round wall, one picture repeated: they pass behind the cars as the room turns (js/front.js) */
+/* Lamps along the foot of the round wall, one picture repeated: they pass behind the cars as the room turns (js/wall.js) */
 #wall{position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:screen;opacity:0;transition:opacity .9s}#wall.on{opacity:.62}
 /* The light stands over the car: right of the words, then in the middle when the cars take the floor */
 .stage::before,.stage::after{content:"";position:absolute;z-index:-1;inset:0;background:radial-gradient(62% 78% at 70% 58%,#0b0c0d00 18%,#0b0c0d8c 62%,#0b0c0de6 100%),linear-gradient(#0b0c0dd9,#0b0c0d00 24%,#0b0c0d00 74%,#0b0c0dcc);transition:opacity .8s}

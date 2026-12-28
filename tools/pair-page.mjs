@@ -47,7 +47,7 @@ ${full ? `<div class="split many"><ul>${parts.map(x => { const [k, t] = x.find(B
 
   const bar = [['choose', 'For whom'], ['wins', 'Who wins'], has && ['has', 'Features'], ['safety', 'Safety'], size && ['size', 'Size'], ['cost', 'Cost'], ['next', 'Every number']].filter(Boolean);
   return page({
-    path, title: `${title}: which should you choose?`, share: picture('share', p.map(c => c.id).join('-vs-')), look: true, styles: ['look', 'parts', 'sheet'], scripts: `<script src="${root}js/sheet.js"></script>`,
+    path, title: `${title}: which should you choose?`, share: picture('share', p.map(c => c.id).join('-vs-')), styles: ['look', 'parts', 'sheet'], scripts: `<script src="${root}js/sheet.js"></script>`,
     about: `${title} compared. ${sum} Real cost, features, size, garage fit and safety, with sources.`,
     data: { '@context': 'https://schema.org', '@type': 'ItemList', name: title, itemListElement: p.map((c, i) => ({ '@type': 'ListItem', position: i + 1, item: about(c) })) },
     body: `${hero}\n<nav class="jump" aria-label="On this page"><a href="#top">${text(p.map(short).join(' or '))}</a>${bar.map(([to, t]) => `<a href="#${to}">${t}</a>`).join('')}</nav>\n${choose}\n${wins}\n${has}\n${safety}\n${size}\n${cost}\n${rest}`,

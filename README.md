@@ -5,11 +5,12 @@ It is a plain website: no build step, no server code and no database. Any web ho
 
 ## The pages
 
-1. **Home** (`index.html`): the wall of brands with their cars, a box that answers plain questions about one car or finds a list (fixed rules, no AI; it says which words it did not use), the nine kinds of buyer we rank cars for, cars under a price you set, two cars side by side, the ten best sellers, and where the numbers come from.
-2. **Showroom** (`showroom.html`): one car. A picture of it shows at once, then the 3D car takes over. Tap a part, or scroll to ride through every part. Below: side by side, safety, garage and cost. `showroom.html#honda-cr-v` opens another car, `#toyota-rav4--honda-cr-v` puts two next to each other, `#toyota-rav4/wheels` opens a part and `#toyota-rav4/garage` a section. `#toyota-rav4/which/awd.warm.us-se-awd` opens the version finder with all-wheel drive and heated seats ticked, and that version on the page.
-3. **Every car** (`cars/`), a fact page for each car (`cars/<id>/`), every trim of it with every spec (`cars/<id>/trims/`), and a page for each popular matchup (`compare/<id>-vs-<id>/`).
+1. **Home** (`index.html`): the wall of brands with their cars, in a dark round room that turns as you go from car to car; a box that answers plain questions about one car or finds a list (fixed rules, no AI; it says which words it did not use); the nine kinds of buyer we rank cars for; cars under a price you set; two cars side by side; the next ten new cars to arrive; and the ten best sellers.
+2. **Showroom** (`showroom.html`): one car in 3D, in daylight or with the lights off. Below it: every feature trim by trim, side by side, safety, garage and cost. `showroom.html#honda-cr-v` opens another car, `#toyota-rav4--honda-cr-v` puts two next to each other, `#toyota-rav4/wheels` opens a part, `#toyota-rav4/garage` a section and `#toyota-rav4/features/us-se-awd` the features of one trim. `#toyota-rav4/which/awd.warm.us-se-awd` opens the version finder with all-wheel drive and heated seats ticked, and that version on the page.
+3. **Every car** (`cars/`), a page for each car (`cars/<id>/`: should you buy it, the trim to get, where it stands among its own kind, safety, size, cost, facts), every trim of it with every spec (`cars/<id>/trims/`), and a page for each popular matchup (`compare/<id>-vs-<id>/`).
 4. **Best for you** (`best/`): a ranking for each kind of buyer (`best/families/`, `best/taxi-and-ride-share/` and seven more). A page shows its rules, how many cars each rule leaves, the cars that just miss, and a dial that changes the ranking. `best/towing/#at-7000` opens it at that figure.
-5. **Shortlist** (`shortlist/`): up to six cars, side by side, with a note for each and one favorite. The list stays in the visitor's browser. Sending it makes a link that holds the whole list, so there is no account and nothing is stored on a server; the other person can mark a pick and send it back the same way.
+5. **Coming soon** (`coming/`): new, redesigned and coming cars for the US and Canada, each under a cover, with its date, price, what is new and where we read it. `coming/#canada` opens the Canadian order and `coming/#honda-cr-v-2028` one car.
+6. **Shortlist** (`shortlist/`): up to six cars, side by side, with a note for each and one favorite. The list stays in the visitor's browser. Sending it makes a link that holds the whole list, so there is no account and nothing is stored on a server; the other person can mark a pick and send it back the same way.
 
 Cost is one part among the others, and it leads no car's page. The best-pick pages are the exception: among the cars that have everything asked for, the one that costs the least to own comes first, and the page says so.
 
@@ -23,33 +24,33 @@ Then open the address it prints. Opening `index.html` directly will not work, be
 
 | Path | What it holds |
 | --- | --- |
-| `pages/home.html`, `css/front.css`, `js/front.js` | The home page (the builder adds the menu and footer and writes `index.html`; edit the source, not the result), its look, and the brand wall, question box and lists |
-| `pages/showroom.html`, `css/site.css` | The showroom page, written to `showroom.html`, and its look |
-| `js/ask.js`, `tools/answers.mjs` | The question box: which car, versions and topic a question is about (fixed rules, no AI), and the answers about each car. The page builder writes them to `cars/<id>/answers.json` from the same data as the fact page |
-| `css/page.css`, `js/cars.js` | The fact, matchup and list pages, and the filters on the list |
-| `js/best.js` | The nine rankings: each one's rules, its dial, what it is sorted by, and the reasons it gives. Shared by the page builder, the pages and the question box. A car with a figure missing is left out and named, never guessed |
-| `js/guide.js`, `css/best.css` | The dial, the rules and the moving cars on a best-pick page |
+| `css/look.css`, `js/look.js` | What every page shares: lettering, colors, header, footer, buttons, tabs, the heart; the header's color over dark and light parts, and headings that rise line by line |
+| `css/parts.css` | Pieces that several pages share, such as sliders, folded lists and the small windows |
+| `pages/home.html`, `css/front.css`, `js/front.js` | The home page (the builder adds the menu and footer and writes `index.html`; edit the source, not the result), its look, and the brand wall, price finder and side by side |
+| `js/wall.js` | The turning room behind the cars: one lamp per car. Used on the home page, `coming/` and `shortlist/` |
+| `css/ride.css`, `js/ride.js` | The ride around one car on the home page. Only there when finished pictures of the ride exist (`film` in `data/media.json`) |
+| `js/ask.js`, `tools/answers.mjs` | The question box: which car, versions and topic a question is about (fixed rules, no AI), and the answers about each car. The page builder writes them to `cars/<id>/answers.json` from the same data as the car's page |
 | `js/who.js`, `css/who.css` | "Who's it for?", the list of buyers on the home page and `best/` |
-| `js/list.js`, `js/shortlist.js`, `css/list.css` | The shortlist: hearts and the count in the header on every page, and the page itself |
-| `css/brand.css` | The shared header, menu, hearts and footer |
-| `js/app.js` | The showroom page: choosing cars, side by side, the numbers, cost, safety, sources, sharing and saved settings |
-| `js/facts.js` | The sums and wording: cost, differences, garage fit. Shared with the fact pages |
-| `js/versions.js` | Which version to buy: what people want, which versions have it and the cheapest that has it all. Works for every car with a file in `data/deep/`; the page builder writes the same table on the car's page |
-| `js/trims.js`, `css/trims.css` | Every spec, trim by trim: what each step up adds, and a table where a line runs as far as the figure stays the same. The page builder draws it on `cars/<id>/trims/` for every car with a file in `data/deep/`; in the browser the same code filters it and compares up to four trims (`trims/#us-le-fwd.us-se-fwd`) |
-| `js/trip.js`, `js/garage.js`, `js/card.js` | The scroll-driven ride through the car, the garage check and the share picture |
-| `js/explore.js`, `js/panels.js`, `js/relief.js` | Every spec on the part it describes, the drawing for each part, and photos in 3D |
-| `js/showroom.js` | The hall for drawn cars, and for two or three cars of any kind: each turns on its own spot (one strip per car on a phone), a solid car next to drawn ones too |
-| `js/studio.js`, `js/solid.js` | The studio for a solid car made from photos (`solid` in `data/media.json`): the car, its paint, the ribbed room, reflection and shadow. Both rooms answer to the same calls, and `enter()` in `js/app.js` picks one |
+| `pages/showroom.html`, `css/hall.css`, `css/floor.css`, `js/app.js` | The showroom page, written to `showroom.html`: the hall with the car, the sections below it, and choosing cars, sharing and saved settings |
+| `js/showroom.js`, `js/studio.js`, `js/solid.js` | The room for drawn cars and for two or three cars of any kind, the room for a solid car made from photos (`solid` in `data/media.json`), and that car. Both rooms answer to the same calls, and `enter()` in `js/app.js` picks one |
 | `js/body.js` | The 3D cars: our own design per body type, sized from each car's measurements |
-| `data/cars.json` | Every car on the site, made by the import tool |
-| `data/recalls.json` | US recalls for each car's model year, made by the import tool |
-| `data/site.json` | The site's name and web address |
-| `data/pairs.json` | Popular matchups that get their own page |
-| `data/brands.json`, `data/best.json` | The brands on the wall, and the ten best sellers with their source |
-| `pictures/cars/`, `pictures/room/`, `pictures/first/` | Our own renders: each car at real size on one canvas (generic shapes, not the real styling), the empty rooms, and the picture the showroom shows before the 3D car is ready |
-| `cars/`, `compare/`, `pictures/share/` | Pages and link pictures made by the tools below. Don't edit them by hand |
+| `js/trip.js`, `js/tags.js`, `js/garage.js`, `js/card.js` | The steps through the car, the names written around it, the garage check and the share picture |
+| `js/explore.js`, `js/panels.js`, `js/relief.js` | Every spec on the part it describes, the drawing for each part, and photos in 3D |
+| `js/gets.js`, `js/steps.js`, `js/signs.js`, `js/scenes.js`, `js/inside.js`, `css/gets.css` | Every feature, trim by trim: what one trim has over another, one icon and one plain name per feature, and what it does, drawn from above on the road or inside the car |
+| `tools/car-page.mjs`, `tools/pair-page.mjs`, `tools/list-page.mjs`, `tools/pieces.mjs`, `css/sheet.css`, `js/sheet.js`, `js/cars.js` | The reading pages: one car, two cars, the list of every car, and what they share |
+| `tools/trims-page.mjs`, `js/trims.js`, `js/versions.js`, `css/trims.css` | Every spec, trim by trim: what each step up adds, and a table where a line runs as far as the figure stays the same. In the browser the same code filters it and compares up to four trims (`trims/#us-le-fwd.us-se-fwd`). `js/versions.js` finds the cheapest version that has all you want |
+| `tools/best-page.mjs`, `js/best.js`, `js/guide.js`, `css/best.css` | The nine rankings: each one's rules, its dial, what it is sorted by, and the reasons it gives. A car with a figure missing is left out and named, never guessed |
+| `tools/soon-page.mjs`, `js/soon.js`, `css/soon.css` | New and coming cars, the row of them on the home page, and the note on a car whose next version is on its way |
+| `tools/kept-page.mjs`, `js/list.js`, `js/shortlist.js`, `css/list.css` | The shortlist: hearts and the count in the header on every page, and the page itself |
+| `js/facts.js` | The sums and wording: cost, differences, garage fit. Shared by the showroom and the page builder |
+| `data/cars.json`, `data/recalls.json` | Every car on the site, and its recalls in the US and Canada, made by `tools/import-cars.mjs` |
+| `data/deep/`, `data/verdicts.json`, `data/picks.json`, `data/launches.json` | Every trim of each car, what we think of it and the trim to get, and the coming cars, each brought in and checked by its own tool in `tools/` |
+| `data/site.json`, `data/pairs.json`, `data/brands.json`, `data/best.json`, `data/sales.json` | The site's name and web address, matchups with their own page, the brands on the wall, the best sellers, and units sold with their source |
+| `data/small.json`, `data/top.json` | Where each car's nose and tail are in its picture, and the size of each picture from above |
+| `pictures/cars/`, `pictures/top/`, `pictures/room/` | Our own renders: each car at real size on one canvas and from above (generic shapes, not the real styling), covered cars (`cover-*.webp`), and the empty rooms |
+| `cars/`, `compare/`, `best/`, `coming/`, `shortlist/`, `pictures/share/` | Pages and link pictures made by the tools. Don't edit them by hand |
 | `data/media.json` | Real photos or 3D models, per car, and who made them |
-| `vendor/` | three.js r147 (MIT license) |
+| `vendor/` | three.js r147 and Lenis (both MIT license), and the Mona Sans typeface (SIL Open Font License) |
 
 ## Add or update cars
 
@@ -65,6 +66,10 @@ If a car's size or price changed, retake the link pictures first (needs Playwrig
 
     npx serve . &
     node tools/make-pictures.mjs http://localhost:3000/
+
+## New and coming cars
+
+The list is a file of its own. `node tools/import-launches.mjs path/to/launches.json` checks that every date and price names its source, writes `data/launches.json`, and the page builder does the rest. A date or price nobody has confirmed is `null` there and reads "No date yet" or "Not announced" on the page. The six covers are our own shapes under a cloth: `cover()` and `shape()` in `tools/soon-page.mjs` pick one by body type, because we may not show the makers' photos.
 
 ## Change the name or web address
 
