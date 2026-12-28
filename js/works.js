@@ -30,6 +30,12 @@ const Works = (() => {
     return { pick, hint, names, get on() { return on; } };
   }
 
+  // Where the words stand below the car, the answer to a tap can lie under the edge of the screen. Then the page moves up: just as far as it takes, and never so far that `top`, the first thing to tap, leaves it.
+  const bring = (top, bottom) => {
+    const dock = document.querySelector('.dock:not(.off)')?.offsetHeight || 0, bar = document.querySelector('.jump,.e-bar,.site-head').offsetHeight + 8, under = bottom + 18 - innerHeight, by = Math.min(top - bar, under > 24 ? under : under + dock);
+    if (by > 6) scrollBy({ top: by, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'instant' : 'smooth' });
+  };
+
   // The same car for another page. It comes from the car's own page, so it is drawn and explained only once. id: a car, or `<car>-hybrid`. root: the way from here to the front page.
   const kept = {}, home = (id, root = '') => `${root}cars/${id.replace(/-hybrid$/, '')}/`, at$ = (id, root, part) => `${home(id, root)}#works${/-hybrid$/.test(id) ? '/hybrid' : ''}${part && part !== 'all' ? `/${part}` : ''}`;
   async function part(id, root = '') {
@@ -53,9 +59,13 @@ const Works = (() => {
       all.addEventListener('click', e => { const b = e.target.closest('.tabs [data-kind]'), i = b ? kinds.indexOf(b.dataset.kind) : at; if (i !== at) { show(i); cars[i].querySelector(`.tabs [data-kind=${kinds[i]}]`).focus({ preventScroll: true }); } });
       if ('IntersectionObserver' in window) { let wait; new IntersectionObserver((l, o) => { clearTimeout(wait); if (l.at(-1).isIntersecting) wait = setTimeout(() => { o.disconnect(); near(); }, 1200); }).observe(cars[0].querySelector('.i-see')); } else near();
     }
+    all.addEventListener('click', e => {
+      if (!e.target.closest('button,.i-see')) return; const s = cars[at], edge = o => o.getBoundingClientRect(), see = s.querySelector('.i-see'), say = edge(s.querySelector('.i-one.on')), switched = e.target.closest('.tabs');
+      if (say.top > edge(see).bottom - 40) bring(switched ? edge(switched).top : Math.min(...each[at].names.map(b => edge(b).top)), say.bottom);
+    });
     const go = () => { const [name, ...rest] = location.hash.slice(1).split('/'), kind = more ? kinds.indexOf(rest[0]) : -1, id = rest[kind < 0 ? 0 : 1]; if (name !== 'works' || !rest.length) return; show(Math.max(kind, 0), id || 'all'); all.scrollIntoView(); }; go(); addEventListener('hashchange', go);
   }
   // Where the names stand in one row that is wider than the screen, the chosen one comes to its middle.
   const middle = (row, b) => { const r = b.getBoundingClientRect(), o = row.getBoundingClientRect(); row.scrollBy({ left: r.left + r.width / 2 - o.left - o.width / 2, behavior: 'smooth' }); };
-  return { open, part, middle, at: at$ };
+  return { open, part, middle, bring, at: at$ };
 })();

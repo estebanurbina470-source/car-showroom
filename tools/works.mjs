@@ -88,7 +88,8 @@ const TOP = (id, art) => ['engine', 'steering', 'frame', 'hitch', 'motor', 'port
 
 export function worksPart(kit, c, root) {
   const { F, works } = kit, h = c.also?.find(h => works[F.key(h)]); if (!works[c.id]) return '';
-  const one = (o, kind) => inside(kit, o, root, { say: answers(kit, o, works[F.key(o)], root), head: `<h2 data-rise>${kit.esc(F.whole(`How the ${kit.short(o)} works`))}<span class="sub">Tap any part.</span></h2>`, note: `Our own drawing of the ${kit.esc(F.whole(`${kit.short(o)} ${o.trim}`))}. It shows roughly where things sit, not exactly what they look like.`, ...(h && { kind, kinds: [['gas', 'Gas'], ['hybrid', 'Hybrid']] }) });
+  // Gas or hybrid, the heading is the same, so that the switch below it stays where it is.
+  const one = (o, kind) => inside(kit, o, root, { say: answers(kit, o, works[F.key(o)], root), head: `<h2 data-rise>${kit.esc(F.whole(`How the ${kit.short(c)} works`))}<span class="sub">Tap any part.</span></h2>`, note: `Our own drawing of the ${kit.esc(F.whole(`${kit.short(o)} ${o.trim}`))}. It shows roughly where things sit, not exactly what they look like.`, ...(h && { kind, kinds: [['gas', 'Gas'], ['hybrid', 'Hybrid']] }) });
   return h ? several([one(c, 'gas'), one(h, 'hybrid')]) : one(c);
 }
 // More than one car in the same place, one behind the other. The switch in each of them goes from one to the next (js/works.js).
@@ -119,5 +120,5 @@ export function insidePart(kit, two, root) {
   // The height the taller of them needs, as a share of the longer one's length, is kept free until they are there.
   const art = two.map(c => ({ ...works[F.key(c)], ...ends(works[F.key(c)]), size: size(c) })), most = Math.max(...art.map(a => a.size)), room = Math.max(...art.map(a => (a.y1 - a.y0) * a.h / ((a.x1 - a.x0) * a.w) * a.size / most)).toFixed(3);
   return `<section class="i-both night" id="inside"><div class="i-top"><h2 data-rise>Look inside both<span class="sub">Tap a part.</span></h2><div class="i-names" role="group" aria-label="Their parts"></div></div>
-<div class="i-pair" style="--room:${room}">${two.map((c, i) => `<div class="i-side i-works" data-car="${F.key(c)}"><div class="i-room"></div><h3 class="i-who"><i class="dot${i ? ' b' : ''}"></i><span>${esc(F.whole(short(c)))}</span></h3><div class="i-say" aria-live="polite"></div><p class="acts"><a class="btn" href="${root}cars/${c.id}/#works${c.kin ? '/hybrid' : ''}">See how it works</a></p></div>`).join('')}</div><p class="i-note">Our own drawings, at the same scale. They show roughly where things sit, not exactly what they look like.</p></section>`;
+<div class="i-pair" style="--room:${room}">${two.map((c, i) => `<div class="i-side i-works" data-car="${F.key(c)}"><div class="i-room"></div><h3 class="i-who"><i class="dot${i ? ' b' : ''}"></i><span>${esc(F.whole(short(c)))}</span></h3><div class="i-say" aria-live="polite"></div><p class="acts"><a class="btn" href="${root}cars/${c.id}/#works${c.kin ? '/hybrid' : ''}">How the ${esc(F.whole(short(c)))} works</a></p></div>`).join('')}</div><p class="i-note">Our own drawings, at the same scale. They show roughly where things sit, not exactly what they look like.</p></section>`;
 }
