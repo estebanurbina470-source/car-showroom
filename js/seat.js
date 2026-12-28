@@ -6,6 +6,8 @@ globalThis.Seat = (() => {
   };
   // Where things are in the picture: 2400 by 1350, the end of the road, how high the eye is above it, and how many pixels a meter is at a distance of one meter.
   const W = 2400, H = 1350, END = [1200, 707], EYE = 1.55, F = 2328, AT = [.52, .6];
+  // An oncoming car from the front, in meters from its middle and from the road: roof, windshield, fender, bumper and tire, then the same on the other side.
+  const HALF = [[.2, 1.64], [.5, 1.61], [.6, 1.54], [.74, 1.14], [.86, 1.05], [.93, .94], [.95, .7], [.94, .4], [.9, .26], [.89, .03], [.86, 0], [.69, 0], [.66, .04], [.65, .22]], SHAPE = [...HALF, ...HALF.map(([m, y]) => [-m, y]).reverse()];
   // Where the line comes to rest at first, as a share of the width: both words still fit on a phone.
   const START = 68;
 
@@ -28,13 +30,12 @@ globalThis.Seat = (() => {
       const c = $('canvas'), g = c.getContext('2d'), k = Math.min(2, devicePixelRatio || 1), w = c.width = Math.round(box.clientWidth * k), h = c.height = Math.round(box.clientHeight * k), s = Math.max(w / W, h / H), ox = (w - W * s) * AT[0], oy = (h - H * s) * AT[1], X = (m, d) => ox + (END[0] + F * m / d) * s, Y = (m, d) => oy + (END[1] + F * (EYE - m) / d) * s;
       const glow = (cx, cy, r, stops, sy = 1) => { g.save(); g.translate(cx, cy); g.scale(1, sy); const a = g.createRadialGradient(0, 0, 0, 0, 0, r); for (const [q, t] of stops) a.addColorStop(q, `rgba(255,${t > .6 ? 252 : 244},${t > .6 ? 246 : 226},${t})`); g.fillStyle = a; g.fillRect(-r, -r, 2 * r, 2 * r); g.restore(); };
       const t0 = performance.now(), step = t => {
-        const d = 250 - 58 * (t - t0) / 1000; g.clearRect(0, 0, w, h); if (d < 4.6) return done(); near(d); const u = F * s / d, mid = X(-3.35, d), lit = Math.min(1, 26 / d), shade = q => `rgb(${Math.round(13 + q * lit * 34)},${Math.round(14 + q * lit * 37)},${Math.round(17 + q * lit * 41)})`;
-        if (u > 3) {
-          const box = (l, top, wide, high, r, q) => { g.fillStyle = shade(q); g.beginPath(); g.roundRect(l, top, wide, high, r); g.fill(); };
-          box(mid - .66 * u, Y(1.5, d), 1.32 * u, .7 * u, .2 * u, .35); box(mid - .92 * u, Y(1, d), 1.84 * u, .72 * u, .16 * u, 1); box(mid - .9 * u, Y(.34, d), .24 * u, .34 * u, .05 * u, 0); box(mid + .66 * u, Y(.34, d), .24 * u, .34 * u, .05 * u, 0);
-        }
-        g.globalCompositeOperation = 'lighter'; glow(mid, Y(0, d) + .6 * u, 2.6 * u + 16 * k, [[0, .34], [.4, .13], [1, 0]], .34); glow(mid, Y(.7, d), 5.4 * u + 34 * k, [[0, .3], [.3, .11], [1, 0]]);
-        for (const e of [-.7, .7]) { const lx = mid + e * u, ly = Y(.68, d), r = .1 * u + 1.1 * k; glow(lx, ly, r * 7 + 5 * k, [[0, .95], [.16, .55], [.45, .14], [1, 0]]); glow(lx, ly, r * 11 + 12 * k, [[0, .5], [.4, .1], [1, 0]], .12); glow(lx, ly, r * 1.5, [[0, 1], [.7, .95], [1, 0]]); }
+        const d = 250 - 58 * (t - t0) / 1000; g.clearRect(0, 0, w, h); if (d < 4.6) return done(); near(d); const u = F * s / d, mid = X(-3.35, d), air = 'lighter', px = (m, y) => [mid + m * u, Y(y, d)];
+        // The glare in the air stands behind the car. The car itself is a dark shape, because its own lamps are all you see of it at night.
+        g.globalCompositeOperation = air; glow(mid, Y(.7, d), 4.6 * u + 34 * k, [[0, .3], [.3, .11], [1, 0]]); g.globalCompositeOperation = 'source-over';
+        if (u > 3) { const dark = g.createLinearGradient(0, Y(1.64, d), 0, Y(.7, d)); dark.addColorStop(0, 'rgba(6,7,9,.5)'); dark.addColorStop(1, 'rgba(6,7,9,.97)'); g.fillStyle = dark; g.beginPath(); SHAPE.forEach((p, i) => i ? g.lineTo(...px(...p)) : g.moveTo(...px(...p))); g.fill(); }
+        g.globalCompositeOperation = air; glow(mid, Y(0, d) + .6 * u, 2.6 * u + 16 * k, [[0, .34], [.4, .13], [1, 0]], .34);
+        for (const e of [-.7, .7]) { const lx = mid + e * u, ly = Y(.68, d), r = .085 * u + 1.1 * k; glow(lx, ly, r * 11 + 6 * k, [[0, .95], [.14, .6], [.36, .2], [.7, .05], [1, 0]]); glow(lx, ly, r * 17 + 12 * k, [[0, .5], [.4, .1], [1, 0]], .08); glow(lx, ly, r * 1.9, [[0, 1], [.6, .95], [1, 0]], .72); }
         g.globalCompositeOperation = 'source-over'; raf = requestAnimationFrame(step);
       }; raf = requestAnimationFrame(step);
     }

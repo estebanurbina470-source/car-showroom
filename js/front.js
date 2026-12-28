@@ -160,7 +160,7 @@
 
   // Two cars, one plain answer at a time (js/duel.js).
   const POP = [['toyota-rav4', 'honda-cr-v'], ['ford-f-150', 'chevrolet-silverado-1500'], ['toyota-camry', 'honda-accord'], ['tesla-model-y', 'hyundai-ioniq-5'], ['kia-telluride', 'toyota-grand-highlander'], ['toyota-corolla', 'honda-civic']];
-  const table = Duel.table({ cars, pairs, say: (c, i, why) => `<p><b>Choose the <span>${c.n}</span></b> ${Duel.list(why)}</p>` }), title = Duel.names([...document.querySelectorAll('#duel .swap')], ALL.map(c => [c.id, full(c)]).sort((a, b) => a[1].localeCompare(b[1])), x => duel(...x));
+  const table = Duel.table({ cars, pairs, say: (c, i, why) => `<p><b>Choose the <span>${Duel.short(c)}</span></b> ${Duel.list(why)}</p>` }), title = Duel.names([...document.querySelectorAll('#duel .swap')], ALL.map(c => [c.id, full(c)]).sort((a, b) => a[1].localeCompare(b[1])), x => duel(...x));
   function duel(a, b) {
     title([a, b]); Duel.put(table(a, b)); $('pair').innerHTML = [BY[a], BY[b]].map(c => `<a href="cars/${c.id}/" data-id="${c.id}" aria-label="See the ${full(c)}">${img(c, '(max-width:760px) 66vw, 62vw', 'loading="lazy"')}</a>`).join('');
     [...$('pairs').children].forEach((x, i) => x.setAttribute('aria-pressed', POP[i].join() === [a, b].join()));

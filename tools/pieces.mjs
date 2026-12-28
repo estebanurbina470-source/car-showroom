@@ -3,7 +3,7 @@ export function pieces(kit) {
   const { F, S, Signs, U, CARS, esc, usd, name, short, top, versus } = kit;
   const whole = F.whole, text = s => whole(esc(s).replace(/&#39;/g, '’')), icons = l => `<ul class="signs">${l.map(i => `<li>${Signs.icon(i.icon)}<span>${text(i.text)}</span></li>`).join('')}</ul>`, sign = f => ({ icon: Signs.of(f.name)[0], text: S.plain(f) });
   // A car's name in a title, with an invisible list of all cars on top (js/duel.js fills it), so another car can be picked.
-  const swap = (c, label, lead = '') => `<label class="swap">${lead}<b>${text(name(c))}</b><select aria-label="${label}"></select></label>`;
+  const swap = (c, label, lead = '') => `<label class="swap">${lead}<b><i>${text(name(c).slice(0, -short(c).length))}</i>${text(short(c))}</b><select aria-label="${label}"></select></label>`;
   // Estimated totals are rounded: a dollar more or less would promise what nobody can know.
   const near$ = n => usd(Math.round(n / 100) * 100), nth = n => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
   // The number large and its unit small.
@@ -43,6 +43,7 @@ export function pieces(kit) {
   const graded = v => `${F.bars(v)}<span>${esc(v)}</span>`;
   const institute = c => { const l = F.graded(c.tests?.ratings), more = `${c.tests?.note ? `${text(c.tests.note)} ` : ''}`; return l.length ? `<h3>In the insurance institute’s tests</h3><ul class="grades">${l.map(([t, v]) => `<li><span>${t}</span><b>${graded(v)}</b></li>`).join('')}</ul><p class="note">Good is the best result, then Acceptable, Marginal and Poor. ${more}Checked ${esc(F.day(kit.crashData.checked))}. ${kit.link('See the results', c.tests.src)}.</p>` : more ? `<p class="note">${more}${kit.link('See its results', c.tests.src)}.</p>` : ''; };
   // Two of them as a page's title, each on a line of its own. The longer line sets the size of the letters.
-  const versusTitle = ([a, b]) => `<h1 style="--n:${Math.max(name(a).length, name(b).length + 3)}">${swap(a, 'First car')} ${swap(b, 'Second car', 'or ')}</h1>`;
+  // Long names leave out the makes on a small phone (css/sheet.css), and `--m` is the longest line then.
+  const versusTitle = ([a, b]) => { const [n, m] = [name, short].map(f => Math.max(f(a).length, f(b).length + 3)); return `<h1 style="--n:${n};--m:${m}"${n > 18 ? ' class="long"' : ''}>${swap(a, 'First car')} ${swap(b, 'Second car', 'or ')}</h1>`; };
   return { text, whole, swap, versusTitle, icons, sign, near$, nth, num, star, linked, measures, scale, garage, recalls, calls, tests, rated, tested, award, graded, institute };
 }

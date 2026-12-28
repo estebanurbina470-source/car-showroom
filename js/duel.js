@@ -1,13 +1,16 @@
 // Two cars side by side: two names you can change, who each car is for, and the numbers line by line, each under a small picture of its car.
 // The home page (js/front.js) and compare/ (js/compare.js, tools/compare-page.mjs) draw their words and lines with it. The pages about one pair use only `names`.
 globalThis.Duel = (() => {
-  const $ = i => document.getElementById(i), usd = n => '$' + n.toLocaleString('en-US'), near$ = n => usd(Math.round(n / 100) * 100), lb = v => v.toLocaleString('en-US') + ' lb', one = d => +d.toFixed(1), full = c => `${c.b} ${c.n}`;
+  const $ = i => document.getElementById(i), usd = n => '$' + n.toLocaleString('en-US'), near$ = n => usd(Math.round(n / 100) * 100), lb = v => v.toLocaleString('en-US') + ' lb', one = d => +d.toFixed(1), full = c => `${c.b} ${c.n}`, short = c => /^\d/.test(c.n) ? full(c) : c.n; // "Ram 1500", because a number alone names no car
   // What it is, its value, whether lower or higher is better (0: neither), the gap worth naming, how it reads, the reason to pick the winner, how the gap reads. A last 1 keeps a line for the page of its own.
   const ROWS = [['Starting price', c => c.p, -1, 300, usd, 'you want to pay less', d => usd(d) + ' less'], ['Five years to own, estimated', c => c.o, -1, 700, near$, 'you’ll keep it for years', d => `about ${near$(d)} less`, 1], ['Gas mileage', c => c.mpg, 1, 2, v => v + ' mpg', 'you want to buy less gas', d => d + ' more miles a gallon'], ['Range', c => c.mi, 1, 10, v => v + ' mi', 'you drive far between charges', d => d + ' more miles'], ['Trunk', c => c.t === 'Truck' ? null : c.c, 1, 2, v => v + ' cu ft', 'you carry a lot', d => one(d) + ' cu ft more trunk space'], ['Rear legroom', c => c.l, 1, 1, v => v + ' in', 'adults ride in the back', d => one(d) + ' in more legroom'], ['Seats', c => c.s, 1, 1, v => v, 'you need more seats', d => d + ' more seat' + (d > 1 ? 's' : '')], ['Power', c => c.hp, 1, 8, v => v + ' hp', 'you want more power', d => d + ' hp more'], ['Towing', c => c.tow, 1, 250, lb, 'you tow a trailer', d => lb(d) + ' more towing'], ['Length', c => c.len, -1, 3, v => v + ' in', 'you park in tight spots', d => one(d) + ' in shorter', 1], ['Ground clearance', c => c.cl, 1, .8, v => v + ' in', 'you drive on snow or dirt roads', d => one(d) + ' in higher', 1], ['Crash rating', c => c.st, 0, 0, v => v + ' of 5 stars', '', () => 'Stars compare cars of a similar weight only', 1]];
 
   // The two names of a title: each is a chooser under plain words (css/parts.css, .swap). `go` gets the new pair; picking the other car swaps the two.
   function names(boxes, list, go) {
-    let two = []; const put = () => { const said = two.map(id => list.find(l => l[0] === id)[1]); boxes.forEach((b, i) => { b.lastElementChild.value = two[i]; b.firstElementChild.textContent = said[i]; }); boxes[0].parentNode.style.setProperty('--n', Math.max(said[0].length, said[1].length + 3)); };
+    let two = []; const put = () => {
+      const said = two.map(id => /^(\S+ (?!\d))?(.+)$/.exec(list.find(l => l[0] === id)[1])), h = boxes[0].parentNode, long = k => Math.max(said[0][k].length, said[1][k].length + 3); boxes.forEach((b, i) => { b.lastElementChild.value = two[i]; const make = document.createElement('i'); make.textContent = said[i][1] || ''; b.firstElementChild.replaceChildren(make, said[i][2]); });
+      h.style.setProperty('--n', long(0)); h.style.setProperty('--m', long(2)); h.classList.toggle('long', long(0) > 18);
+    };
     boxes.forEach((b, i) => { b.lastElementChild.replaceChildren(...list.map(([id, n]) => new Option(n, id))); b.lastElementChild.addEventListener('change', e => { const x = [...two]; x[i] = e.target.value; if (x[0] === x[1]) x[1 - i] = two[i]; go(x); }); });
     addEventListener('pageshow', () => two.length && put()); return x => { two = x; put(); };
   }
@@ -22,15 +25,15 @@ globalThis.Duel = (() => {
       const v = [BY[a], BY[b]], why = [[], []], k = scale(v.map(c => c.e)), own = pairs.find(p => p.includes(a) && p.includes(b));
       const rows = ROWS.filter(r => more || !r[7]).map(([t, get, dir, min, f, reason, gap]) => {
         const x = v.map(get); if (x.some(n => n == null)) return ''; const same = f(x[0]) === f(x[1]), d = (x[0] - x[1]) * dir, w = same || !dir ? -1 : d > 0 ? 0 : 1, far = Math.abs(d) >= min; if (w >= 0 && far) why[w].push(reason); if (t === 'Seats' && same) return '';
-        return `<div role="row"><span role="rowheader">${t}</span>${x.map((n, i) => `<b class="fig${w >= 0 && w !== i ? ' n' : ''}" role="cell">${big(f(n))}</b>`).join('')}<span role="cell">${same ? 'The same' : !dir ? gap() : far ? `${v[w].n}: ${gap(Math.abs(d))}` : 'Close'}</span></div>`;
+        return `<div role="row"><span role="rowheader">${t}</span>${x.map((n, i) => `<b class="fig${w >= 0 && w !== i ? ' n' : ''}" role="cell">${big(f(n))}</b>`).join('')}<span role="cell">${same ? 'The same' : !dir ? gap() : far ? `${short(v[w])}: ${gap(Math.abs(d))}` : 'Close'}</span></div>`;
       }).join('');
-      return { picks: v.map((c, i) => say(c, i, why[i])).join(''), lines: `<div class="h" role="row"><span role="columnheader"></span>${v.map(c => `<span role="columnheader">${mini(c.e, k, `${root}pictures/cars/${c.id}.webp`)}<b>${c.n}</b></span>`).join('')}<span role="columnheader"></span></div>${rows}`, both: `${root}showroom.html#${a}--${b}`, own: own && `${root}compare/${own.join('-vs-')}/` };
+      return { picks: v.map((c, i) => say(c, i, why[i])).join(''), lines: `<div class="h" role="row"><span role="columnheader"></span>${v.map(c => `<span role="columnheader">${mini(c.e, k, `${root}pictures/cars/${c.id}.webp`)}<b>${short(c)}</b></span>`).join('')}<span role="columnheader"></span></div>${rows}`, both: `${root}showroom.html#${a}--${b}`, own: own && `${root}compare/${own.join('-vs-')}/` };
     };
   }
   function put(t) { for (const i of ['picks', 'lines']) $(i).innerHTML = t[i]; $('both').href = t.both; $('full').hidden = !t.own; if (t.own) $('full').href = t.own; }
   // "if you want to pay less, you carry a lot or you tow a trailer."
   const list = l => l.length ? `if ${l.join(', ').replace(/, ([^,]*)$/, l.length > 2 ? ', or $1' : ' or $1')}.` : 'if you simply like it more. It doesn’t win on these figures.';
   // The words under a car on compare/: who it is for, its price, and the way to its own page. `heart(id, name, word)` writes the button that saves it.
-  const said = (root, heart) => (c, i, why) => `<div><h2><i class="dot${i ? ' b' : ''}"></i>${c.n}</h2><p>Choose it ${list(why.slice(0, 3))}</p><p class="d-cash"><b>${usd(c.p)}</b> <span>${c.v}, ${c.y}</span></p><p class="acts"><a class="btn" href="${root}cars/${c.id}/">All about it</a>${heart(c.id, full(c), true)}</p></div>`;
-  return { names, table, put, list, said, mini, scale, usd, full };
+  const said = (root, heart) => (c, i, why) => `<div><h2><i class="dot${i ? ' b' : ''}"></i>${short(c)}</h2><p>Choose it ${list(why.slice(0, 3))}</p><p class="d-cash"><b>${usd(c.p)}</b> <span>${c.v}, ${c.y}</span></p><p class="acts"><a class="btn" href="${root}cars/${c.id}/">All about it</a>${heart(c.id, full(c), true)}</p></div>`;
+  return { names, table, put, list, said, mini, scale, usd, full, short };
 })();
