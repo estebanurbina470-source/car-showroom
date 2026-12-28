@@ -2,9 +2,9 @@
 {
   const F = Facts, { usd, name, short, DRIVE } = F, $ = id => document.getElementById(id), KEY = 'car-showroom-v2';
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-  const PAINTS = [['White', '#e6e9e9'], ['Silver', '#b6bbbe'], ['Graphite', '#5c6165'], ['Black', '#0c0e11'], ['Deep red', '#8f1218'], ['Navy blue', '#163a70'], ['Forest green', '#173a2e'], ['Bronze', '#77634f']];
+  const PAINTS = [['White', '#e6e9e9'], ['Silver', '#b6bbbe'], ['Graphite', '#5c6165'], ['Black', '#0c0e11'], ['Deep red', '#8f1218'], ['Navy blue', '#163a70'], ['Forest green', '#1d5240'], ['Bronze', '#8a6b4a'], ['Light blue', '#3f74a6']];
   // The color each car wears in its picture on the front page. The showroom opens with the same one.
-  const WORN = Object.fromEntries(['chevrolet-equinox hyundai-ioniq-5 jeep-grand-cherokee kia-sportage toyota-camry', 'ford-explorer ford-maverick honda-cr-v subaru-outback tesla-model-3 toyota-tundra', 'chevrolet-trax jeep-wrangler nissan-rogue toyota-tacoma', 'gmc-sierra-1500 honda-hr-v ram-1500', 'honda-civic mazda-cx-5 nissan-sentra toyota-grand-highlander', 'chevrolet-traverse ford-f-150 hyundai-tucson tesla-model-y toyota-corolla', 'honda-accord kia-telluride subaru-forester', 'chevrolet-silverado-1500 hyundai-elantra subaru-crosstrek'].flatMap((l, i) => l.split(' ').map(id => [id, i])));
+  const WORN = Object.fromEntries(['chevrolet-equinox hyundai-ioniq-5 jeep-grand-cherokee kia-sportage toyota-camry', 'ford-explorer ford-maverick honda-cr-v subaru-outback tesla-model-3 toyota-tundra', 'chevrolet-trax jeep-wrangler nissan-rogue toyota-tacoma', 'gmc-sierra-1500 honda-hr-v ram-1500', 'honda-civic mazda-cx-5 nissan-sentra toyota-grand-highlander', 'chevrolet-traverse ford-f-150 hyundai-tucson toyota-corolla', 'honda-accord kia-telluride subaru-forester', 'chevrolet-silverado-1500 hyundai-elantra subaru-crosstrek', 'tesla-model-y'].flatMap((l, i) => l.split(' ').map(id => [id, i])));
   const FIELDS = ['miles', 'gas', 'power', 'down', 'apr', 'months', 'tax', 'insurance'], TOOLS = ['measure', 'overlay'], VIEWS = { front: [.72, .085], side: [0, .05], back: [-.72, .085] };
   // A car's picture, in the size the screen needs.
   const still = (c, sizes) => `<img src="pictures/cars/${c.id}.webp"${MEDIA[c.id]?.big ? ` srcset="pictures/cars/${c.id}.webp 1100w, pictures/cars/big/${c.id}.webp 2200w" sizes="${sizes}"` : ''} width="1100" height="630" alt="${esc(name(c))}">`;
@@ -17,7 +17,7 @@
   const get = async u => { const r = await fetch(u); if (!r.ok) throw Error(u); return r.json(); };
   const deep = id => DEEP[id]?.trims ? DEEP[id] : null;
   function version(id, v) {
-    const i = CARS.findIndex(c => c.id === id), d = deep(id); if (i < 0 || !d) return; const old = CARS[i], base = old.base || old, t = Versions.sale(d).find(t => t.id === v) || Versions.match(d, base); if (!t) return;
+    const i = CARS.findIndex(c => c.id === id), d = deep(id); if (i < 0 || !d) return; const old = CARS[i], base = old.base || old, t = Versions.sale(d).find(t => t.id === v) || Versions.match(d, base) || Versions.like(d, base); if (!t) return;
     const was = paintsOf(old)[st.paint[id]]?.[0]; CARS[i] = Explore.variant(base, d, t.id); st.version[id] = t.id; const l = paintsOf(CARS[i]), k = l.findIndex(p => p[0] === was || p[0].startsWith(was + ' with')); if (st.paint[id] != null) st.paint[id] = k >= 0 ? k : Math.min(st.paint[id], l.length - 1); if (st.seat[id] >= seatsOf(CARS[i]).length) st.seat[id] = 0;
   }
   // Real paint names where the car's file has them, otherwise our own six.
@@ -42,12 +42,15 @@
   function save() { st.f = { ...Object.fromEntries(FIELDS.map(k => [k, $(k).value])), metric: st.metric }; try { localStorage.setItem(KEY, JSON.stringify(st)); } catch {} }
   // The address names the cars on display, so a copied link opens the same view.
   function setHash() { const h = '#' + st.cars.join('--') + (ex?.part ? '/' + ex.part : ''); if (location.hash !== h) location.replace(h); }
+  // The maker's own color that comes closest to the one in the picture.
+  const parts = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), apart = (a, b) => { const [p, q] = [parts(a), parts(b)], m = (p[0] + q[0]) / 512; return (2 + m) * (p[0] - q[0]) ** 2 + 4 * (p[1] - q[1]) ** 2 + (3 - m) * (p[2] - q[2]) ** 2; };
+  const nearest = (l, id) => { const to = PAINTS[WORN[id] ?? 1][1]; return l.reduce((b, p, i) => apart(p[1], to) < apart(l[b][1], to) ? i : b, 0); };
   // Next to each other cars get different colors, unless you chose them yourself.
   function dress() {
     const worn = id => paintsOf(byId(id))[st.paint[id]], red = p => /red|ruby/i.test(p?.[0]), same = (a, b) => red(a) && red(b) || a?.[1] === b?.[1];
     st.cars.forEach((id, i) => {
       const l = paintsOf(byId(id)), others = st.cars.slice(0, i), clash = () => others.some(o => same(worn(o), worn(id))); if (st.paint[id] < l.length && (st.chose[id] || !clash())) return;
-      const order = l === PAINTS ? [WORN[id] ?? 1, 1, 4, 5, 0, 2, 6, 7, 3] : [Math.max(0, l.findIndex(MEDIA[id]?.paint ? p => p[0] === MEDIA[id].paint : red)), ...l.keys()]; st.paint[id] = order.find(k => { st.paint[id] = k; return !clash(); }) ?? order[0];
+      const order = l === PAINTS ? [WORN[id] ?? 1, 1, 4, 5, 0, 2, 6, 7, 8, 3] : [MEDIA[id]?.paint ? Math.max(0, l.findIndex(p => p[0] === MEDIA[id].paint)) : nearest(l, id), ...l.keys()]; st.paint[id] = order.find(k => { st.paint[id] = k; return !clash(); }) ?? order[0];
     });
   }
 
@@ -86,16 +89,22 @@
     const bars = [...document.querySelectorAll(where)]; if (was.length !== bars.length || calm.matches) return;
     const to = bars.map(b => b.style.transform); bars.forEach((b, i) => { if (was[i] !== to[i]) { b.style.transition = 'none'; b.style.transform = was[i]; } }); document.body.offsetWidth; bars.forEach((b, i) => { b.style.transition = ''; b.style.transform = to[i]; });
   }
+  // On a small phone a long name needs more room than the strip has: the note about turning, and the car, move up by as much.
+  function room() {
+    const s = $('hall').querySelector('.strip'), more = SLIM.matches && st.cars.length === 1 ? Math.max(0, Math.round(s.getBoundingClientRect().top - $('hi').getBoundingClientRect().top + 8)) : 0;
+    $('hall').style.setProperty('--more', more + 'px'); hall?.set({ up: .07 + more / $('hall').clientHeight * .45 });
+  }
+  const SLIM = matchMedia('(max-width:760px)'); addEventListener('resize', () => room()); document.fonts?.ready.then(() => { if (st.cars.length) room(); });
   // The first screen is the car itself.
   function hello() {
     const cs = st.cars.map(byId), c = cs[0], solo = cs.length === 1, title = solo ? name(c) : cs.map(short).join(', ').replace(/, ([^,]*)$/, ' and $1');
-    $('hi').innerHTML = solo ? `<button type="button" data-open="show" aria-haspopup="dialog" aria-label="${esc(title)}. Choose another car">${esc(title)}</button>` : esc(title); $('hi').style.setProperty('--long', title.length); $('onShow').innerHTML = solo ? `<span>${esc(title.slice(0, -short(c).length)).trim()}&nbsp;</span>${esc(short(c))}` : 'The cars';
-    $('lead').innerHTML = !solo ? 'Shown at their real size.' : `${c.year} ${deep(c.id) ? `<button type="button" class="ver" data-go="which" aria-label="${esc(c.trim)}, one of ${Versions.sale(deep(c.id)).length} trims. See them all">${esc(c.trim)}</button> ` : esc(c.trim) + ', '}<b>${usd(c.price)}</b> before delivery`; $('hint').textContent = !solo ? '' : !hall ? 'This device can’t show the car in 3D. Every fact and comparison still works.' : 'Drag to turn it';
-    $('versusHim').innerHTML = `Compare<span> with the ${esc(short(pair()[1]))}</span>`; $('keepIt').innerHTML = Shortlist.button(c.id, name(c)); Shortlist.paint($('keepIt')); if (solo) $('swatches').innerHTML = paintChips();
+    $('hi').innerHTML = solo ? `<button type="button" data-open="show" aria-haspopup="dialog" aria-label="${esc(title)}. Choose another car">${esc(title)}</button>` : esc(title); $('hi').style.setProperty('--long', title.length); $('onShow').innerHTML = solo ? `${title === short(c) ? '' : `<span>${esc(title.slice(0, -short(c).length)).trim()}&nbsp;</span>`}${esc(short(c))}` : 'The cars'; $('onShow').dataset.name = solo ? title.length > 15 ? short(c) : title : 'The cars';
+    $('lead').innerHTML = !solo ? 'Shown at their real size.' : `<span class="yr"${c.trim.length > 21 ? ' data-long' : ''}>${c.year} </span>${deep(c.id) ? `<button type="button" class="ver" data-go="which" aria-label="${esc(c.trim)}, one of ${Versions.sale(deep(c.id)).length} trims. See them all">${esc(c.trim)}</button> ` : esc(c.trim) + ', '}<b>${usd(c.price)}</b> before delivery`; $('hint').textContent = !solo ? '' : !hall ? 'This device can’t show the car in 3D. Every fact and comparison still works.' : 'Drag to turn it';
+    $('versusHim').innerHTML = `Compare<span> with ${short(pair()[1]).length > 12 ? '<i>the </i>' : 'the '}${esc(short(pair()[1]))}</span>`; $('keepIt').innerHTML = Shortlist.button(c.id, name(c)); Shortlist.paint($('keepIt')); if (solo) $('swatches').innerHTML = paintChips(); room();
     // Who made the pictures, in one line at the end of the page.
     const by = [...new Set([...new Set([...st.cars, ...pair().map(o => o.id)])].flatMap(id => [MEDIA[id]?.credit, ...Object.values(MEDIA[id]?.parts || {}).map(p => p.credit)]).filter(Boolean))]; $('credits').textContent = by.length ? `Pictures: ${by.join('. ')}.` : ''; $('credits').hidden = !by.length;
   }
-  const paintChips = () => { const c = byId(st.cars[0]); return '<div>' + paintsOf(c).map((p, i) => `<button type="button" data-paint="${i}" aria-pressed="${st.paint[c.id] === i}" style="--c:${esc(p[1])}" title="${esc(p[0])}" aria-label="${esc(p[0])}"></button>`).join('') + `</div><span>${esc(paintsOf(c)[st.paint[c.id]][0])}${paintsOf(c)[st.paint[c.id]][2] ? `, adds ${usd(paintsOf(c)[st.paint[c.id]][2])}` : ''}</span>`; };
+  const paintChips = () => { const c = byId(st.cars[0]); return '<div>' + paintsOf(c).map((p, i) => `<button type="button" data-paint="${i}" aria-pressed="${st.paint[c.id] === i}" style="--c:${esc(p[1])}" title="${esc(p[0])}" aria-label="${esc(p[0])}"></button>`).join('') + `</div><span>${esc(paintsOf(c)[st.paint[c.id]][0])}${paintsOf(c)[st.paint[c.id]][2] ? `, adds ${usd(paintsOf(c)[st.paint[c.id]][2])}` : paintsOf(c)[st.paint[c.id]][2] === null ? ', price not confirmed' : ''}</span>`; };
   // Two or three cars: each has its name, price and key numbers under it.
   function card(fresh) {
     const cs = st.cars.map(byId); if (cs.length < 2) { $('card').textContent = ''; return; } const dist = c => c.range ? st.metric ? [Math.round(c.range * 1.609), 'km range'] : [c.range, 'mile range'] : c.mpg ? st.metric ? [+(235.215 / c.mpg).toFixed(1), 'L/100 km'] : [c.mpg, 'mpg'] : null;
@@ -146,17 +155,17 @@
   // Side by side works from any car: with one car on display, the other is a rival you can change.
   const pair = () => { const a = byId(st.cars[0]), b = byId(st.cars[1]) || byId(st.rival); return [a, b && b !== a ? b : F.rivals(a, CARS)[0] || CARS.find(c => c !== a)]; }, shown = () => st.cars.length > 1 ? st.cars.map(byId) : pair();
   // Each topic: its row in the table, which way is better, and the answer in words.
-  const TOPICS = { Size: ['Length', 0, (w, d) => `The ${w} is ${d} longer.`], 'Back seats': ['Rear legroom', 1, (w, d) => `The ${w} has ${d} more legroom in the back.`], Trunk: ['Cargo with seats up', 1, (w, d) => `The ${w} has ${d} more space for your things.`], Engine: ['Horsepower', 1, (w, d) => `The ${w} has ${d} more.`], Gas: ['Gas mileage', 1, (w, d) => st.metric ? `The ${w} uses less gas.` : `The ${w} goes ${d.replace(' mpg', '')} more miles on each gallon.`], 'Off the road': ['Ground clearance', 1, (w, d) => `The ${w} sits ${d} higher.`], Towing: ['Towing, up to', 1, (w, d) => `The ${w} can tow ${d} more.`], Price: ['Price before delivery', -1, (w, d) => `The ${w} costs ${d} less to buy.`], 'Cost to own': ['Cost per mile to own', -1, (w, d) => `The ${w} costs about ${d} less a mile to own.`] };
+  const TOPICS = { Size: ['Length', 0, (w, d) => `The ${w} is ${d} longer.`], 'Back seats': ['Rear legroom', 1, (w, d) => `The ${w} has ${d} more legroom in the back.`], Trunk: ['Cargo with seats up', 1, (w, d) => `The ${w} has ${d} more space for your things.`], Engine: ['Horsepower', 1, (w, d) => `The ${w} has ${d} more.`], Gas: ['Gas mileage', 1, (w, d) => st.metric ? `The ${w} uses less gas.` : `The ${w} goes ${d.replace(' mpg', '')} more miles on each gallon.`], Range: ['Electric range', 1, (w, d) => `The ${w} goes ${d} farther on a full battery.`], 'Off the road': ['Ground clearance', 1, (w, d) => `The ${w} sits ${d} higher.`], Towing: ['Towing, up to', 1, (w, d) => `The ${w} can tow ${d} more.`], Price: ['Price before delivery', -1, (w, d) => `The ${w} costs ${d} less to buy.`], 'Cost to own': ['Cost per mile to own', -1, (w, d) => `The ${w} costs about ${d} less a mile to own.`] };
   function versus(hold) {
-    const [a, b] = pair(), at = t => ROWS.find(r => r.t === TOPICS[t][0]), known = t => t === 'Gas' && (a.kwh || b.kwh) || [a, b].every(c => at(t).get(c) != null) && !(t === 'Trunk' && F.cargoRow(a) !== F.cargoRow(b));
-    const topic = TOPICS[st.topic] ? st.topic : ['Gas', 'Back seats', 'Engine'].find(t => t && known(t)) || 'Size', [title, way, words] = TOPICS[topic], k = ROWS.findIndex(r => r.t === title), r = ROWS[k], v = [a, b].map(r.get), other = (c, not) => CARS.filter(o => o !== not).sort((x, y) => name(x).localeCompare(name(y))).map(o => `<option value="${o.id}"${o === c ? ' selected' : ''}>${esc(name(o))}</option>`).join('');
+    const [a, b] = pair(), at = t => ROWS.find(r => r.t === TOPICS[t][0]), known = t => t === 'Gas' && (a.kwh || b.kwh) || [a, b].every(c => at(t).get(c) != null) && !(t === 'Trunk' && F.cargoRow(a) !== F.cargoRow(b)), volts = a.kwh && b.kwh, fits = t => TOPICS[t] && t !== (volts ? 'Gas' : 'Range'); // Two electric cars compare their range, not their gas
+    const topic = fits(st.topic) ? st.topic : [volts ? 'Range' : 'Gas', 'Back seats', 'Engine'].find(known) || 'Size', [title, way, words] = TOPICS[topic], k = ROWS.findIndex(r => r.t === title), r = ROWS[k], v = [a, b].map(r.get), other = (c, not) => CARS.filter(o => o !== not).sort((x, y) => name(x).localeCompare(name(y))).map(o => `<option value="${o.id}"${o === c ? ' selected' : ''}>${esc(name(o))}</option>`).join('');
     $('duelA').innerHTML = other(a, b); $('duelB').innerHTML = other(b, a);
-    const trunk = title === 'Cargo with seats up', beds = trunk ? [a, b].filter((c, i) => v[i] == null && c.type === 'Truck') : [], kinds = trunk && F.cargoRow(a) !== F.cargoRow(b), miss = [a, b].filter((c, i) => v[i] == null), tie = v[0] != null && v[1] != null && r.f(v[0]) === r.f(v[1]), win = miss.length || kinds || tie ? null : (v[0] - v[1]) * (way || 1) > 0 ? a : b, gap = Math.abs(v[0] - v[1]);
-    const say = title === 'Gas mileage' && (a.kwh || b.kwh) ? a.kwh && b.kwh ? 'Neither one uses gas.' : `The ${short(a.kwh ? a : b)} never needs gas.` : beds.length ? beds.length > 1 ? 'Both have an open bed instead of a trunk.' : `The ${short(beds[0])} has an open bed instead of a trunk.` : miss.length ? `We don’t have this figure for the ${miss.map(short).join(' or the ')} yet.` : kinds ? 'These are measured differently, so there is no winner.' : tie ? 'It’s a tie.' : words(short(win), r.f(+gap.toFixed(1)));
+    const trunk = title === 'Cargo with seats up', beds = trunk ? [a, b].filter(c => c.type === 'Truck') : [], kinds = trunk && F.cargoRow(a) !== F.cargoRow(b), miss = [a, b].filter((c, i) => v[i] == null), tie = v[0] != null && v[1] != null && r.f(v[0]) === r.f(v[1]), win = miss.length || kinds || tie ? null : (v[0] - v[1]) * (way || 1) > 0 ? a : b, gap = Math.abs(v[0] - v[1]);
+    const say = title === 'Gas mileage' && (a.kwh || b.kwh) ? `The ${short(a.kwh ? a : b)} never needs gas.` : beds.length === 1 ? `The ${short(beds[0])} has an open bed instead of a trunk.` : beds.length && miss.length ? 'Both have an open bed instead of a trunk.' : miss.length ? `We don’t have this figure for the ${miss.map(short).join(' or the ')} yet.` : kinds ? 'These are measured differently, so there is no winner.' : tie ? 'It’s a tie.' : beds.length ? `The ${short(win)} has ${r.f(+gap.toFixed(1))} more room in its bed.` : words(short(win), r.f(+gap.toFixed(1)));
     $('duelSay').textContent = say; $('duelFig').innerHTML = [a, b].map((c, i) => `<div class="${way && win === c ? 'win' : ''}">${v[i] == null ? `<b class="none">${r.none ? r.none(c) : 'Not listed'}</b>` : proof(`d-${i}`, `data-row="${k}" data-car="${c.id}"`, esc(r.f(v[i])), `${title}, ${name(c)}`)}<span>${esc(short(c))}${kinds ? `, ${F.cargoKind(c)}` : ''}</span></div>`).join('');
     const known3 = [a, b].filter(c => MEDIA[c.id]?.solid), told = [a, b].filter(c => MEDIA[c.id]?.credit), page = PAIRS.find(p => p.includes(a.id) && p.includes(b.id));
     $('duelNote').textContent = `${[a, b].map(c => `${c.year} ${short(c)} ${c.trim}`).join(' and ')}. ${told.map(c => MEDIA[c.id].credit + '. ').join('')}${told.length > 1 ? '' : told.length ? 'The other car is drawn at real size, not the real styling.' : 'Both cars are drawn at real size, not the real styling.'}`;
-    $('topics').innerHTML = Object.keys(TOPICS).map(t => `<button type="button" id="t-${t.replace(/ /g, '')}" data-topic="${t}" aria-pressed="${t === topic}">${t}</button>`).join('');
+    $('topics').innerHTML = Object.keys(TOPICS).filter(fits).map(t => `<button type="button" id="t-${t.replace(/ /g, '')}" data-topic="${t}" aria-pressed="${t === topic}">${t === 'Trunk' && a.type === 'Truck' && b.type === 'Truck' ? 'Bed' : t}</button>`).join('');
     $('both3d').hidden = !!page || !!known3.length; $('both3d').textContent = st.cars.length > 1 ? 'See them in the showroom' : 'Put both in the showroom'; $('full').hidden = !page; if (page) $('full').href = `compare/${page.join('-vs-')}/`;
     const cars = a.id + b.id; if (versus.shown !== cars) { versus.shown = cars; $('duelPic').innerHTML = [a, b].map(c => `<span>${still(c, '(max-width:760px) 86vw, (max-width:1320px) 67vw, 880px')}</span>`).join(''); }
     if (!hold) { const t = $('topics'), p = t.querySelector('[aria-pressed=true]'); if (p) t.scrollLeft = p.offsetLeft - t.clientWidth / 2 + p.offsetWidth / 2; }
@@ -244,7 +253,7 @@
       apply(); await hall.cars(list); $('stage').classList.toggle('real', !!spin?.length); park(true); stand?.set(); if (moved) hall.start(true);
     } else { $('flatPic')?.remove(); if (!spin?.length) $('stage').insertAdjacentHTML('afterbegin', `<div id="flatPic">${st.cars.map(id => `<span>${still(byId(id), '100vw')}</span>`).join('')}</div>`); } // Without 3D the car's picture stands in the same room
   }
-  function apply() { hall?.set({ overlay: !!st.on.overlay && st.cars.length > 1 }); }
+  function apply() { hall?.set({ overlay: !!st.on.overlay && st.cars.length > 1 }); room(); }
   // Puts labels at their points without letting them overlap. A label with no name is hidden.
   function layout(host, tags, want) {
     while (tags.length < want.length) { const d = document.createElement('div'); d.className = 'tag'; host.append(d); tags.push(d); }

@@ -10,16 +10,16 @@ globalThis.Trims = (() => {
 
   function columns(d, o = {}) {
     let l = d.trims.filter(t => (t.country === 'CA') === abroad(o)); const cost = abroad(o) ? V.canada(d).price : t => t.price, many = new Set(l.map(t => t.powertrain)).size > 1, line = t => many ? bare(t) : t.name;
-    if (o.kind) l = l.filter(t => t.powertrain === o.kind); if (o.awd) l = l.filter(t => /AWD|4WD/.test(t.drive)); if (o.cab) l = l.filter(t => V.cab(t) === o.cab); if (o.only?.length) l = l.filter(t => o.only.includes(t.id));
+    if (o.kind) l = l.filter(t => t.powertrain === o.kind); if (o.awd) l = l.filter(t => /AWD|4WD/.test(t.drive)); if (o.body) l = l.filter(t => V.body(d, t) === o.body); if (o.only?.length) l = l.filter(t => o.only.includes(t.id));
     const low = t => Math.min(...l.filter(x => x.powertrain === t.powertrain && line(x) === line(t)).map(x => cost(x) ?? 1e9)), rank = t => (ORDER.indexOf(t.powertrain) + 1) || 9, least = t => V.cab(t) ? Math.min(...l.filter(x => V.cab(x) === V.cab(t)).map(x => cost(x) ?? 1e9)) : 0;
-    return [...l].sort((a, b) => rank(a) - rank(b) || low(a) - low(b) || line(a).localeCompare(line(b)) || least(a) - least(b) || (cost(a) ?? 1e9) - (cost(b) ?? 1e9)).map(t => ({ t, id: t.id, line: line(t), cab: V.cab(t), kind: t.powertrain }));
+    return [...l].sort((a, b) => rank(a) - rank(b) || low(a) - low(b) || line(a).localeCompare(line(b)) || least(a) - least(b) || (cost(a) ?? 1e9) - (cost(b) ?? 1e9)).map(t => ({ t, id: t.id, line: line(t), cab: V.cab(t), body: V.body(d, t), kind: t.powertrain }));
   }
 
   // Which way is better, where one clearly is. Everything else is only stated.
   const UP = 'hp torque mpg mpgCity mpgHwy evRange range mpge clearance tow payload cargo cargoMax cargo3 frontLeg rearLeg thirdLeg frontHead rearHead screen bedVol passengerVol approach departure'.split(' '), DOWN = ['l100km', 'turning', 'zero60', 'kwh100'];
   const METRIC = { in: [2.54, 'cm', 0], lb: [.4536, 'kg', 0], 'cu ft': [28.3168, 'L', 0], miles: [1.609, 'km', 0], gal: [3.785, 'L', 1], ft: [.3048, 'm', 1] };
   const INCH = ['wheelIn', 'screen', 'cluster']; // Canadians give wheels and screens in inches too
-  const HAS = { standard: 'Included', option: 'Extra', none: 'Not offered' }, KIND = { standard: 'yes', option: 'pay', none: 'no' };
+  const HAS = { standard: 'Included', option: 'Extra', none: 'Not offered', open: 'Price not confirmed' }, KIND = { standard: 'yes', option: 'pay', none: 'no' };
 
   // What people ask about first comes first.
   const PLACE = ['Price', 'Power', 'Performance', 'Fuel and charging', 'Cargo and towing', 'Comfort', 'Technology', 'Driver assistance', 'Roof', 'Wheels', 'Outside', 'Paint', 'Seat covers', 'Packages', 'Crash tests', 'Seats and room', 'Size'], place = g => (PLACE.indexOf(g) + 1) || 99;
@@ -44,10 +44,10 @@ globalThis.Trims = (() => {
     const states = (group, label, f, { pay, ...more } = {}) => put(group, label, cs.map(c => { const s = f(c) || '?', p = s === 'option' && pay?.(c.t), text = p?.adds ? `+${$(p.adds)}${p.addsMax > p.adds ? ` to ${$(p.addsMax)}` : ''}` : HAS[s] || 'Not confirmed'; return { k: s + (s === 'option' ? text : ''), s, text, by: p?.by }; }), { has: true, ...more });
     for (const f of d.features || []) if (cs.some(c => at(f.trims, c.id))) { const [icon, name] = Signs.of(f.name); states(f.group, name, c => at(f.trims, c.id), { icon, plain: [f.plain, name.toLowerCase() !== f.name.toLowerCase() && `Also called ${S.low(f.name)}.`, f.note].filter(Boolean).join(' '), src: link(f), pay: t => { const p = S.pack(d, f, t); return p && { ...p, by: p.name }; } }); }
     for (const w of (d.wheels || []).filter(w => cs.some(c => w.trims.includes(c.id) || w.optionOn?.includes(c.id)))) states('Wheels', cap(w.name), c => w.trims.includes(c.id) ? 'standard' : w.optionOn?.includes(c.id) ? 'option' : 'none', { pay: () => w, plain: w.tire ? `Tire size ${w.tire}.` : '', src: link(w), dot: w.hex });
-    for (const p of (d.packages || []).filter(own)) states('Packages', p.name, c => p.trims.includes(c.id) ? 'option' : 'none', { pay: () => p, plain: `Includes ${p.includes.map(s => /^[A-Z][a-z]/.test(s) ? s[0].toLowerCase() + s.slice(1) : s).join(', ')}.${p.note ? ' ' + p.note : ''}`, src: link(p) });
+    for (const p of (d.packages || []).filter(own)) states('Packages', p.name, c => p.trims.includes(c.id) ? 'option' : 'none', { pay: () => p, plain: `${p.includes.length ? `Includes ${p.includes.map(s => /^[A-Z][a-z]/.test(s) ? s[0].toLowerCase() + s.slice(1) : s).join(', ')}.` : p.note ? '' : 'What it includes isn’t confirmed.'} ${p.note || ''}`.trim(), src: link(p) });
     // Paint prices are shown only where the file confirms them.
     const unsure = (d.gaps || []).some(g => /paint/i.test(g) && /(not|isn.t|un)[\s-]?(known|confirmed)/i.test(g));
-    for (const p of (d.colors || []).filter(own)) states('Paint', p.name, c => !p.trims.includes(c.id) ? 'none' : p.adds ? 'option' : 'standard', { pay: () => p, dot: p.hex, src: link(p), offered: unsure });
+    for (const p of (d.colors || []).filter(own)) states('Paint', p.name, c => !p.trims.includes(c.id) ? 'none' : p.adds ? 'option' : p.adds === null ? 'open' : 'standard', { pay: () => p, dot: p.hex, src: link(p), offered: unsure });
     for (const p of (d.interiors || []).filter(own)) states('Seat covers', p.name, c => !p.trims.includes(c.id) ? 'none' : p.adds ? 'option' : 'standard', { pay: () => p, dot: p.hex, src: link(p) });
     if (!abroad(o)) {
       const gov = (d.safety || []).filter(s => s.source === 'NHTSA'), of = (l, c) => l.find(s => !s.trims || s.trims.includes(c.id));
@@ -115,13 +115,13 @@ ${cs.some(c => c.cab) ? `<div class="tr cabs" role="row"><span role="cell"></spa
       });
     }
     slim.addEventListener('change', fold);
-    // Only what the chosen country has: its engines and cabs, its own notes, and links to kinds of specs that are there.
+    // Only what the chosen country has: its engines and bodies, its own notes, and links to kinds of specs that are there.
     function land() {
       const here = columns(d, { country: o.country }), four = here.map(c => /AWD|4WD/.test(c.t.drive || ''));
       document.querySelectorAll('[data-only]').forEach(e => { e.hidden = e.dataset.only !== o.country; });
-      for (const k of ['kind', 'cab']) { const l = [...document.querySelectorAll(`[data-${k}]`)]; l.forEach(b => { b.hidden = !!b.dataset[k] && !here.some(c => c[k] === b.dataset[k]); }); if (l[0]) l[0].parentNode.hidden = l.filter(b => !b.hidden).length < 3; }
+      for (const k of ['kind', 'body']) { const l = [...document.querySelectorAll(`[data-${k}]`)]; l.forEach(b => { b.hidden = !!b.dataset[k] && !here.some(c => c[k] === b.dataset[k]); }); if (l[0]) l[0].parentNode.hidden = l.filter(b => !b.hidden).length < 3; }
       document.querySelectorAll('[data-awd]').forEach(b => { b.parentNode.hidden = !four.includes(true) || !four.includes(false) || here.filter(c => !c.t.drive).length > 1; });
-      for (const k of ['land', 'kind', 'cab']) document.querySelectorAll(`[data-${k}]`).forEach(b => b.setAttribute('aria-pressed', (b.dataset[k] || null) === ((k === 'land' ? o.country : o[k]) || null)));
+      for (const k of ['land', 'kind', 'body']) document.querySelectorAll(`[data-${k}]`).forEach(b => b.setAttribute('aria-pressed', (b.dataset[k] || null) === ((k === 'land' ? o.country : o[k]) || null)));
       document.querySelectorAll('[data-awd]').forEach(b => b.setAttribute('aria-pressed', !!o.awd));
     }
     function draw() {
@@ -140,8 +140,8 @@ ${cs.some(c => c.cab) ? `<div class="tr cabs" role="row"><span role="cell"></spa
       if ('alone' in b.dataset) { o.alone = true; return get().then(draw).then(() => $('#specs').scrollIntoView({ block: 'start' })); }
       if ('all' in b.dataset) { o.alone = false; return get().then(draw); }
       if ('none' in b.dataset) { o.picked = []; o.alone = false; return bar(); }
-      if (b.dataset.kind != null || b.dataset.cab != null || 'awd' in b.dataset || b.dataset.land) {
-        if (b.dataset.land) { o.country = b.dataset.land; o.kind = o.cab = null; o.awd = false; o.picked = []; o.alone = false; } else if (b.dataset.kind != null) o.kind = b.dataset.kind || null; else if (b.dataset.cab != null) o.cab = b.dataset.cab || null; else o.awd = !o.awd;
+      if (b.dataset.kind != null || b.dataset.body != null || 'awd' in b.dataset || b.dataset.land) {
+        if (b.dataset.land) { o.country = b.dataset.land; o.kind = o.body = null; o.awd = false; o.picked = []; o.alone = false; } else if (b.dataset.kind != null) o.kind = b.dataset.kind || null; else if (b.dataset.body != null) o.body = b.dataset.body || null; else o.awd = !o.awd;
         get().then(draw);
       }
     });

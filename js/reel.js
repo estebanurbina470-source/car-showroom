@@ -2,12 +2,14 @@
 // Real photos come from data/media.json (`parts`). A car without them shows our drawings, made from its own figures. A car with wide photos of its cabin (`around`) shows its inside
 // as one view you turn in (js/cabin.js), with the same words under it.
 const Reel = (() => {
-  const SETS = { outside: ['fuel', 'power', 'lights', 'wheels', 'underneath', 'towing'], inside: ['front-seats', 'screen', 'rear-seats', 'cargo'] };
+  const SETS = { outside: ['fuel', 'power', 'lights', 'wheels', 'underneath', 'towing'], inside: ['front-seats', 'screen', 'rear-seats'] };
+  // A trunk belongs to the inside, a pickup's bed to the outside.
+  const parts = (set, c) => [...SETS[set], ...((c.type === 'Truck') === (set === 'outside') ? ['cargo'] : [])];
 
   // x: { $, esc, calm, car, facts, photos, around, spec }
   function open(x) {
     const { $, esc, calm } = x, smooth = () => calm.matches ? 'auto' : 'smooth'; let near = false;
-    const sets = Object.entries(SETS).map(([id, parts]) => { const box = $(id); return { parts, box, rail: box.querySelector('.reel'), tabs: box.querySelector('.tabs'), step: box.querySelectorAll('[data-by]'), now: -1, key: '' }; }), of = id => sets.find(s => s.parts.includes(id));
+    const sets = Object.keys(SETS).map(id => { const box = $(id); return { id, box, rail: box.querySelector('.reel'), tabs: box.querySelector('.tabs'), step: box.querySelectorAll('[data-by]'), now: -1, key: '' }; }), of = id => sets.find(s => parts(s.id, x.car()).includes(id));
 
     const picture = p => `<figure><picture><source media="(max-width:760px)" srcset="${esc(p.tall)}"><img src="${esc(p.wide)}" alt="${esc(p.alt || '')}" width="1760" height="1100" loading="${near ? 'eager' : 'lazy'}" decoding="async"></picture></figure>`;
     const words = (id, f, p) => { const more = p && f.answer; return `<div><p class="fig${f.big[0].length > 10 ? ' long' : ''}${more ? ' when" data-when="up' : ''}">${esc(f.big[0])} <span>${esc(f.big[1])}</span></p>${more ? f.answer : ''}</div><div>${more ? Panels.flip : `<p>${esc(f.line)}</p>`}<button type="button" class="btn" data-part="${f.part || id}">All details</button></div>`; };
@@ -23,7 +25,7 @@ const Reel = (() => {
       const c = x.car(), photos = x.photos(c);
       for (const s of sets) {
         s.room = room(s, c); s.rail.hidden = !!s.room; if (s.room) { const r = s.room; s.box.hidden = false; s.box.classList.remove('fits'); s.step.forEach(b => { b.disabled = false; }); if (s.key !== c.id) { s.key = c.id; s.now = -1; s.rail.replaceChildren(); s.tabs.innerHTML = r.a.places.map(p => `<button type="button">${esc(p.name)}</button>`).join(''); } r.fill(); continue; }
-        const l = s.parts.map(id => [id, x.facts(id), photos?.[id]]).filter(([, f, p]) => f && (photos ? p : f.picture)), key = c.id + l.map(t => t[0]); s.box.hidden = !l.length;
+        const l = parts(s.id, c).map(id => [id, x.facts(id), photos?.[id]]).filter(([, f, p]) => f && (photos ? p : f.picture)), key = c.id + l.map(t => t[0]); s.box.hidden = !l.length;
         if (s.key === key && photos) { l.forEach(([id, f, p], i) => { s.rail.children[i].lastElementChild.innerHTML = words(id, f, p); s.rail.children[i].dataset.side = 'up'; }); continue; } // Another trim changes the figures, not the pictures
         const same = s.key === key, left = s.rail.scrollLeft; s.key = key; s.now = -1; s.rail.classList.toggle('drawn', !photos); s.tabs.innerHTML = l.map(([id, f]) => `<button type="button" data-slide="${id}" aria-pressed="false">${esc(f.name)}</button>`).join('');
         s.rail.innerHTML = l.map(([id, f, p]) => `<article data-slide-of="${id}" data-side="up" aria-label="${esc(f.name)}">${p ? picture(p) : `<div class="tile">${f.picture}</div>`}<div class="says">${words(id, f, p)}</div></article>`).join(''); s.rail.scrollLeft = same ? left : 0; mark(s);

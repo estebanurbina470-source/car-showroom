@@ -16,6 +16,8 @@ for (const f of process.argv.slice(2)) {
   for (const k of ['colors', 'interiors', 'wheels', 'packages']) for (const r of d[k] || []) check(r.name, r, r.trims);
   for (const r of [...(d.colors || []), ...(d.interiors || []), ...(d.wheels || [])]) if (!/^#[0-9a-f]{6}$/i.test(r.hex)) bad.push(`${r.name} has no screen color`);
   if (bad.length) { console.error(`${f} was not imported:\n- ${[...new Set(bad)].join('\n- ')}`); process.exit(1); }
+  // The law in the United States and Canada has asked for a backup camera on every new car since May 2018, so a version without an answer has one.
+  for (const s of d.features) if (/^backup camera$/i.test(s.name) && !s.trims.all) for (const t of d.trims) s.trims[t.id] ??= 'standard';
   delete d.format; delete d.parts; for (const r of [...(d.interiors || []), ...(d.wheels || [])]) delete r.hexKind;
   writeFileSync(new URL(`${id}.json`, dir), JSON.stringify(d) + '\n'); console.log(`${id}: ${d.trims.length} versions, ${d.specs.length} specs, ${d.features.length} features`);
 }

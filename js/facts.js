@@ -7,12 +7,12 @@ globalThis.Facts = (() => {
   const BASE = { miles: 12000, gas: 3.52, power: 19, down: 5000, apr: 6.36, months: 72, tax: null, insurance: null };
 
   // Sizes are stored in US units and shown in whichever the visitor picked.
-  const units = metric => ({
-    len: n => metric ? Math.round(n * 2.54) + ' cm' : n + ' in', vol: n => metric ? Math.round(n * 28.3168).toLocaleString('en-US') + ' L' : n + ' cu ft',
+  const units = metric => ({ metric: !!metric,
+    len: n => metric ? Math.round(n * 2.54) + ' cm' : (typeof n === 'number' ? +n.toFixed(1) : n) + ' in', vol: n => metric ? Math.round(n * 28.3168).toLocaleString('en-US') + ' L' : n + ' cu ft',
     lb: n => metric ? (Math.round(n * .4536 / 5) * 5).toLocaleString('en-US') + ' kg' : n.toLocaleString('en-US') + ' lb', dist: n => metric ? Math.round(n * 1.609) + ' km' : n + ' mi',
     mpg: n => metric ? (235.215 / n).toFixed(1) + ' L/100 km' : n + ' mpg', kwh: n => metric ? (n / 1.609).toFixed(1) + ' kWh per 100 km' : n + ' kWh per 100 miles',
     // Room sizes read better in feet and inches.
-    space: metric ? '2.7 by 5.5 meter' : '9 by 18 foot', room: n => { if (metric) return (n * .0254).toFixed(2) + ' m'; const r = Math.round(n), f = Math.floor(r / 12), i = r % 12; return [f && f + ' ft', (i || !f) && i + ' in'].filter(Boolean).join(' '); },
+    space: metric ? '2.7 by 5.5 meter' : '9 by 18 foot', sheet: metric ? '1.2 by 2.4 meter' : '4 by 8 foot', room: n => { if (metric) return (n * .0254).toFixed(2) + ' m'; const r = Math.round(n), f = Math.floor(r / 12), i = r % 12; return [f && f + ' ft', (i || !f) && i + ' in'].filter(Boolean).join(' '); },
   });
   const fuelCost = (c, a = BASE) => c.kwh ? a.miles * c.kwh / 100 * a.power / 100 : c.mpg ? a.miles / c.mpg * a.gas : null;
   // Where the trunk figure is measured: 0 an open bed, 1 a sedan's trunk, 2 behind the second row, 3 behind the third. Only the same kinds compare.

@@ -11,8 +11,16 @@ globalThis.Versions = (() => {
   }
   // Which trim a row of data/cars.json stands for. None when the file prices another body, such as a pickup with a smaller cab.
   const match = (d, c) => { const l = sale(d).filter(t => t.price === c.price); return l.find(t => c.trim.startsWith(t.name)) || l[0]; };
+  // The same trim with a smaller cab, for a pickup whose row is priced with a bigger one than its file. The row stands for that trim and keeps its own price and sizes.
+  const like = (d, c) => match(d, c) ? undefined : sale(d).find(t => c.trim.startsWith(t.name + ' '));
   // A pickup's trim comes with several cabs, so the cab is part of what it is called.
   const cab = t => /cab|crew/i.test(t.body || '') ? t.body : '';
+  // The body a trim comes in, where a car has more than one: a pickup's cab, two or four doors, sedan or hatchback, or the long one with three rows that Jeep and Tesla call L.
+  const BODY = [/\b[24]-door\b/i, /\bhatchback\b/i, /^L (?=\S)/], shape = t => cab(t) || BODY.map(r => (r.exec(t.name) || [])[0]).find(Boolean) || '';
+  const body = (d, t) => { const i = cab(t) ? -1 : BODY.findIndex(r => d.trims.some(o => r.test(o.name))), on = i >= 0 && BODY[i].test(t.name); return i < 0 ? cab(t) : i ? [['Sedan', 'Hatchback'], ['Two rows', 'Three rows']][i - 1][+on] : shape(t); };
+  // The same trim in another body, or with the gas engine, has the same name once these words are gone.
+  const bare = t => t.name.replace(/\b[24]-door\b|\b(sedan|hatchback|hybrid|plug-in)\b|^L (?=\S)/gi, '').replace(/\s+/g, ' ').trim();
+  const long = d => sale(d).some(t => /^L \S/.test(t.name)) ? 'L means longer, with three rows.' : '';
   const called = t => [t.name, cab(t), !t.name.endsWith(t.drive) && t.drive].filter(Boolean).join(' '), line = t => [t.name.replace(/ plug-in$/i, ''), cab(t)].filter(Boolean).join(' '), plug = t => /plug/i.test(t.powertrain);
   const spec = (d, t, key) => at(d.specs?.find(s => s.key === key)?.values, t.id), most = (d, f) => Math.max(0, ...sale(d).map(t => f(t) || 0));
 
@@ -90,14 +98,15 @@ globalThis.Versions = (() => {
       const t = r.now.t, first = r.all[0].t, g = gains(d, t, first, U), m = x.money(), list = (l, n) => `<ul>${l.slice(0, n).map(s => `<li>${esc(s)}</li>`).join('')}</ul>${l.length > n ? `<details><summary>${l.length - n} more</summary><ul>${l.slice(n).map(s => `<li>${esc(s)}</li>`).join('')}</ul></details>` : ''}`;
       $('whichH').textContent = `Which ${short(c)}?`; $('whichP').textContent = `${r.all.length} trims, from ${usd(first.price)} to ${usd(r.all.at(-1).t.price)}.`;
       $('wants').innerHTML = ks.map(k => `<button type="button" id="want-${k}" data-want="${k}" aria-pressed="${want.includes(k)}">${esc(WISHES[k][0](d, U))}</button>`).join('');
-      const cell = v => { if (!v) return '<td></td>'; const o = r.all.find(o => o.t === v), s = want.length ? state(o) : ''; return `<td><button type="button" id="ver-${esc(v.id)}" data-trim="${esc(v.id)}" data-s="${s}" aria-pressed="${v === t}" aria-label="${esc(`${called(v)}, ${usd(v.price)}${{ no: ', does not have everything you picked', pay: ', charges extra for some of it', ask: ', not all of it is confirmed' }[s] || ''}`)}">${usd(v.price)}${{ pay: '<i>+</i>', ask: '<i>?</i>' }[s] || ''}</button></td>`; };
+      const cell = (v, i) => { if (!v) return '<td></td>'; const o = r.all.find(o => o.t === v), s = want.length ? state(o) : ''; return `<td data-k="${esc(T.cols[i])}"><button type="button" id="ver-${esc(v.id)}" data-trim="${esc(v.id)}" data-s="${s}" aria-pressed="${v === t}" aria-label="${esc(`${called(v)}, ${usd(v.price)}${{ no: ', does not have everything you picked', pay: ', charges extra for some of it', ask: ', not all of it is confirmed' }[s] || ''}`)}">${usd(v.price)}${{ pay: '<i>+</i>', ask: '<i>?</i>' }[s] || ''}</button></td>`; };
+      const wide = T.cols.length > 4 || T.cols.length > 3 && T.rows.some(o => /\S{9}/.test(o.name)); $('lineup').toggleAttribute('data-many', wide); // On a phone each price then says what it is for, and the name stands above
       $('lineup').innerHTML = `<thead><tr><td></td>${T.cols.map(k => `<th scope="col">${esc(k).replace(/^\S+/, '<span>$&</span>')}</th>`).join('')}</tr></thead><tbody>${T.rows.map(o => `<tr><th scope="row">${esc(o.name)}</th>${o.cells.map(cell).join('')}</tr>`).join('')}</tbody>`;
       const seen = new Set(want.length ? r.all.map(state) : []); $('whichKey').textContent = [seen.has('pay') && '+ Some of it costs extra.', seen.has('ask') && '? Not all of it is confirmed.'].filter(Boolean).join(' ');
       const said = answer(d, r, c, U), fresh = (el, html, key) => { const old = el.dataset.v; el.innerHTML = html; el.dataset.v = key; if (old && old !== key) { el.classList.remove('fresh'); void el.offsetWidth; el.classList.add('fresh'); } };
       fresh($('verdict'), `<p>${esc(said)}</p><h3>${esc(called(t))}</h3><p class="cash"><b>${usd(t.price)}</b> before delivery, about ${usd(x.pay(c))} a month</p>`, t.id + said);
       fresh($('mine'), (t === first ? `<div class="gets"><div data-fold="mine"><h4 data-head>In every ${esc(short(c))}</h4><div class="rest">${list(common(d), 8)}</div></div></div>` : `<div class="gets"><div data-fold="mine"><h4 data-head>You get, over the ${esc(called(first))}</h4><div class="rest">${list(g.get, 8)}</div></div>${g.lose.length ? `<div data-fold="lose"><h4 data-head>You give up</h4><div class="rest">${list(g.lose, 4)}</div></div>` : ''}</div>`) +
         (g.extra.length ? `<p class="soft">Costs extra on this one: ${esc(and(g.extra.map(low)))}.</p>` : '') + `<p class="acts"><a class="btn main" href="cars/${c.id}/trims/">Every spec, trim by trim</a><button type="button" class="btn" data-go="money">What it costs to own</button></p>`, t.id);
-      $('whichN').innerHTML = `${c.cabOf ? `The car above and its sizes are the ${esc(c.cabOf)}. ` : ''}${loose(d) ? 'We don’t have the price of every cab and drive yet. ' : ''}Monthly: price and delivery${m.tax ? ', your sales tax' : ''}, ${usd(m.down)} down, ${m.months} months at ${m.apr}%. ${m.tax ? 'Insurance' : 'Tax and insurance'} not included. Checked ${esc(Facts.day(d.checked))}. Source: ${links(d, t.src).map(([h, u]) => `<a href="${esc(u)}">${esc(h)}</a>`).join(', ')}`;
+      $('whichN').innerHTML = `${c.twin ? `The car above is the ${esc(c.trim)}, ${usd(c.price)}. The list gives each trim’s lowest price, which can be with a smaller cab. ` : ''}${c.cabOf ? `The car above and its sizes are the ${esc(c.cabOf)}. ` : ''}${loose(d) ? 'We don’t have the price of every cab and drive yet. ' : ''}${long(d) ? `${long(d)} ` : ''}Monthly: price and delivery${m.tax ? ', your sales tax' : ''}, ${usd(m.down)} down, ${m.months} months at ${m.apr}%. ${m.tax ? 'Insurance' : 'Tax and insurance'} not included. Checked ${esc(Facts.day(d.checked))}. Source: ${links(d, t.src).map(([h, u]) => `<a href="${esc(u)}">${esc(h)}</a>`).join(', ')}`;
       glide(); document.dispatchEvent(new Event('folds'));
     }
     // One dark marker slides to the version on show.
@@ -110,5 +119,5 @@ globalThis.Versions = (() => {
     });
     return { draw };
   }
-  return { canada, sale, match, loose, pulls, cab, called, line, table, gains, common, find, wishes, WISHES, rank, and, links, told, open };
+  return { canada, sale, match, like, loose, pulls, cab, shape, body, bare, long, called, line, table, gains, common, find, wishes, WISHES, rank, and, links, told, open };
 })();
