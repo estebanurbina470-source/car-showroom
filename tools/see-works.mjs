@@ -1,0 +1,43 @@
+// Draws the see-through car in the dark for "How it works" on each car's page (tools/works.mjs): the version the page starts with, and every part of it that can be lit.
+// Writes pictures/works/<car>.webp, where the lit parts stand below the dark car, and data/works.json, which says where they go, where each name's line leads and how the power flows.
+// With --where it draws no pictures and only writes down again where each name's line leads, how the power flows and where the car's edge is.
+// Needs Playwright and a running copy of the site. Usage: npx serve . &   then   node tools/see-works.mjs http://localhost:3000/ [how many at once] [only these cars, by id] [--where]
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
+import { createRequire } from 'node:module';
+const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT || 'playwright'), top = new URL('../', import.meta.url), read = f => readFileSync(new URL(f, top), 'utf8'), CARS = JSON.parse(read('data/cars.json')), LIST = CARS.cars || CARS;
+const [, , site, many = 2, ...rest] = process.argv, WHERE = rest.includes('--where'), only = rest.filter(a => a !== '--where'), SIZE = [1680, 1000], SHOTS = +process.env.SHOTS || 16, Q = +process.env.Q || .86;
+
+// The machine of the version each page starts with (data/cars.json). engine: a row of cylinders across the car or along it, a vee along it, flat (boxer), or none.
+// three: three cylinders. six: a V6. four: all four wheels are driven. case: a box with a shaft to the front axle. rear: 'solid' for one axle from wheel to wheel, live: the same in front.
+// mix: a hybrid whose motors sit in its gearbox. pack: where its battery is, under the back seat or under the floor on the passenger's side. port: the side of the charging socket, 1 for the driver's.
+// Where they are: Model Y, Tesla's owner's manual. Ioniq 5, TechCrunch, February 23, 2025. Maverick's battery, SAE's Automotive Engineering, August 2021. Our Model 3 file says nothing about charging yet, so it has no socket here.
+const across = { engine: 'across' }, blown = { ...across, turbo: 1 }, along = { engine: 'along', turbo: 1 }, vee = { engine: 'vee', six: 1 }, flat = { engine: 'flat' }, truck = { rear: 'solid' }, mix = { ...across, mix: 1, pack: 'seat' }, tow = { hitch: 1 };
+const IS = {
+  'honda-civic': across, 'honda-hr-v': across, 'hyundai-elantra': across, 'hyundai-tucson': across, 'kia-sportage': across, 'nissan-sentra': across, 'toyota-corolla': across, 'mazda-cx-5': { ...across, four: 1 },
+  'chevrolet-equinox': blown, 'honda-accord': blown, 'honda-cr-v': blown, 'chevrolet-trax': { ...blown, three: 1 }, 'nissan-rogue': { ...blown, three: 1 },
+  'chevrolet-traverse': { ...blown, ...tow, rows: 3 }, 'toyota-grand-highlander': { ...blown, ...tow, rows: 3 }, 'kia-telluride': { ...blown, ...tow, rows: 3 },
+  'toyota-camry': mix, 'toyota-rav4': mix, 'ford-maverick': { ...mix, pack: 'side', small: 'seat' },
+  'subaru-crosstrek': flat, 'subaru-forester': flat, 'subaru-outback': flat,
+  'chevrolet-silverado-1500': { ...along, ...truck, leaf: 1 }, 'gmc-sierra-1500': { ...along, ...truck, leaf: 1 }, 'toyota-tacoma': { ...along, ...truck }, 'ford-explorer': { ...along, ...tow, rows: 3 },
+  'ford-f-150': { ...vee, ...truck, turbo: 1, leaf: 1 }, 'ram-1500': { ...vee, ...truck }, 'toyota-tundra': { ...vee, ...truck, turbo: 1 }, 'jeep-grand-cherokee': { ...vee, ...tow }, 'jeep-wrangler': { ...vee, ...truck, live: 1, four: 1, case: 1 },
+  'tesla-model-3': { engine: 'none', radar: false }, 'tesla-model-y': { engine: 'none', radar: false, port: 1 }, 'hyundai-ioniq-5': { engine: 'none', port: -1 },
+};
+// Does the drawing still fit the version in our data? A page that starts with another engine one day must not keep the old picture.
+const wrong = (c, is) => { const e = c.engine, ev = c.fuel === 'Electric', cyl = +(e.match(/V(\d)/)?.[1] || e.match(/(\d)-cyl/)?.[1] || 0), n = is.engine === 'none' ? 0 : is.engine === 'vee' ? (is.six ? 6 : 8) : is.three ? 3 : 4, four = /All|Four/.test(c.drive); return [ev !== (is.engine === 'none') && 'electric or not', !ev && cyl !== n && `${cyl} cylinders, drawn with ${n}`, !ev && /V\d/.test(e) !== (is.engine === 'vee') && 'a vee or a row', !ev && /turbo/.test(e) !== !!is.turbo && 'turbo', !ev && four !== !!(is.four || is.engine === 'flat') && 'driven wheels', (c.fuel === 'Hybrid') !== !!is.mix && 'hybrid'].filter(Boolean); };
+
+const file = 'data/works.json', all = existsSync(new URL(file, top)) ? JSON.parse(read(file)) : {}, todo = LIST.filter(c => !only.length || only.includes(c.id)), save = () => writeFileSync(new URL(file, top), JSON.stringify(Object.fromEntries(Object.entries(all).sort())).replace(/("[a-z0-9-]+":\{"w")/g, '\n$1') + '\n');
+for (const c of todo) { const w = !IS[c.id] ? ['no kind of machine yet'] : wrong(c, IS[c.id]); if (w.length) { console.error(`${c.id}: ${w.join(', ')}. Its line in IS (tools/see-works.mjs) needs a look.`); process.exitCode = 1; } }
+if (process.exitCode) process.exit(); mkdirSync(new URL('pictures/works/', top), { recursive: true });
+const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'], ...(process.env.CHROME && { executablePath: process.env.CHROME }) });
+async function studio() {
+  const page = await browser.newPage({ viewport: { width: 800, height: 600 } }); page.setDefaultTimeout(6e5); page.on('pageerror', e => console.error(e.message)); await page.goto(new URL('fit/index.html', site).href);
+  await page.addScriptTag({ content: ['draw', 'dark'].map(f => read(`tools/see-through/${f}.js`)).join('\n').replace('const See =', 'var See =') });
+  await page.evaluate(async ([w, h]) => { window.studio = await See.dark('../pictures/things.json', w, h); window.shapes = Object.fromEntries(JSON.parse(document.getElementById('data').textContent).cars.map(c => [c.id, c.shape])); }, SIZE);
+  for (let c; (c = todo.shift());) {
+    const t = Date.now(), is = { ...IS[c.id], ...(c.clear && c.type !== 'Truck' && { gap: +(c.clear * .0254).toFixed(3) }) };
+    if (WHERE) { const o = all[c.id]; if (!o) continue; const { at, ...more } = await page.evaluate(([id, is]) => studio.where(shapes[id], is), [c.id, is]); for (const n in o.parts) o.parts[n].at = at[n]; Object.assign(o, more); save(); continue; }
+    const { data, ...o } = await page.evaluate(async ([id, is, n, q]) => { const { canvas, ...o } = studio.sheet(shapes[id], is, n), b = await new Promise(r => canvas.toBlob(r, 'image/webp', q)); return { ...o, data: await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(b); }) }; }, [c.id, is, SHOTS, Q]);
+    writeFileSync(new URL(`pictures/works/${c.id}.webp`, top), Buffer.from(data.split(',')[1], 'base64')); all[c.id] = o; save(); console.log(c.id, `${((Date.now() - t) / 1000).toFixed(0)} s`, `${Math.round(data.length * .75 / 1024)} KB`, `${o.w}x${o.tall}`);
+  }
+}
+await Promise.all(Array.from({ length: +many }, studio)); await browser.close();

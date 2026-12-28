@@ -90,5 +90,5 @@ globalThis.Versions = (() => {
   const and = l => l.length < 2 ? l[0] || '' : `${l.slice(0, -1).join(', ')} and ${l.at(-1)}`;
   const links = (d, src) => [...new Map((src || []).map(k => d.sources.find(s => s.id === k)?.url).filter(Boolean).map(u => [new URL(u).hostname.replace('www.', ''), u]))];
 
-  return { canada, north, sale, match, like, loose, pulls, cab, shape, body, bare, long, called, line, table, split, gains, common, wishes, WISHES, rank, and, links };
+  return { canada, north, sale, match, like, loose, spec, pulls, cab, shape, body, bare, long, called, line, table, split, gains, common, wishes, WISHES, rank, and, links };
 })();

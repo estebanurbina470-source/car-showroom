@@ -3,7 +3,7 @@
 .l-say p{max-width:46ch;font-size:clamp(19px,1.5vw,24px);line-height:1.4;letter-spacing:-.008em;color:var(--text);text-wrap:pretty}.l-say h3+p,.l-say p+p{margin-top:10px}.l-say .soft{font-size:17px;letter-spacing:0;line-height:1.5;color:var(--soft)}.l-say.l-wide{margin-top:clamp(22px,2.4vw,40px)}.who{color:var(--text)}.who b{font-weight:500;color:var(--ink)}.who b::after{content:":"}.l-say .who b::after{content:"."}
 .l-more{padding:4px 0 34px}.l-more p{max-width:66ch;color:var(--text);text-wrap:pretty}.l-more p+p,.l-more dl+p{margin-top:14px}.l-more .note{color:var(--soft)}
 .l-dl{display:grid;gap:0 clamp(40px,5vw,96px)}@media(min-width:900px){.l-dl{grid-template-columns:1fr 1fr}}.l-dl>div{padding:18px 0 20px;border-top:1px solid var(--line)}.l-dl dt{font-size:19px;font-weight:450;letter-spacing:-.01em}.l-dl dd{margin-top:5px;max-width:60ch;color:var(--soft);text-wrap:pretty}
-.l-facts{display:flex;flex-wrap:wrap;gap:22px clamp(32px,4.4vw,84px);margin-top:26px}.l-facts dt{color:var(--soft);font-size:16px}.l-facts dd{margin-top:5px}.l-h{margin-top:clamp(40px,4.4vw,72px)}.sec>.more{margin-top:clamp(36px,3.8vw,60px)}
+.l-facts{display:flex;flex-wrap:wrap;gap:22px clamp(32px,4.4vw,84px);margin-top:26px}.l-facts dt{color:var(--soft);font-size:16px}.l-facts dd{margin-top:5px}.l-h{margin-top:clamp(40px,4.4vw,72px)}.rest>.more{margin-top:clamp(36px,3.8vw,60px)}
 
 .l-halt .open>h3{grid-area:1/1}.l-halt .open>.tabs{grid-area:1/2}.sec h3>.sub{font-size:1em;line-height:1.25;letter-spacing:-.012em;margin-top:3px}
 
@@ -52,5 +52,11 @@
 @media(max-width:1199px){#yard{grid-template-columns:repeat(5,1fr)}}
 @media(max-width:899px){.l-under,.l-kind,.l-power,.l-cold,.l-gear{grid-template-columns:minmax(0,1fr)}.l-under>.l-say,.l-key{grid-area:auto}.l-kind figure{margin-right:calc(var(--g)*-1)}.l-kind figcaption{margin-bottom:22px}.l-list{grid-template-columns:1fr 1fr}#yard{grid-template-columns:repeat(4,1fr)}.l-words{columns:auto}.l-gear{gap:6px}.l-power #dots{margin-bottom:18px}}
 @media(max-width:760px){.l-pick{display:block;margin-top:18px}.l-find{display:block;margin-top:12px}.l-find input{width:100%}.l-list a{min-height:54px;font-size:16px;line-height:1.25}.l-flow{margin-inline:calc(var(--g)*-1 + 4px)}.l-flow text{font-size:16px}.l-scale{grid-template-columns:1fr 1fr;gap:14px 20px}#yard{grid-template-columns:repeat(3,1fr);gap:20px 12px}#yard b{font-size:14px}#yard span{font-size:13px}.l-gear text,.l-power text{font-size:19px}.l-snow svg{height:200px}.queue{padding-block:8px}.l-facts{gap:16px 28px}.l-aid{height:300px}}
+/* On a phone the questions are a list under the car. One is open at a time, and what a closed one says is its answer. */
+@media(max-width:760px){
+ .l-list{display:none}.x-top{padding-bottom:36px}.sec.fold{padding-block:0;background:var(--paper);--on:var(--paper)}.sec.fold::before{content:"";display:block;border-top:1px solid var(--line)}.fold+.l-end{margin-top:0}
+ .sec.fold>.open>[data-head]{margin:0;font-size:19px;font-weight:450;font-stretch:103%;letter-spacing:-.01em;line-height:1.3}.sec.fold>.open>[data-head] button{min-height:74px}.sec.fold>.rest{padding-bottom:48px}
+ .sec.fold:not(.open) .sub:has(+.gist),.sec.fold.open .gist{display:none!important}
+}
 @media(prefers-reduced-motion:reduce){.flow,.push,.turn{animation:none}.push{opacity:1}}
 @media(min-width:900px){.sec .open .tabs{overflow:visible}}

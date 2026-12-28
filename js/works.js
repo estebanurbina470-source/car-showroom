@@ -1,0 +1,20 @@
+// "How the CR-V works" on a car's page (tools/works.mjs): a name, its line, the part that glows and the answer are always chosen together.
+for (const box of document.querySelectorAll('.i-works')) {
+  const see = box.querySelector('.i-see'), pic = box.querySelector('.i-pic'), img = pic.querySelector('img'), names = [...see.querySelectorAll('button')], all = () => box.querySelectorAll('[data-i]'), W = +img.getAttribute('width'), parts = names.map(b => { const o = see.querySelector(`circle[data-i=${b.dataset.i}]`); return { id: b.dataset.i, cut: b.dataset.lit.split(' ').map(Number), at: ['cx', 'cy'].map(k => +o.getAttribute(k)) }; }); let on = 'all';
+  // Every lit part stands in the same picture, below the dark car. Each gets its own small canvas over its place on the car.
+  const light = () => { const k = img.naturalWidth / W; if (!k) return; for (const p of parts) { const { id, cut: [x, y, w, h, X, Y] } = p; const c = Object.assign(document.createElement('canvas'), { width: Math.round(w * k), height: Math.round(h * k) }); c.dataset.i = id; c.style.cssText = `left:${x / W * 100}%;top:${y / pic.clientHeight * pic.clientWidth / W * 100}%;width:${w / W * 100}%`; p.ink = c.getContext('2d', { willReadFrequently: true }); p.ink.drawImage(img, X * k, Y * k, w * k, h * k, 0, 0, c.width, c.height); pic.append(c); } paint(); };
+
+  // At first everything that brings power to the wheels glows, and dots run along its way.
+  const POWER = ['engine', 'gearbox', 'motors', 'battery', 'motor', 'wheels', 'tank'], paint = () => { box.classList.toggle('one', on !== 'all'); for (const el of all()) el.classList.toggle('on', el.dataset.i === on || (el.tagName === 'CANVAS' && on === 'all' && POWER.includes(el.dataset.i))); for (const b of names) b.setAttribute('aria-pressed', b.dataset.i === on); };
+  const pick = id => { on = id; paint(); }, hint = id => { for (const el of see.querySelectorAll('canvas,.i-lines [data-i]')) el.classList.toggle('hint', el.dataset.i === id && id !== on); };
+  // Where on the car someone points: the part that shines brightest there. Where two lie over each other, the one whose own point is nearer.
+  const under = e => { const r = pic.getBoundingClientRect(), k = img.naturalWidth / W, x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.width * W, reach = 14; let best, most = 0; for (const { id, cut: [a, b, w, h], at, ink } of parts) { if (!ink || x < a || y < b || x > a + w || y > b + h) continue; const d = ink.getImageData((x - a - reach) * k, (y - b - reach) * k, reach * 2 * k, reach * 2 * k).data; let sum = 0; for (let i = 0; i < d.length; i += 4) sum += d[i] + d[i + 1] + d[i + 2]; const v = sum / d.length * 4, near = v / (1 + Math.hypot(x - at[0], y - at[1]) / 300); if (v > 60 && near > most) [best, most] = [id, near]; } return best; };
+
+  box.classList.add('live'); paint(); if (img.complete && img.naturalWidth) light(); else img.addEventListener('load', light, { once: true });
+  box.addEventListener('click', e => { const b = e.target.closest('button[data-i]'), id = b ? b.dataset.i : e.target.closest('.i-see') && under(e); if (!id) return; hint(); const back = b && !see.contains(b) && names.find(n => n.dataset.i === on); pick(id === on && id !== 'all' && b ? 'all' : id); if (back) back.focus({ preventScroll: true }); });
+  see.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; const id = e.target.closest('button')?.dataset.i || under(e); see.classList.toggle('pick', !!id); hint(id); }); see.addEventListener('pointerleave', () => hint());
+  // The dots run only while the car is on the screen.
+  if ('IntersectionObserver' in window) new IntersectionObserver(l => box.classList.toggle('run', l.at(-1).isIntersecting)).observe(see); else box.classList.add('run');
+  // An address such as #works/engine opens with that part lit.
+  const go = () => { const id = location.hash.match(/^#works\/([a-z]+)$/)?.[1]; if (names.some(b => b.dataset.i === id)) { pick(id); box.scrollIntoView(); } }; go(); addEventListener('hashchange', go);
+}

@@ -26,7 +26,7 @@ img,svg{display:block}img{max-width:100%;height:auto}[hidden]{display:none!impor
 .fine{columns:2;column-gap:clamp(40px,5vw,96px);margin-top:36px;font-size:15px;color:var(--soft)}.fine p{break-inside:avoid;text-wrap:pretty}.fine p+p{margin-top:12px}.fine b{font-weight:500;color:var(--ink)}@media(max-width:899px){.fine{columns:auto}}@media(hover:none){.by-mouse{display:none}}
 .first{padding-top:clamp(116px,12vw,196px)}
 /* A heading with its sentence on the left, and the controls for both on the right */
-.open{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 clamp(40px,5vw,96px);align-items:end}.open>:is(h1,h2,.sub){grid-column:1}.open>:not(h1,h2,.sub){grid-column:2;grid-row:1/span 2}.open>.lead{grid-area:auto/1;margin:.8em 0 0}.open .tabs{margin:0;padding:0}
+.open:where(:not(.fold)){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 clamp(40px,5vw,96px);align-items:end}.open:where(:not(.fold))>:is(h1,h2,.sub){grid-column:1}.open:where(:not(.fold))>:not(h1,h2,.sub){grid-column:2;grid-row:1/span 2}.open>.lead{grid-area:auto/1;margin:.8em 0 0}.open .tabs{margin:0;padding:0}
 .along{display:flex;flex:none;gap:2px;margin-right:-13px}
 .two{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:48px clamp(40px,7vw,120px)}.stick{align-self:start;position:sticky;top:120px}
 

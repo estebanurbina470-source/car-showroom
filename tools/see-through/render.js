@@ -70,12 +70,7 @@ See.open = async (things, w, h) => {
   // The car's outline in the picture, as a list of corners (x, y, x, y, …): what is drawn on the ground later passes behind it.
   function outline() {
     const f = body.frame, was = [scene.overrideMaterial, wall.visible, f.shadow.visible], on = new Uint8Array(w * h), px = new Uint8Array(w * h * 4); scene.overrideMaterial = new T.MeshBasicMaterial({ color: 0xffffff, side: T.DoubleSide, toneMapped: false }); wall.visible = f.shadow.visible = false; gl.setClearColor(0x000000, 1); gl.render(scene, cam); ctx.readPixels(0, 0, w, h, ctx.RGBA, ctx.UNSIGNED_BYTE, px);
-    scene.overrideMaterial.dispose(); [scene.overrideMaterial, wall.visible, f.shadow.visible] = was; gl.setClearColor(0xffffff, 1); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) on[(h - 1 - y) * w + x] = px[(y * w + x) * 4] > 127;
-    // Once around the edge, from the first point at the top, always keeping the car on the right
-    const at = (x, y) => x >= 0 && y >= 0 && x < w && y < h && on[y * w + x], N = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]], i = on.indexOf(1), first = [i % w, i / w | 0], edge = []; let [x, y] = first, d = 0;
-    do { edge.push([x, y]); let k = 0; for (; k < 8; k++) { const e = (d + 6 + k) % 8, [a, b] = N[e]; if (at(x + a, y + b)) { x += a; y += b; d = e; break; } } if (k > 7) break; } while ((x !== first[0] || y !== first[1]) && edge.length < 2e4);
-    const slim = l => { if (l.length < 3) return l; const [a, b] = [l[0], l.at(-1)], n = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; let far = 0, k = 0; l.forEach(([x, y], i) => { const q = Math.abs((b[0] - a[0]) * (a[1] - y) - (a[0] - x) * (b[1] - a[1])) / n; if (q > far) [far, k] = [q, i]; }); return far > 1.6 ? [...slim(l.slice(0, k + 1)).slice(0, -1), ...slim(l.slice(k))] : [a, b]; }, half = edge.length >> 1;
-    return [...slim(edge.slice(0, half + 1)).slice(0, -1), ...slim(edge.slice(half))].flat();
+    scene.overrideMaterial.dispose(); [scene.overrideMaterial, wall.visible, f.shadow.visible] = was; gl.setClearColor(0xffffff, 1); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) on[(h - 1 - y) * w + x] = px[(y * w + x) * 4] > 127; return See.trace(on, w, h);
   }
   const halton = (i, b) => { let f = 1, r = 0; while (i > 0) { f /= b; r += f * (i % b); i = Math.floor(i / b); } return r; }, all4 = new Uint8Array(w * h * 4);
   // Many pictures as one. `cut` [x, y, wide, high] draws only a piece of it, over `rest`.

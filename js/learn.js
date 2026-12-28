@@ -81,9 +81,13 @@ globalThis.Learn = (() => {
   const words = [...document.querySelectorAll('#words details')], find = () => { const q = $('word').value.trim().toLowerCase(), l = words.filter(w => { const hit = !q || w.textContent.toLowerCase().includes(q); w.hidden = !hit; return hit; }); $('none').hidden = !!l.length; };
   $('word').addEventListener('input', find);
   gear(); power(); tow(); show();
+  // On a phone one question is open at a time (js/look.js closes them), and the one you tap stays under your finger while the others close.
+  const lid = s => s.querySelector('[data-head] button'), tapped = e => e.target.closest('.sec.fold [data-head] button'); let from = null;
+  document.addEventListener('click', e => { const b = tapped(e); if (b && !from) from = { b, y: b.getBoundingClientRect().top }; }, true);
+  document.addEventListener('click', e => { const b = tapped(e); if (!b || from?.b !== b) return; if (b.closest('.fold').classList.contains('open')) for (const s of document.querySelectorAll('.sec.fold.open')) if (lid(s) !== b) lid(s).click(); scrollBy({ top: b.getBoundingClientRect().top - from.y, behavior: 'instant' }); from = null; });
   // Arrive with a word open (learn/#word-torque), or at a part with its answer given: #gearbox/auto, #power/ford-explorer, #towing/5000.
   const go = () => {
-    const [id, v] = decodeURIComponent(location.hash.slice(1)).split('/'), t = id && $(id); if (!t) return;
+    const [id, v] = decodeURIComponent(location.hash.slice(1)).split('/'), t = id && $(id); if (!t) return; const s = t.closest('.sec.fold:not(.open)'); if (s) lid(s).click();
     if (t.matches('details')) t.open = true; else if (!v) return;
     else if (id === 'power') { if (D.power.some(c => c[0] === v)) { state.power = v; power(); } } else if (id === 'towing') { $('load').value = v; tow(); } else [...t.querySelectorAll('[data-g]')].find(b => b.dataset.v === v)?.click();
     t.scrollIntoView();
