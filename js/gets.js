@@ -5,11 +5,12 @@ globalThis.Gets = (() => {
   const LETTER = { standard: 's', option: 'o', none: 'n' };
   // x: { $, esc, calm, car, deep, units, use, top, ready }. `top` gives the car's picture from above, and `ready` waits until it has its paint.
   function open(x) {
-    const { $, esc } = x, box = $('features'); let group = 'wish', want = [], on = null, hand = false, home = '', mine = false, scenes = null, tags = null, sizes = null, picks = {}, seen = '', now = '', stock = null;
+    const { $, esc } = x, box = $('features'); let group = 'wish', want = [], on = null, hand = false, home = '', mine = false, whole = false, scenes = null, tags = null, sizes = null, picks = {}, seen = '', now = '', stock = null;
     // Some features also have a view from the driver's seat (js/seat.js). It comes first; the button on the picture leads to the car from above and back.
     const seat = $('getsSeat') && Seat.open($('getsSeat'), { calm: x.calm }), eye = $('getsEye'); let high = false;
     // Everything this car can have. `top` starts with what tells its trims apart: the wishes of js/versions.js first, then the features that matter most.
-    function goods(c, d, U) {
+    // What is confirmed comes first: whatever the first trim, or two in five of them, leaves open waits at the end.
+    function goods(c, d, U, first) {
       const key = `${c.id}${U.lb(1000)}`; if (stock?.key === key) return stock; const gone = never(d), fs = sorted(d).filter(f => !gone.includes(f)), kind = grouped(d), sale = V.sale(d);
       const all = fs.map(f => ({ id: slug(f.name), f, text: plain(f), words: spoken(plain(f)), icon: Signs.of(f.name)[0], scene: Signs.scene(f.name), group: kind(f), is: t => at(f.trims, t.id) })), top = [], more = [], told = new Set();
       for (const w of wishes(d, U)) {
@@ -18,8 +19,8 @@ globalThis.Gets = (() => {
         const same = own.find(o => o.f === w.same), o = { ...w, id: w.key, also: w.way ? [w.way] : own.map(o => o.id), tell: MORE.find(m => m[1] === w.way)?.[2], group: same?.group || 'wish' };
         top.push(o); if (same) all[all.indexOf(same)] = o; else { more.push(o); own.forEach(o => told.add(o)); }
       }
-      const differs = o => sale.some(t => o.is(t) === 'standard') && sale.some(t => o.is(t) !== 'standard'), rest = all.filter(o => !top.includes(o) && !told.has(o)).sort((a, b) => differs(b) - differs(a) || V.rank(a.f) - V.rank(b.f));
-      return stock = { key, gone: gone.map(f => ({ text: plain(f), group: kind(f) })), all: [...more, ...all], top: [...top, ...rest].slice(0, Math.max(12, top.length)) };
+      const differs = o => sale.some(t => o.is(t) === 'standard') && sale.some(t => o.is(t) !== 'standard'), open = o => +(o.is(first || sale[0]) === undefined || sale.filter(t => o.is(t) === undefined).length >= sale.length * .4), rest = all.filter(o => !top.includes(o) && !told.has(o)).sort((a, b) => open(a) - open(b) || differs(b) - differs(a) || V.rank(a.f) - V.rank(b.f));
+      return stock = { key, gone: gone.map(f => ({ text: plain(f), group: kind(f) })), all: [...more, ...all], top: [...top, ...rest].slice(0, Math.max(12, top.length)).sort((a, b) => open(a) - open(b)) };
     }
     const facts = () => { const c = x.car(), d = c && x.deep(c.id); return d?.features?.length ? { c, d, U: x.units(), sale: V.sale(d), t: V.sale(d).find(o => o.id === c.version) || V.sale(d)[0] } : null; };
     // What js/pick.js needs to know: what each trim offers of everything that is ticked.
@@ -37,10 +38,12 @@ globalThis.Gets = (() => {
     function draw() {
       const q = facts(); box.hidden = !q; document.querySelectorAll('[data-go=features]').forEach(b => { b.hidden = box.hidden; }); if (box.hidden) return;
       const { c, d, U, sale, t } = q; if (now !== c.id) { now = c.id; want = []; on = null; hand = false; group = 'wish'; high = false; }
-      const G = goods(c, d, U), T = V.table(d), row = T.rows.find(r => r.cells.includes(t)), from = below(T, t), name = called(d, t), small = SMALL.matches, get = id => G.all.find(o => o.id === id), moved = seen !== t.id;
+      const G = goods(c, d, U, t), T = V.table(d), row = T.rows.find(r => r.cells.includes(t)), from = below(T, t), name = called(d, t), small = SMALL.matches, get = id => G.all.find(o => o.id === id), moved = seen !== t.id;
       // A trim that was put on somewhere else starts with the whole car again.
       want = want.filter(get); if (moved && seen && !mine) on = null; seen = t.id; const f = on && get(on) || null; if (!f) on = null;
-      const kinds = [['wish', 'Start here', G.top], ...Object.entries(Signs.GROUPS).map(([k, n]) => [k, n, G.all.filter(o => o.group === k)])].filter(l => l[2].length); if (!kinds.some(k => k[0] === group)) group = kinds[0][0]; const list = kinds.find(k => k[0] === group)[2];
+      const kinds = [['wish', 'Start here', G.top], ...Object.entries(Signs.GROUPS).map(([k, n]) => [k, n, G.all.filter(o => o.group === k)])].filter(l => l[2].length); if (!kinds.some(k => k[0] === group)) group = kinds[0][0]; const all = kinds.find(k => k[0] === group)[2];
+      // A small screen starts with six things. The rest, and the lists by kind, come with one tap.
+      const list = small && !whole && group === 'wish' && all.length > 7 ? all.filter((o, i) => i < 6 || want.includes(o.id) || o === f) : all, brief = list !== all; box.classList.toggle('brief', brief); $('getsAll').hidden = !brief;
       $('getsH').textContent = `What should your ${short(c)} have?`;
       bar(d, T, t, row);
       $('getsTabs').innerHTML = kinds.map(([k, n, l]) => { const m = k !== 'wish' && l.some(o => want.includes(o.id)); return `<button type="button" id="gg-${k}" data-group="${k}" aria-pressed="${k === group}">${n}${m ? '<i title="Has one of your picks"></i>' : ''}</button>`; }).join('');
@@ -49,7 +52,7 @@ globalThis.Gets = (() => {
       $('getsList').innerHTML = list.map((o, i) => {
         return `<button type="button" id="gf${i}" data-ask="${esc(o.id)}" data-s="${o.is(t) || 'ask'}" aria-pressed="${want.includes(o.id)}"${o === f ? ' class="here"' : ''}>${Signs.icon(o.icon)}<span>${esc(o.text)}</span><small>${worth(q, o)}</small></button>${o === f && small ? `<div class="g-more" role="status">${tell.join('')}</div>` : ''}`;
       }).join('');
-      const have = l => l.filter(o => o.group !== 'wish' && o.is(t) === 'standard').length, total = G.all.filter(o => o.group !== 'wish'), gone = G.gone.filter(o => o.group === group); $('getsKey').innerHTML = (want.length ? '<button type="button" id="getsClear">Clear my picks</button>' : '') + (group === 'wish' ? `<b>${have(total)} of ${total.length}</b> features come with the ${esc(name)}. The other lists have them all.` : `<b>${have(list)} of ${list.length}</b> come with the ${esc(name)}.${gone.length ? `<span>Not offered on the ${esc(short(c))}: ${esc(and(gone.map(o => low(o.text))))}.</span>` : ''}`);
+      const have = l => l.filter(o => o.group !== 'wish' && o.is(t) === 'standard').length, total = G.all.filter(o => o.group !== 'wish'), gone = G.gone.filter(o => o.group === group); $('getsKey').innerHTML = (want.length ? '<button type="button" id="getsClear">Clear my picks</button>' : '') + (group === 'wish' ? `<b>${have(total)} of ${total.length}</b> features come with the ${esc(name)}.${brief ? '' : ' The other lists have them all.'}` : `<b>${have(list)} of ${list.length}</b> come with the ${esc(name)}.${gone.length ? `<span>Not offered on the ${esc(short(c))}: ${esc(and(gone.map(o => low(o.text))))}.</span>` : ''}`);
       answer(q, T, from, f, tell, small, get);
       const src = [...new Set(d.features.flatMap(o => o.src).filter((k, i, l) => (f?.f ? f.f.src : l).includes(k)).flatMap(k => d.sources.filter(s => s.id === k).map(s => `<a href="${esc(s.url)}">${esc(new URL(s.url).hostname.replace('www.', ''))}</a>`)))].slice(0, 4), view = f?.f && seat?.of(f.f.name), sit = !!view && !high;
       $('getsNote').innerHTML = `The pictures show how a feature works in general, not how well this car does it. ${sit ? `${view.note} ` : ''}No feature replaces a driver who looks. Checked ${esc(Facts.day(d.checked))}. Source: ${src.join(', ')}.`;
@@ -107,13 +110,13 @@ globalThis.Gets = (() => {
     // One more thing, or one less. Without any, the trim from before the first tick comes back.
     function tick(id) { const had = want.includes(id); if (!want.length) home = facts().t.id; want = had ? want.filter(k => k !== id) : [...want, id]; on = had ? on === id ? null : on : id; high = false; hand = false; wear(want.length ? cheapest() : home); }
     // What a link asks for by short names: `us-ex/heated-front-seats`, or several with dots between them.
-    const named = (G, k) => G.all.find(o => o.id === k) || G.all.find(o => o.also?.includes(k)), show = s => { const q = facts(); if (!q) return; const G = goods(q.c, q.d, q.U), l = String(s).split('.').map(k => named(G, k)).filter(Boolean); if (!l.length) return; want = [...new Set(l.map(o => o.id))]; on = want.length === 1 ? want[0] : null; hand = false; home = q.t.id; group = l.every(o => G.top.includes(o)) ? 'wish' : l.find(o => !G.top.includes(o)).group; draw(); };
+    const named = (G, k) => G.all.find(o => o.id === k) || G.all.find(o => o.also?.includes(k)), show = s => { const q = facts(); if (!q) return; const G = goods(q.c, q.d, q.U, q.t), l = String(s).split('.').map(k => named(G, k)).filter(Boolean); if (!l.length) return; want = [...new Set(l.map(o => o.id))]; on = want.length === 1 ? want[0] : null; hand = false; home = q.t.id; group = l.every(o => G.top.includes(o)) ? 'wish' : l.find(o => !G.top.includes(o)).group; draw(); };
     // Another row of the table, by hand: driven like now, or else the cheapest there of the same kind.
     const line = (i, kin) => { const { d, t } = facts(), T = V.table(d), cut = V.split(d, T), r = T.rows[i], l = r.cells.filter(o => o && (!cut || cut.of(o) === kin)), k = T.rows.find(r => r.cells.includes(t)).cells.indexOf(t); by((l.includes(r.cells[k]) ? r.cells[k] : l.find(o => o.drive === t.drive) || l.reduce((a, b) => b.price < a.price ? b : a)).id); };
     function by(id, keep = null) { hand = true; on = keep; wear(id); }
     box.addEventListener('click', e => {
       const b = e.target.closest('button'), id = b?.id; if (!b || !facts()) return; const { ver, group: g, ask, look, feat } = b.dataset, see = 'see' in b.dataset;
-      if (ask) tick(ask); else if (look) { on = look; draw(); } else if (ver) { if (see && feat) { want = []; by(ver); show(feat); } else by(ver, 'keep' in b.dataset ? on : null); } else if (g) { group = g; on = null; draw(); } else if (id === 'getsBack') { on = null; draw(); } else if (id === 'getsClear') { want = []; on = null; hand = false; wear(home || facts().t.id); $('getsTabs').querySelector('[aria-pressed=true]').focus({ preventScroll: true }); return; } else if (id === 'getsEye') { high = !high; draw(); } else if (id === 'getsPlay') { scenes.play(!scenes.playing); b.setAttribute('aria-pressed', scenes.playing); b.setAttribute('aria-label', scenes.playing ? 'Pause the picture' : 'Play the picture'); } else return;
+      if (ask) tick(ask); else if (look) { on = look; draw(); } else if (ver) { if (see && feat) { want = []; by(ver); show(feat); } else by(ver, 'keep' in b.dataset ? on : null); } else if (g) { group = g; on = null; draw(); } else if (id === 'getsBack') { on = null; draw(); } else if (id === 'getsAll') { const tiles = () => [...$('getsList').querySelectorAll('[data-ask]')], y = b.getBoundingClientRect().top, had = tiles().map(e => e.dataset.ask); whole = true; draw(); const next = tiles().find(e => !had.includes(e.dataset.ask)); if (next) { scrollBy({ top: next.getBoundingClientRect().top - y, behavior: 'instant' }); next.focus({ preventScroll: true }); } } else if (id === 'getsClear') { want = []; on = null; hand = false; wear(home || facts().t.id); (box.matches('.brief') ? $('gf0') : $('getsTabs').querySelector('[aria-pressed=true]')).focus({ preventScroll: true }); return; } else if (id === 'getsEye') { high = !high; draw(); } else if (id === 'getsPlay') { scenes.play(!scenes.playing); b.setAttribute('aria-pressed', scenes.playing); b.setAttribute('aria-label', scenes.playing ? 'Pause the picture' : 'Play the picture'); } else return;
       const same = id && $(id); if (same && !same.hidden) same.focus({ preventScroll: true }); else if (ask || look) $('getsBack').focus({ preventScroll: true }); else if (see || ver) $('getsPick').focus({ preventScroll: true, focusVisible: false });
       // On a phone the explanation opens in the list, so the page moves until it stands right under the picture.
       const here = ask && SMALL.matches && $('getsList').querySelector('.here'), behavior = x.calm.matches ? 'instant' : 'smooth';

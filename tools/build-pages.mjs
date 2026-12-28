@@ -94,17 +94,17 @@ const out = (path, html) => { mkdirSync(new URL(path, top), { recursive: true })
 const BEST = globalThis.Best, SMALL = load('data/small.json'), at = (v, id) => v && typeof v === 'object' ? v[id] ?? v.all : v, wheels4 = t => /AWD|4WD/.test(t.drive || '');
 // 1 when the cheapest version has the feature, or the cheapest one that does. Nothing when a cheaper version might have it too.
 const got = (d, l, re) => { const s = l.map(t => { const v = (d.features || []).filter(f => re.test(f.name)).map(f => at(f.trims, t.id)); return ['standard', 'option', 'none'].find(x => v.includes(x)); }), i = s.indexOf('standard'); return i < 0 || s.slice(0, i).includes(undefined) ? undefined : i ? [V.called(l[i]), l[i].price] : 1; };
-// This site shows pickups with four doors. Some files price the smaller cab instead, and name the four-door price in their note.
-const crew = (d, t) => +new RegExp(`\\b${t.name} (?:also comes with four doors )?from \\$([\\d,]+)`).exec(d.note || '')?.[1].replace(',', '') || null, small = (d, t) => new RegExp(`\\b${t.name}\\b`).test(d.note || '');
+// This site shows pickups with four doors. Some files price the smaller cab instead, and name the four-door price in their note: "With four doors the SR starts at $34,385 ($37,585 with 4WD) and the SR5 at $38,225 ($41,425)."
+const doors = d => /\bfour (?:full )?doors\b.*?(?:\.(?=\s)|$)/.exec(d.note || '')?.[0] || '', small = (d, t) => new RegExp(`\\b${t.name}(?: (?:is|at|starts at))? \\$([\\d,]+)(?: \\(\\$([\\d,]+))?`).exec(doors(d)), crew = (d, t) => { const m = small(d, t), n = m && (wheels4(t) ? m[2] : m[1]); return n ? +n.replace(',', '') : null; };
 // The cheapest version that drives all its wheels. `is` holds the figures it has instead of those in the car's row, because the snow list is about that version.
-const four$ = (c, d, t, name = V.called(t)) => { const v = globalThis.Explore.variant(c.base || c, d, t.id); return { price: t.price, name, id: t.id, is: { version: t.id, ...Object.fromEntries(['clear', 'mpg', 'city', 'hwy', 'range', 'legR', 'cargo', 'stars'].filter(k => v[k] !== c[k]).map(k => [k, v[k] ?? null])) } }; };
+const four$ = (c, d, t, name = V.called(t), more = ['legR', 'cargo', 'stars']) => { const v = globalThis.Explore.variant(c.base || c, d, t.id); return { price: t.price, name, id: t.id, is: { version: t.id, ...Object.fromEntries(['clear', 'mpg', 'city', 'hwy', 'range', ...more].filter(k => v[k] !== c[k]).map(k => [k, v[k] ?? null])) } }; };
 // `cell` is a car's place in pictures/cars/small.webp, `ends` its nose and tail in its own picture (tools/small-cars.py).
 CARS.forEach((c, i) => { c.cell = i; c.ends = SMALL.cars[c.id]; });
 for (const c of CARS) {
-  const d = DEEP[c.id], l = d ? V.sale(d) : [], own = d && (V.match(d, c.base || c)), same = t => !own ? c.type !== 'Truck' || !small(d, t) : V.cab(t) === V.cab(own), a = d && !V.loose(d) && l.find(t => wheels4(t) && same(t)), leg = d && (d.specs || []).find(s => s.key === 'rearLeg')?.values;
-  c.awd = /All|Four/.test(c.drive) ? { price: c.price, name: c.trim } : a ? four$(c, d, a) : null;
+  const d = DEEP[c.id], l = d ? V.sale(d) : [], own = d && (V.match(d, c.base || c)), same = t => !own ? c.type !== 'Truck' || !small(d, t) : V.cab(t) === V.cab(own), full = t => !own && crew(d, t), a = d && !V.loose(d) && l.filter(t => wheels4(t) && (same(t) || full(t))).sort((p, q) => (full(p) || p.price) - (full(q) || q.price))[0], leg = d && (d.specs || []).find(s => s.key === 'rearLeg')?.values;
+  c.awd = /All|Four/.test(c.drive) ? { price: c.price, name: c.trim } : a ? full(a) ? { ...four$(c, d, a, `${V.called(a)} four-door`, []), price: full(a) } : four$(c, d, a) : null;
   if (!c.awd && l.some(wheels4)) c.awdUnpriced = 1;
-  c.pulls = l.filter(t => t.tow && (same(t) || !own && crew(d, t) || own && at(leg, t.id))).map(t => ({ price: !own && crew(d, t) || t.price, tow: t.tow, name: V.called(t) + (!own && crew(d, t) ? ' four-door' : ''), by: t.powertrain, ...(!same(t) && own && { leg: at(leg, t.id) }) }));
+  c.pulls = l.filter(t => t.tow && (same(t) || full(t) || own && at(leg, t.id))).map(t => ({ price: full(t) || t.price, tow: t.tow, name: full(t) === c.price ? c.trim : V.called(t) + (full(t) ? ' four-door' : ''), by: t.powertrain, ...(!same(t) && own && { leg: at(leg, t.id) }) }));
   if (c.tow && !c.pulls.some(t => t.price === c.price)) c.pulls.push({ price: c.price, tow: c.tow, name: c.trim }); c.pulls.sort((a, b) => a.price - b.price);
   if (d) c.get = { blind: got(d, l, /^Blind spot monitor/), cruise: got(d, l, /^Adaptive cruise/), warm: got(d, l.filter(wheels4), /^Heated front seats/) };
 }
@@ -143,7 +143,8 @@ const WORDS = load('data/words.json'), spoken = c => { const v = VERDICTS[c.id];
 const TOP = load('data/top.json'), VERDICTS = has('data/verdicts.json') ? load('data/verdicts.json') : {}, above = Object.fromEntries(CARS.map(c => { const t = MEDIA[c.id]?.top; return [c.id, t ? { size: [c.len * .0254 / (t.fill || 1), t.size[1]], src: Object.values(t.paints)[0] } : TOP[c.id]]; }));
 // What a buyer in Canada has to know before reading the prices: trims without one, and prices that may have moved since.
 const open$ = d => (d.gaps || []).flatMap(g => /^Canadian prices of/.test(g) ? [` We haven’t found ${esc(g)}`] : g.split(/(?<=\.) /).filter(s => /may have gone up/.test(s)).map(s => ` ${esc(s)}`)).join('');
-const KIT = { F, V, T, day: F.day, or: a => a.join(', ').replace(/, ([^,]*)$/, ' or $1'), MEDIA, open$, S: globalThis.Steps, Signs: globalThis.Signs, U, M, CARS, ALSO, OWN, SITE, PAIRS, ADDR, esc, usd, name, short, list, cap, and, src, link, finds, still, scene, SCENES, scenic: LIT && AI, heart, credit, notes, photo, solid, versus, pairPath, crash, about, page, picture, top: above, verdicts: VERDICTS, spoken, deep: DEEP, places: TOPS, recallData: RECALLS, crashData: CRASH, owners: OWNERS, parts: load('data/parts.json') };
+const KIT = { F, V, T, day: F.day, or: a => a.join(', ').replace(/, ([^,]*)$/, ' or $1'), MEDIA, open$, S: globalThis.Steps, Signs: globalThis.Signs, U, M, CARS, ALSO, OWN, SITE, PAIRS, ADDR, esc, usd, name, short, list, cap, and, src, link, finds, still, scene, SCENES, scenic: LIT && AI, tapped: LIT && ['who', 'use'].every(n => has(`pictures/scenes/${n}.webp`)) && AI, // the two sheets with the answers of Help me choose
+  heart, credit, notes, photo, solid, versus, pairPath, crash, about, page, picture, top: above, verdicts: VERDICTS, spoken, deep: DEEP, places: TOPS, recallData: RECALLS, crashData: CRASH, owners: OWNERS, parts: load('data/parts.json') };
 const NEW = load('data/launches.json'), TRUNKS = load('data/trunks.json');
 KIT.coming = coming(KIT, NEW); KIT.loaded = loader(KIT, TRUNKS, CRASH);
 for (const c of CARS) out(`cars/${c.id}/`, carPage(KIT, c));

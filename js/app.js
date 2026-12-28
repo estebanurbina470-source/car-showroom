@@ -83,10 +83,10 @@
     const bars = [...document.querySelectorAll(where)]; if (was.length !== bars.length || calm.matches) return;
     const to = bars.map(b => b.style.transform); bars.forEach((b, i) => { if (was[i] !== to[i]) { b.style.transition = 'none'; b.style.transform = was[i]; } }); document.body.offsetWidth; bars.forEach((b, i) => { b.style.transition = ''; b.style.transform = to[i]; });
   }
-  // On a small phone a long name needs more room than the strip has: the note about turning, and the car, move up by as much.
+  // On a small phone a long name needs more room than the strip has: the note about turning, and the car, move up by as much. The line under the buttons (--cap) moves it too.
   function room() {
-    const s = $('hall').querySelector('.strip'), more = SLIM.matches && st.cars.length === 1 ? Math.max(0, Math.round(s.getBoundingClientRect().top - $('hi').getBoundingClientRect().top + 8)) : 0;
-    $('hall').style.setProperty('--more', more + 'px'); hall?.set({ up: .07 + more / $('hall').clientHeight * .45 });
+    const s = $('hall').querySelector('.strip'), one = SLIM.matches && st.cars.length === 1, more = one ? Math.max(0, Math.round(s.getBoundingClientRect().top - $('hi').getBoundingClientRect().top + 8)) : 0, cap = one ? parseFloat(getComputedStyle($('hall')).getPropertyValue('--cap')) || 0 : 0;
+    $('hall').style.setProperty('--more', more + 'px'); hall?.set({ up: .07 + (more * .45 + cap * .5) / $('hall').clientHeight });
   }
   const SLIM = matchMedia('(max-width:760px)'); addEventListener('resize', () => room()); document.fonts?.ready.then(() => { if (st.cars.length) room(); });
   // The first screen is the car itself.
