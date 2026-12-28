@@ -4,6 +4,8 @@
   // The last part whose top has passed the upper third of the window is the one being read. A part that the bar leaves out marks nothing.
   let now = null; const mark = () => { const p = parts.filter(p => p.getBoundingClientRect().top < innerHeight * .34).pop(); if (p === now) return; now = p; const i = links.findIndex(a => p && a.hash === '#' + p.id); links.forEach((a, k) => k === i && k ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')); const a = links[i]; if (a && bar.scrollWidth > bar.clientWidth) bar.scrollTo({ left: a.offsetLeft - bar.clientWidth / 2 + a.offsetWidth / 2, behavior: calm ? 'instant' : 'smooth' }); };
   if (bar) { addEventListener('scroll', mark, { passive: true }); addEventListener('resize', mark); mark(); }
+  // Where the car stands beside the first parts (css/sheet.css), the bar is out of sight until you read the first of them, and then takes the place of the site's menu.
+  const first = document.querySelector('.beside>.sec'); if (bar && first) { const come = () => { const on = first.getBoundingClientRect().top < innerHeight * .5; if (on !== bar.classList.contains('in')) { bar.classList.toggle('in', on); document.dispatchEvent(new Event('look')); } }; addEventListener('scroll', come, { passive: true }); addEventListener('resize', come); come(); }
 
   document.addEventListener('click', e => { const b = e.target.closest('[data-to]'); if (!b) return; for (const o of b.parentNode.children) o.setAttribute('aria-pressed', o === b); for (const p of b.closest('section').querySelectorAll('[data-land]')) p.hidden = p.dataset.land !== b.dataset.to; });
 

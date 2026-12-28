@@ -12,8 +12,8 @@ export function carPage(kit, c) {
   const miles = ev ? ['Range', and(c.range, U.dist)] : ['Gas mileage', c.mpg ? U.mpg(c.mpg) : '<span class="none">Not published yet</span>'];
   // Three figures say enough here: the first three that are published.
   const keys = [miles, ['Back seat', and(c.legR, v => U.len(v))], c.type === 'Truck' ? ['Tows up to', and(c.tow, U.lb)] : ['Trunk', and(c.cargo, U.vol)], ['Crash rating', c.stars ? `${c.stars} of 5` : '<span class="none">Not rated yet</span>'], own ? ['Five years to own, about', near$(own.all)] : ['Power', `${c.hp} hp`]].filter(([, n]) => !/class="(none|soft)"/.test(n)).slice(0, 3);
-  const wide = (.137 + .00253 * c.len).toFixed(3), hero = `<section class="c-top" id="top"><div class="c-say"><h1 style="--n:${Math.max(8, ...c.model.split(/[ -]/).map(w => w.length))}"><small>${c.year} ${esc(c.make)}</small> ${text(c.model)}</h1>${v ? `<p class="lead">${text(spoken(c).short)}</p>` : ''}</div>
-<figure class="c-pic" style="--f:${wide};--k:${((c.len / 190) ** .6).toFixed(3)};--c:${c.type === 'Truck' ? 44.2 : 45.7}%">${still(c, root, `(max-width:899px) ${Math.round(94 / wide)}vw, ${Math.round(56 / wide)}vw`)}</figure>
+  const wide = (.137 + .00253 * c.len).toFixed(3), look = more => `<figure class="c-pic" style="--f:${wide};--k:${((c.len / 190) ** .6).toFixed(3)};--c:${c.type === 'Truck' ? 44.2 : 45.7}%;--s:${+(c.ends[1] - c.ends[0]).toFixed(3)};--e:${+(1 - c.ends[1]).toFixed(3)}">${still(c, root, `(max-width:899px) ${Math.round(94 / wide)}vw, (max-width:1680px) ${Math.round(56 / wide)}vw, ${Math.round(941 / wide)}px`)}${more}</figure>`, hero = `<section class="c-top" id="top"><div class="c-say"><h1 style="--n:${Math.max(8, ...c.model.split(/[ -]/).map(w => w.length))}"><small>${c.year} ${esc(c.make)}</small> ${text(c.model)}</h1>${v ? `<p class="lead">${text(spoken(c).short)}</p>` : ''}</div>
+${look('')}
 <div class="c-buy"><p><b>${usd(c.price)}</b> for the ${esc(c.trim)}, before delivery and tax. About ${usd(k.pay)} a month.</p><p class="acts"><a class="btn main" href="${hall}">Walk around it</a>${all.length > 1 ? `<a class="btn" href="trims/">All ${all.length} trims</a>` : ''}${heart(c.id, name(c))}</p></div>
 <dl class="c-key">${keys.map(([t, n]) => `<div><dt>${t}</dt><dd>${num(n)}</dd></div>`).join('')}</dl><p class="c-by">${credit(c)}</p></section>`;
 
@@ -92,7 +92,8 @@ ${every.length ? six('every-one', `On every ${text(short(c))}`, every.map(sign))
   const intro = `${full} ${c.trim}: ${usd(c.price)} before delivery, ${c.range ? `${c.range} miles of range` : c.mpg ? `${c.mpg} mpg combined` : `${c.hp} hp`}, ${c.seats} seats. ${v ? spoken(c).short : 'Real cost, size, garage fit, crash rating and recalls, with sources.'}`;
   return page({
     path: `cars/${c.id}/`, title: `${full}: should you buy it?`, about: intro, share: picture('share', c.id), data: { '@context': 'https://schema.org', ...about(c) }, styles: ['look', 'parts', 'sheet'], scripts: `<script src="${root}js/sheet.js"></script>${mix ? `<script src="${root}js/even.js"></script>` : ''}${/o-two/.test(said) ? `<script src="${root}js/owners.js"></script>` : ''}`,
-    body: `${hero}\n<nav class="jump" aria-label="On this page"><a href="#top">${text(short(c))}</a>${bar.map(([to, t, more]) => `<a href="#${to}"${more ? ' data-more' : ''}>${t}</a>`).join('')}<a class="go" href="${hall}">Walk around it</a></nav>\n${verdict}\n${shots('verdict')}${pick}\n${table}\n${mix}\n${stands}\n${safety}\n${shots('safety')}${said}
+    // On a computer the car stands on the right for as long as you read the first parts, which pass by on the left (css/sheet.css).
+    body: `<div class="beside">${look(`<figcaption>${credit(c)}</figcaption>`)}${hero}\n<nav class="jump" aria-label="On this page"><a href="#top">${text(short(c))}</a>${bar.map(([to, t, more]) => `<a href="#${to}"${more ? ' data-more' : ''}>${t}</a>`).join('')}<a class="go" href="${hall}">Walk around it</a></nav>\n${verdict}\n${pick}</div>\n${shots('verdict')}${table}\n${mix}\n${stands}\n${safety}\n${shots('safety')}${said}
 ${size}\n${cost}\n${book}\n${next}`,
   });
 }
