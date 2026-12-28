@@ -107,8 +107,8 @@ globalThis.Facts = (() => {
     return { level: Math.min(...checks.map(c => c[0])), checks, back, side, each, door: door - MIRRORS };
   }
   // How much a recall list can say: nothing here is a judgement on the car.
-  // Names such as CR-V and F-150 stay on one line: a word joiner after the hyphen. Links stay as they are.
-  const whole = s => s.replace(/(<[^>]*>)|\b([A-Z]{1,2})-(?=[A-Z0-9])/g, (m, tag, l) => tag || `${l}-\u2060`);
+  // Names such as CR-V and F-150 stay on one line, and so do 3.5-liter and 18-inch: a word joiner after the hyphen. Links stay as they are.
+  const whole = s => s.replace(/(<[^>]*>)|\b([A-Z]{1,2}(?=-[A-Z0-9])|\d[\d.,]*(?=-[a-z]))-/g, (m, tag, l) => tag || `${l}-\u2060`);
   const recallLine = (c, r) => { const l = r?.cars?.[c.id]; return !l ? 'Recalls not checked yet' : l.length ? `${l.length} ${l.length > 1 ? 'recalls cover' : 'recall covers'} some ${c.year} ${short(c)}s` : 'Recalls: none found, check your VIN'; };
   const day = s => { const [y, m, d] = String(s).split('-').map(Number); return y && m && d ? `${['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][m - 1]} ${d}, ${y}` : ''; };
   const VERDICT = ['Doesn’t fit', 'Tight fit', 'Fits with room'];

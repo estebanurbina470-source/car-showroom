@@ -17,7 +17,12 @@ globalThis.Steps = (() => {
   // The same name when a price is measured from it: the way it is driven is added where a cheaper version of that trim exists, so the sum is right. "XLE Premium AWD", because the XLE Premium itself starts lower.
   const exact = (d, t) => { const n = called(d, t); return t.drive && !n.endsWith(t.drive) && V.sale(d).some(o => V.line(o) === V.line(t) && called(d, o) === n && o.drive !== t.drive && o.price < t.price) ? `${n} ${t.drive}` : n; };
   // How much a package adds: "for $375", a range, or nothing where the price is not a plain amount.
-  const priced = p => p.adds ? ` for ${cost(p)}` : '', cost = p => p.addsMax && p.addsMax !== p.adds ? `${usd(p.adds)} to ${usd(p.addsMax)}` : usd(p.adds);
+  const priced = p => p.adds ? ` for ${cost(p)}` : '', cost = p => p.addsMax && p.addsMax !== p.adds ? `${usd(p.adds)} to ${usd(p.addsMax)}` : p.adds < 0 ? `${usd(-p.adds)} less` : usd(p.adds);
+  // What can be added to a trim: a few by name, and the rest of a long list behind one line.
+  const extras = (d, t, esc) => {
+    const l = (d.packages || []).filter(p => p.trims.includes(t.id)).map(p => esc(p.name.replace(/ package$/i, '')) + priced(p)), n = l.length > 5 ? 3 : l.length;
+    return n ? `<p class="less">Can be added: ${l.slice(0, n).join(', ')}.</p>${l.length > n ? `<details><summary>${l.length - n} more extras</summary><p class="less">${l.slice(n).join(', ')}.</p></details>` : ''}` : '';
+  };
   // The trim a step up is measured from: the next cheaper one with the same body that is driven the same way. The first one of a body, or of an engine, is measured from the same trim in the other body or with the other engine. `above` is the other way round: the next one to look at.
   const cab = t => /cab|crew/i.test(t.body || '') ? t.body : '', cells = T => T.rows.flatMap((r, i) => r.cells.map((c, k) => c && { c, i, k })).filter(Boolean), dearer = (a, b) => a.c.price - b.c.price;
   function below(T, t) { const all = cells(T), me = all.find(o => o.c === t), less = l => l.filter(o => o.c.price < t.price).sort(dearer).at(-1)?.c; const same = all.filter(o => o.k === me.k), kin = all.filter(o => V.bare(o.c) === V.bare(t) && o.c.drive === t.drive); return less(same.filter(o => V.shape(o.c) === V.shape(t))) || less(kin.filter(o => V.shape(o.c) === V.shape(t))) || less(kin) || less(same.filter(o => o.c.name === t.name)) || less(same) || less(all.filter(o => o.i === me.i)) || less(all) || null; }
@@ -33,5 +38,5 @@ globalThis.Steps = (() => {
   }
   // The short name of a feature in a link, such as showroom.html#toyota-rav4/features/us-xse/heated-front-seats.
   const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), tail = o => o.more ? o.key : o.feat ? slug(o.feat) : '';
-  return { MORE, plain, kind, low, and, sorted, grouped, never, pack, called, exact, cost, priced, cab, below, above, drives, step, slug, tail };
+  return { MORE, plain, kind, low, and, sorted, grouped, never, pack, called, exact, cost, priced, extras, cab, below, above, drives, step, slug, tail };
 })();

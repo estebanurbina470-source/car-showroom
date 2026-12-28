@@ -21,12 +21,21 @@
     const was = paintsOf(old)[st.paint[id]]?.[0]; CARS[i] = Explore.variant(base, d, t.id); st.version[id] = t.id; const l = paintsOf(CARS[i]), k = l.findIndex(p => p[0] === was || p[0].startsWith(was + ' with')); if (st.paint[id] != null) st.paint[id] = k >= 0 ? k : Math.min(st.paint[id], l.length - 1); if (st.seat[id] >= seatsOf(CARS[i]).length) st.seat[id] = 0;
   }
   // Real paint names where the car's file has them, otherwise our own six.
-  // The car from straight above: photos' own car in the paint on show, or our drawing of it. Sizes in meters: length and width of the picture, then of the shadow.
-  // The car from straight above: the private photo version when there is one, or our own drawing of it. `at` says where its seats, wheel and axles are; `open` is the same car without its roof.
+  // The car from straight above: the private photo version when there is one, or our own drawing of it in the paint on show (js/coat.js). `at` says where its seats, wheel and axles are; `open` is the same car without its roof, and `black` the one with a black roof.
+  // Sizes in meters: length and width of the picture, then of the shadow.
   const top = (c, sizes) => {
-    const m = MEDIA[c.id]?.top, own = m || sizes?.[c.id], [l, w] = own?.size || [4.86, 2.38], src = m ? m.paints[paintsOf(c)[st.paint[c.id] || 0]?.[0]] || Object.values(m.paints)[0] : `pictures/top/${c.id}.webp`, open = m?.open || (own?.open && { src: `pictures/top/${c.id}-open.webp`, box: [0, 0, l, w] });
-    return { src, open, at: own?.at, shadow: 'pictures/top/shadow.webp', size: [l, w, l + 1.2, w + 1.2], len: c.len * .0254, wid: c.wid * .0254, truck: c.type === 'Truck', metric: st.metric, hex: paintsOf(c)[st.paint[c.id] || 0]?.[1], black: m && (m.paints[(paintsOf(c)[st.paint[c.id] || 0]?.[0] || '').replace(/ with black roof$/, '') + ' with black roof'] || null), wet: !!deep(c.id)?.features?.some(f => /washer/.test(f.name)) };
+    const m = MEDIA[c.id]?.top, own = m || sizes?.[c.id], [l, w] = own?.size || [4.86, 2.38], p = paintsOf(c)[st.paint[c.id] || 0] || PAINTS[1], pic = m ? { src: m.paints[p[0]] || Object.values(m.paints)[0], open: m.open, black: m.paints[p[0].replace(/ with black roof$/, '') + ' with black roof'] || null } : mixed(c, own, p);
+    return { ...pic, open: pic.open?.src ? pic.open : pic.open && { src: pic.open, box: [0, 0, l, w] }, at: own?.at, shadow: 'pictures/top/shadow.webp', size: [l, w, l + 1.2, w + 1.2], len: c.len * .0254, wid: c.wid * .0254, truck: c.type === 'Truck', metric: st.metric, hex: p[1], wet: !!deep(c.id)?.features?.some(f => /washer/.test(f.name)) };
   };
+  // What the drawing takes: the car itself and, where a second roof color is sold, the car with that roof.
+  const mixes = (c, own, p = paintsOf(c)[st.paint[c.id] || 0] || PAINTS[1]) => { const two = own.lid && [p[3] || '#0b0b0d', ...own.lid]; return [[c.id, p[1], p[3] && two], two && [c.id, p[1], two]]; };
+  const mix = (c, own) => Promise.all(mixes(c, own).map(a => a && Coat.of(...a))); let mixing = '';
+  // Until a new paint is ready the last one stays, or the plain picture in the paint the car opens in.
+  function mixed(c, own, p) {
+    if (!own?.open) return { src: `pictures/top/${c.id}.webp` }; const [one, two] = mixes(c, own, p), got = Coat.now(...one), roof = two && Coat.now(...two), key = one.join() + two;
+    if ((!got || two && !roof) && mixing !== key) { mixing = key; mix(c, own).then(() => { if (mixing === key) { mixing = ''; gets.draw(); } }, () => {}); }
+    return { ...(got || Coat.last(c.id) || { src: `pictures/top/${c.id}.webp` }), black: roof?.src };
+  }
   const paintsOf = c => { const l = c.version && deep(c.id)?.colors?.filter(p => p.country !== 'CA' && p.trims.includes(c.version)); return l?.length ? l.map(p => [p.name, p.hex, p.adds, p.roof]) : PAINTS; };
   const seatsOf = c => (c.version && deep(c.id)?.interiors?.filter(s => s.country !== 'CA' && s.trims.includes(c.version))) || [];
 
@@ -44,13 +53,13 @@
   function setHash() { const h = '#' + st.cars.join('--') + (ex?.part ? '/' + ex.part : ''); if (location.hash !== h) location.replace(h); }
   // The maker's own color that comes closest to the one in the picture.
   const parts = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), apart = (a, b) => { const [p, q] = [parts(a), parts(b)], m = (p[0] + q[0]) / 512; return (2 + m) * (p[0] - q[0]) ** 2 + 4 * (p[1] - q[1]) ** 2 + (3 - m) * (p[2] - q[2]) ** 2; };
-  const nearest = (l, id) => { const to = PAINTS[WORN[id] ?? 1][1]; return l.reduce((b, p, i) => apart(p[1], to) < apart(l[b][1], to) ? i : b, 0); };
+  const nearest = (l, id) => { const to = MEDIA[id]?.hex || PAINTS[WORN[id] ?? 1][1]; return l.reduce((b, p, i) => apart(p[1], to) < apart(l[b][1], to) ? i : b, 0); };
   // Next to each other cars get different colors, unless you chose them yourself.
   function dress() {
     const worn = id => paintsOf(byId(id))[st.paint[id]], red = p => /red|ruby/i.test(p?.[0]), same = (a, b) => red(a) && red(b) || a?.[1] === b?.[1];
     st.cars.forEach((id, i) => {
       const l = paintsOf(byId(id)), others = st.cars.slice(0, i), clash = () => others.some(o => same(worn(o), worn(id))); if (st.paint[id] < l.length && (st.chose[id] || !clash())) return;
-      const order = l === PAINTS ? [WORN[id] ?? 1, 1, 4, 5, 0, 2, 6, 7, 8, 3] : [MEDIA[id]?.paint ? Math.max(0, l.findIndex(p => p[0] === MEDIA[id].paint)) : nearest(l, id), ...l.keys()]; st.paint[id] = order.find(k => { st.paint[id] = k; return !clash(); }) ?? order[0];
+      const order = [MEDIA[id]?.paint ? Math.max(0, l.findIndex(p => p[0] === MEDIA[id].paint)) : nearest(l, id), ...(l === PAINTS ? [1, 4, 5, 0, 2, 6, 7, 8, 3] : l.keys())]; st.paint[id] = order.find(k => { st.paint[id] = k; return !clash(); }) ?? order[0];
     });
   }
 
@@ -345,7 +354,7 @@
     else if (d.dim) { const [k, , lo, hi] = DIMS.find(x => x[0] === d.dim); st.garage[k] = Math.min(hi, Math.max(lo, st.garage[k] + +d.by)); park(); save(); }
     else if (d.park) { pick(d.park); }
     else if (d.off) change(st.cars.filter((_, i) => i !== +d.off), 0);
-    else if (d.paint) { const c = st.cars[d.of ?? st.slot]; st.paint[c] = +d.paint; st.chose[c] = true; card(); save(); $('swatches').innerHTML = paintChips(); display(); }
+    else if (d.paint) { const c = st.cars[d.of ?? st.slot]; st.paint[c] = +d.paint; st.chose[c] = true; card(); save(); $('swatches').innerHTML = paintChips(); display(); gets?.draw(); }
     else if (d.years) { st.years = +d.years; own(); numbers(); versus(true); save(); }
     else if (d.go === 'top') toHall();
     else if (d.go) $(d.go).scrollIntoView({ behavior: smooth });
@@ -402,7 +411,7 @@
     stand = Podium.open({ $, calm, hall: () => hall, car: () => byId(st.cars[0]), solo: () => st.cars.length === 1 && !photo });
     reel = Reel.open({ $, esc, calm, car: () => byId(st.cars[st.slot]), facts: id => ex.brief(id), photos: c => MEDIA[c.id]?.parts, around: c => MEDIA[c.id]?.around, spec: key => ex.figure(key) });
     which = Versions.open({ $, esc, deep, car: () => st.cars.map(byId).find(c => deep(c.id)), units: () => U, want: () => st.want, wish(l) { st.want = l; }, pay: c => F.cost(c, money()).pay, money, use: wear });
-    gets = Gets.open({ $, esc, calm, deep, car: () => st.cars.map(byId).find(c => deep(c.id)), units: () => U, use: wear, top });
+    gets = Gets.open({ $, esc, calm, deep, car: () => st.cars.map(byId).find(c => deep(c.id)), units: () => U, use: wear, top, ready(c, sizes) { const own = c && !MEDIA[c.id]?.top && sizes[c.id]; return own?.open && Promise.race([mix(c, own).catch(() => {}), new Promise(r => setTimeout(r, 2500))]); } });
     all(true); document.documentElement.classList.add('set'); if (hp === 'features' && hx) gets.show(hx);
     try { await Promise.race([document.fonts.load('600 100px "Mona Sans"'), new Promise(r => setTimeout(r, 1500))]); } catch {}
     const shown = display(true); hall?.start(true); shown.then(() => { if (hp && !toSection(hp)) explore(hp); }); ex.draw();
