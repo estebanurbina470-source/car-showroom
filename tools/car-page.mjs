@@ -1,6 +1,7 @@
 import { pieces } from './pieces.mjs';
 import { hybridPart, payback } from './hybrid.mjs';
 import { ownersPart } from './owners.mjs';
+import { watchPart } from './watch.mjs';
 
 // One car's page: whether to buy it, which trim to get, where it stands among its own kind, and every fact with its source.
 // tools/build-pages.mjs calls it once per car. The look is css/sheet.css; js/sheet.js marks the part on screen, switches country and names the marks on the scales.
@@ -55,9 +56,11 @@ ${few.length ? `<div class="p-gets"><h3>${got.base ? `What every ${text(short(c)
 
   // Safety: what the government and the institute found, what every version has, and the recalls in both countries.
   const feats = d?.features?.length ? S.sorted(d).filter(f => S.kind(f) === 'safety') : [], on = (f, t) => f.trims[t.id] ?? f.trims.all, seen$ = f => all.map(t => on(f, t)).filter(Boolean), every = feats.filter(f => all.every(t => on(f, t) === 'standard')), partly = feats.filter(f => !every.includes(f) && seen$(f).length && seen$(f).every(s => s === 'standard')), some = feats.filter(f => !every.includes(f) && !partly.includes(f) && seen$(f).some(s => s !== 'none')), ca = kit.recallData.canada;
+  // Which trims have it, in a few words: the cheapest one that comes with it, and a cheaper one that offers it for extra money.
+  const where = f => { const has = all.find(t => on(f, t) === 'standard'), pay = all.find(t => on(f, t) === 'option'), at = t => `${text(S.called(d, t))}, ${usd(t.price)}`; return every.includes(f) ? `On every ${text(short(c))}.` : partly.includes(f) ? `Confirmed on ${seen$(f).length} of ${all.length} versions so far.` : !has ? `For extra money on the ${at(pay)}.` : `Cheapest with it: ${at(has)}.${pay && pay.price < has.price ? ` Extra on the ${text(S.called(d, pay))}.` : ''}`; };
   const safety = `<section class="sec tint" id="safety"><h2 data-rise>How safe is it?</h2><div class="s-two">${rated(c)}${tested(c)}${award(c)}</div>
 ${institute(c)}
-${every.length ? six('every-one', `On every ${text(short(c))}`, every.map(sign)) : ''}${partly.length ? six('partly', 'Confirmed so far', partly.map(f => ({ ...sign(f), text: `${S.plain(f)} on ${seen$(f).length} of ${all.length}` }))) : ''}${some.length ? six('some', 'Only on some trims, or for extra money', some.map(sign)) : ''}${feats.length ? `<p class="acts"><a class="btn main" href="${hall}/features">See what each one does</a></p>` : ''}
+${every.length + partly.length + some.length ? watchPart(kit, pieces(kit), c, root, kit.parts[c.id], [['every-one', `On every ${text(short(c))}`, every], ['partly', 'Confirmed so far', partly], ['some', 'Only on some trims, or for extra money', some]].filter(l => l[2].length), where, f => `${hall}/features/${(all.find(t => on(f, t) === 'standard') || all.find(t => on(f, t) === 'option')).id}/${S.slug(f.name)}`) : ''}
 <div class="s-rec">${calls(c)}</div><p class="note">A recall covers some cars of a model, not all of them, and the repair is free. More recalls does not mean a less safe car.${ca ? ` ${esc(ca.licence)}` : ''}</p></section>`;
 
   // What its owners report to the US safety agency, on a see-through drawing.

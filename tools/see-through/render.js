@@ -26,7 +26,7 @@ See.open = async (things, w, h) => {
       if (only > .5 && hit < .5) discard;
       if (hit > .5) { ink = mix(vec3(${red}), ink, .12); a = .66 + rim * .3; sky *= 1.6; }
       float A = a + sky`);
-  let body = null, all = null, P = {}, glass = [], q = null;
+  let body = null, all = null, P = {}, glass = [], q = null, rows = [];
 
   function build(shape, is) {
     if (body) { scene.remove(body.root, all); body.dispose(); all.traverse(o => o.geometry && !o.geometry.userData.keep && o.geometry.dispose()); glass.forEach(o => o.material.dispose()); } q = shape; body = CarBody.build(q, '#dfe3e4', 2048); glass = []; const f = body.frame, fit = f.fit, keep = new Set([...f.wheels, f.shadow]), W = body.W, L = body.L, truck = q.type === 'Truck';  P = {};
@@ -35,7 +35,7 @@ See.open = async (things, w, h) => {
       o.material = new T.ShaderMaterial({ ...Trunk.GLASS, fragmentShader: FRAG, transparent: true, depthWrite: false, side: T.FrontSide, uniforms: { tC: { value: m.map }, tM: { value: m.bumpMap }, tW: { value: m.metalnessMap }, arch: { value: f.arch }, cut: { value: new T.Vector4() }, belt: { value: V(f.cab[0] + .04, q.type === 'SUV' ? 9 : f.cab[4] - .02, W / 2 - .1) }, lid: { value: 0 }, far: { value: new T.Vector2(90, 99) }, show: { value: 1 }, skin: { value: skin }, zone: { value: V(0, 0, 0) }, only: { value: 0 }, cab: { value: new T.Vector4(f.cab[0], f.cab[1], f.cab[3], f.wide((f.cab[1] + f.cab[3]) / 2)) }, nose: { value: V(-L / 2 + .42, f.sill + (f.top(-L / 2 + .1) - f.sill) * .62, Math.min(-L / 2 + .66, f.arch.x - f.arch.w - .05)) }, lamp: { value: new T.Vector2(W * .29, f.sill + (f.top(-L / 2 + .1) - f.sill) * (truck || q.type === 'Sedan' ? .6 : .66)) } } }); o.castShadow = false; o.renderOrder = 5; glass.push(o); o.geometry.computeBoundingBox(); o.userData.skin = skin; o.userData.mirror = !skin && o.geometry.boundingBox.min.z > W / 2 - .16 && o.geometry.boundingBox.max.z > W / 2 + .02;
     }
     f.shadow.material.opacity = .34; f.shadow.scale.set(.94, .86, 1); f.wheels.forEach(o => o.traverse(m => { if (m.isMesh) { m.castShadow = m.receiveShadow = true; if (m.parent === o) m.material = M.dark; } })); scene.add(body.root);
-    const made = works(body, q, is); all = made.all; P = made.P; const { one, two } = made.seats; scene.add(all);
+    const made = works(body, q, is); all = made.all; P = made.P; const { one, two } = made.seats; rows = [one, two]; scene.add(all);
     // The screens stand on the dashboard with their backs to us, so they are drawn as slabs
     [['main', .022, 1], ['dial', .05, 1.1]].forEach(([k, deep, more], i) => { const g = fit.root.children[4 + i].geometry; g.computeBoundingBox(); const b = g.boundingBox, c = b.getCenter(V()), d = b.getSize(V()), o = new T.Mesh(See.box(deep, d.y * more + .02, d.z * more + .02, .01), M.black); o.position.set(c.x - deep / 2 - .004, c.y + .01, c.z); o.rotation.z = .12; o.castShadow = o.receiveShadow = true; const h = new T.Group(); h.add(o); all.add(h); P[k] = [h]; });
     const add = (name, id, x, y, z, k = 1, lean = 0) => { const o = new T.Mesh(kit.geo[id], seat); o.rotation.order = 'YXZ'; o.rotation.y = Math.PI / 2; o.rotation.x = lean; o.scale.x = k; o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; const g = new T.Group(); g.add(o); all.add(g); (P[name] ||= []).push(g); }, low = fit.floor, wide = Math.min(W - .34, 1.62), k = wide / (53 * See.IN), sedan = q.type === 'Sedan';
@@ -62,6 +62,21 @@ See.open = async (things, w, h) => {
     const n = (Array.isArray(names) ? names : [names]).flatMap(n => NAMES[n] || [n])[0], f = body.frame, L = body.L / 2, W = body.W / 2, c = f.cab, mid = (a, b) => (a + b) / 2, b = new T.Box3(), at = { 1: () => V(mid(c[1], c[3]), f.roof(mid(c[1], c[3])), 0), 2: () => V(mid(c[3], c[4]), mid(f.roof(c[3]), f.top(c[4])), 0), 3: () => V(mid(c[0], c[1]) + .05, mid(f.top(c[0]), f.roof(c[1])), 0), 4: () => V(.05 - L, f.sill + .22, W * .3), 5: () => V(.26 - L, f.top(.2 - L) - .1, W * .74), 6: () => V(L - .12, f.top(L - .1) - .16, W * .8) }[n];
     const p = at ? at() : (n === 'mirror' ? b.setFromObject(glass.find(o => o.userData.mirror)) : n === 'wheel' ? b.setFromObject(P[n][0]) : b.setFromObject(P[n][0].children[0])).getCenter(V()); p.project(cam); return [(p.x + 1) / 2 * w, (1 - p.y) / 2 * h].map(Math.round);
   }
+  // For what is drawn over the picture later (tools/watch.mjs): the camera as twelve numbers that turn a place in meters into one in the picture, and where a few things are. x runs from nose to tail, y up, z to the driver's side; the car stands in the middle.
+  function where() {
+    const f = body.frame, L = body.L / 2, b = new T.Box3(), r = v => +v.toFixed(3), mid = o => b.setFromObject(o).getCenter(V()).toArray().map(r); cam.updateMatrixWorld(); const m = new T.Matrix4().multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse).elements, [X, Y, , W] = [0, 1, 2, 3].map(i => [m[i], m[i + 4], m[i + 8], m[i + 12]]);
+    return { m: [...X.map((v, i) => (v + W[i]) / 2 * w), ...Y.map((v, i) => (W[i] - v) / 2 * h), ...W].map(v => +v.toPrecision(6)), size: [body.L, body.W, body.H].map(r), axles: [...new Set(f.wheels.map(w => r(w.position.x)))], hub: r(f.wheels[0].position.y), mirror: mid(glass.find(o => o.userData.mirror)), eye: mid(P.cam[0]), lamp: [.26 - L, f.top(.2 - L) - .1, body.W * .37].map(r), nose: r(f.top(.3 - L)), tail: [L - .1, f.top(L - .1), body.W * .4].map(r), seats: [...rows, f.fit.floor].map(r), cab: f.cab.map(r), line: outline() };
+  }
+  // The car's outline in the picture, as a list of corners (x, y, x, y, …): what is drawn on the ground later passes behind it.
+  function outline() {
+    const f = body.frame, was = [scene.overrideMaterial, wall.visible, f.shadow.visible], on = new Uint8Array(w * h), px = new Uint8Array(w * h * 4); scene.overrideMaterial = new T.MeshBasicMaterial({ color: 0xffffff, side: T.DoubleSide, toneMapped: false }); wall.visible = f.shadow.visible = false; gl.setClearColor(0x000000, 1); gl.render(scene, cam); ctx.readPixels(0, 0, w, h, ctx.RGBA, ctx.UNSIGNED_BYTE, px);
+    scene.overrideMaterial.dispose(); [scene.overrideMaterial, wall.visible, f.shadow.visible] = was; gl.setClearColor(0xffffff, 1); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) on[(h - 1 - y) * w + x] = px[(y * w + x) * 4] > 127;
+    // Once around the edge, from the first point at the top, always keeping the car on the right
+    const at = (x, y) => x >= 0 && y >= 0 && x < w && y < h && on[y * w + x], N = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]], i = on.indexOf(1), first = [i % w, i / w | 0], edge = []; let [x, y] = first, d = 0;
+    do { edge.push([x, y]); let k = 0; for (; k < 8; k++) { const e = (d + 6 + k) % 8, [a, b] = N[e]; if (at(x + a, y + b)) { x += a; y += b; d = e; break; } } if (k > 7) break; } while ((x !== first[0] || y !== first[1]) && edge.length < 2e4);
+    const slim = l => { if (l.length < 3) return l; const [a, b] = [l[0], l.at(-1)], n = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; let far = 0, k = 0; l.forEach(([x, y], i) => { const q = Math.abs((b[0] - a[0]) * (a[1] - y) - (a[0] - x) * (b[1] - a[1])) / n; if (q > far) [far, k] = [q, i]; }); return far > 1.6 ? [...slim(l.slice(0, k + 1)).slice(0, -1), ...slim(l.slice(k))] : [a, b]; }, half = edge.length >> 1;
+    return [...slim(edge.slice(0, half + 1)).slice(0, -1), ...slim(edge.slice(half))].flat();
+  }
   const halton = (i, b) => { let f = 1, r = 0; while (i > 0) { f /= b; r += f * (i % b); i = Math.floor(i / b); } return r; }, all4 = new Uint8Array(w * h * 4);
   // Many pictures as one. `cut` [x, y, wide, high] draws only a piece of it, over `rest`.
   function take(n, cut, rest) {
@@ -70,9 +85,10 @@ See.open = async (things, w, h) => {
       gl.render(scene, cam); ctx.readPixels(X, Y, W, H, ctx.RGBA, ctx.UNSIGNED_BYTE, buf); for (let j = 0, k = 0; j < buf.length; j += 4, k += 3) { sum[k] += buf[j]; sum[k + 1] += buf[j + 1]; sum[k + 2] += buf[j + 2]; }
     } cam.clearViewOffset(); gl.setScissorTest(false); const out = rest ? rest.slice() : new Float32Array(w * h * 3); for (let y = 0; y < H; y++) for (let x = 0; x < W * 3; x++) out[(Yt + H - 1 - y) * w * 3 + X * 3 + x] = sum[y * W * 3 + x] / n; return out;
   }
+  const stand = (shape, is, list) => build(shape, { ...is, ahead: list.some(p => p === 'eyes' || p === 'auto'), behind: list.includes('camera') });
   // One sheet: the car, and below it every lit part cut out, clear around the part
   function sheet(shape, is, list, n = 16) {
-    build(shape, { ...is, ahead: list.some(p => p === 'eyes' || p === 'auto'), behind: list.includes('camera') }); const base = take(n), quick = take(1), tiles = []; for (const name of list) {
+    stand(shape, is, list); const base = take(n), quick = take(1), tiles = []; for (const name of list) {
       const undo = light(name), one = take(1); let X0 = w, X1 = 0, Y0 = h, Y1 = 0; for (let i = 0; i < w * h; i++) if (Math.abs(one[i * 3] - quick[i * 3]) + Math.abs(one[i * 3 + 1] - quick[i * 3 + 1]) + Math.abs(one[i * 3 + 2] - quick[i * 3 + 2]) > 2) { const x = i % w, y = i / w | 0; X0 = Math.min(X0, x); X1 = Math.max(X1, x); Y0 = Math.min(Y0, y); Y1 = Math.max(Y1, y); }
       if (X1 < X0) throw Error(`${q.id}: ${name} can’t be seen`); X0 = Math.max(0, X0 - 3); Y0 = Math.max(0, Y0 - 3); const lit = take(n, [X0, Y0, Math.min(w, X1 + 4) - X0, Math.min(h, Y1 + 4) - Y0], base); undo(); let x0 = w, x1 = 0, y0 = h, y1 = 0, m = 0; const a = new Float32Array(w * h); for (let i = 0; i < a.length; i++) { const d = Math.max(Math.abs(lit[i * 3] - base[i * 3]), Math.abs(lit[i * 3 + 1] - base[i * 3 + 1]), Math.abs(lit[i * 3 + 2] - base[i * 3 + 2])); if (d < 3) continue; const x = i % w, y = i / w | 0, k = a[i] = clamp((d - 3) / 44, 0, 1); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); m += k; }
       if (!m) throw Error(`${q.id}: ${name} can’t be seen`); const W = x1 - x0 + 1, H = y1 - y0 + 1, px = new Uint8ClampedArray(W * H * 4); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = (y + y0) * w + x + x0, k = a[i], j = (y * W + x) * 4; if (!k) continue; for (let c = 0; c < 3; c++) px[j + c] = base[i * 3 + c] + (lit[i * 3 + c] - base[i * 3 + c]) / k; px[j + 3] = k * 255; } tiles.push({ x: x0, y: y0, w: W, h: H, px, at: spot(name) });
@@ -80,5 +96,5 @@ See.open = async (things, w, h) => {
     let X = 0, Y = h + 6, high = 0; for (const t of [...tiles].sort((a, b) => b.h - a.h)) { if (X + t.w > w) { X = 0; Y += high + 6; high = 0; } t.X = X; t.Y = Y; X += t.w + 6; high = Math.max(high, t.h); } const c = Object.assign(document.createElement('canvas'), { width: w, height: Y + high }), g = c.getContext('2d'), pic = new ImageData(w, h); for (let i = 0; i < w * h; i++) { for (let k = 0; k < 3; k++) pic.data[i * 4 + k] = base[i * 3 + k]; pic.data[i * 4 + 3] = 255; } g.putImageData(pic, 0, 0); for (const t of tiles) g.putImageData(new ImageData(t.px, t.w, t.h), t.X, t.Y);
     return { canvas: c, w, h, tall: c.height, tiles: tiles.map(({ px, ...t }) => t) };
   }
-  return { build, take, light, sheet, gl, scene, cam, aim: (...a) => aim(...a), parts: () => P };
+  return { build, stand, take, light, sheet, where, outline, gl, scene, cam, aim: (...a) => aim(...a), parts: () => P };
 };

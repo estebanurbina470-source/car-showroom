@@ -18,4 +18,13 @@
     };
     s.addEventListener('pointermove', at); s.addEventListener('pointerdown', at); s.addEventListener('pointerleave', off);
   }
+
+  // What each safety feature watches (tools/watch.mjs): the one you point at, tab to or tap lights up its area on the see-through car.
+  for (const box of document.querySelectorAll('.w-two')) {
+    const keys = [...box.querySelectorAll('.w-list [data-i]')], says = [...box.querySelectorAll('.w-say>div')], areas = box.querySelectorAll('.w-car [data-w]'), hit = e => e.target.closest('.w-list [data-i]'); let on = 0, soon = 0;
+    const pick = b => { clearTimeout(soon); const i = +b.dataset.i; if (i === on) return; on = i; for (const k of keys) k.setAttribute('aria-pressed', k === b); says.forEach((s, k) => s.classList.toggle('on', k === i)); for (const a of areas) a.classList.toggle('on', a.dataset.w === b.dataset.w); };
+    box.addEventListener('click', e => { const b = hit(e); if (b) pick(b); });
+    box.addEventListener('focusin', e => { const b = hit(e); if (b?.matches(':focus-visible')) pick(b); });
+    box.addEventListener('pointerover', e => { if (e.pointerType !== 'mouse') return; clearTimeout(soon); const b = hit(e); if (b) soon = setTimeout(pick, 90, b); });
+  }
 }

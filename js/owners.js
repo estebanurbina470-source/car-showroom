@@ -18,4 +18,5 @@ for (const box of document.querySelectorAll('.o-two')) {
   box.classList.add('live'); paint(); slim.addEventListener('change', paint);
   box.addEventListener('click', e => { const b = e.target.closest('.o-list button,.o-see [data-i]'); if (!b) return; const i = b.dataset.i ? +b.dataset.i : rows.indexOf(b.closest('li')); pick(i); if (slim.matches) bring(i); });
   box.addEventListener('pointerover', e => { if (e.pointerType !== 'mouse') return; const b = e.target.closest('.o-list button,.o-see [data-i]'); hint(!b ? -1 : b.dataset.i ? +b.dataset.i : rows.indexOf(b.closest('li'))); }); box.addEventListener('pointerleave', () => hint(-1));
+  box.addEventListener('focusin', e => { const b = e.target.closest('.o-list button'); hint(b?.matches(':focus-visible') ? rows.indexOf(b.closest('li')) : -1); }); box.addEventListener('focusout', () => hint(-1));
 }
