@@ -11,7 +11,7 @@ export function trimFacts(kit, c, d) {
     return { i: t.id, n: V.called(t), p: t.price, s: wants.map(w => ({ standard: 's', option: 'o', none: 'n' })[w.is(t)] || '?').join(''), get: g.get.map(put), lose: g.lose.map(put), more: g.extra.map(put), ...(v.price !== t.price && { cab: [v.trim, v.price] }),
       c: Object.fromEntries([...new Set([...Object.keys(was), ...Object.keys(mine)])].filter(k => k !== 'trim' && JSON.stringify(mine[k]) !== JSON.stringify(was[k])).map(k => [k, mine[k] ?? null]).concat(v.trim === c.trim ? [] : [['trim', v.trim]])) };
   });
-  return { id: c.id, short: kit.short(c), at: c.version || '', car, owns: owns.map(o => slimOwn(o, true)), own: { insuranceSrc: kit.OWN.insuranceSrc }, wish: wants.map(w => [w.key, w.text, w.words]), says, trims: trims.length ? trims : [{ i: '', n: c.trim, p: c.price, s: '', get: [], lose: [], more: [], c: {} }] };
+  return { id: c.id, short: kit.short(c), at: c.version || '', car, owns: owns.map(o => slimOwn(o, true)), own: { insuranceSrc: kit.OWN.insuranceSrc, wornSrc: kit.OWN.wornSrc }, wish: wants.map(w => [w.key, w.text, w.words]), says, trims: trims.length ? trims : [{ i: '', n: c.trim, p: c.price, s: '', get: [], lose: [], more: [], c: {} }] };
 }
 
 // D: what trimFacts gives. first: this list is the page's only part about trims, so the page's bar leads here.

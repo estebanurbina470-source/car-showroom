@@ -9,8 +9,8 @@ h2>.sub{font-size:1em}.two>h2{align-self:start}
 @media(max-width:899px){.lot{grid-template-columns:repeat(4,1fr);gap:12px 10px;margin-top:34px}}
 
 /* What the owner of the site still has to say. Only drafts show it (data/company.json) */
-.wait{max-width:620px;margin-top:26px;padding:22px 24px 24px;border:1.5px dashed color-mix(in srgb,var(--ink) 48%,var(--paper));border-radius:var(--r)}.wait+.wait{margin-top:16px}.wait b{display:block;margin-bottom:8px;font-size:15px;font-weight:560}.wait p{color:var(--text);text-wrap:pretty}.wait .say{margin-top:10px;color:var(--soft)}.wait.shot{display:flex;flex-direction:column;justify-content:flex-end;width:100%;max-width:420px;aspect-ratio:4/5;margin:0}
-.c-story img{width:100%;max-width:420px;border-radius:var(--r)}.c-story .by{margin-top:26px;font-weight:500}
+.wait{max-width:620px;margin-top:26px;padding:22px 24px 24px;border:1.5px dashed color-mix(in srgb,var(--ink) 48%,var(--paper));border-radius:var(--r)}.wait+.wait{margin-top:16px}.wait b{display:block;margin-bottom:8px;font-size:15px;font-weight:560}.wait p{color:var(--text);text-wrap:pretty}.wait .say{margin-top:10px;color:var(--soft)}
+.c-story h2{max-width:22ch;font-size:clamp(34px,4.4vw,80px)}.c-story .two{margin-top:clamp(28px,4vw,72px)}.c-story img{width:100%;max-width:420px;border-radius:var(--r)}.c-story .by{margin-top:26px;font-weight:500}
 .c-vow h2{max-width:20ch;font-size:clamp(36px,4.6vw,84px)}.c-vow .wait{max-width:none;margin:0;padding:clamp(24px,3vw,48px)}.c-vow .say{max-width:18ch;margin-top:18px;font-size:clamp(34px,4.6vw,80px);font-weight:430;font-stretch:112%;letter-spacing:-.022em;line-height:1.06;color:var(--ink)}
 
 /* One car and the way back from each of its numbers */
@@ -32,5 +32,5 @@ h2>.sub{font-size:1em}.two>h2{align-self:start}
 /* The way to the next of the three */
 .c-next{display:flex;justify-content:space-between;align-items:end;gap:28px;padding:clamp(56px,6.4vw,110px) var(--g);border-top:1px solid var(--line);text-decoration:none}
 
-@media(max-width:899px){.trail{display:block}.trail figure{position:static}.trail img{width:calc(100% + var(--g)*2)}.trail figcaption{margin:-4px 0 26px}.k-list{grid-template-columns:minmax(0,1fr);gap:24px}.gaps{columns:auto;margin-top:26px}.zero{display:block}.zero b{display:block;font-size:44vw}.zero .lead{margin-top:34px;padding:0}.plans{grid-template-columns:minmax(0,1fr);margin-top:28px}.plans li{padding:20px 0 24px}.c-next{display:block}.c-next .btn{margin-top:16px}.two{gap:26px}.wait.shot{max-width:none;aspect-ratio:16/8}}
+@media(max-width:899px){.trail{display:block}.trail figure{position:static}.trail img{width:calc(100% + var(--g)*2)}.trail figcaption{margin:-4px 0 26px}.k-list{grid-template-columns:minmax(0,1fr);gap:24px}.gaps{columns:auto;margin-top:26px}.zero{display:block}.zero b{display:block;font-size:44vw}.zero .lead{margin-top:34px;padding:0}.plans{grid-template-columns:minmax(0,1fr);margin-top:28px}.plans li{padding:20px 0 24px}.c-next{display:block}.c-next .btn{margin-top:16px}.two{gap:26px}}
 @media(prefers-reduced-motion:reduce){.t-list details>div{animation:none}.lot img{transition:none}}
