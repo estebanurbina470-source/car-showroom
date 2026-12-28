@@ -125,4 +125,6 @@
 @media(max-width:520px){.d-top .long{font-size:clamp(32px,(100vw - 40px)/(var(--m)*.54 + .8),38px)}.d-top .long i{display:none}.n-cars{gap:30px 16px}.n-cars b{font-size:19px}.n-cars span{font-size:16px}}
 /* What you carry, in this car's trunk: the way from a car's page to "Will it fit my life?" */
 .l-trunk{display:grid;grid-template-columns:minmax(0,228fr) minmax(0,504fr);gap:0 clamp(20px,2.6vw,44px);align-items:center;margin-top:clamp(36px,4.4vw,72px);padding-top:clamp(28px,3.4vw,52px);border-top:1px solid var(--line)}.l-trunk>a{display:block;border-radius:var(--r);background:var(--tint)}.l-trunk svg{width:100%;height:auto;padding:14px 10px 14px 18px}.l-trunk p{margin-top:12px;max-width:52ch;text-wrap:pretty}.l-trunk p b{font-weight:500}
+/* What each color in a drawing of a trunk is. A thing that stays home is only an outline. */
+.l-colors{display:flex;flex-wrap:wrap;gap:4px 20px;list-style:none;font-size:15px;line-height:1.5}.l-colors li{display:flex;align-items:center;gap:8px;color:var(--soft)}.l-colors i{flex:none;width:14px;height:14px;border-radius:3px;background:var(--c)}.l-colors .out i{background:none;box-shadow:inset 0 0 0 2px var(--c)}.l-trunk .l-colors{margin:14px 0 6px}
 @media(max-width:760px){.l-trunk{display:block}.l-trunk>a{max-width:340px;margin-bottom:20px}}

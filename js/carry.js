@@ -35,9 +35,9 @@ globalThis.Carry = (() => {
     function answer(id, l) {
       if (l.many && l.bag.length === 1) { // "How many suitcases fit in the RAV4?" First with every seat up, then with what folds
         const [t] = l.bag[0], of = n => judge(id, { ...l, bag: [[t, n]] }), many = n => `${n > 8 ? 'Nine or more' : cap(W[n])} ${n > 1 ? thing(t).many : thing(t).one}`; let up = 0, n = 0, r = null, first = null; while (n < 9) { const q = of(n + 1); if (!Load.takes(q)) break; r = q; n++; if (q.state !== 'fold') { up = n; first = q; } }
-        if (n) return { h: `${many(up || n)}${up ? '' : `, with ${Load.FOLDED[r.fold]}`}.`, p: `That’s ${riding(l)}. ${up ? Load.say(first).more : Load.say(r).more}${up && n > up ? ` With ${Load.FOLDED[r.fold]}, ${n > 8 ? 'nine or more' : W[n]}.` : ''}`, load: code({ ...l, bag: [[t, up || n]] }) };
+        if (n) return { h: `${many(up || n)}${up ? '' : `, with ${Load.folded(r)}`}.`, p: `That’s ${riding(l)}. ${up ? Load.say(first).more : Load.say(r).more}${up && n > up ? ` With ${Load.folded(r)}, ${n > 8 ? 'nine or more' : W[n]}.` : ''}`, load: code({ ...l, bag: [[t, up || n]] }) };
       }
-      const r = judge(id, l), w = Load.say(r), all = total(l) > 1 ? 'it all fits' : 'it fits', h = { fits: `Yes, ${all}.`, tight: 'Yes, but only just.', likely: `It should${total(l) > 1 ? ' all' : ''} fit.`, fold: r.est || r.soft ? w.head : `Yes, with ${Load.FOLDED[r.fold]}.` }[r.state] || w.head;
+      const r = judge(id, l), w = Load.say(r), all = total(l) > 1 ? 'it all fits' : 'it fits', h = { fits: `Yes, ${all}.`, tight: 'Yes, but only just.', likely: `It should${total(l) > 1 ? ' all' : ''} fit.`, fold: r.est || r.soft ? w.head : `Yes, with ${Load.folded(r)}.` }[r.state] || w.head;
       return { h, p: `${cap(said(l.bag))}, ${riding(l)}. ${w.more}`, load: code(l) };
     }
     return { answer, said, code, riding, all: l => new Map(cars.map(c => { const r = judge(c.id, l); return [c.id, { ok: Load.takes(r), maybe: r.state === 'unsure', short: Load.say(r).short }]; })), few: l => total(l) <= 14 && l.bag.every(([, n]) => n > 0 && n < 10) };

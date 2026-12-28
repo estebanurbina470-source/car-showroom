@@ -20,7 +20,8 @@
     for (const a of document.querySelectorAll('[data-more]')) a.href = `${ROOT}cars/${c.id}/`; for (const b of document.querySelectorAll('.l-top .save')) { b.dataset.save = c.id; b.dataset.name = c.name; } Shortlist.paint();
     view.setAttribute('aria-label', `${c.name} from behind. ${w.head} ${w.more}`); if (stage) stage.show(r, fresh); else view.innerHTML = Load.plan(r); $('turn').hidden = !stage;
     for (const li of $('things').children) { const n = st.bag.get(li.dataset.id)?.[1] || 0; li.classList.toggle('on', n > 0); li.querySelector('output').textContent = n; } $('who').textContent = st.who; $('kids').textContent = st.kids;
-    const o = st.bag.get('own'); $('ownAsk').querySelector('span').textContent = o ? `${o[0].d.join(' × ')} in` : 'Type its size'; sets.forEach((s, i) => $('sets').children[i].setAttribute('aria-pressed', write(parse(s.bag)) === write(st.bag) && s.who === st.who)); $('sets').lastElementChild.setAttribute('aria-pressed', !st.bag.size);
+    const o = st.bag.get('own'); $('ownAsk').querySelector('span').textContent = o ? `${o[0].d.join(' × ')} in` : 'Type its size'; sets.forEach((s, i) => $('sets').children[i].setAttribute('aria-pressed', write(parse(s.bag)) === write(st.bag) && s.who === st.who)); $('sets').lastElementChild.setAttribute('aria-pressed', !st.bag.size); $('colors').innerHTML = Load.colors({ items: r.items, left: [] });
+    if (fresh) { const s = $('sets'), on = s.querySelector('[aria-pressed=true]'); if (on) { const a = s.getBoundingClientRect(), b = on.getBoundingClientRect(); s.scrollLeft += b.left - a.left - (a.width - b.width) / 2; } } // on a phone the row is wider than the screen
     for (const b of document.querySelectorAll('[data-who]')) b.disabled = st.who + +b.dataset.who < 1 || st.who + +b.dataset.who > 8; for (const b of document.querySelectorAll('[data-kids]')) b.disabled = st.kids + +b.dataset.kids < 0 || st.kids + +b.dataset.kids > Math.min(3, st.who - 1);
     others(++job);
   }
@@ -48,8 +49,9 @@
   addEventListener('hashchange', () => { if (read()) draw(true); });
 
   // The 3D car takes the place of the drawing once everything it needs is here. Where the browser can't show it, the drawing stays.
+  // On a phone held upright the car's name stands over the picture, so the car keeps clear of it.
   function open() {
-    if (typeof Trunk === 'undefined' || typeof THREE === 'undefined') return; const says = document.querySelector('.l-says'), s = Trunk.open(view, { url: `${ROOT}pictures/things.json`, room: () => ({ top: innerWidth > 959 ? 78 : 4, bottom: Math.max(0, view.getBoundingClientRect().bottom - says.getBoundingClientRect().top) + 8 }) }); if (!s) return;
+    if (typeof Trunk === 'undefined' || typeof THREE === 'undefined') return; const says = document.querySelector('.l-says'), s = Trunk.open(view, { url: `${ROOT}pictures/things.json`, room: () => { const b = view.getBoundingClientRect(), car = says.firstElementChild.getBoundingClientRect(), on = car.top - b.top < 60; return { top: innerWidth > 959 ? 78 : on ? car.bottom - b.top - 14 : 4, bottom: Math.max(0, b.bottom - (on ? $('says') : says).getBoundingClientRect().top) + 8 }; } }); if (!s) return;
     s.ready.then(() => {
       view.querySelector('svg')?.remove(); stage = s; view.classList.add('on'); tags = ['L', 'W', 'H'].map(k => { const e = document.createElement('span'); e.className = 'l-tag'; e.setAttribute('aria-hidden', 'true'); view.append(e); return e; });
       s.drawn = (cam, r) => { const { m, box } = r, a = r.est ? 'about ' : '', y = m.y + box.H * .0254, z = m.W / 2, t = [[box.L + (box.back || 0), [m.s - m.back / 2 + m.L / 2, y, z]], [box.W, [m.e, y, 0]], [box.H, [m.e, m.y + (y - m.y) / 2, -z]]]; t.forEach(([n, p], i) => { const q = s.point(...p), e = tags[i]; e.textContent = `${a}${+n.toFixed(1)} in`; e.hidden = view.clientHeight < 420 || top && i === 2 || r.full; e.style.translate = `${((q.x + 1) / 2 * view.clientWidth).toFixed(1)}px ${((1 - q.y) / 2 * view.clientHeight).toFixed(1)}px`; }); };
