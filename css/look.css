@@ -17,7 +17,7 @@ img,svg{display:block}img{max-width:100%;height:auto}[hidden]{display:none!impor
 .sub{display:block;margin-top:.1em;font-weight:430;font-stretch:112%;letter-spacing:-.022em;line-height:1.1;color:var(--lose);text-wrap:balance}h1+.sub{margin-top:.06em}
 
 /* Sections, a larger paragraph, small notes */
-.sec{--on:var(--paper);padding:var(--gap) var(--g);background:var(--on);overflow-x:clip}.sec.tint{--on:var(--tint)}
+.sec{--on:var(--paper);--off:var(--tint);padding:var(--gap) var(--g);background:var(--on);overflow-x:clip}.sec.tint{--on:var(--tint);--off:var(--paper)}
 .lead{margin-top:24px;max-width:36ch;font-size:clamp(19px,1.5vw,24px);line-height:1.42;letter-spacing:-.008em;color:var(--soft);text-wrap:pretty}
 .note{margin-top:32px;max-width:70ch;font-size:15px;color:var(--soft);text-wrap:pretty}
 /* The same for several notes under one another: two columns where there is room */
@@ -69,6 +69,10 @@ img,svg{display:block}img{max-width:100%;height:auto}[hidden]{display:none!impor
 
 /* On a phone a long list shows one line for each row, and a tap opens it (js/look.js) */
 @media(min-width:761px){.tap{display:none}}@media(max-width:760px){.fold:not(.open) .rest{display:none!important}.fold.open .rest{animation:appear .2s}.fold [data-head] button{display:flex;align-items:center;gap:4px 12px;width:100%;min-height:60px;text-align:left;font:inherit;letter-spacing:inherit}.fold [data-head] button::after{content:"";flex:none;width:9px;height:9px;margin:-5px 4px 0 2px;border:solid;border-width:0 1.7px 1.7px 0;transform:rotate(45deg);transition:transform .2s var(--ease)}.fold.open [data-head] button::after{transform:translateY(4px) rotate(225deg)}.fold.open .fold:not(.open) [data-head] button::after{transform:rotate(45deg)}}
+
+/* What a closed row holds, in a few words: .gist, or the short sentence of a whole part. Only a phone closes rows, so only a phone shows it as a second line. */
+.gist{display:none}.sec>h2+.rest{margin-top:clamp(30px,3.8vw,64px)}
+@media(max-width:760px){:root{--gap:60px}.sec.flip{--on:var(--tint);--off:var(--paper)}.sec.tint.flip{--on:var(--paper);--off:var(--tint)}.fold .gist{display:block}.fold [data-head] button:has(.gist,.sub){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;padding-block:12px}.fold [data-head] button:has(.gist,.sub)::after{grid-area:1/2/3/3;align-self:center}.fold [data-head] :is(.gist,.sub){grid-column:1;margin:0;font-size:16px;font-weight:400;font-stretch:100%;letter-spacing:0;line-height:1.35;color:var(--soft);text-wrap:pretty}}
 
 /* From page to page: the old one leaves at once, the new one comes up softly, and the header stays where it is (each page's head asks for this itself, so it is known before the first drawing) */
 .site-head{view-transition-name:head}::view-transition{background:#eff1f1}::view-transition-group(*){animation-duration:.28s}::view-transition-old(*){animation:leave .09s ease-in both;mix-blend-mode:normal}::view-transition-new(*){animation:appear .21s .07s ease-out both;mix-blend-mode:normal}@keyframes appear{from{opacity:0}}@keyframes leave{to{opacity:0}}
