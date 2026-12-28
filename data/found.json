@@ -1,8 +1,0 @@
-[
-  { "car": "ford-maverick", "key": "clearance", "instead": true, "source": { "id": "sp" }, "note": "From Ford’s own sheet for the 2026 truck. The Lobo sits lower than the others.",
-    "values": { "us-xl-fwd": 8.1, "us-xlt-fwd": 8.1, "us-lariat-fwd": 8.1, "us-xl-awd": 8.1, "us-xlt-awd": 8.1, "us-lariat-awd": 8.1, "us-tremor-awd": 9.1, "us-lobo-awd": 7.4, "us-lobo-premium-awd": 7.4 } },
-  { "car": "kia-sportage", "key": "clearance", "source": { "id": "kiah", "title": "Kia, Sportage Hybrid specs", "url": "https://kia.com/us/en/sportage-hybrid/specs-compare", "date": "2026-12-28", "kind": "official" },
-    "values": { "us-h-lx": 7.1, "us-h-s-fwd": 7.1, "us-h-ex-fwd": 7.1, "us-h-s-awd": 8.3, "us-h-ex-awd": 8.3, "us-h-xline": 8.3, "us-h-sxp": 8.3 } },
-  { "car": "toyota-tundra", "key": "clearance", "source": { "id": "kbb26", "title": "Kelley Blue Book, 2026 Tundra CrewMax specs", "url": "https://www.kbb.com/toyota/tundra-crewmax/2026/specs", "date": "2026-12-28", "kind": "press" }, "note": "The figures with 4WD are from the 2026 truck.",
-    "values": { "us-sr-crew-4wd": 9.3, "us-sr5-crew-4wd": 9.3, "us-limited-crew-4wd": 9.4, "us-platinum-crew-4wd": 9.3, "us-1794-edition-crew-4wd": 9.3 } }
-]

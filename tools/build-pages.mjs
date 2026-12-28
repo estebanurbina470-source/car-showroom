@@ -134,14 +134,11 @@ mkdirSync(new URL('cars/', top), { recursive: true }); for (const [m, l] of Obje
 // What the pages in their own files need from here.
 // Some verdicts describe the hybrid. Where the gas version stands on its own, with its own price and mileage, it has its own words (data/words.json).
 const WORDS = load('data/words.json'), spoken = c => { const v = VERDICTS[c.id]; return v && c.also ? { ...v, ...WORDS.gas[c.id] } : v; };
-// The other sentences there each replace one of another file, and only for as long as that file still has it.
-const ours = (text, [was, now], where) => { if (text === was) return now; console.warn(`data/words.json: ${where} has a new sentence, so ours is no longer used.`); return text; };
-const said = (id, v) => ({ ...v, ...Object.fromEntries(Object.entries(WORDS.all[id] || {}).map(([k, w]) => [k, ours(v[k], w, `the verdict of ${id}`)])) });
-const TOP = load('data/top.json'), VERDICTS = Object.fromEntries(Object.entries(has('data/verdicts.json') ? load('data/verdicts.json') : {}).map(([id, v]) => [id, said(id, v)])), above = Object.fromEntries(CARS.map(c => { const t = MEDIA[c.id]?.top; return [c.id, t ? { size: [c.len * .0254 / (t.fill || 1), t.size[1]], src: Object.values(t.paints)[0] } : TOP[c.id]]; }));
+const TOP = load('data/top.json'), VERDICTS = has('data/verdicts.json') ? load('data/verdicts.json') : {}, above = Object.fromEntries(CARS.map(c => { const t = MEDIA[c.id]?.top; return [c.id, t ? { size: [c.len * .0254 / (t.fill || 1), t.size[1]], src: Object.values(t.paints)[0] } : TOP[c.id]]; }));
 // What a buyer in Canada has to know before reading the prices: trims without one, and prices that may have moved since.
 const open$ = d => (d.gaps || []).flatMap(g => /^Canadian prices of/.test(g) ? [` We haven’t found ${esc(g)}`] : g.split(/(?<=\.) /).filter(s => /may have gone up/.test(s)).map(s => ` ${esc(s)}`)).join('');
 const KIT = { F, V, T, day: F.day, or: a => a.join(', ').replace(/, ([^,]*)$/, ' or $1'), MEDIA, open$, S: globalThis.Steps, Signs: globalThis.Signs, U, M, CARS, ALSO, OWN, SITE, PAIRS, ADDR, esc, usd, name, short, list, cap, and, src, link, still, scene, SCENES, scenic: LIT && AI, heart, credit, notes, photo, solid, versus, pairPath, crash, about, page, picture, top: above, verdicts: VERDICTS, spoken, deep: DEEP, places: TOPS, recallData: RECALLS, crashData: CRASH, assume: `With ${assume}` };
-const NEW = load('data/launches.json'); for (const [id, w] of Object.entries(WORDS.coming)) { const l = NEW.launches.find(l => l.id === id); if (l) for (const t of w) { const i = l.new.indexOf(t[0]); if (i >= 0) l.new[i] = t[1]; else ours('', t, `the coming ${id}`); } }
+const NEW = load('data/launches.json');
 KIT.coming = coming(KIT, NEW);
 for (const c of CARS) out(`cars/${c.id}/`, carPage(KIT, c));
 
