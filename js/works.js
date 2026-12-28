@@ -12,7 +12,7 @@ for (const box of document.querySelectorAll('.i-works')) {
 
   box.classList.add('live'); paint(); if (img.complete && img.naturalWidth) light(); else img.addEventListener('load', light, { once: true });
   box.addEventListener('click', e => { const b = e.target.closest('button[data-i]'), id = b ? b.dataset.i : e.target.closest('.i-see') && under(e); if (!id) return; hint(); const back = b && !see.contains(b) && names.find(n => n.dataset.i === on); pick(id === on && id !== 'all' && b ? 'all' : id); if (back) back.focus({ preventScroll: true }); });
-  see.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; const id = e.target.closest('button')?.dataset.i || under(e); see.classList.toggle('pick', !!id); hint(id); }); see.addEventListener('pointerleave', () => hint());
+  see.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; const id = e.target.closest('button')?.dataset.i || under(e); see.classList.toggle('i-over', !!id); hint(id); }); see.addEventListener('pointerleave', () => hint());
   // The dots run only while the car is on the screen.
   if ('IntersectionObserver' in window) new IntersectionObserver(l => box.classList.toggle('run', l.at(-1).isIntersecting)).observe(see); else box.classList.add('run');
   // An address such as #works/engine opens with that part lit.
