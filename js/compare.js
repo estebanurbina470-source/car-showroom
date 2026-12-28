@@ -1,11 +1,11 @@
 // compare/ and the pages about one pair: the two names in the title are choosers.
 // On compare/ the page changes in place, and the address and this device keep the pair. On a page about one pair, the pair you pick opens: on its own page where it has one, on compare/ otherwise.
 {
-  const { cars, pairs, two, names = cars.map(c => [c.id, Duel.full(c)]) } = JSON.parse(document.getElementById('data').textContent), KEY = 'goodmile.two', $ = i => document.getElementById(i), root = cars ? '../' : '../../';
+  const { cars, pairs, lead, two, names = cars.map(c => [c.id, Duel.full(c)]) } = JSON.parse(document.getElementById('data').textContent), KEY = 'goodmile.two', $ = i => document.getElementById(i), root = cars ? '../' : '../../';
   const title = Duel.names([...document.querySelectorAll('h1 .swap')], names.sort((a, b) => a[1].localeCompare(b[1])), cars ? x => show(x, true) : x => { const p = pairs.find(p => x.every(id => p.includes(id))); location.href = p ? `${root}compare/${p.join('-vs-')}/` : `${root}compare/#${x.join('--')}`; });
   let now = two; title(two);
 
-  const BY = Object.fromEntries((cars || []).map(c => [c.id, c])), table = cars && Duel.table({ cars, pairs, root, more: 1, say: Duel.said(root, Shortlist.button) });
+  const BY = Object.fromEntries((cars || []).map(c => [c.id, c])), table = cars && Duel.table({ cars, pairs, lead, root, more: 1, say: Duel.said(root, Shortlist.button) });
   // Only the car that changed gets a new picture; the other one stays as it is.
   function show(x, chosen) {
     if (x.join() === now.join()) return; const box = $('pair'), t = table(...x), was = Object.fromEntries(now.map((id, i) => [id, box.children[i]])); title(x); Duel.put(t);

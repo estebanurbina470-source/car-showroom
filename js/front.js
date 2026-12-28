@@ -2,7 +2,7 @@
 // Every figure comes from data/cars.json, handed over by tools/build-pages.mjs in #data.
 {
   const $ = i => document.getElementById(i), calm = matchMedia('(prefers-reduced-motion:reduce)').matches, touch = matchMedia('(hover:none)').matches, narrow = matchMedia('(max-width:760px),(max-width:899px) and (orientation:portrait)');
-  const { brands, cars, also, best, loan, pairs, logos, who } = JSON.parse($('data').textContent), BY = Object.fromEntries([...cars, ...also].map(c => [c.id, c])), // `also`: the hybrids of gas models, each a car of its own. `i` is then the model and `u` the version.
+  const { brands, cars, also, best, loan, pairs, lead, logos, who } = JSON.parse($('data').textContent), BY = Object.fromEntries([...cars, ...also].map(c => [c.id, c])), // `also`: the hybrids of gas models, each a car of its own. `i` is then the model and `u` the version.
     ALL = [...cars].sort((a, b) => a.p - b.p);
   const B = brands.map(b => ({ name: b.name, cars: (b.cars || []).map(id => BY[id]).filter(Boolean), soon: b.soon || [] }));
   const usd = n => '$' + n.toLocaleString('en-US'), full = Duel.full, of = Duel.of, pic = c => `pictures/cars/${of(c)}.webp`, img = (c, sizes, more = '') => `<img style="${c.at}" ${more} src="${pic(c)}"${c.big ? ` srcset="${pic(c)} 1100w, pictures/cars/big/${of(c)}.webp 2200w" sizes="${sizes}"` : ''} width="1100" height="630" alt="">`, slow = calm ? 'auto' : 'smooth', KIND = { SUV: ['SUV', 'SUVs'], Truck: ['truck', 'trucks'], Sedan: ['sedan', 'sedans'] };
@@ -162,7 +162,7 @@
 
   // Two cars, one plain answer at a time (js/duel.js).
   const POP = [['toyota-rav4', 'honda-cr-v'], ['ford-f-150', 'chevrolet-silverado-1500'], ['toyota-camry', 'honda-accord'], ['tesla-model-y', 'hyundai-ioniq-5'], ['kia-telluride', 'toyota-grand-highlander'], ['toyota-corolla', 'honda-civic']];
-  const table = Duel.table({ cars: [...cars, ...also], pairs, say: (c, i, why) => `<p><b>Choose the <span>${Duel.short(c)}</span></b> ${Duel.list(why)}</p>` }), title = Duel.names([...document.querySelectorAll('#duel .swap')], [...ALL, ...also].map(c => [c.id, full(c)]).sort((a, b) => a[1].localeCompare(b[1])), x => duel(...x));
+  const table = Duel.table({ cars: [...cars, ...also], pairs, lead, say: (c, i, why) => `<p><b>Choose the <span>${Duel.short(c)}</span></b> ${Duel.list(why)}</p>` }), title = Duel.names([...document.querySelectorAll('#duel .swap')], [...ALL, ...also].map(c => [c.id, full(c)]).sort((a, b) => a[1].localeCompare(b[1])), x => duel(...x));
   function duel(a, b) {
     title([a, b]); Duel.put(table(a, b)); $('pair').innerHTML = [BY[a], BY[b]].map(c => `<a href="${Duel.page(c)}"${c.i ? '' : ` data-id="${c.id}"`} aria-label="See the ${full(c)}">${img(c, '(max-width:760px) 66vw, 62vw', 'loading="lazy"')}</a>`).join('');
     [...$('pairs').children].forEach((x, i) => x.setAttribute('aria-pressed', POP[i].join() === [a, b].join()));

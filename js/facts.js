@@ -59,15 +59,17 @@ globalThis.Facts = (() => {
 
   // Plain-language differences: against each other, or one car against the average of its type.
   // Each has a value, which direction is better, the smallest gap worth naming, wording, and a reason to choose the winner.
+  // From when a lead counts, on every page: below it two cars are about the same.
+  const LEAD = { price: 300, own: 500, burns: 40, mpg: 2, range: 10, seats: 1, leg: 1, cargo: 2, hp: 8, tow: 250, len: 3, clear: .8 };
   const GAPS = [
-    [c => c.price, -1, 300, d => usd(d), ['less to buy', 'more to buy'], 'the lower price matters most'],
-    [(c, a) => fuelCost(c, a), -1, 40, d => usd(d), ['less fuel cost a\u00a0year', 'more fuel cost a year'], 'you want smaller fuel bills'],
-    [c => c.hp, 1, 8, d => Math.round(d) + ' hp', ['more power', 'less power'], 'you want more power'],
-    [c => c.seats, 1, 1, d => { const n = Math.round(d); return n + (n > 1 ? ' seats' : ' seat'); }, ['more', 'fewer'], 'you need more seats'],
-    [c => c.legR, 1, 1, (d, U) => U.len(+d.toFixed(1)), ['more rear legroom', 'less rear legroom'], 'adults ride in the back'],
-    [c => c.cargo, 1, 2, (d, U) => U.vol(+d.toFixed(1)), ['more cargo space', 'less cargo space'], 'you carry a lot', cs => new Set(cs.map(cargoRow)).size === 1],
-    [c => c.tow, 1, 250, (d, U) => U.lb(Math.round(d / 50) * 50), ['more towing', 'less towing'], 'you tow a trailer'],
-    [c => c.len, -1, 3, (d, U) => U.len(+d.toFixed(1)), ['shorter to park', 'longer to park'], 'you park in tight spaces'],
+    [c => c.price, -1, LEAD.price, d => usd(d), ['less to buy', 'more to buy'], 'the lower price matters most'],
+    [(c, a) => fuelCost(c, a), -1, LEAD.burns, d => usd(d), ['less fuel cost a\u00a0year', 'more fuel cost a year'], 'you want smaller fuel bills'],
+    [c => c.hp, 1, LEAD.hp, d => Math.round(d) + ' hp', ['more power', 'less power'], 'you want more power'],
+    [c => c.seats, 1, LEAD.seats, d => { const n = Math.round(d); return n + (n > 1 ? ' seats' : ' seat'); }, ['more', 'fewer'], 'you need more seats'],
+    [c => c.legR, 1, LEAD.leg, (d, U) => U.len(+d.toFixed(1)), ['more rear legroom', 'less rear legroom'], 'adults ride in the back'],
+    [c => c.cargo, 1, LEAD.cargo, (d, U) => U.vol(+d.toFixed(1)), ['more cargo space', 'less cargo space'], 'you carry a lot', cs => new Set(cs.map(cargoRow)).size === 1],
+    [c => c.tow, 1, LEAD.tow, (d, U) => U.lb(Math.round(d / 50) * 50), ['more towing', 'less towing'], 'you tow a trailer'],
+    [c => c.len, -1, LEAD.len, (d, U) => U.len(+d.toFixed(1)), ['shorter to park', 'longer to park'], 'you park in tight spaces'],
   ];
   const mates = (c, cars) => cars.filter(o => o.type === c.type && o !== c);
   function gaps(cs, cars, a = BASE, U = units(false)) {
@@ -107,8 +109,8 @@ globalThis.Facts = (() => {
     return { level: Math.min(...checks.map(c => c[0])), checks, back, side, each, door: door - MIRRORS };
   }
   // How much a recall list can say: nothing here is a judgement on the car.
-  // What belongs together stays on one line: names such as CR-V and F-150, 3.5-liter and 18-inch (a word joiner after the hyphen), and in a sentence also a number with its unit, "a year", and a name with its number, such as Silverado 1500. Tags stay as they are.
-  const JOIN = /(<[^>]*>)|\b([A-Z]{1,2}(?=-[A-Z0-9])|\d[\d.,]*(?=-[a-z]))-/g, PAIR = /(<[^>]*>)|(\d(?= (?:months?|years?|miles?|hp|mpg|lb|kWh|gallons?|cu ft)\b)|\.\d(?= in\b)|\bcu(?= ft\b)|\b(?:a|per)(?= (?:year|month|mile|gallon|week|day)\b)|\S(?= - )|\bCC(?= BY\b)|\bSA(?= \d)|©|\S (?:Silverado|Sierra)(?= 1500\b)|\S Model(?= [Y3]\b)) /g;
+  // What belongs together stays on one line: names such as CR-V and F-150, 3.5-liter and 18-inch (a word joiner after the hyphen), and in a sentence also a number with its unit, "a year", a date, and a name with its number, such as Silverado 1500. Tags stay as they are.
+  const JOIN = /(<[^>]*>)|\b([A-Z]{1,2}(?=-[A-Z0-9])|\d[\d.,]*(?=-[a-z]))-/g, PAIR = /(<[^>]*>)|(\d(?= (?:months?|years?|miles?|hp|mpg|lb|kWh|gallons?|cu ft)\b)|\.\d(?= in\b)|\bcu(?= ft\b)|\b(?:a|per)(?= (?:year|month|mile|gallon|week|day)\b)|\S(?= - )|\bCC(?= BY\b)|\bSA(?= \d)|©|\S (?:Silverado|Sierra)(?= 1500\b)|\S Model(?= [Y3]\b)|\b(?:January|February|March|April|May|June|July|August|September|October|November|December)(?= \d{1,2}\b)) /g;
   const whole = s => s.replace(JOIN, (m, tag, l) => tag || `${l}-\u2060`).replace(PAIR, (m, tag, l) => tag || `${l}\u00a0`);
   const recallLine = (c, r) => { const l = r?.cars?.[c.id]; return !l ? 'Recalls not checked yet' : l.length ? `${l.length} ${l.length > 1 ? 'recalls cover' : 'recall covers'} some ${c.year} ${short(c)}s` : 'Recalls: none found, check your VIN'; };
   const day = s => { const [y, m, d] = String(s).split('-').map(Number); return y && m && d ? `${['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][m - 1]} ${d}, ${y}` : ''; };
@@ -130,5 +132,5 @@ globalThis.Facts = (() => {
   const line = c => name({ ...c, model: c.kin || c.model });
   // Where two cars stand side by side: on a page of their own, where data/pairs.json gives them one, or else in the showroom, each in the version meant where the model has a hybrid too. `pairs` holds two addresses each.
   const beside = (a, b, pairs) => { const l = [a, b].map(key), p = pairs.find(p => l.every(k => p.includes(k))); return p ? `compare/${p.join('-vs-')}/` : `showroom.html#${[a, b].map(c => c.id + (c.version && (c.kin || c.also) ? `.${c.version}` : '')).join('--')}`; };
-  return { usd, name, short, DRIVE, KINDS, BASE, units, cost, costs, perMile, KEEP, why, GUESSED, cents: cents1, absent, fuelCost, cargoKind, cargoRow, hasFuel, mates, gaps, rivals, MIRRORS, GARAGES, fit, VERDICT, TESTS, UNSAID, asHybrid, grade, graded, bars, crashed, owned, key, line, beside, whole, recallLine, day, shipping };
+  return { usd, name, short, DRIVE, KINDS, BASE, units, cost, costs, perMile, KEEP, why, GUESSED, cents: cents1, absent, fuelCost, cargoKind, cargoRow, hasFuel, mates, LEAD, gaps, rivals, MIRRORS, GARAGES, fit, VERDICT, TESTS, UNSAID, asHybrid, grade, graded, bars, crashed, owned, key, line, beside, whole, recallLine, day, shipping };
 })();

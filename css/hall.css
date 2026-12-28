@@ -77,6 +77,13 @@
 /* Without 3D the car's picture stands in the same studio */
 #flatPic{position:absolute;inset:0 0 calc(var(--strip) - 1svh);display:flex;justify-content:center;overflow:hidden}#flatPic span{position:relative;flex:1 1 0}#flatPic img{position:absolute;left:50%;bottom:0;width:min(150%,150svh);max-width:none;height:auto;transform:translateX(-46.5%)}:root[data-n="1"] #flatPic span{flex:none;width:min(64vw,120svh)}:root[data-n="1"] #flatPic img{width:100%}
 
+/* A tablet held upright: the name and the version take the whole width, the paints and the way on stand under them */
+@media(min-width:761px) and (max-width:1023px){
+ .hall{--strip:clamp(168px,21svh,216px)}.say{grid-template-columns:minmax(0,1fr);align-content:end;gap:clamp(4px,1svh,12px)}.say h1{font-size:clamp(30px,min(8.2svh,84vw/(var(--long,11)*.6 + 1)),52px)}#lead{margin-top:2px}
+ .say>div+div{display:flex;justify-content:space-between;align-items:center;gap:0 20px}.say .acts{flex:none;margin:0}.paints{flex:0 1 auto;min-width:0}.paints div{flex:0 1 auto;min-width:0}.paints button{flex:0 1 44px;min-width:0}.paints span{max-width:8em}
+}
+/* Many paints take a line of their own, and the paint's name stands under them */
+@media(min-width:761px){.paints:has(button:nth-child(9)){flex-wrap:wrap}.paints:has(button:nth-child(9)) div{flex:1 1 100%}.paints:has(button:nth-child(9)) button{flex:0 1 44px;min-width:0;height:34px}.paints:has(button:nth-child(9)) span{max-width:none;margin-left:9px}}@media(min-width:761px) and (max-width:1180px){.paints:has(button:nth-child(7)){flex-wrap:wrap}.paints:has(button:nth-child(7)) div{flex:1 1 100%}.paints:has(button:nth-child(7)) button{flex:0 1 44px;min-width:0;height:34px}.paints:has(button:nth-child(7)) span{max-width:none;margin-left:9px}.paints:has(button:nth-child(9)) button::before{width:22px;height:22px;outline-offset:3px}}
 @media(max-width:760px){
  .hall{height:calc(var(--full) - 54px);--strip:clamp(202px,29svh,244px);--head:60px}#stage{--u:min(21.5277cqw,32.7381cqh,(95cqh - var(--strip) - 60px)/2.0586);--x:50cqw + .20433*var(--u);--y:min(96.5cqh - var(--strip),51.2cqh + 30px - var(--strip)/2 + 1.0293*var(--u)) - 1.0355*var(--u)}#stage::before{background-image:url(../pictures/room/studio-tall-day.webp);background-position:calc(var(--x) - 2.96*var(--u)) calc(var(--y) - 4.984*var(--u));background-size:calc(5.92*var(--u)) auto}
  .strip::before{background:linear-gradient(color-mix(in srgb,var(--paper) 0%,#0000),color-mix(in srgb,var(--paper) 80%,#0000) 14%,var(--paper) 34%)}

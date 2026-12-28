@@ -60,10 +60,11 @@ globalThis.Versions = (() => {
     return { all, hit, near: [...all].sort((a, b) => lacks(a) - lacks(b) || a.t.price - b.t.price)[0], extra: hit && all.find(r => r.t.price < hit.t.price && r.got.every(s => s === 'standard' || s === 'option')) };
   }
 
-  // The range as a table: one row per line, one column per way of driving.
+  // The range as a table: one row per line, one column per way of driving. The engine of the cheapest one stands first, and under each engine two driven wheels come before four.
   function table(d) {
-    const all = sale(d), kinds = new Set(all.filter(t => !plug(t)).map(t => t.powertrain)).size > 1, col = t => plug(t) ? 'Plug-in hybrid' : kinds ? `${t.powertrain[0].toUpperCase()}${t.powertrain.slice(1)} ${t.drive || ''}`.trim() : { FWD: 'Front-wheel drive', RWD: 'Rear-wheel drive', AWD: 'All-wheel drive', '4WD': 'Four-wheel drive' }[t.drive] || 'Price';
-    const cols = [...new Set(all.map(col))]; return { cols, rows: [...new Set(all.map(line))].map(n => ({ name: n, adds: all.find(t => line(t) === n).adds, cells: cols.map(k => all.find(t => line(t) === n && col(t) === k)) })) };
+    const all = sale(d), kinds = new Set(all.filter(t => !plug(t)).map(t => t.powertrain)).size > 1, col = t => plug(t) ? 'Plug-in hybrid' : kinds ? `${t.powertrain[0].toUpperCase()}${t.powertrain.slice(1)}${t.drive ? ` ${t.drive}` : ', drive not confirmed'}` : { FWD: 'Front-wheel drive', RWD: 'Rear-wheel drive', AWD: 'All-wheel drive', '4WD': 'Four-wheel drive' }[t.drive] || 'Price';
+    const engines = [...new Set(all.map(t => t.powertrain))], wheels = t => ['FWD', 'RWD', 'AWD', '4WD'].indexOf(t.drive) + 1 || 9;
+    const cols = [...new Set([...all].sort((a, b) => engines.indexOf(a.powertrain) - engines.indexOf(b.powertrain) || wheels(a) - wheels(b)).map(col))]; return { cols, rows: [...new Set(all.map(line))].map(n => ({ name: n, adds: all.find(t => line(t) === n).adds, cells: cols.map(k => all.find(t => line(t) === n && col(t) === k)) })) };
   }
   // A range of seven rows or more is easier to read one kind at a time: by body where the car comes in several, or else by engine. `of` is the kind of a trim, `short` a row's name without the words the kind says already.
   // Null for a short range, and where many rows hold more than one kind: those are told apart by how they drive.

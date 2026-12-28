@@ -20,6 +20,8 @@
 #all>.note{margin-top:48px}
 
 @media(max-width:1100px){.n-hall .key{flex-direction:column;gap:18px}.n-hall .key>div{width:clamp(180px,25vw,260px)}}
+/* A tablet held upright: when it comes and what it costs stand beside the name, above the bar */
+@media(min-width:761px) and (max-width:899px){.n-hall .info{display:grid;grid-template-columns:minmax(0,1fr) clamp(190px,27vw,240px);gap:0 40px;top:auto;bottom:62px;align-items:end}.n-hall .key{flex-direction:column;gap:16px;padding:0}.n-hall .key>div{width:auto}.n-hall .key .long{display:none}.n-hall .rail{padding-bottom:calc(32svh + 10px)}.n-hall .credit span{display:inline}.n-when h3,.n-next h3{margin-bottom:20px}}
 @media(max-width:760px){
 .n-hall{min-height:600px}.n-top{top:clamp(66px,9.4svh,80px);gap:0}.n-top h1{grid-column:1/-1;margin-bottom:clamp(0px,(var(--full) - 667px)*.06,10px);font-size:clamp(25px,7.7vw,32px)}.n-top .tabs{margin:0 calc(var(--g)*-1);padding:0 var(--g)}#land{grid-row:3}#times{grid-row:2}.n-top .tabs button{min-height:42px;font-size:16px}
 .n-hall .hall{--hz:37%}.n-hall .rail{--sw:min(88vw,(var(--full) - 508px)*1.95);inset:180px 0 auto;height:calc(var(--full) - 180px - 318px);min-height:150px;padding-bottom:26px}.n-hall .slide{transform:none}

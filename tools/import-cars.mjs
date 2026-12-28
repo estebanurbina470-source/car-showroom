@@ -38,7 +38,7 @@ for (const c of cars) {
   const spec = k => { const v = (d.specs || []).find(s => s.key === k)?.values, n = v && (v[t.id] ?? v.all); return typeof n === 'number' ? n : null; }, third = spec('cargo3'), own = new Set();
   for (const [k, to] of Object.entries(SAME)) { const n = k === 'cargo' && c.seats > 5 ? third : spec(k) ?? (typeof t[k] === 'number' ? t[k] : null); if (n != null) { c[to] = n; own.add(to); } }
   for (const [words, need, left = ''] of BORROWED) if (c.note && need.every(k => own.has(k))) c.note = c.note.replace(words, left).replace(/^[. ]+|(?<=\.)[. ]*(?=\.)/g, '').replace(/[. ]+$/, '').replace(/\.\s*\./g, '.');
-  if (!c.note) delete c.note;
+  c.note = c.note?.replace('before destination', 'before delivery'); if (!c.note) delete c.note; // the word the rest of the site uses
 }
 // Where a car's trims file has Canadian prices for the same model year, the row takes the cheapest from it, so every page says the same.
 for (const c of cars) { const f = new URL(`deep/${c.id}.json`, here), d = existsSync(f) && JSON.parse(readFileSync(f, 'utf8')); if (d) Object.assign(c, globalThis.Versions.north(d, c.year)); }

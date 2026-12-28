@@ -88,9 +88,12 @@
     const story = (c, k) => k ? `<p class="sum">${usd(k.all)}</p><p>to own it for ${st.years} years and ${whole(dist * st.years)} ${span}, after selling it for about ${usd(k.worth)}. That is about ${st.metric ? F.cents(k.all / k.driven / 1.609) + ' a kilometer' : k.text + ' a mile'}.</p>` : `<p class="sum">${usd(c.price)}</p><p>before delivery. We can’t work out the cost of owning it yet, because ${c.dest == null ? 'its delivery charge' : 'its fuel use'} isn’t listed.</p>`;
     const bar = (c, i, p) => { const at = ks[i].parts.find(x => x[0] === p); return `${many ? `<small>${esc(short(c))}</small>` : ''}<div class="bar${rough(p) ? ' rough' : ''}"><i style="transform:scaleX(${(at[2] / most).toFixed(4)})"></i></div>${proof(`o-${p}-${i}`, `data-own="${p}" data-car="${c.id}"`, usd(at[2]), up(at[1]) + (many ? `, ${name(c)}` : ''))}`; };
     const parts = known[0]?.parts.map(([p]) => [p, [...new Set(known.map(k => k.parts.find(x => x[0] === p)?.[1]).filter(Boolean))].join(' or ')]) || [];
+    // The largest part stands first. That order stays while you type, and is made again for another car.
+    const who = cs.map(c => c.id + (c.version || '')).join(); if (own.who !== who) { own.who = who; own.size = Object.fromEntries(parts.map(([p]) => [p, Math.max(...known.map(k => k.parts.find(x => x[0] === p)?.[2] || 0))])); }
+    parts.sort((a, b) => (own.size[b[0]] || 0) - (own.size[a[0]] || 0));
     $('own').innerHTML = cs.map((c, i) => `<div><h3>${esc(name(c))}</h3><p>${esc(`${c.year} ${c.trim}`)}</p>${story(c, ks[i])}</div>`).join('');
     $('split').className = many ? 'split many' : 'split'; $('split').innerHTML = known.length ? `<h3>Where the money goes</h3><ul>${parts.map(([p, t]) => `<li><span>${up(t)}</span>${many ? '<div class="each">' : ''}${cs.map((c, i) => ks[i] ? bar(c, i, p) : '').join('')}${many ? '</div>' : ''}</li>`).join('')}</ul>
-      <p>Hatched bars are estimates. Tap an amount to see how we got it. Not counted: ${known[0].tax == null ? 'sales tax, ' : ''}registration, parking and dealer fees.</p>` : '';
+      <p>Striped bars are estimates. Tap an amount to see how we got it. Not counted: ${known[0].tax == null ? 'sales tax, ' : ''}registration, parking and dealer fees.</p>` : '';
     // The numbers behind the total in one line, and the total again under the fields, because on a phone it is out of sight while you type.
     const m = money(), fuels = [cs.some(c => c.fuel !== 'Electric') && `gas at $${num('gas').toFixed(2)} a ${st.metric ? 'liter' : 'gallon'}`, cs.some(c => c.kwh) && `power at ${m.power}¢ a kWh`].filter(Boolean);
     $('costNote').textContent = F.whole(`${whole(dist)} ${span} a year, ${fuels.join(', ')}, ${usd(m.down)} down, ${m.months} months at ${m.apr}%.`);

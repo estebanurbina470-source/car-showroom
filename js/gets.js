@@ -87,7 +87,7 @@ globalThis.Gets = (() => {
     const line = (i, kin) => {
       const c = x.car(), d = x.deep(c.id), T = V.table(d), cut = V.split(d, T), now = T.rows.findIndex(r => r.cells.some(o => o?.id === c.version)), k = T.rows[now]?.cells.findIndex(o => o?.id === c.version), kind = kin || cut?.of(T.rows[now]?.cells[k] || V.sale(d)[0]), has = r => r.cells.filter(o => o && (!cut || cut.of(o) === kind));
       if (kin) { const l = T.rows.map((r, n) => n).filter(n => has(T.rows[n]).length); i = l.find(n => cut.short(T.rows[n]) === cut.short(T.rows[Math.max(now, 0)])) ?? l[0]; }
-      const l = has(T.rows[i]), was = T.rows[now]?.cells[k]?.drive; on = null; x.use(c.id, (l.includes(T.rows[i].cells[k]) ? T.rows[i].cells[k] : l.find(o => o.drive === was) || l[0]).id); draw();
+      const l = has(T.rows[i]), was = T.rows[now]?.cells[k]?.drive; on = null; x.use(c.id, (l.includes(T.rows[i].cells[k]) ? T.rows[i].cells[k] : l.find(o => o.drive === was) || l.reduce((a, b) => b.price < a.price ? b : a)).id); draw();
     };
     box.addEventListener('click', e => {
       const b = e.target.closest('button,a[data-feat]'), c = x.car(), d = c && x.deep(c.id), id = b?.id; if (!b || !d || b.href && (e.metaKey || e.ctrlKey || e.shiftKey)) return; if (b.href) e.preventDefault(); const { line: row, ver, group: g, feat, kin } = b.dataset, see = 'see' in b.dataset;
