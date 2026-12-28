@@ -2,11 +2,12 @@
 // middle of the car, x from nose to tail, y towards the car's left. Every place (seats, wheel, screen, mirrors) comes from the car being shown.
 // `inside: true` lifts the roof off. `inner` lies in the cabin, `over` on top of the car, `under` below it.
 globalThis.Inside = (() => {
+  const HOME = globalThis.document?.currentScript?.src ? new URL('../', document.currentScript.src).href : ''; // pages in a folder of their own, such as learn/, show these pictures too
   // c: the car. k: the places and drawing helpers of js/scenes.js.
   function book(c, k) {
     const { S, mix, during, blink, run, area, glow, svg, beam, px, clamp, BLUE, AMBER, at: P, side, tail, nose, mir, r0, r1, drives, head, kid, stops, lampAt } = k, WARM = '#ff5a1f', COLD = '#38a0ff', white = '#fff';
     const back = r1 || r0, last = P.r.at(-1), roofA = P.g[0], roofB = P.g[1], mid = (roofA + roofB) / 2, base = P.w ?? (P.d - .335 - .62 * roofA) / .38, rail = side * .604, dash = P.h - .2, trunk = [(last[0] + .62 + tail - .12) / 2, Math.max(.5, tail - .12 - last[0] - .62)];
-    const sprite = (name, file, w, h, more = '') => `<div class="act" data-a="${name}"><img src="pictures/top/${file}.webp" alt="" style="${more}width:${px(w)}px;margin:${px(-h / 2)}px 0 0 ${px(-w / 2)}px"></div>`, box = (x, y, w, h, r) => `left:${px(x - w / 2)}px;top:${px(y - h / 2)}px;width:${px(w)}px;height:${px(h)}px${r != null ? `;border-radius:${px(r)}px` : ''}`;
+    const sprite = (name, file, w, h, more = '') => `<div class="act" data-a="${name}"><img src="${HOME}pictures/top/${file}.webp" alt="" style="${more}width:${px(w)}px;margin:${px(-h / 2)}px 0 0 ${px(-w / 2)}px"></div>`, box = (x, y, w, h, r) => `left:${px(x - w / 2)}px;top:${px(y - h / 2)}px;width:${px(w)}px;height:${px(h)}px${r != null ? `;border-radius:${px(r)}px` : ''}`;
     const driver = (hands = 'driver', watched = '') => sprite('body', hands, 1.1, .76) + watched + sprite('head', 'head', .36, .36), sits = (turn = 0, lean = 0, o = 1, x = 0) => ({ body: [r0[0] + .02 + x, drives, lean, o], head: [head[0] + x, head[1], turn, o] }), walker = name => sprite(name, 'walker', 1.2, 1.2);
     const badge = (name, icon, cls = '') => `<b class="tell ${cls}" data-a="${name}">${/^\d$/.test(icon) ? icon : Signs.icon(icon)}</b>`, chime = (name, x, y, r = .62, color = AMBER, w = .035) => `<div class="area" data-a="${name}" style="transform-origin:${px(x)}px ${px(y)}px">${[0, .5].map(l => svg(x, y, r, `<circle r="${r * .92}" fill="none" stroke="${color}" stroke-width="${w}"/>`, 'ripple', l)).join('')}</div>`;
     // Waves from one thing to another: a phone to the screen, a key to the door. The angle is where they go.
