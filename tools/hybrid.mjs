@@ -27,6 +27,14 @@ const short$ = e => e.even <= MILES.max ? `The hybrid pays off from ${(Math.roun
 // What the dial needs: both versions' totals and what to say about them.
 const pair$ = ({ F, S, U }, e, names) => { const { g, h } = e; return { gas: { name: names[1], ...e.gas }, hybrid: { name: names[2], ...e.hybrid }, more: e.more, saves: e.saves, but: e.but.length && S.and(e.but), ...(e.saves * F.BASE.miles < 1 && { other: `Both get ${U.mpg(h.mpg)}. What the hybrid adds is ${h.drive === g.drive ? '' : `${F.DRIVE[h.drive]} and `}more power: ${h.hp} hp instead of ${g.hp}.` }) }; };
 
+// Beside our pick: what it costs over five years next to the other engine. Where the hybrid takes long to pay for itself, it says what the money buys instead.
+export function payback(kit, c, d, id) {
+  const e = d && engines(kit, c, d), t = e && d.trims.find(t => t.id === id); if (!t) return '';
+  const { g, h, even } = e, at = `${(Math.round(even / 1000) * 1000).toLocaleString('en-US')} miles a year`, more = [[h.mpg - g.mpg, 'more miles to the gallon'], [h.hp - g.hp, 'more horsepower']].filter(([n]) => n >= 2).map(([n, what]) => `${n} ${what}`);
+  if (t.powertrain !== 'hybrid') return even > MILES.max ? `This one costs less to own than the hybrid, ${even > SURE ? 'however much you drive' : 'for most people'}.` : `The hybrid costs less to own only from about ${at}.`;
+  return even <= 15000 ? `The hybrid costs less to own than the gas version from about ${at}.` : `The gas version costs less to own, ${even <= MILES.max ? `unless you drive about ${at} or more` : even > SURE ? 'however much you drive' : 'unless you drive far more than most people'}.${more.length ? ` What the hybrid gives you for the money is ${kit.S.and(more)}.` : ''}`;
+}
+
 // For the question box (js/ask.js): "Is the hybrid worth it?"
 export function hybridAnswer(kit, c, d) {
   const e = d && engines(kit, c, d); if (!e) return null; const miles = kit.F.BASE.miles, [say, back] = globalThis.Even.say(pair$(kit, e, called(kit, d, e)), miles); return [short$(e), `At ${miles.toLocaleString('en-US')} miles ${say[0].toLowerCase()}${say.slice(1)} ${back}`, 'hybrid'];

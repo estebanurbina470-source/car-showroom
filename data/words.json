@@ -1,0 +1,21 @@
+{
+  "note": "Sentences that stand in for those of other files. `all`: what our own figures correct in data/verdicts.json, as [the sentence there, ours]. `gas`: for a model whose verdict describes the hybrid, the words for its gas version where that one stands on its own. `coming`: the same as `all`, for the lines of data/launches.json. A pair counts only while the other file still has the old sentence, and the build says so when it no longer does.",
+  "all": {
+    "ford-f-150": { "for": ["Buy it if you tow or haul often and want a full-size truck with top crash scores.", "Buy it if you want a full-size truck with five stars overall and engines that tow up to 13,500 pounds."] },
+    "hyundai-elantra": { "short": ["The lowest fuel bills here, with a long warranty.", "The best gas mileage here, with a long warranty."], "for": ["Buy it if you want the most miles per dollar and long coverage on a small budget.", "Buy it if you want the best gas mileage and long coverage on a small budget."] },
+    "nissan-sentra": { "for": ["Buy it if you want a new car with a warranty for as little as possible.", "Buy it if you want a new car with a warranty and a big screen for little money."] },
+    "toyota-corolla": { "for": ["Buy it if you want dependable basics and the lowest fuel bills for the money.", "Buy it if you want dependable basics and tiny fuel bills for little money."] }
+  },
+  "gas": {
+    "honda-accord": { "short": "A roomy, very safe sedan with a big trunk." },
+    "honda-civic": { "short": "The small car to beat, and it holds its value.", "for": "Buy it if you want a small car that is cheap to run and easy to resell." },
+    "hyundai-elantra": { "short": "The lowest price here, with a long warranty.", "for": "Buy it if you want the lowest price and long coverage." },
+    "hyundai-tucson": { "short": "A roomy SUV with a long warranty, about to be replaced.", "for": "Buy it if you want a big trunk and long coverage, and can get a good deal on this design." },
+    "kia-sportage": { "short": "The value pick among small SUVs.", "for": "Buy it if you want room and long coverage without paying Toyota or Honda prices." },
+    "toyota-corolla": { "for": "Buy it if you want dependable basics at a low price, with blind spot warning included." },
+    "toyota-grand-highlander": { "short": "A big family SUV with room in all three rows.", "for": "Buy it if you use all three rows often and want it to hold its value." }
+  },
+  "coming": {
+    "hyundai-elantra-2027": [["The hybrid makes 155 hp and Hyundai is aiming for 53 mpg combined. It is sold as a 2028 model.", "The hybrid, a 2028 model, makes 155 hp, and Hyundai is aiming for 53 mpg combined."]]
+  }
+}

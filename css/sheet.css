@@ -24,7 +24,7 @@
 
 /* The trim to get */
 #trims>.tabs{margin-bottom:clamp(20px,2.4vw,40px)}.p-land h2 span{display:block}.p-land .two{align-items:start}.p-cash{margin-top:clamp(20px,2.2vw,36px)}.p-cash b{display:block;font-size:clamp(28px,2.6vw,42px);font-weight:450;font-stretch:108%;letter-spacing:-.025em;line-height:1.2}.p-cash span{display:block;max-width:34ch;margin-top:4px;color:var(--soft)}.p-land .acts{margin-top:22px}
-.p-why{font-size:clamp(20px,1.75vw,28px);line-height:1.36;letter-spacing:-.012em;color:var(--ink);text-wrap:pretty}.p-also{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:22px 40px;margin-top:clamp(24px,2.6vw,40px)}.p-also dt{padding-top:14px;border-top:1px solid var(--line);font-weight:500}.p-also dd{margin-top:4px;color:var(--text);text-wrap:pretty}
+.p-why{font-size:clamp(20px,1.75vw,28px);line-height:1.36;letter-spacing:-.012em;color:var(--ink);text-wrap:pretty}.p-also{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:22px 40px;margin-top:clamp(24px,2.6vw,40px)}.p-also>:first-child:nth-last-child(3){grid-column:1/-1}.p-also dt{padding-top:14px;border-top:1px solid var(--line);font-weight:500}.p-also dd{margin-top:4px;color:var(--text);text-wrap:pretty}
 .p-gets{margin-top:clamp(40px,4.6vw,76px)}.p-gets h3{margin-bottom:14px}
 
 /* Features as signs with their plain names */

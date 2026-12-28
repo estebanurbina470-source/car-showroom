@@ -10,12 +10,12 @@
   }
   addEventListener('scroll', look, { passive: true }); addEventListener('resize', look); document.addEventListener('look', look); look();
 
-  // The bar at the bottom steps aside while you read on, and is back once you scroll up, at the top and at the end. It takes the color of what it lies on.
+  // The bar at the bottom steps aside while you read on, and is back once you scroll up, at the top and at the end. It takes the color of what stands right above it.
   const dock = document.querySelector('.dock');
   if (dock) {
     let last = scrollY, run = 0; const dark = [...nights.filter(n => !n.classList.contains('dawn')), foot].filter(Boolean);
     const place = () => {
-      const y = scrollY, by = y - last, line = innerHeight - 28; last = y; run = by * run > 0 ? run + by : by;
+      const y = scrollY, by = y - last, line = innerHeight - dock.offsetHeight - 2; last = y; run = by * run > 0 ? run + by : by;
       if (y < 80 || run < -8 || document.documentElement.scrollHeight - innerHeight - y < 90) dock.classList.remove('off'); else if (run > 24) dock.classList.add('off');
       dock.classList.toggle('dark', dark.some(n => { const r = n.getBoundingClientRect(); return r.top <= line && r.bottom > line; }));
     };

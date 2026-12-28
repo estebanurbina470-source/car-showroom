@@ -5,10 +5,10 @@ import { pieces } from './pieces.mjs';
 // [what, its key, which way is better, how the best one is described]
 const ROWS = [['Price', 'price', -1, 'costs the least'], ['Loan, each month', 'month', -1], ['To own, five years', 'own', -1, 'is the cheapest to own'], ['Gas mileage', 'gas', 1, 'uses the least gas'], ['Trunk', 'trunk', 1, 'has the biggest trunk'], ['Rear legroom', 'leg', 1, 'has the most rear legroom'], ['Seats', 'seats', 1, 'seats the most people'], ['Crash rating', 'stars', 1, 'did best in crash tests'], ['Towing, up to', 'tow', 1, 'tows the most'], ['Length', 'len', 0]];
 export function keptPage(kit) {
-  const { F, U, BEST, CARS, SITE, MEDIA, esc, usd, name, short, cap, heart, page, verdicts, coming } = kit, { text } = pieces(kit), root = '../', byId = i => CARS.find(c => c.id === i);
+  const { F, U, BEST, CARS, SITE, MEDIA, esc, usd, name, short, cap, heart, page, spoken, coming } = kit, { text } = pieces(kit), root = '../', byId = i => CARS.find(c => c.id === i);
   // [figure, how it reads, what it may be compared with, a word under it]
   const kept = c => {
-    const v = verdicts[c.id], own = F.perMile(c), next = coming.next(c), pick = v?.pick.US;
+    const v = spoken(c), own = F.perMile(c), next = coming.next(c), pick = v?.pick.US;
     return { id: c.id, n: name(c), s: short(c), t: c.trim, b: c.type, e: c.ends, ...(MEDIA[c.id]?.big && { big: 1 }), near: F.rivals(c, CARS).slice(0, 6).map(o => o.id), ...(v && { say: v.short }), ...(pick && { get: [pick.name, usd(pick.price)] }), ...(next && { next: [coming.says(next), next.id] }),
       v: Object.fromEntries(Object.entries({ price: [c.price, usd(c.price)], month: [Math.round(F.cost(c).pay), usd(F.cost(c).pay)], own: own && [Math.round(own.all), usd(own.all), '', 'Estimate'], gas: c.kwh ? c.range && [c.range, `${c.range} mi`, 'electric', 'Electric, on one charge'] : c.mpg && [c.mpg, `${c.mpg} mpg`], leg: c.legR && [c.legR, `${c.legR} in`], trunk: c.type === 'Truck' ? [0, 'Open bed', 'bed'] : c.cargo && [c.cargo, `${c.cargo} cu ft`, String(F.cargoRow(c)), cap(F.cargoKind(c))], seats: [c.seats, String(c.seats)], stars: c.stars ? [c.stars, `${c.stars} of 5`] : [0, 'Not rated yet', 'none'], tow: c.tow && [c.tow, U.lb(c.tow)], len: [c.len, BEST.feet(c.len)] }).filter(e => e[1])) };
   };

@@ -1,7 +1,7 @@
 // Which version of a car to buy. People tap what they want, and the cheapest version that has all of it comes up.
 // The first half is shared with tools/build-pages.mjs, which writes the same price table on the car's own page.
 globalThis.Versions = (() => {
-  const { usd, short } = Facts, at = (v, id) => v && typeof v === 'object' ? v[id] ?? v.all : v;
+  const { usd, short, LEAD } = Facts, at = (v, id) => v && typeof v === 'object' ? v[id] ?? v.all : v;
   const sale = d => d.trims.filter(t => t.country !== 'CA' && t.price).sort((a, b) => a.price - b.price);
   // Canadian prices are published in three ways: with delivery and dealer fees in them, with those named on their own, or without a word about them.
   // When one trim of a car is only known with everything in it, all of them are shown that way, so the trims can be held against each other.
@@ -82,14 +82,14 @@ globalThis.Versions = (() => {
   const FIRST = [/^Heated front/, /^Cooled front/, /^Heated rear/, /^Power driver seat/, /tailgate/, /glass roof|moonroof/i, /^360/, /^Wireless phone/, /premium sound/i, /^Parking sensors/, /^All-terrain/, /^Roof rails/, /^Tow hitch/, /^Blind spot/, /^Adaptive cruise/, /emergency braking$/, /^Wireless Apple/, /^Lane centering/, /^LED headlights/, /^Backup camera/, /dash cam/];
   const rank = f => (FIRST.findIndex(re => re.test(f.name)) + 1) || 99, names = l => l.sort((a, b) => rank(a) - rank(b)).map(f => f.name + (/active .*plan/i.test(f.note) ? ', with a paid plan' : ''));
 
-  // What the extra money buys over another version, and what it takes away. Nothing unconfirmed is counted.
+  // What the extra money buys over another version, and what it takes away. Nothing unconfirmed is counted, and no difference too small to matter (Facts.LEAD).
   function gains(d, t, from, U) {
-    const get = [], lose = [], not = (f, a, b) => { const x = f(a), y = f(b), unit = x.replace(/^[\d.,]+/, ''); return `${x}, not ${unit && y.endsWith(unit) ? y.slice(0, -unit.length) : y}`; }, both = (key, f) => { const a = t[key] ?? spec(d, t, key), b = from[key] ?? spec(d, from, key); if (typeof a === 'number' && typeof b === 'number' && a !== b) f(a, b); };
+    const get = [], lose = [], not = (f, a, b) => { const x = f(a), y = f(b), unit = x.replace(/^[\d.,]+/, ''); return `${x}, not ${unit && y.endsWith(unit) ? y.slice(0, -unit.length) : y}`; }, both = (key, f, by = 0) => { const a = t[key] ?? spec(d, t, key), b = from[key] ?? spec(d, from, key); if (typeof a === 'number' && typeof b === 'number' && a !== b && Math.abs(a - b) > by - 1e-6) f(a, b); };
     if (t.drive !== from.drive && /AWD|4WD/.test(t.drive)) get.push(t.drive === '4WD' ? 'Four-wheel drive' : 'All-wheel drive'); if (t.evRange && !from.evRange) get.push(`About ${U.dist(t.evRange)} on electricity alone`); if (from.evRange) both('evRange', (a, b) => (a > b ? get : lose).push(`${/^electric/.test(t.powertrain) ? 'Range' : 'On electricity alone'}: ${not(U.dist, a, b)}`));
-    both('tow', (a, b) => a > b ? get.push(`Tows ${not(U.lb, a, b)}`) : lose.push(`Towing: ${not(U.lb, a, b)}`)); both('hp', (a, b) => (a > b ? get : lose).push(not(n => n + ' hp', a, b)));
+    both('tow', (a, b) => a > b ? get.push(`Tows ${not(U.lb, a, b)}`) : lose.push(`Towing: ${not(U.lb, a, b)}`), LEAD.tow); both('hp', (a, b) => (a > b ? get : lose).push(not(n => n + ' hp', a, b)), LEAD.hp);
     const more = (d.features || []).filter(f => at(f.trims, t.id) === 'standard' && ['none', 'option'].includes(at(f.trims, from.id))); get.push(...names(more.filter(f => f.name !== 'Power tailgate' || !more.some(o => /^Hands-free tailgate/.test(o.name)))));
-    both('screen', (a, b) => a > b && get.push(not(n => n + '-inch screen', a, b))); both('clearance', (a, b) => a > b ? get.push(`Sits higher: ${not(U.len, a, b)}`) : lose.push(`Sits lower: ${not(U.len, a, b)}`)); both('wheelIn', (a, b) => a > b && get.push(not(n => n + '-inch wheels', a, b)));
-    both('mpg', (a, b) => (a < b ? lose : get).push(`Gas mileage: ${not(U.mpg, a, b)}`)); both('cargo', (a, b) => (a < b ? lose : get).push(`Trunk: ${not(U.vol, a, b)}`));
+    both('screen', (a, b) => a > b && get.push(not(n => n + '-inch screen', a, b))); both('clearance', (a, b) => a > b ? get.push(`Sits higher: ${not(U.len, a, b)}`) : lose.push(`Sits lower: ${not(U.len, a, b)}`), LEAD.clear); both('wheelIn', (a, b) => a > b && get.push(not(n => n + '-inch wheels', a, b)));
+    both('mpg', (a, b) => (a < b ? lose : get).push(`Gas mileage: ${not(U.mpg, a, b)}`), LEAD.mpg); both('cargo', (a, b) => (a < b ? lose : get).push(`Trunk: ${not(U.vol, a, b)}`), LEAD.cargo);
     return { get, lose, extra: names((d.features || []).filter(f => at(f.trims, t.id) === 'option')) };
   }
   const common = d => names((d.features || []).filter(f => sale(d).every(t => at(f.trims, t.id) === 'standard')));

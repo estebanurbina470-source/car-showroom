@@ -130,7 +130,7 @@ globalThis.Ask = (cars, brands, pay) => {
 
     const TURN = { awd: 'awd', tow: 'tow', plug: 'fuel', dirt: 'clear' }, asked = TOPICS.filter(([, re]) => take(re)).map(([k, re]) => [k, r.rest.search(re)]).sort((x, y) => x[1] - y[1]).map(x => x[0]);
     let keys = [...new Set([...wants.map(k => TURN[k]).filter(Boolean), ...(front ? ['awd'] : []), ...asked])];
-    const WEAK = ['good', 'versions', 'size', 'seats'], odd = s.split(/[^a-z0-9]+/).filter(w => w && !STOP.has(w)), lost = `${odd.length ? `I don’t know what to do with “${odd.join(' ')}”. ` : ''}Here is what I can tell you about the ${n}.`;
+    const WEAK = ['good', 'versions', 'size', 'seats'], odd = s.split(/[^a-z0-9]+/).filter(w => w && !STOP.has(w)), lost = `${odd.length ? `We don’t know what to do with “${odd.join(' ')}”. ` : ''}Here is what we can tell you about the ${n}.`;
     // "How much is the hybrid?" asks for a price, when the car is one.
     if (/\bhow much\b/.test(r.rest) && (!keys.length || keys.join() === 'fuel')) keys.push('price'); if (keys.length > 1 && keys.includes('fuel') && c.f !== 'Gas') keys = [...keys.filter(k => k !== 'fuel'), 'fuel'];
     if (keys.includes('octane')) keys = keys.filter(k => k !== 'mpg');
@@ -140,7 +140,7 @@ globalThis.Ask = (cars, brands, pay) => {
     const buyer = keys.every(k => WEAK.includes(k) || k === 'legs') && BUYERS.find(([, re]) => re.test(r.rest)); if (buyer && a.say[`for ${buyer[0]}`]) return topic([`for ${buyer[0]}`]);
     if (keys.length && !(odd.length && keys.every(k => WEAK.includes(k)))) return topic(keys);
     if (part || wants.length) return say('We don’t know that yet.', V ? `Our list for the ${n} doesn’t say. Here is what we can tell you about it.` : `We don’t have the trims of the ${n} yet. Here is what we can tell you about it.`);
-    return say('I can’t answer that one yet.', lost);
+    return say('We can’t answer that one yet.', lost);
   }
   return { read, about, NEED, full, usd };
 };

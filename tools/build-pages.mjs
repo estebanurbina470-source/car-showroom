@@ -91,23 +91,27 @@ const BEST = globalThis.Best, SMALL = load('data/small.json'), at = (v, id) => v
 const got = (d, l, re) => { const s = l.map(t => { const v = (d.features || []).filter(f => re.test(f.name)).map(f => at(f.trims, t.id)); return ['standard', 'option', 'none'].find(x => v.includes(x)); }), i = s.indexOf('standard'); return i < 0 || s.slice(0, i).includes(undefined) ? undefined : i ? [V.called(l[i]), l[i].price] : 1; };
 // This site shows pickups with four doors. Some files price the smaller cab instead, and name the four-door price in their note.
 const crew = (d, t) => +new RegExp(`\\b${t.name} (?:also comes with four doors )?from \\$([\\d,]+)`).exec(d.note || '')?.[1].replace(',', '') || null, small = (d, t) => new RegExp(`\\b${t.name}\\b`).test(d.note || '');
+// The cheapest version that drives all its wheels. `is` holds the figures it has instead of those in the car's row, because the snow list is about that version.
+const four$ = (c, d, t, name = V.called(t)) => { const v = globalThis.Explore.variant(c.base || c, d, t.id); return { price: t.price, name, id: t.id, is: { version: t.id, ...Object.fromEntries(['clear', 'mpg', 'city', 'hwy', 'range', 'legR', 'cargo', 'stars'].filter(k => v[k] !== c[k]).map(k => [k, v[k] ?? null])) } }; };
 // `cell` is a car's place in pictures/cars/small.webp, `ends` its nose and tail in its own picture (tools/small-cars.py).
 CARS.forEach((c, i) => { c.cell = i; c.ends = SMALL.cars[c.id]; });
 for (const c of CARS) {
   const d = DEEP[c.id], l = d ? V.sale(d) : [], own = d && (V.match(d, c.base || c)), same = t => !own ? c.type !== 'Truck' || !small(d, t) : V.cab(t) === V.cab(own), a = d && !V.loose(d) && l.find(t => wheels4(t) && same(t)), leg = d && (d.specs || []).find(s => s.key === 'rearLeg')?.values;
-  c.awd = /All|Four/.test(c.drive) ? { price: c.price, name: c.trim } : a ? { price: a.price, name: V.called(a), id: a.id } : null;
+  c.awd = /All|Four/.test(c.drive) ? { price: c.price, name: c.trim } : a ? four$(c, d, a) : null;
   if (!c.awd && l.some(wheels4)) c.awdUnpriced = 1;
-  c.pulls = l.filter(t => t.tow && (same(t) || !own && crew(d, t) || own && at(leg, t.id))).map(t => ({ price: !own && crew(d, t) || t.price, tow: t.tow, name: V.called(t) + (!own && crew(d, t) ? ' four-door' : ''), ...(!same(t) && own && { leg: at(leg, t.id) }) }));
+  c.pulls = l.filter(t => t.tow && (same(t) || !own && crew(d, t) || own && at(leg, t.id))).map(t => ({ price: !own && crew(d, t) || t.price, tow: t.tow, name: V.called(t) + (!own && crew(d, t) ? ' four-door' : ''), by: t.powertrain, ...(!same(t) && own && { leg: at(leg, t.id) }) }));
   if (c.tow && !c.pulls.some(t => t.price === c.price)) c.pulls.push({ price: c.price, tow: c.tow, name: c.trim }); c.pulls.sort((a, b) => a.price - b.price);
   if (d) c.get = { blind: got(d, l, /^Blind spot monitor/), cruise: got(d, l, /^Adaptive cruise/), warm: got(d, l.filter(wheels4), /^Heated front seats/) };
 }
 // The cheapest hybrid of a gas model stands beside it as a car of its own name, in the rankings and side by side, once data/ownership.json knows what it costs to keep.
-// Snow and towing need no second entry: those lists already look through every version.
-const bare$ = t => V.called(t).replace(/\s*\bHybrid\b/, '').trim();
+// Its version with all wheels driven and its towing limits are its own, so the snow and towing lists can say what each engine costs.
+const plain$ = s => s.replace(/\s*\bHybrid\b/, '').trim(), bare$ = t => plain$(V.called(t));
 for (const c of CARS) {
-  const d = DEEP[c.id], t = c.ownHybrid && V.sale(d).find(t => t.id === c.ownHybrid.version); if (!t) continue; const h = globalThis.Explore.variant(c.base || c, d, t.id), kin = V.sale(d).filter(o => o.powertrain === t.powertrain);
-  c.also = [Object.assign(h, { kin: c.model, model: `${c.model} Hybrid`, trim: bare$(t), cell: c.cell, ends: c.ends, awd: null, pulls: [], get: { blind: got(d, kin, /^Blind spot monitor/), cruise: got(d, kin, /^Adaptive cruise/) } })];
+  const d = DEEP[c.id], t = c.ownHybrid && V.sale(d).find(t => t.id === c.ownHybrid.version); if (!t) continue; const h = globalThis.Explore.variant(c.base || c, d, t.id), kin = V.sale(d).filter(o => o.powertrain === t.powertrain), all4 = kin.find(wheels4), pulls = c.pulls.filter(p => p.by === t.powertrain).map(p => ({ ...p, name: plain$(p.name) }));
+  c.pulls = c.pulls.filter(p => p.by !== t.powertrain);
+  c.also = [Object.assign(h, { kin: c.model, model: `${c.model} Hybrid`, trim: bare$(t), cell: c.cell, ends: c.ends, awd: !all4 ? null : wheels4(t) ? { price: h.price, name: bare$(t) } : four$(h, d, all4, bare$(all4)), pulls, get: { blind: got(d, kin, /^Blind spot monitor/), cruise: got(d, kin, /^Adaptive cruise/), warm: got(d, kin.filter(wheels4), /^Heated front seats/) } })];
 }
+for (const c of CARS) for (const p of [c, ...(c.also || [])].flatMap(c => c.pulls)) delete p.by;
 // The pairs with a page of their own, as cars and as addresses. A hybrid is named with `-hybrid` after its model.
 const ALSO = CARS.flatMap(c => c.also || []), PAIRS = load('data/pairs.json').map(p => p.map(k => [...CARS, ...ALSO].find(c => F.key(c) === k))).filter(p => p.every(Boolean)), ADDR = PAIRS.map(p => p.map(F.key));
 const TOPS = {}; for (const g of BEST.GUIDES) BEST.run(g, CARS).picks.slice(0, 3).forEach((p, i) => (TOPS[p.c.id] ??= []).push([i, g, p.c]));
@@ -128,11 +132,17 @@ const SAY = {}; for (const c of CARS) { const mix = hybridAnswer({ F, V, S: glob
 mkdirSync(new URL('cars/', top), { recursive: true }); for (const [m, l] of Object.entries(SAY)) writeFileSync(new URL(`cars/answers-${m}.json`, top), JSON.stringify(l));
 
 // What the pages in their own files need from here.
-const TOP = load('data/top.json'), VERDICTS = has('data/verdicts.json') ? load('data/verdicts.json') : {}, above = Object.fromEntries(CARS.map(c => { const t = MEDIA[c.id]?.top; return [c.id, t ? { size: [c.len * .0254 / (t.fill || 1), t.size[1]], src: Object.values(t.paints)[0] } : TOP[c.id]]; }));
+// Some verdicts describe the hybrid. Where the gas version stands on its own, with its own price and mileage, it has its own words (data/words.json).
+const WORDS = load('data/words.json'), spoken = c => { const v = VERDICTS[c.id]; return v && c.also ? { ...v, ...WORDS.gas[c.id] } : v; };
+// The other sentences there each replace one of another file, and only for as long as that file still has it.
+const ours = (text, [was, now], where) => { if (text === was) return now; console.warn(`data/words.json: ${where} has a new sentence, so ours is no longer used.`); return text; };
+const said = (id, v) => ({ ...v, ...Object.fromEntries(Object.entries(WORDS.all[id] || {}).map(([k, w]) => [k, ours(v[k], w, `the verdict of ${id}`)])) });
+const TOP = load('data/top.json'), VERDICTS = Object.fromEntries(Object.entries(has('data/verdicts.json') ? load('data/verdicts.json') : {}).map(([id, v]) => [id, said(id, v)])), above = Object.fromEntries(CARS.map(c => { const t = MEDIA[c.id]?.top; return [c.id, t ? { size: [c.len * .0254 / (t.fill || 1), t.size[1]], src: Object.values(t.paints)[0] } : TOP[c.id]]; }));
 // What a buyer in Canada has to know before reading the prices: trims without one, and prices that may have moved since.
 const open$ = d => (d.gaps || []).flatMap(g => /^Canadian prices of/.test(g) ? [` We haven’t found ${esc(g)}`] : g.split(/(?<=\.) /).filter(s => /may have gone up/.test(s)).map(s => ` ${esc(s)}`)).join('');
-const KIT = { F, V, T, day: F.day, or: a => a.join(', ').replace(/, ([^,]*)$/, ' or $1'), MEDIA, open$, S: globalThis.Steps, Signs: globalThis.Signs, U, M, CARS, ALSO, OWN, SITE, PAIRS, ADDR, esc, usd, name, short, list, cap, and, src, link, still, scene, SCENES, scenic: LIT && AI, heart, credit, notes, photo, solid, versus, pairPath, crash, about, page, picture, top: above, verdicts: VERDICTS, deep: DEEP, places: TOPS, recallData: RECALLS, crashData: CRASH, assume: `With ${assume}` };
-const NEW = load('data/launches.json'); KIT.coming = coming(KIT, NEW);
+const KIT = { F, V, T, day: F.day, or: a => a.join(', ').replace(/, ([^,]*)$/, ' or $1'), MEDIA, open$, S: globalThis.Steps, Signs: globalThis.Signs, U, M, CARS, ALSO, OWN, SITE, PAIRS, ADDR, esc, usd, name, short, list, cap, and, src, link, still, scene, SCENES, scenic: LIT && AI, heart, credit, notes, photo, solid, versus, pairPath, crash, about, page, picture, top: above, verdicts: VERDICTS, spoken, deep: DEEP, places: TOPS, recallData: RECALLS, crashData: CRASH, assume: `With ${assume}` };
+const NEW = load('data/launches.json'); for (const [id, w] of Object.entries(WORDS.coming)) { const l = NEW.launches.find(l => l.id === id); if (l) for (const t of w) { const i = l.new.indexOf(t[0]); if (i >= 0) l.new[i] = t[1]; else ours('', t, `the coming ${id}`); } }
+KIT.coming = coming(KIT, NEW);
 for (const c of CARS) out(`cars/${c.id}/`, carPage(KIT, c));
 
 for (const [id, d] of Object.entries(DEEP)) out(`cars/${id}/trims/`, trimsPage(KIT, byId(id), d));
@@ -158,7 +168,7 @@ const FRONT = 'manifest.webmanifest', LOGOS = has('pictures/brands/toyota.svg'),
 // The figures on a car's card for the home page. `aw` is 1 where all its wheels are driven, otherwise what changes with the cheapest version that drives them all.
 const figures = c => ({ p: c.price, d: c.dest ?? 0, mpg: c.mpg ?? null, mi: c.fuel === 'Electric' ? c.range ?? null : null, hp: c.hp, s: c.seats, c: c.cargo ?? null, l: c.legR ?? null, tow: c.tow ?? null, cl: c.clear ?? null, o: Math.round(F.perMile(c)?.all || 0) || null, ins: c.own?.insurance ?? null, k: Math.round(c.own?.left?.[5] || 0) || null });
 const driven = c => {
-  if (/All|Four/.test(c.drive)) return 1; const d = DEEP[c.id], t = c.kin && V.sale(d).find(t => t.powertrain === 'hybrid' && wheels4(t)), a = t ? { id: t.id, price: t.price, name: bare$(t) } : c.awd; if (!a) return 0;
+  if (/All|Four/.test(c.drive)) return 1; const d = DEEP[c.id], a = c.awd; if (!a) return 0;
   const own = figures(c), it = a.id && figures(globalThis.Explore.variant(c.base || c, d, a.id)); return { ...(it && Object.fromEntries(Object.entries(it).filter(([k, x]) => x !== own[k]))), p: a.price, v: a.name, ...(c.kin && { u: a.id }) };
 };
 // Where a car stands in its picture: its middle in front of the light, and long trucks a little smaller, so both ends stay on the screen.
