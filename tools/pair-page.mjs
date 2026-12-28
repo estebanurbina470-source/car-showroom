@@ -15,7 +15,7 @@ export function pairPage(kit, p) {
   }).join('');
   const sum = p.map((c, i) => won[i].length ? `The ${short(c)} wins on ${list(won[i])}.` : '').filter(Boolean).join(' ').replace(/^[^.]*\.$/, '$& The rest is close.') || 'On paper these two are about the same.';
 
-  const hero = `<section class="d-top" id="top"><div class="open"><div><h1>${text(name(a))} or ${text(name(b))}?</h1><p class="acts"><a class="btn main" href="${hall}">See both in 3D</a></p></div><p class="lead">${text(sum)}</p></div>
+  const hero = `<section class="d-top" id="top"><div class="open"><h1>${text(name(a))} or ${text(name(b))}?</h1><div><p class="lead">${text(sum)}</p><p class="acts"><a class="btn main" href="${hall}">See both in 3D</a></p></div></div>
 <div class="pair${a.type === 'Truck' ? ' tall' : ''}">${both(c => `<a href="${root}cars/${c.id}/" aria-label="${esc(name(c))}">${still(c, root, '(max-width:760px) 64vw, 66vw')}</a>`)}</div>
 <div class="d-names">${p.map((c, i) => `<div><h2><i class="dot${i ? ' b' : ''}"></i>${text(short(c))}</h2><p>${v[i] ? text(v[i].short) : ''}</p><p class="d-cash"><b>${usd(c.price)}</b> ${esc(c.trim)}, ${c.year}</p><p class="acts"><a class="btn" href="${root}cars/${c.id}/">All about it</a>${heart(c.id, name(c), true)}</p></div>`).join('')}</div><p class="c-by">Both cars are shown at the same scale. ${notes(p)}</p></section>`;
 

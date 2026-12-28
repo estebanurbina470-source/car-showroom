@@ -10,6 +10,8 @@ globalThis.Steps = (() => {
   function pack(d, f, t) { const w = words(f.name); return (d.packages || []).find(p => p.trims.includes(t.id) && p.includes.some(i => { const l = words(i); return w.every(q => l.includes(q)) || (l.length > 1 && l.every(q => w.includes(q))); })); }
   // A trim by its own name. The way it is driven is left out, because it hardly ever changes what comes with it.
   const called = (d, t) => V.line(t) + (/plug/i.test(t.powertrain) && V.sale(d).some(o => o !== t && V.line(o) === V.line(t) && !/plug/i.test(o.powertrain)) ? ' plug-in' : '');
+  // The same name when a price is measured from it: the way it is driven is added where a cheaper version of that trim exists, so the sum is right. "XLE Premium AWD", because the XLE Premium itself starts lower.
+  const exact = (d, t) => { const n = called(d, t); return t.drive && !n.endsWith(t.drive) && V.sale(d).some(o => V.line(o) === V.line(t) && called(d, o) === n && o.drive !== t.drive && o.price < t.price) ? `${n} ${t.drive}` : n; };
   // How much a package adds: "for $375", a range, or nothing where the price is not a plain amount.
   const priced = p => p.adds ? ` for ${cost(p)}` : '', cost = p => p.addsMax && p.addsMax !== p.adds ? `${usd(p.adds)} to ${usd(p.addsMax)}` : usd(p.adds);
   // The trim a step up is measured from: the next cheaper one that is driven the same way (a pickup: with the same cab), or else the next cheaper one of the same name. `above` is the other way round: the next one to look at.
@@ -27,5 +29,5 @@ globalThis.Steps = (() => {
   }
   // The short name of a feature in a link, such as showroom.html#toyota-rav4/features/us-xse/heated-front-seats.
   const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), tail = o => o.more ? o.key : o.feat ? slug(o.feat) : '';
-  return { MORE, plain, kind, low, and, sorted, pack, called, cost, priced, cab, below, above, drives, step, slug, tail };
+  return { MORE, plain, kind, low, and, sorted, pack, called, exact, cost, priced, cab, below, above, drives, step, slug, tail };
 })();

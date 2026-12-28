@@ -1,6 +1,6 @@
-// "Every feature, trim by trim": pick a trim and its extras are pointed out on the car; tap one and see what it does, on the car seen from above.
+// "Every feature, trim by trim": pick a trim and a dot marks each of its extras on the car; tap one and see what it does, on the car seen from above.
 globalThis.Gets = (() => {
-  const { usd, short } = Facts, at = (v, id) => v[id] ?? v.all, V = Versions, SMALL = matchMedia('(max-width:899px)'), { plain, kind, low, and, sorted, pack, called, cost, priced, cab, below, above, drives, step, slug } = Steps;
+  const { usd, short } = Facts, at = (v, id) => v[id] ?? v.all, V = Versions, SMALL = matchMedia('(max-width:899px)'), { plain, kind, low, and, sorted, pack, called, exact, cost, priced, cab, below, above, drives, step, slug } = Steps;
   // x: { $, esc, calm, car, deep, units, use, top }. `top` gives the car's picture from above, or nothing.
   function open(x) {
     const { $, esc } = x, box = $('features'); let group = 'safety', on = null, scenes = null, tags = null, sizes = null, picks = {}, was = '', seen = '';
@@ -17,7 +17,7 @@ globalThis.Gets = (() => {
       // A new car or trim starts with the whole car again.
       if (seen !== t.id && seen) on = null; const moved = seen !== t.id; seen = t.id; const f = fs.find(o => o.name === on), m = !f && on ? S.add.find(o => o.more && o.feat === on) : null; if (!f && !m) on = null; if (f && kind(f) !== group) group = kind(f); if (!fs.some(o => kind(o) === group)) group = kind(fs[0]);
       const list = fs.filter(o => kind(o) === group);
-      $('getsH').textContent = `Every ${short(c)} feature`; $('getsP').textContent = 'Pick a trim to see what it adds. Tap a feature to see what it does.';
+      $('getsH').textContent = `Every ${short(c)} feature`; $('getsP').textContent = 'Pick a trim to see what it adds. Tap a dot, or a feature in the list, to see what it does.';
       $('getsTrims').innerHTML = T.rows.map((r, i) => { const l = r.cells.filter(Boolean); return `<button type="button" id="gt${i}" data-line="${i}" aria-pressed="${r === row}"><b>${esc(r.name)}</b> <span>${usd(Math.min(...l.map(o => o.price)))}</span></button>`; }).join('');
       $('getsPick').innerHTML = T.rows.map((r, i) => `<option value="${i}"${r === row ? ' selected' : ''}>${esc(r.name)}</option>`).join('');
       const kinds = row.cells.map((o, i) => o && [i, o]).filter(Boolean); $('getsDrive').hidden = kinds.length < 2; $('getsDrive').innerHTML = kinds.map(([i, o]) => `<button type="button" id="gd${i}" data-ver="${esc(o.id)}" aria-pressed="${o === t}">${esc(T.cols[i].replace(/^(Front|Rear|All|Four)-wheel drive$/, '$1-wheel').replace('Plug-in hybrid', 'Plug-in'))}</button>`).join('');
@@ -31,7 +31,7 @@ globalThis.Gets = (() => {
       const link = o => o.feat ? `<button type="button" data-feat="${esc(o.feat)}">${esc(low(o.text))}</button>` : esc(low(o.text)), top = [...S.add].sort((a, b) => a.rank - b.rank), leaves = S.lose.map(o => `<button type="button" data-feat="${esc(o.name)}">${esc(low(plain(o)))}</button>`);
       if (f && !small || m) $('getsSay').innerHTML = m ? `<div><h3>${esc(m.text)}</h3><p>${esc(m.more)}</p></div><div><p class="has"><b>Part of the step up to the ${esc(name)}.</b> ${dear}</p></div>` : `<div><h3>${esc(plain(f))}</h3>${tell[0]}</div><div>${tell[1]}</div>`;
       else $('getsSay').innerHTML = `<div><h3>${from ? `What the ${esc(name)} adds` : `What comes with the ${esc(name)}`}</h3>${t.adds ? `<p>${esc(t.adds)}</p>` : ''}<p class="brings">${top.length ? `${from ? 'New on this one' : 'Included'}: ${and(top.map(link))}.` : ''}</p></div><div><p class="has"><b>${dear}</b> ${from && !top.length ? 'None of the features we follow is new on this one.' : ''}</p>${leaves.length ? `<p class="leaves">It leaves out ${and(leaves)}.</p>` : ''}${up ? `<button type="button" class="btn" data-ver="${esc(up.id)}">Next: ${esc(V.line(up) === V.line(t) ? 'the same ' + drives(up) : called(d, up))}, ${usd(up.price - t.price)} more</button>` : ''}</div>`;
-      $('getsBack').hidden = !on; $('getsBack').lastElementChild.textContent = from ? `What the ${name} adds` : `All on the ${name}`; $('getsCap').textContent = f ? plain(f) : m ? m.text : from ? `+${usd(t.price - from.price)} over the ${V.line(from)}` : `From ${usd(t.price)}`; $('getsPlay').hidden = !on || x.calm.matches;
+      $('getsBack').hidden = !on; $('getsBack').lastElementChild.textContent = from ? `What the ${name} adds` : `All on the ${name}`; $('getsCap').textContent = f ? plain(f) : m ? m.text : from ? SMALL.matches ? `+${usd(t.price - from.price)} for this trim` : `+${usd(t.price - from.price)} over the ${exact(d, from)}` : `From ${usd(t.price)}`; $('getsPlay').hidden = !on || x.calm.matches;
       steps(d, T, t, c, U);
       was = t.id; const src = [...new Set(d.features.flatMap(o => o.src).filter((k, i, l) => (f ? f.src : l).includes(k)).flatMap(k => d.sources.filter(s => s.id === k).map(s => `<a href="${esc(s.url)}">${esc(new URL(s.url).hostname.replace('www.', ''))}</a>`)))].slice(0, 4);
       $('getsNote').innerHTML = `The pictures show how a feature works in general, not how well this car does it. No feature replaces a driver who looks. Checked ${esc(Facts.day(d.checked))}. Source: ${src.join(', ')}.`;
@@ -50,8 +50,8 @@ const small = SMALL.matches, item = (o, i) => `<li>${i.feat ? `<button type="but
         return `<li${V.line(o) === V.line(t) ? ' class="now"' : ''}><h4><button type="button" data-ver="${esc(o.id)}" data-see>${esc(called(d, o))}</button> <span>${usd(o.price)}</span>${best && V.line(o) === V.line(best) ? `<small>Our pick${o === best ? '' : ', ' + drives(best)}</small>` : ''}</h4><p class="plus">${b ? `<b>+${usd(o.price - b.price)}</b> <span>over the ${esc(V.line(b) === V.line(o) ? 'one ' + drives(b) : called(d, b))}</span>` : `<b>The start</b> <span>${add.length} features</span>`}</p><div>${add.length ? `<ul>${show.map(i => item(o, i)).join('')}</ul>` : `<p>${esc(same && cab(o) ? `The same features, with the ${low(cab(o))}.` : o.adds || 'None of the features we follow is new on this one.')}</p>`}${show.length < add.length ? `<button type="button" class="btn" data-ver="${esc(o.id)}" data-see>All ${add.length} on the car</button>` : ''}${s.lose.length ? `<p class="less">Leaves out ${and(s.lose.map(f => esc(low(plain(f)))))}.</p>` : ''}${can.length ? `<p class="less">Can be added: ${can.map(p => `${esc(p.name.replace(/ package$/i, ''))}${priced(p)}`).join(', ')}.</p>` : ''}</div></li>`;
       }).join('');
     }
-    // As many names around the car as fit; the rest are in the text and the list.
-    function label(l, fresh) { const w = $('getsRoad').clientWidth, fit = w < 620 ? 2 * Math.floor((w - 8) / 48) : 2 * Math.floor((w - 18) / 130), some = l.filter(o => scenes.spot(o.key)).slice(0, fit); tags.draw(some.map(o => ({ key: o.key, icon: Signs.icon(o.icon), text: esc(o.text), tap: o.feat && esc(o.feat) })), scenes.spot, fresh); }
+    // A dot for the most important ones that have a place on the car; the rest are in the text and the list.
+    function label(l, fresh) { const some = l.filter(o => scenes.spot(o.key)).slice(0, $('getsRoad').clientWidth < 620 ? 9 : 14); tags.draw(some.map(o => ({ key: o.key, icon: Signs.icon(o.icon), text: esc(o.text), name: o.feat, tap: o.feat && esc(o.feat) })), scenes.spot, fresh); }
     const pick = n => { on = n; if (Signs.NAMES[n]) group = Signs.of(n)[2]; draw(); };
     // One thing by its short name in a link: a feature, or something the trim has more of.
     const show = s => { const c = x.car(), d = c && x.deep(c.id); if (!d) return; const t = V.sale(d).find(o => o.id === c.version) || V.sale(d)[0], n = d.features.find(f => slug(f.name) === s)?.name || step(d, t, below(V.table(d), t), x.units()).add.find(o => o.more && o.key === s)?.feat; if (n) pick(n); };
@@ -65,6 +65,7 @@ const small = SMALL.matches, item = (o, i) => `<li>${i.feat ? `<button type="but
       if (now) { const under = 64 + $('getsRoad').parentNode.offsetHeight, a = now.getBoundingClientRect(), b = now.nextElementSibling.getBoundingClientRect(), y = b.bottom > innerHeight - 12 || a.top < under ? a.top - under : 0; if (y) scrollBy({ top: y, behavior }); }
       else if (see) box.querySelector('.g-room').scrollIntoView({ behavior });
     });
+    $('getsList').addEventListener('pointerover', e => { const n = e.target.closest('[data-feat]')?.dataset.feat; if (n && tags && !on) tags.point(n); });
     $('getsPick').addEventListener('change', e => line(+e.target.value)); SMALL.addEventListener('change', () => scenes && draw());
     // The pictures are fetched when this part of the page comes near.
     const near = new IntersectionObserver(async es => { if (!es.some(e => e.isIntersecting)) return; near.disconnect(); [sizes, picks] = await Promise.all(['top', 'picks'].map(f => fetch(`data/${f}.json`).then(r => r.json()).catch(() => ({})))); scenes = Scenes.open($('getsRoad'), { calm: x.calm }); tags = Tags.open($('getsTags'), { calm: x.calm }); draw(); new ResizeObserver(() => { if (!on) draw(); }).observe($('getsRoad')); }, { rootMargin: '900px 0px' }); near.observe(box);

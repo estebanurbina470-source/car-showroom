@@ -28,6 +28,18 @@ const wrong = all.flatMap(c => Object.entries(c).filter(([, v]) => Number.isNaN(
 if (wrong.length) { console.error(wrong.join('\n')); process.exit(1); }
 // The site draws every car at real size, so a car without its measurements waits. Work vans have no 3D shape yet.
 const cars = all.filter(c => { const gaps = NEED.filter(k => c[k] == null); if (c.type === 'Van') gaps.push('a van shape'); if (gaps.length) console.warn(`Left out ${c.id}: needs ${gaps.join(', ')}`); return !gaps.length; });
+// The trims file is checked trim by trim, most of it against the maker's own sheet. Where it has a figure for the very trim of the row, the row takes it, so every page says the same.
+// With three rows of seats the row's cargo space is the one behind the third. The number of seats stays the most that fit, which can cost extra.
+const SAME = { hp: 'hp', torque: 'torque', mpgCity: 'city', mpgHwy: 'hwy', mpg: 'mpg', tank: 'tank', length: 'len', width: 'wid', height: 'hgt', wheelbase: 'wb', clearance: 'clear', frontLeg: 'legF', rearLeg: 'legR', cargo: 'cargo', cargoMax: 'cargoMax', weight: 'weight', tow: 'tow', payload: 'payload' };
+// What the table's note says about a borrowed figure goes once the trim's own figures are in: [the words, the figures they are about, what is left to say].
+const BORROWED = [[/Towing and payload are maximums for this engine, not this exact cab/, ['tow', 'payload']], [/Size is from gmauthority\.com/, ['len', 'wid', 'hgt']], [/Legroom is from (?=the AT4)/, ['legF'], 'Rear legroom is from '], [/Height and rear legroom are from another crew cab trim, fuel economy from the quad cab with the same engine/, ['hgt', 'legR', 'mpg']], [/; power, fuel economy, towing and tank are from that version/, ['hp', 'mpg', 'tow', 'tank']], [/2027 prices; size, weight and fuel economy are 2026 figures/, ['len', 'weight', 'mpg']], [/[^.]* (is|are) listed separately/, []]];
+for (const c of cars) {
+  const f = new URL(`deep/${c.id}.json`, here), d = existsSync(f) && JSON.parse(readFileSync(f, 'utf8')), t = d && d.year === c.year && globalThis.Versions.match(d, c); if (!t) continue;
+  const spec = k => { const v = (d.specs || []).find(s => s.key === k)?.values, n = v && (v[t.id] ?? v.all); return typeof n === 'number' ? n : null; }, third = spec('cargo3'), own = new Set();
+  for (const [k, to] of Object.entries(SAME)) { const n = k === 'cargo' && c.seats > 5 ? third : spec(k) ?? (typeof t[k] === 'number' ? t[k] : null); if (n != null) { c[to] = n; own.add(to); } }
+  for (const [words, need, left = ''] of BORROWED) if (c.note && need.every(k => own.has(k))) c.note = c.note.replace(words, left).replace(/^[. ]+|(?<=\.)[. ]*(?=\.)/g, '').replace(/[. ]+$/, '').replace(/\.\s*\./g, '.');
+  if (!c.note) delete c.note;
+}
 // Where a car's trims file has Canadian prices for the same model year, the row takes the cheapest from it, so every page says the same.
 // Some files know only special versions so far, and say so. Those would make the car look far dearer than it is, so they are left alone.
 for (const c of cars) {
