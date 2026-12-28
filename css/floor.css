@@ -1,9 +1,9 @@
 /* The showroom below the hall: trims, side by side, safety, the garage and what the car costs. */
 .track-end{height:0}
-.sec>.open{margin-bottom:clamp(28px,3.6vw,60px)}.sec>.open .lead{max-width:40ch}
+.sec>.open{margin-bottom:clamp(28px,3.6vw,60px)}
 
 /* Trims: tick what you want, and the cheapest trim that has it comes up */
-#wants{margin-bottom:clamp(40px,4.6vw,76px)}#wants button:nth-last-child(-n+1){border-bottom:0}
+#which .ask{margin:0 0 16px}#wants{margin-bottom:clamp(40px,4.6vw,76px)}#wants button:nth-last-child(-n+1){border-bottom:0}
 .pickOne{display:grid;grid-template:"range verdict" auto "range mine" 1fr/minmax(0,6fr) minmax(0,5fr);column-gap:clamp(40px,6vw,110px);align-items:start}.range{position:relative;grid-area:range}#verdict{grid-area:verdict}#mine{grid-area:mine}
 #glide{position:absolute;left:0;top:0;border-radius:var(--r);background:var(--ink);transition:transform .28s var(--ease),width .28s var(--ease)}
 #lineup{width:100%;border-collapse:collapse;table-layout:fixed}#lineup :is(th,td){padding:6px 0;border-bottom:1px solid var(--line);font-weight:400;text-align:left}#lineup thead :is(th,td){padding:0 14px 12px 0;font-size:15px;line-height:1.3;color:var(--soft);vertical-align:bottom}#lineup thead th{padding-left:14px}#lineup thead span{white-space:nowrap}#lineup tbody th{font-weight:500;line-height:1.25}
@@ -26,7 +26,7 @@
 #safe details{border-top:1px solid var(--line)}#safe details:last-of-type{border-bottom:1px solid var(--line)}#safe summary{padding:14px 0;line-height:1.35;font-weight:500;list-style:none;cursor:pointer}#safe summary::-webkit-details-marker{display:none}#safe summary small{margin-top:2px;font-weight:400}#safe details p{padding-bottom:14px;font-size:16px;color:var(--text);overflow-wrap:anywhere}
 
 /* The garage, drawn at real size */
-.bay{display:grid;grid-template-columns:minmax(0,7fr) minmax(320px,4fr);gap:clamp(32px,5vw,90px);align-items:start}#gStage{position:relative;aspect-ratio:16/11;margin-left:calc(var(--g)*-1);overflow:hidden;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}#gStage canvas{display:block;width:100%;height:100%;mix-blend-mode:lighten}
+.bay{display:grid;grid-template-columns:minmax(0,7fr) minmax(320px,4fr);gap:clamp(32px,5vw,90px);align-items:start}#gStage{position:relative;aspect-ratio:16/11;margin-left:calc(var(--g)*-1);overflow:hidden;overflow:clip;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}#gStage canvas{display:block;width:100%;height:100%;mix-blend-mode:lighten}
 [data-level="2"]{--l:var(--ink)}[data-level="1"]{--l:#f2bd5e}[data-level="0"]{--l:#ff8f78}#gVerdict b{display:block;font-size:clamp(32px,3.7vw,62px);font-weight:430;font-stretch:112%;letter-spacing:-.03em;line-height:1;color:var(--l)}#gVerdict span{display:block;margin-top:10px;color:var(--soft)}
 #gWhy{list-style:none;margin:20px 0 26px;padding:0}#gWhy li{padding:10px 0;border-top:1px solid var(--line);line-height:1.35;color:var(--text)}#gWhy li:last-child{border-bottom:1px solid var(--line)}#gWhy li:not([data-level="2"]){color:var(--l)}#presets{margin:0 0 18px;padding:0;gap:26px}
 .dim{display:grid;grid-template-columns:44px 1fr 44px;gap:0 10px;align-items:center}.dim label{grid-column:1/3;font-size:15px;color:var(--soft)}.dim output{justify-self:end;font-weight:500;white-space:nowrap}.dim button{width:44px;height:44px;font-size:24px;font-weight:300}

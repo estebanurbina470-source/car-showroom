@@ -5,7 +5,7 @@ It is a plain website: no build step, no server code and no database. Any web ho
 
 ## The pages
 
-1. **Home** (`index.html`): the wall of brands with their cars, in a dark round room that turns as you go from car to car; a box that answers plain questions about one car or finds a list (fixed rules, no AI; it says which words it did not use); the nine kinds of buyer we rank cars for; cars under a price you set; two cars side by side; the next ten new cars to arrive; and the ten best sellers.
+1. **Home** (`index.html`): the wall of brands with their cars, in a dark round room that turns as you go from car to car; a box that answers plain questions about one car or finds a list (fixed rules, no AI; it says which words it did not use); one car up close; the nine kinds of buyer we rank cars for; cars under a price you set; two cars side by side; the next ten new cars to arrive; and the ten best sellers, one large car at a time.
 2. **Showroom** (`showroom.html`): one car in 3D, in daylight or with the lights off. Below it: the car outside and inside, picture by picture, every feature trim by trim, side by side, safety, garage and cost. `showroom.html#honda-cr-v` opens another car, `#toyota-rav4--honda-cr-v` puts two next to each other, `#toyota-rav4/wheels` opens a part, `#toyota-rav4/garage` a section and `#toyota-rav4/features/us-se-awd` the features of one trim. `#toyota-rav4/which/awd.warm.us-se-awd` opens the version finder with all-wheel drive and heated seats ticked, and that version on the page.
 3. **Every car** (`cars/`), a page for each car (`cars/<id>/`: should you buy it, the trim to get, where it stands among its own kind, safety, size, cost, facts), every trim of it with every spec (`cars/<id>/trims/`), and a page for each popular matchup (`compare/<id>-vs-<id>/`).
 4. **Best for you** (`best/`): a ranking for each kind of buyer (`best/families/`, `best/taxi-and-ride-share/` and seven more). A page shows its rules, how many cars each rule leaves, the cars that just miss, and a dial that changes the ranking. `best/towing/#at-7000` opens it at that figure.
@@ -108,8 +108,16 @@ Only use pictures and models licensed for a public commercial website. Manufactu
 - `around`: wide photos to look around from inside the car. They take the place of the Inside row (`js/cabin.js`). `base` is their folder, `note` the line under them, `size` the car's length and width in tenths of a meter, and `places` the photos in the order you meet them when you keep turning right. Each has the `part` whose figure stands under it, its `name`, `src` (the file name; `-w.webp` for computers and `-t.webp` for phones are added), `size` in pixels, `wide` (how many degrees across the whole photo saw), `lean` (how far it looks up, minus for down), `cut` (the part of the width that was kept, counted from the left), and for the plan `eye` (meters times ten from the middle of the car, to the right and to the rear) and `head` (degrees from straight ahead, clockwise). Set `wide` right and doors and wheels straighten as you turn to them. A photo that saw less than about 60 degrees leaves too little to turn in.
 - `stand`: the car alone, cut out of the showroom's first view (`src` and `big`). It stands in the showroom until 3D is ready, exactly where the 3D car will be, so nothing jumps. Its place is worked out in `css/hall.css` from the same camera as `js/podium.js`; change one and the other has to follow.
 - `close`: one strong picture for the home page, `wide` and `tall`, with `alt`.
-- `wide`: photos from edge to edge between two parts of the car's page. Each has `after` (the part it follows, `verdict` or `safety`), `wide` for computers, `tall` for phones, `alt`, a heading `h` and a line `p`.
+- `wide`: photos from edge to edge between two parts of the car's page. Each has `after` (the part it follows, `verdict` or `safety`), `wide` for computers, `tall` for phones, `alt`, a heading `h` and a line `p`. With `at: "right"` the words stand on the right, where the car leaves room.
 - `top`: the car seen from above, for the features section.
+
+## How a page is laid out
+
+- A heading says what the part is about, and one short grey sentence of the same size under it says what to expect or do (`.sub` in `css/look.css`). Keep that sentence to 45 letters or fewer, so it stays on one line on a computer and two on a phone. Longer notes go under the figures (`.note`).
+- `.open` puts the heading on the left and the part's controls on the right; under 900 px they stand below each other.
+- The bar at the top of long pages (`.jump`) names the parts of the page. On a phone `js/look.js` turns it into one line: the part you are in, which opens a list of all parts, and the page's one action (`a.go`), which appears once the first screen has gone. A link or button marked `data-more` is only in the phone's list.
+- In the showroom's features, a phone shows one line over the picture: the trim with its price and how it drives, and once a feature is open, its name with the way back.
+- Boxes that fill the screen use `overflow:clip`, not `hidden`: a hidden box can still be scrolled by the browser, which then shows an empty strip.
 
 ## How things move
 

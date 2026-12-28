@@ -1,6 +1,6 @@
 /* The showroom's first screen: one car in a calm studio, in daylight or with the lights off, and one plain strip of words under it. Colors and lettering come from look.css.
    Nothing is written over the car. The bar with the page's sections closes the screen (css/parts.css), so the car, its name and the way on are all in view. */
-.hall{position:relative;height:calc(100svh - 64px);min-height:500px;overflow:hidden;isolation:isolate;background:var(--paper);--strip:clamp(150px,21svh,196px);--head:72px}
+.hall{position:relative;height:calc(100svh - 64px);min-height:500px;overflow:hidden;overflow:clip;isolation:isolate;background:var(--paper);--strip:clamp(150px,21svh,196px);--head:72px}
 .hall.dawn{--ink:#0e1112;--text:#33393b;--soft:#565e61;--lose:#747d80;--line:#0e111229;--paper:#f3f4f4;color-scheme:light}
 /* Until the car turns in 3D, a picture of it stands in a picture of the room, in the same place and size, so nothing jumps when 3D takes over. --u is a meter in the camera's view (js/podium.js, js/studio.js); --x and --y are the middle of that view. */
 #stage{--u:min(15.0906cqw,30.9524cqh,(95cqh - var(--strip) - 72px)/2.0586);--x:50cqw;--y:min(96.5cqh - var(--strip),51.2cqh + 36px - var(--strip)/2 + 1.0293*var(--u)) - 1.0355*var(--u);position:absolute;inset:0;container-type:size;isolation:isolate;background:#d9dada;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}#stage:active{cursor:grabbing}#stage:focus-visible{outline-offset:-4px}

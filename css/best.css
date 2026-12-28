@@ -1,6 +1,6 @@
 /* Best cars for one kind of buyer: three in front on a bright floor, a dial that stays in view, and every car that fits on a scale of cost. */
 .b-top{--bar:78px;position:relative;display:flex;flex-direction:column;min-height:calc(min(100svh,980px) - var(--bar));padding:clamp(100px,14svh,150px) var(--g) 24px;overflow:clip;background:radial-gradient(56% 28% at 36% 74%,#fff,#fff0),linear-gradient(#dde0e1,#e9ebec 42%,#f1f2f3 66%,var(--paper))}
-.b-top h1{font-size:clamp(40px,min(5.6vw,calc(158vw/var(--n))),96px)}.b-top .lead{max-width:none;margin-top:16px;font-size:clamp(20px,1.6vw,26px)}
+.b-top :is(h1,.sub){font-size:clamp(33px,min(4.2vw,150vw/var(--n),7svh),76px)}
 /* A car's tires stand at 73% of its picture's height and its nose at about 17% of the width, so the three trade places around that point. */
 .pods{position:relative;flex:1;min-height:clamp(220px,36svh,420px);--cw:min(70vw,240svh - 872px,1180px);--W:calc(100vw - var(--g)*2)}
 .pod{position:absolute;z-index:3;left:calc(var(--cw)*-.172);bottom:calc(var(--cw)*-.153 + 20px);width:var(--cw);transform-origin:17.2% 73.3%;transition:transform .7s var(--ease),opacity .4s}.pod img{width:100%;-webkit-mask:linear-gradient(#000 75%,#0000 94%);mask:linear-gradient(#000 75%,#0000 94%)}
@@ -44,7 +44,7 @@
 
 @media(max-width:1240px){.b-bar{flex-wrap:wrap}.b-rules{flex:0 1 auto}.b-top{--bar:124px}}
 @media(max-width:899px){
- .b-top{--bar:0px;min-height:0;padding:88px var(--g) 22px}.b-top .lead{margin-top:14px}.pods{flex:none;height:70vw;min-height:0;margin-top:0;--cw:min(136vw,900px)}.pod{bottom:calc(var(--cw)*-.153 + 10px)}.pod[data-r="1"]{transform:translate(-1vw,0)}.pod[data-r="2"]{transform:translate(-3vw,-28vw) scale(.53)}.pod[data-r="3"]{transform:translate(46vw,-26.5vw) scale(.53)}.pod[data-r="4"]{transform:translate(74vw,-26vw) scale(.46)}
+ .b-top{--bar:0px;min-height:0;padding:88px var(--g) 22px}.pods{flex:none;height:70vw;min-height:0;margin-top:0;--cw:min(136vw,900px)}.pod{bottom:calc(var(--cw)*-.153 + 10px)}.pod[data-r="1"]{transform:translate(-1vw,0)}.pod[data-r="2"]{transform:translate(-3vw,-28vw) scale(.53)}.pod[data-r="3"]{transform:translate(46vw,-26.5vw) scale(.53)}.pod[data-r="4"]{transform:translate(74vw,-26vw) scale(.46)}
  .b-three{grid-template-columns:minmax(0,1fr) auto;gap:0 18px}.b-three li{grid-column:1/-1;display:grid;grid-template-columns:subgrid;align-items:baseline;padding:11px 0;border-top:1px solid var(--line)}.b-three li:first-child{display:block;padding-top:0;border:0}.b-three span{margin:0}.b-three li:first-child span{margin-top:3px;font-size:18px}
  .b-bar{display:contents}.b-dial{position:sticky;top:0;z-index:16;max-width:none;min-height:70px;margin-inline:calc(var(--g)*-1);padding:6px var(--g);background:#f7f8f8f2;box-shadow:0 1px 0 var(--line),0 -1px 0 var(--line);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}.b-dial label{max-width:22ch;font-size:14px;line-height:1.2;white-space:normal}.b-dial output{font-size:23px}
  .b-rules{display:grid;padding-top:10px}.b-rules button{min-height:52px;border-bottom:1px solid var(--line)}.b-race .open{margin-top:44px}

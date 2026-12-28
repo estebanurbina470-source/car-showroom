@@ -145,15 +145,18 @@
   const trying = on => $('try').classList.toggle('on', on), say = $('try').parentNode; $('q').addEventListener('focus', () => { auto(false); trying(true); });
   document.addEventListener('pointerdown', e => { if (!say.contains(e.target)) trying(false); }); say.addEventListener('focusout', e => { if (e.relatedTarget && !say.contains(e.relatedTarget)) trying(false); }); say.addEventListener('keydown', e => { if (e.key === 'Escape') trying(false); });
 
-  // Price finder and best sellers
-  const tile = (c, t, s, e = '') => `<a class="tile" href="cars/${c.id}/" data-id="${c.id}">${e}<i>${img(c, '450px', 'loading="lazy"')}</i><b>${t}</b><span>${s}</span></a>`;
+  // Price finder, and the best sellers
+  const tile = (c, t, s) => `<a class="tile" href="cars/${c.id}/" data-id="${c.id}"><i>${img(c, '450px', 'loading="lazy"')}</i><b>${t}</b><span>${s}</span></a>`;
   function cash() {
     const v = +$('cash').value, at = $('cash'); at.style.setProperty('--p', (v - at.min) / (at.max - at.min) * 100 + '%'); const l = ALL.filter(c => c.p <= v && (!kind || c.t === kind)); $('n').textContent = `${l.length} ${kind ? KIND[kind][l.length === 1 ? 0 : 1] : l.length === 1 ? 'car' : 'cars'}`; $('max').textContent = usd(v); document.querySelectorAll('#types button').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === kind));
     $('fits').innerHTML = l.reverse().map(c => tile(c, full(c), `<strong>${usd(c.p)}</strong> <small>${monthly(c)}</small>`)).join('') || '<p>None at this price. Slide to the right to see more.</p>'; $('fits').scrollLeft = 0;
   }
   $('cash').addEventListener('input', cash); $('types').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { kind = b.dataset.t; cash(); } });
-  $('tops').innerHTML = best.map((t, i) => tile(BY[t.id], t.name, `${t.sold} sold`, `<em>${i + 1}</em>`)).join('');
-  for (const x of ['fits', 'tops', 'pair']) $(x).addEventListener('click', e => { const t = e.target.closest('[data-id]'); if (t && !e.metaKey && !e.ctrlKey) { e.preventDefault(); open(t.dataset.id); } });
+  // The best sellers stand one at a time, large, with a glimpse of the next. A tap goes to the car's own page.
+  $('tops').innerHTML = best.map((t, i) => `<a class="tile" href="cars/${t.id}/"><i>${img(BY[t.id], '(max-width:760px) 108vw, 72vw', 'loading="lazy"')}</i><em>${i + 1}</em><b>${t.name}</b><span>${t.sold} sold</span></a>`).join('');
+  { const row = $('tops'), [back, on] = row.parentNode.querySelectorAll('.along button'), ends = () => { back.disabled = row.scrollLeft < 8; on.disabled = row.scrollLeft > row.scrollWidth - row.clientWidth - 8; };
+    for (const b of [back, on]) b.addEventListener('click', () => row.scrollBy({ left: (row.children[1].offsetLeft - row.children[0].offsetLeft) * b.dataset.by, behavior: calm ? 'instant' : 'smooth' })); row.addEventListener('scroll', ends, { passive: true }); addEventListener('resize', ends); ends(); }
+  for (const x of ['fits', 'pair']) $(x).addEventListener('click', e => { const t = e.target.closest('[data-id]'); if (t && !e.metaKey && !e.ctrlKey) { e.preventDefault(); open(t.dataset.id); } });
 
   // Two cars, one plain answer at a time: what it is, its value, whether lower or higher is better, the gap worth naming, how it reads, the reason to pick the winner.
   const lb = v => v.toLocaleString('en-US') + ' lb', POP = [['toyota-rav4', 'honda-cr-v'], ['ford-f-150', 'chevrolet-silverado-1500'], ['toyota-camry', 'honda-accord'], ['tesla-model-y', 'hyundai-ioniq-5'], ['kia-telluride', 'toyota-grand-highlander'], ['toyota-corolla', 'honda-civic']];

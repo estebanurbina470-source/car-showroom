@@ -10,6 +10,14 @@
   }
   addEventListener('scroll', look, { passive: true }); addEventListener('resize', look); document.addEventListener('look', look); look();
 
+  // On a phone a page's own bar is one line: the part you are in, a tap for the others, and the page's one action (.go). The list also has the parts that a wide bar leaves out (data-more).
+  if (bar?.matches('.jump')) {
+    const box = document.createElement('div'), pick = document.createElement('select'), parts = () => [...bar.querySelectorAll(':scope>:is(a[href^="#"],[data-go]):not([hidden])')]; let was = '';
+    const draw = () => { const l = parts(), on = Math.max(0, l.findIndex(p => p.hasAttribute('aria-current'))), names = l.map(p => p.textContent), now = names.join('|'); if (now !== was) { was = now; pick.replaceChildren(...names.map((n, i) => new Option(n, i))); } pick.value = on; box.dataset.at = names[on]; };
+    box.className = 'at-part'; pick.setAttribute('aria-label', 'Parts of this page'); pick.addEventListener('change', () => parts()[pick.value].click()); box.append(pick); bar.append(box); draw();
+    new MutationObserver(draw).observe(bar, { subtree: true, childList: true, characterData: true, attributeFilter: ['aria-current', 'hidden'] });
+  }
+
   // A heading below the first screen comes up softly as you reach it, and a large photograph (data-near) settles into its frame.
   if (!calm && 'IntersectionObserver' in window) { const seen = new IntersectionObserver(l => { for (const e of l) if (e.isIntersecting) { seen.unobserve(e.target); e.target.classList.add('up'); } }, { rootMargin: '0px 0px -5% 0px' }); for (const h of document.querySelectorAll('[data-rise],[data-near]')) if (h.getBoundingClientRect().top > innerHeight * .95) { h.classList.add(h.dataset.near == null ? 'low' : 'loom'); seen.observe(h); } }
 

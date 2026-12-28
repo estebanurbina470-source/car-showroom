@@ -8,18 +8,22 @@ html{scroll-padding-top:88px;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.55 "Mona Sans",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 h1,h2,h3,p,dl,dd,ul,ol,figure{margin:0;padding:0}
 h1,h2,.big{font-weight:430;font-stretch:112%;letter-spacing:-.022em;line-height:1.06;text-wrap:balance}
-h1{font-size:clamp(36px,4.2vw,76px)}h2{font-size:clamp(32px,3.7vw,64px)}h3{font-size:clamp(21px,1.75vw,28px);font-weight:450;font-stretch:108%;letter-spacing:-.02em;line-height:1.15;text-wrap:balance}
+h1,h1+.sub{font-size:clamp(36px,4.2vw,76px)}h2,.sub{font-size:clamp(29px,3.1vw,54px)}h3{font-size:clamp(21px,1.75vw,28px);font-weight:450;font-stretch:108%;letter-spacing:-.02em;line-height:1.15;text-wrap:balance}
 button,input,select{font:inherit;color:inherit}button{border:0;background:none;padding:0;cursor:pointer}a{color:inherit}
 :focus-visible{outline:2px solid currentColor;outline-offset:4px;border-radius:3px}.tabs :focus-visible,.scroll :focus-visible,.jump :focus-visible{outline-offset:-3px}
 img,svg{display:block}img{max-width:100%;height:auto}[hidden]{display:none!important}
 
-/* Sections, the large sentence under a heading, small notes */
+/* The short sentence under a heading, 45 letters at most: same size, same weight, in grey, so the two read as one */
+.sub{display:block;margin-top:.1em;font-weight:430;font-stretch:112%;letter-spacing:-.022em;line-height:1.1;color:var(--lose);text-wrap:balance}h1+.sub{margin-top:.06em}
+
+/* Sections, a larger paragraph, small notes */
 .sec{padding:var(--gap) var(--g);background:var(--paper);overflow-x:clip}.sec.tint{background:var(--tint)}
 .lead{margin-top:24px;max-width:36ch;font-size:clamp(19px,1.5vw,24px);line-height:1.42;letter-spacing:-.008em;color:var(--soft);text-wrap:pretty}
 .note{margin-top:32px;max-width:70ch;font-size:15px;color:var(--soft);text-wrap:pretty}
-.first{padding-top:clamp(116px,12vw,196px)}.first h1{font-size:clamp(38px,4.9vw,84px)}
-/* A heading on the left and what goes with it on the right */
-.open{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:20px clamp(40px,7vw,120px);align-items:end}.open .lead{margin:0 0 .3em}.open .tabs{margin:0;padding:0}
+.first{padding-top:clamp(116px,12vw,196px)}
+/* A heading with its sentence on the left, and the controls for both on the right */
+.open{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 clamp(40px,5vw,96px);align-items:end}.open>:is(h1,h2,.sub){grid-column:1}.open>:not(h1,h2,.sub){grid-column:2;grid-row:1/span 2}.open>.lead{grid-area:auto/1;margin:.8em 0 0}.open .tabs{margin:0;padding:0}
+.along{display:flex;flex:none;gap:2px;margin-right:-13px}
 .two{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:48px clamp(40px,7vw,120px)}.stick{align-self:start;position:sticky;top:120px}
 
 /* One solid button per view. Everything else is a plain word with a line under it. */
@@ -51,9 +55,10 @@ img,svg{display:block}img{max-width:100%;height:auto}[hidden]{display:none!impor
 .save{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-width:44px;min-height:44px;font-weight:500}.save svg{width:24px;height:24px;transition:transform .16s var(--ease)}.save:active svg{transform:scale(.84)}.save[aria-pressed=true] svg{fill:currentColor}.save span{text-decoration:underline 1px color-mix(in srgb,currentColor 45%,#0000);text-underline-offset:7px}@media(hover:hover){.save:hover svg{transform:scale(1.1)}.save:hover span{text-decoration-color:currentColor}}
 .toast{position:fixed;z-index:30;left:50%;bottom:24px;display:flex;align-items:center;gap:4px 22px;width:max-content;max-width:calc(100vw - 32px);padding:6px 22px;border-radius:6px;background:#0e1112;color:#fff;font-size:16px;line-height:1.35;box-shadow:0 16px 50px #0006;opacity:0;visibility:hidden;transform:translate(-50%,14px);transition:opacity .2s,transform .25s var(--ease),visibility 0s .25s}.toast.on{opacity:1;visibility:visible;transform:translate(-50%,0);transition-delay:0s}.toast p{padding:8px 0}.toast :is(a,button){flex:none;display:inline-flex;align-items:center;min-height:44px;font-weight:500;text-decoration:underline 1px #ffffff80;text-underline-offset:6px}
 
-/* A photograph from edge to edge with one short sentence. On a phone it stands above its words, so nothing covers the car. */
-.wide{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-height:min(100svh,62vw);padding:clamp(40px,4.6vw,76px) var(--g);overflow:hidden;isolation:isolate;color:#fff;background:#0b0c0d}.wide picture{position:absolute;z-index:-2;inset:0;overflow:hidden}.wide img{width:100%;height:100%;object-fit:cover}.wide::before{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(#0b0c0d00 48%,#0b0c0dc4)}.wide .lead{max-width:32ch;margin-top:14px;color:#fff}.wide .by-line{position:absolute;right:var(--g);bottom:12px;font-size:13px;color:#d5dadb}
-@media(max-width:760px){.wide{display:block;min-height:0;padding:0 var(--g) 52px}.wide picture{position:relative;z-index:auto;display:block;height:min(66svh,118vw);margin:0 calc(var(--g)*-1) 30px}.wide::before{display:none}.wide .by-line{position:static;margin-top:26px}}
+/* A photograph from edge to edge with a few words, on the left or on its right (.right), under a page's own bar. On a phone and a narrow tablet it stands above its words, so nothing covers the car. */
+.wide{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-height:min(100svh - 64px,56.25vw);padding:clamp(40px,4.6vw,76px) var(--g);overflow:hidden;overflow:clip;isolation:isolate;color:#fff;background:#0b0c0d}.wide picture{position:absolute;z-index:-2;inset:0;overflow:hidden}.wide img{width:100%;height:100%;object-fit:cover}.wide::before{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(#0b0c0d00 48%,#0b0c0dc4)}.wide .sub{color:#ffffffc4}.wide .by-line{position:absolute;right:var(--g);bottom:12px;font-size:13px;color:#d5dadb}
+@media(min-width:900px){.wide.right h2{margin-left:64%}.wide.right::before{background:linear-gradient(#0b0c0d00 40%,#0b0c0dd0)}}
+@media(max-width:899px){.wide{display:block;min-height:0;padding:0 var(--g) 52px}.wide picture{position:relative;z-index:auto;display:block;height:min(66svh,118vw);margin:0 calc(var(--g)*-1) 30px}.wide::before{display:none}.wide .by-line{position:static;margin-top:26px}}
 
 /* Headings come up softly as you reach them (js/look.js), and a large photograph settles into its frame */
 .low{opacity:0;transform:translateY(12px);transition:opacity .4s,transform .5s var(--ease)}.low.up{opacity:1;transform:none}.loom{transform:scale(1.04)}.loom.up{transform:none;transition:transform .9s var(--ease)}
@@ -68,7 +73,7 @@ img,svg{display:block}img{max-width:100%;height:auto}[hidden]{display:none!impor
 ::view-transition-group(car),::view-transition-group(car-b){animation-duration:.42s;animation-timing-function:cubic-bezier(.3,.7,.1,1)}
 @media(prefers-reduced-motion:no-preference){:is(.stay,.c-pic>img,.car>i:only-child>img,.pod[data-r="1"]>img,.pair>a:first-child>img){view-transition-name:car}.pair>a:nth-child(2)>img{view-transition-name:car-b}}
 
-@media(max-width:899px){.open{grid-template-columns:minmax(0,1fr);align-items:start}.open .lead{margin:0}.open .tabs{margin-inline:calc(var(--g)*-1);padding-inline:var(--g)}.site-head .in>nav,.kept span{display:none}.site-head .in{gap:0 14px}.menu{display:block}.menu nav{position:absolute;left:0;right:0;top:100%;display:block;padding:8px var(--g) 22px;background:#f7f8f8;color:#0e1112;box-shadow:0 24px 40px #0002}.site-head:has(.menu[open]){background:#f7f8f8;color:#0e1112}.site-head:has(.menu[open]) .l{opacity:1}.site-head:has(.menu[open]) .d{opacity:0}.site-head .menu nav a{display:flex;min-height:60px;font-size:24px;font-weight:450;font-stretch:108%;letter-spacing:-.02em;border-bottom:1px solid var(--line)}.site-head .menu nav a:last-child{border:0}.two{grid-template-columns:minmax(0,1fr)}.stick{position:static}.site-foot{display:block}.site-foot .plan{max-width:46ch;margin:32px 0 40px}}
+@media(max-width:899px){.open{display:block}.open .tabs{margin:18px calc(var(--g)*-1) 0;padding-inline:var(--g)}.site-head .in>nav,.kept span{display:none}.kept{min-width:44px;margin-inline:-11px;justify-content:center}.site-head .in{gap:0 14px}.menu{display:block}.menu nav{position:absolute;left:0;right:0;top:100%;display:block;padding:8px var(--g) 22px;background:#f7f8f8;color:#0e1112;box-shadow:0 24px 40px #0002}.site-head:has(.menu[open]){background:#f7f8f8;color:#0e1112}.site-head:has(.menu[open]) .l{opacity:1}.site-head:has(.menu[open]) .d{opacity:0}.site-head .menu nav a{display:flex;min-height:60px;font-size:24px;font-weight:450;font-stretch:108%;letter-spacing:-.02em;border-bottom:1px solid var(--line)}.site-head .menu nav a:last-child{border:0}.two{grid-template-columns:minmax(0,1fr)}.stick{position:static}.site-foot{display:block}.site-foot .plan{max-width:46ch;margin:32px 0 40px}}
 @media(max-width:760px){.site-head .in{height:60px}.site-head .brand img{height:32px}.toast{bottom:14px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-property:opacity,color,background-color,visibility!important}}
 @media print{.site-head nav,.kept,.menu,.save,.toast,.site-foot{display:none}.site-head{position:static;color:#000}}

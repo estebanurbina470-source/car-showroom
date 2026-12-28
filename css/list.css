@@ -1,5 +1,5 @@
 /* The shortlist: the saved cars side by side in the dark hall, one lamp behind each, their figures on a light page, and the message that sends them. */
-.k-hall{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:24px;min-height:min(100svh,1080px);padding:clamp(96px,12.5svh,136px) var(--g) clamp(28px,4svh,52px);overflow:hidden;isolation:isolate}
+.k-hall{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:24px;min-height:min(100svh,1080px);padding:clamp(96px,12.5svh,136px) var(--g) clamp(28px,4svh,52px);overflow:hidden;overflow:clip;isolation:isolate}
 .k-hall .hall{--H:max(126svh,74vw,880px);position:absolute;z-index:-2;left:50%;top:56%;height:var(--H);aspect-ratio:1800/1050;margin-top:calc(var(--H)*-.567);transform:translateX(-50%);background:url(../pictures/room/studio-wide-night.webp) center/100% 100%}
 .k-hall::after{content:"";position:absolute;z-index:-1;inset:0;background:radial-gradient(74% 74% at 50% 46%,#0b0c0d00 26%,#0b0c0d80 72%,#0b0c0dd9 100%),linear-gradient(#0b0c0dcc,#0b0c0d00 26%,#0b0c0d00 52%,#0b0c0de6 78%)}
 #wall{position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:screen;opacity:0;transition:opacity .9s}#wall.on{opacity:.62}
