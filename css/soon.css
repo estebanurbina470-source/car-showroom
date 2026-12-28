@@ -1,10 +1,11 @@
-/* New and coming cars: a dark hall of covered cars on top (its stage is the front page's, css/front.css), the list in rows below. */
-.n-hall{min-height:640px}.n-hall:focus{outline:0}
+/* New and coming cars: a dark hall on top (its stage is the front page's, css/front.css), the list in rows below. */
+/* From top to bottom: the title and the choices (--head), the car, the words (--need, as tall as the car with the most to say needs them) and the line that says what is shown (--foot). js/soon.js measures all three, so no word stands on a car and the name keeps its place. */
+.n-hall{--hh:clamp(640px,var(--full),1180px);--head:190px;--need:240px;--foot:34px;--sw:min(56vw,980px,(var(--hh) - var(--head) - var(--need) - var(--foot) - 12px)*1.92);min-height:640px}.n-hall:focus{outline:0}
 .n-top{position:absolute;z-index:5;left:var(--g);right:var(--g);top:clamp(84px,11svh,112px);display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:clamp(4px,1.2svh,14px) 40px}
 .n-top h1{font-size:clamp(26px,min(2.6vw,4.8svh),42px);font-weight:450;font-stretch:110%;letter-spacing:-.022em}.n-top .tabs{margin:0 -9px;padding:0 9px}#times{grid-column:1/-1}#land .s{display:none}
-.n-hall .rail{--sw:min(56vw,100svh - 155px,980px);inset:12% 0 0;padding-bottom:32svh}.n-hall .side{top:45%}
-.n-hall .info{align-items:flex-start;bottom:auto;top:calc(100% - clamp(236px,33svh,320px));gap:20px clamp(40px,6vw,110px)}.n-hall .info>div:first-child{flex:1 1 auto}.n-hall .info .pos{margin-bottom:6px;font-size:17px;color:var(--text)}.n-hall .info h2{font-size:clamp(34px,min(4.1vw,7.4svh),70px)}.n-hall .info .from{max-width:66ch;margin-top:12px;font-size:17px;line-height:1.5;text-wrap:pretty}.n-hall .info .acts{margin-top:4px}
-.n-hall .key{gap:clamp(26px,3.2vw,56px);padding-top:29px}.n-hall .key>div{width:min(17vw,250px)}.n-hall .key dd{font-size:clamp(25px,min(2.5vw,4.6svh),42px);line-height:1.15;white-space:normal;text-wrap:balance}.n-hall .key .s{margin-top:8px;font-size:15px;font-weight:400;font-stretch:100%;letter-spacing:0;line-height:1.4;color:var(--soft);text-wrap:pretty}
+.n-hall[data-s] .rail{--sw:inherit;inset:0;padding-bottom:calc(var(--need) + var(--foot) + var(--sw)*.05 + 10px)}.n-hall .side{top:calc((var(--hh) + var(--head) - var(--need) - var(--foot))/2 - 34px)}
+.n-hall #info{bottom:var(--foot)}.n-hall .info{align-items:flex-start;min-height:var(--need);gap:20px clamp(40px,6vw,110px)}.n-hall .info>div:first-child{flex:1 1 0;container-type:inline-size}.n-hall .info.try{visibility:hidden;min-height:0}.n-hall .info .pos{margin-bottom:6px;font-size:17px;color:var(--text)}.n-hall .info h2{font-size:clamp(28px,min(4.1vw,7.4svh,100cqi/(var(--n)*.56)),70px)}.n-hall .info .from{max-width:66ch;margin-top:12px;font-size:17px;line-height:1.5;text-wrap:pretty}.n-hall .info .acts{margin-top:4px}
+.n-hall .key{gap:clamp(26px,3.2vw,56px);padding-top:29px}.n-hall .key>div{width:min(17vw,250px)}.n-hall .key dd{font-size:clamp(22px,min(2.5vw,4.6svh,min(17vw,250px)/(var(--l)*.56)),42px);line-height:1.15;white-space:normal;text-wrap:balance}.n-hall .key .s{margin-top:8px;font-size:15px;font-weight:400;font-stretch:100%;letter-spacing:0;line-height:1.4;color:var(--soft);text-wrap:pretty}
 
 /* The list */
 #all{padding-top:clamp(72px,8vw,136px)}#all>.tabs{margin-top:clamp(20px,2.4vw,38px)}
@@ -19,17 +20,20 @@
 .n-more{padding:2px 0 26px calc(clamp(104px,10.5vw,168px) + clamp(14px,1.8vw,30px));max-width:calc(62ch + 200px)}.n-row ul{padding-left:1.1em}.n-row li+li{margin-top:4px}.n-row li::marker{color:var(--lose)}.n-row p{margin-top:12px}.n-row .note{margin-top:14px}.n-row .acts{margin-top:4px}
 #all>.note{margin-top:48px}
 
-@media(max-width:1100px){.n-hall .key{flex-direction:column;gap:18px}.n-hall .key>div{width:clamp(180px,25vw,260px)}}
+@media(max-width:1100px){.n-hall .key{flex-direction:column;gap:18px}.n-hall .key>div{width:clamp(180px,25vw,260px)}.n-hall .key dd{font-size:clamp(22px,min(2.9vw,4.6svh),32px)}}
+/* On a small or low screen the first of the news is enough: the list below has them all */
+@media(max-width:1180px),(max-height:740px){.n-hall .from span+span,.n-hall .key .long{display:none}}
 /* A tablet held upright: when it comes and what it costs stand beside the name, above the bar */
-@media(min-width:761px) and (max-width:899px){.n-hall .info{display:grid;grid-template-columns:minmax(0,1fr) clamp(190px,27vw,240px);gap:0 40px;top:auto;bottom:62px;align-items:end}.n-hall .key{flex-direction:column;gap:16px;padding:0}.n-hall .key>div{width:auto}.n-hall .key .long{display:none}.n-hall .rail{padding-bottom:calc(32svh + 10px)}.n-hall .credit span{display:inline}.n-when h3,.n-next h3{margin-bottom:20px}}
+@media(min-width:761px) and (max-width:899px){.n-hall{--sw:min(76vw,(var(--hh) - var(--head) - var(--need) - var(--foot) - 12px)*1.92)}.n-hall .info{display:grid;grid-template-columns:minmax(0,1fr) clamp(190px,27vw,240px);gap:0 40px;align-items:start}.n-hall .key{gap:16px;padding:0}.n-hall .key>div{width:auto}.n-hall .from span+span{display:inline}.n-hall .credit span{display:inline}.n-when h3,.n-next h3{margin-bottom:20px}}
 @media(max-width:760px){
-.n-hall{min-height:600px}.n-top{top:clamp(66px,9.4svh,80px);gap:0}.n-top h1{grid-column:1/-1;margin-bottom:clamp(0px,(var(--full) - 667px)*.06,10px);font-size:clamp(25px,7.7vw,32px)}.n-top .tabs{margin:0 calc(var(--g)*-1);padding:0 var(--g)}#land{grid-row:3}#times{grid-row:2}.n-top .tabs button{min-height:42px;font-size:16px}
-.n-hall .hall{--hz:37%}.n-hall .rail{--sw:min(88vw,(var(--full) - 508px)*1.95);inset:180px 0 auto;height:calc(var(--full) - 180px - 318px);min-height:150px;padding-bottom:26px}.n-hall .slide{transform:none}
-.n-hall .info{display:flex;flex-direction:column;align-items:stretch;gap:0;top:auto;bottom:38px;min-height:268px;justify-content:flex-start}.n-hall .info>div:first-child{display:contents}.n-hall .info .pos{margin-bottom:4px;font-size:15px}.n-hall .info h2{padding:0;font-size:clamp(29px,8.6vw,38px)}
-.n-hall .key{order:1;flex-direction:row;gap:20px;padding:12px 0 0;justify-content:flex-start}.n-hall .key>div,.n-hall .key div:nth-child(3){width:auto;flex:1 1 0}.n-hall .key dd{font-size:clamp(20px,5.9vw,25px)}.n-hall .key .s{margin-top:4px;font-size:14px;line-height:1.35}.n-hall .key .long{display:none}
-.n-hall .info .from{order:2;margin-top:12px;font-size:16px;line-height:1.45}.n-hall .from span+span{display:none}.n-hall .info .acts{order:3;margin-top:2px}.n-hall .credit{left:var(--g);right:var(--g);bottom:12px}.n-hall .credit span{display:inline}.n-hall .credit span+span{display:none}
+.n-hall{--hh:max(var(--full),600px);--head:132px;--foot:52px;--sw:min(88vw,(var(--hh) - var(--head) - var(--need) - var(--foot) - 12px)*1.92);min-height:600px}.n-top{top:clamp(66px,9.4svh,80px);gap:0}.n-top h1{margin-bottom:clamp(0px,(var(--full) - 667px)*.06,10px);font-size:clamp(17px,(100vw - 2*var(--g) - 124px)/10.4,27px);white-space:nowrap}.n-top #times{margin:0 calc(var(--g)*-1);padding:0 var(--g)}.n-top #land{margin:0;padding:0;gap:18px}#land .f{display:none}#land .s{display:inline}.n-top .tabs button{min-height:42px;font-size:16px}
+.n-hall .hall{--hz:37%}.n-hall .slide{transform:none}
+.n-hall .info{display:flex;flex-direction:column;align-items:stretch;gap:0;justify-content:flex-start}.n-hall .info>div:first-child{display:contents}.n-hall .info .pos{margin-bottom:4px;font-size:15px}.n-hall .info h2{padding:0;font-size:clamp(24px,min(8.6vw,(100vw - 2*var(--g))/(var(--m)*.56)),38px)}
+.n-hall .key{order:1;flex-direction:row;gap:20px;padding:12px 0 0;justify-content:flex-start}.n-hall .key>div,.n-hall .key div:nth-child(3){width:auto;flex:1 1 0}.n-hall .key dd{font-size:clamp(18px,min(5.9vw,(50vw - var(--g) - 10px)/(var(--l)*.57)),25px)}.n-hall .key .s{margin-top:4px;font-size:14px;line-height:1.35}
+.n-hall .info .from{order:2;margin-top:12px;font-size:16px;line-height:1.45}.n-hall .info .acts{order:3;margin-top:2px}.n-hall .credit{left:var(--g);right:var(--g);bottom:12px}.n-hall .credit .c-ours{display:none}
 .n-when h3.stick{position:static}.n-next li{grid-template-columns:minmax(0,1fr)}.n-when h3,.n-next h3{margin-bottom:14px}
 .n-row summary{grid-template-columns:104px minmax(0,1fr) auto;gap:2px 14px;padding:10px 0;align-items:start}.n-row summary i{grid-row:1/3;align-self:center}.n-row .n{grid-column:2/4}.n-row .w{grid-column:2;font-size:15px}.n-row .c{min-width:0;font-size:15px}.n-row b{font-size:18px}.n-more{padding:4px 0 24px}
 }
 /* A short phone: what the list below says too gives way, so the name doesn't stand on the car */
-@media(max-width:760px) and (max-height:700px){.n-hall .rail{--sw:min(88vw,(var(--full) - 462px)*1.95);height:calc(var(--full) - 450px)}.n-hall .info{min-height:0}.n-hall .info .from{display:none}}
+@media(max-width:760px) and (max-height:700px){.n-hall .info .from{display:none}.n-hall .info h2{font-size:clamp(22px,min(7.4vw,(100vw - 2*var(--g))/(var(--m)*.56)),32px)}}
+@media(max-width:389px){.n-hall .credit{font-size:12px}}

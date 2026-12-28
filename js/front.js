@@ -40,7 +40,7 @@
     const b = B[cur], c = b.cars[0]; N.forEach((n, i) => n.setAttribute('aria-pressed', i === cur));
     $('now').innerHTML = c ? `<button type="button"><b>${full(c)}</b><span>from ${usd(c.p)}</span></button>` : `<p><b>${b.name}</b><span>Coming soon</span></p>`; note(c);
   }
-  const note = c => { const p = c?.ph; if (p) $('credit').innerHTML = `<span>${p.shows} shown.</span> <span>Photo: <a href="${p.link}">${p.by}</a>, <a href="${p.terms}">${p.license}</a></span>`; else $('credit').textContent = c?.credit || (c ? 'Drawn from its real measurements, not the real styling' : ''); };
+  const note = c => { const p = c?.ph; if (p) $('credit').innerHTML = `<span>${p.shows} shown${p.then || ''}.</span> <span>Photo: <a href="${p.link}">${p.by}</a>, <a href="${p.terms}">${p.license}</a></span>`; else $('credit').textContent = c?.credit || (c ? 'Drawn from its real measurements, not the real styling' : ''); };
   const stop = () => { cancelAnimationFrame(raf); raf = 0; };
   // Everything moves by one curve, like a weight on a soft spring. It starts at the speed your finger had.
   function glide(ms, speed = 0) {
