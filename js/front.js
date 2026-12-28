@@ -161,17 +161,29 @@
     $('fits').innerHTML = l.reverse().map(c => tile(c, full(c), `<strong>${usd(c.p)}</strong> <small>${monthly(c)}</small>`)).join('') || '<p>None at this price. Slide to the right to see more.</p>'; $('fits').scrollLeft = 0;
   }
   $('cash').addEventListener('input', cash); $('types').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { kind = b.dataset.t; cash(); } });
-  // The best sellers stand one at a time, large, with a glimpse of the next. A tap goes to the car's own page.
-  $('tops').innerHTML = best.map((t, i) => `<a class="tile" href="cars/${t.id}/"><i>${img(BY[t.id], '(max-width:760px) 108vw, 72vw', 'loading="lazy"')}</i><em>${i + 1}</em><b>${t.name}</b><span>${t.sold} sold</span></a>`).join('');
-  { const row = $('tops'), [back, on] = row.parentNode.querySelectorAll('.along button'), ends = () => { back.disabled = row.scrollLeft < 8; on.disabled = row.scrollLeft > row.scrollWidth - row.clientWidth - 8; };
-    for (const b of [back, on]) b.addEventListener('click', () => row.scrollBy({ left: (row.children[1].offsetLeft - row.children[0].offsetLeft) * b.dataset.by, behavior: calm ? 'instant' : 'smooth' })); row.addEventListener('scroll', ends, { passive: true }); addEventListener('resize', ends); ends(); }
+  // The best sellers: ten names on a computer, with the car of the one you point at beside them; on a phone one large car at a time, to swipe through. Either way the button is about the car on show, and a name goes to that car's own page.
+  { const row = $('tops'), stage = $('topPic'), wide = matchMedia('(min-width:900px)'), size = c => +((c.len / 190) ** .6 / (.137 + .00253 * c.len)).toFixed(3), [back, on] = row.parentNode.querySelectorAll('.along button'); let at = -1, wait = 0;
+    row.innerHTML = best.map((t, i) => `<li><a href="cars/${t.id}/"><i>${img(BY[t.id], '108vw', 'loading="lazy"')}</i><em>${i + 1}</em><b>${t.name}</b><span>${t.sold}<small> sold, from ${usd(BY[t.id].p)}</small></span></a></li>`).join('');
+    const step = () => row.children[1].offsetLeft - row.children[0].offsetLeft;
+    // The car that stands there stays until the next one's picture has arrived.
+    const bring = i => {
+      if (i === at) return; at = i; const t = best[i], c = BY[t.id]; [...row.children].forEach((l, k) => l.classList.toggle('on', k === i)); $('topIn').href = `showroom.html#${c.id}`; $('topName').innerHTML = `<b>${c.y} ${full(c)}</b> <span>from ${usd(c.p)}, ${monthly(c)}</span>`; if (!wide.matches) return;
+      const box = document.createElement('i'), z = size(c), first = !stage.firstChild; box.style.setProperty('--z', z); box.innerHTML = img(c, `${Math.round(52 * z)}vw`, first ? 'loading="lazy"' : ''); const put = () => { if (at === i) { stage.href = `cars/${t.id}/`; stage.replaceChildren(box); } }; if (first) put(); else box.firstChild.decode().then(put, put);
+    };
+    const near = () => Math.max(0, Math.min(best.length - 1, Math.round(row.scrollLeft / step()))), ends = () => { if (wide.matches) return; back.disabled = row.scrollLeft < 8; on.disabled = row.scrollLeft > row.scrollWidth - row.clientWidth - 8; bring(on.disabled ? best.length - 1 : near()); };
+    for (const b of [back, on]) b.addEventListener('click', () => row.scrollBy({ left: step() * b.dataset.by, behavior: calm ? 'instant' : 'smooth' })); row.addEventListener('scroll', ends, { passive: true });
+    const which = e => [...row.children].indexOf(e.target.closest('li')), over = e => { clearTimeout(wait); const i = which(e); if (wide.matches && i >= 0 && e.pointerType === 'mouse') wait = setTimeout(bring, 90, i); };
+    row.addEventListener('pointerover', over); row.addEventListener('pointerleave', () => clearTimeout(wait)); row.addEventListener('focusin', e => { if (wide.matches && e.target.matches(':focus-visible')) bring(which(e)); });
+    // Without a mouse the first tap on a name brings its car, the second one opens its page.
+    row.addEventListener('click', e => { if (wide.matches && !matchMedia('(hover:hover)').matches && !row.children[at].contains(e.target)) { e.preventDefault(); bring(which(e)); } });
+    const lay = () => { const i = Math.max(0, at); at = -1; if (wide.matches) bring(i); else { row.scrollLeft = i * step(); ends(); } }; wide.addEventListener('change', lay); addEventListener('resize', ends); lay(); }
   for (const x of ['fits', 'pair']) $(x).addEventListener('click', e => { const t = e.target.closest('[data-id]'); if (t && !e.metaKey && !e.ctrlKey) { e.preventDefault(); open(t.dataset.id); } });
 
-  // Two cars, one plain answer at a time (js/duel.js).
   const POP = [['toyota-rav4', 'honda-cr-v'], ['ford-f-150', 'chevrolet-silverado-1500'], ['toyota-camry', 'honda-accord'], ['tesla-model-y', 'hyundai-ioniq-5'], ['kia-telluride', 'toyota-grand-highlander'], ['toyota-corolla', 'honda-civic']];
+  // Two cars, one plain answer at a time (js/duel.js). The numbers behind it are on compare/.
   const table = Duel.table({ cars: [...cars, ...also], pairs, lead, say: (c, i, why) => `<p><b>Choose the <span>${Duel.short(c)}</span></b> ${Duel.list(why)}</p>` }), title = Duel.names([...document.querySelectorAll('#duel .swap')], [...ALL, ...also].map(c => [c.id, full(c)]).sort((a, b) => a[1].localeCompare(b[1])), x => duel(...x));
   function duel(a, b) {
-    title([a, b]); Duel.put(table(a, b)); $('pair').innerHTML = [BY[a], BY[b]].map(c => `<a href="${Duel.page(c)}"${c.i ? '' : ` data-id="${c.id}"`} aria-label="See the ${full(c)}">${img(c, '(max-width:760px) 66vw, 62vw', 'loading="lazy"')}</a>`).join('');
+    title([a, b]); const t = table(a, b); $('picks').innerHTML = t.picks; $('both').href = t.both; $('full').href = t.own || `compare/#${a}--${b}`; $('pair').innerHTML = [BY[a], BY[b]].map(c => `<a href="${Duel.page(c)}"${c.i ? '' : ` data-id="${c.id}"`} aria-label="See the ${full(c)}">${img(c, '(max-width:760px) 66vw, 62vw', 'loading="lazy"')}</a>`).join('');
     [...$('pairs').children].forEach((x, i) => x.setAttribute('aria-pressed', POP[i].join() === [a, b].join()));
   }
   $('pairs').innerHTML = POP.map(p => `<button type="button" aria-pressed="false">${BY[p[0]].n} or ${BY[p[1]].n}</button>`).join(''); $('pairs').addEventListener('click', e => { const i = [...$('pairs').children].indexOf(e.target.closest('button')); if (i >= 0) duel(...POP[i]); });

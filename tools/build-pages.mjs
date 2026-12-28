@@ -19,7 +19,7 @@ import { comparePage } from './compare-page.mjs';
 import { trimsPage } from './trims-page.mjs';
 import { listPage } from './list-page.mjs';
 import { bestPage } from './best-page.mjs';
-import { soonPage, soonRow, coming } from './soon-page.mjs';
+import { soonPage, coming } from './soon-page.mjs';
 import { helpPage } from './help-page.mjs';
 import { keptPage } from './kept-page.mjs';
 import { fitPage, band, loader, trunkData } from './fit-page.mjs';
@@ -153,18 +153,18 @@ for (const p of PAIRS) out(pairPath(p), pairPage(KIT, p));
 // Best cars by type of buyer: one page each.
 for (const g of BEST.GUIDES) out(`best/${g.id}/`, bestPage(KIT, g));
 
-// The way in: a photograph for every kind of buyer, with the car that comes first for them (css/who.css). The first five are wide on a computer, the other four nearly square.
-const whole = t => esc(t).replace(/(\w)-(\w)/g, '$1-\u2060$2'), WHO = (root, soon) => `<p class="sub">Pick one. We rank all ${CARS.length} cars for it.</p>
-<ul class="tiles${LIT ? '' : ' drawn'}">${BEST.GUIDES.map((g, i) => { const c = BEST.run(g, CARS).picks[0].c; return `<li><a href="${root}best/${g.id}/" data-car="${c.id}">${scene(g.id, c, root, i < 2 ? '50vw' : i < 5 ? '34vw' : '', { lazy: !soon || i > 1 })}<span><b>${whole(g.who)}</b><small>${esc(name(c))}</small></span></a></li>`; }).join('')}</ul>`;
+// The way in: a photograph for every kind of buyer, with the car that comes first for them (css/who.css). On best/ the first five are wide on a computer; on the front page all nine are small, so they fit one screen.
+const whole = t => esc(t).replace(/(\w)-(\w)/g, '$1-\u2060$2'), WHO = root => `<ul class="tiles${LIT ? '' : ' drawn'}">${BEST.GUIDES.map((g, i) => { const c = BEST.run(g, CARS).picks[0].c; return `<li><a href="${root}best/${g.id}/" data-car="${c.id}">${scene(g.id, c, root, !root ? '' : i < 2 ? '50vw' : i < 5 ? '34vw' : '', { lazy: !root || i > 1 })}<span><b>${whole(g.who)}</b><small>${esc(name(c))}</small></span></a></li>`; }).join('')}</ul>`;
 out('best/', page({ path: 'best/', title: `Best new cars for every kind of buyer`, about: `The best new cars for families, first-time buyers, taxi drivers, long commutes, snow, towing and more, ranked by what they cost and how they measure.`, styles: ['look', 'who'],
-  body: `<section class="who whole"><h1>Who’s it for?</h1>${WHO('../', true)}${LIT ? `<p class="note">${AI}</p>` : ''}</section>${band('../')}` }));
+  body: `<section class="who whole"><h1>Who’s it for?</h1><p class="sub">Pick one. We rank all ${CARS.length} cars for it.</p>
+${WHO('../')}${LIT ? `<p class="note">${AI}</p>` : ''}</section>${band('../')}` }));
 
 // The shortlist: the page people send to each other. js/shortlist.js fills it with the cars saved on the device, or with the ones in the link.
 out('shortlist/', keptPage({ ...KIT, BEST, sold: load('data/best.json') }));
 
 // The front page. Its script (js/front.js) gets every figure from here, so nothing is written twice.
 const some = PHOTOS.length ? `${PHOTOS.length < CARS.length ? 'Photos and drawings show' : 'Photos show'} the model, not always the version named. <a href="{{root}}credits/">Photo credits</a>.` : notes(CARS);
-const FRONT = 'manifest.webmanifest', LOGOS = has('pictures/brands/toyota.svg'), LOAN = { down: F.BASE.down, months: F.BASE.months, apr: F.BASE.apr }, loan = `${usd(LOAN.down)} down, ${LOAN.months} months at ${LOAN.apr}%`, rav = byId('toyota-rav4');
+const SALES = load('data/sales.json'), FRONT = 'manifest.webmanifest', LOGOS = has('pictures/brands/toyota.svg'), LOAN = { down: F.BASE.down, months: F.BASE.months, apr: F.BASE.apr }, loan = `${usd(LOAN.down)} down, ${LOAN.months} months at ${LOAN.apr}%`, rav = byId('toyota-rav4');
 // All-wheel drive: 1 when it is standard, or the cheapest version that has it, where we know the versions.
 // The figures on a car's card for the home page. `aw` is 1 where all its wheels are driven, otherwise what changes with the cheapest version that drives them all.
 const figures = c => ({ p: c.price, d: c.dest ?? 0, mpg: c.mpg ?? null, mi: c.fuel === 'Electric' ? c.range ?? null : null, hp: c.hp, s: c.seats, c: c.cargo ?? null, l: c.legR ?? null, tow: c.tow ?? null, cl: c.clear ?? null, o: Math.round(F.perMile(c)?.all || 0) || null, ins: c.own?.insurance ?? null, k: Math.round(c.own?.left?.[5] || 0) || null });
@@ -176,20 +176,22 @@ const driven = c => {
 const placed = ([nose, tail]) => { const s = Math.min(1, .93 / 1.46 / (tail - nose)); return `--fit:${s.toFixed(3)};--dx:${((-.007 - ((nose + tail) / 2 - .465) * s) * 100).toFixed(2)}%`; };
 const card = c => ({ id: F.key(c), ...(c.kin && { i: c.id, u: c.version, v: c.trim }), at: placed(c.ends), e: c.ends, b: c.make, n: c.model, y: c.year, t: c.type, f: c.fuel, len: c.len, st: c.stars ?? null, ...figures(c), aw: driven(c), ...(photo(c) ? { ph: photo(c) } : MEDIA[c.id]?.credit && { credit: MEDIA[c.id].credit }), ...(MEDIA[c.id]?.big && { big: 1 }), ...(DEEP[c.id] && !c.kin && { nt: V.sale(DEEP[c.id]).length }), ...(solid(c) && { solid: 1 }) });
 const line = `${SITE.name}: compare new cars and see what each one really costs`, sum = `Buying a car? Ask us first. Compare ${CARS.length} new cars by price, size, gas mileage and what they cost to own, with a source behind every number.`;
-// One strong picture of the car that turns in the showroom, where there is one (`close` in data/media.json). It comes between the dark first screen and the light pages.
-const NEAR = MEDIA[rav.id]?.close, close = !NEAR ? '' : `<section class="close night" data-clear><picture><source media="(max-width:760px)" srcset="${NEAR.tall}"><img src="${NEAR.wide}" width="2400" height="1350" loading="lazy" alt="${esc(NEAR.alt)}"></picture>
-<h2 data-rise>The ${esc(rav.model)}, up close.<span class="sub">Turn it, look inside, see all ${V.sale(DEEP[rav.id]).length} trims.</span></h2><div><p class="acts"><a class="btn main" href="showroom.html#${rav.id}">Open the showroom</a></p></div><p class="credit">${credit(rav)}</p></section>\n`;
+// Three ways in at the end of the front page: the showroom, a trunk to load, and what is coming. The first has one strong picture of the RAV4 where there is one (`close` in data/media.json).
+const NEAR = MEDIA[rav.id]?.close, way = (to, title, sub, does, picture, more = '') => `<a class="way${more}" href="${to}"><h2>${title}<span class="sub">${sub}</span></h2><b class="btn">${does}</b>${picture}</a>`;
+const ways = `<section class="ways" aria-label="More to try">${way(`showroom.html#${rav.id}`, `The ${esc(rav.model)}, up close.`, `Turn it, look inside, see all ${V.sale(DEEP[rav.id]).length} trims.`, 'Open the showroom', `${NEAR ? `<picture><source media="(max-width:899px)" srcset="${NEAR.tall}"><img src="${NEAR.wide}" width="2400" height="1350" loading="lazy" alt="${esc(NEAR.alt)}"></picture>` : still(rav, '', '(max-width:899px) 120vw, 66vw', true)}<small>${credit(rav).replace(/<[^>]+>/g, '')}</small>`, ` night first${NEAR ? '' : ' drawn'}`)}
+${way('fit/', 'Will it fit my life?', 'Load any trunk with your own things.', 'Load a trunk', '<img src="pictures/trunk.webp" width="1928" height="1280" loading="lazy" alt="">')}
+${way('coming/', 'New and coming soon', `${NEW.launches.length} new cars, and when they arrive.`, 'See what’s next', '<img src="pictures/cars/cover-suv.webp" width="1100" height="630" loading="lazy" alt="">', ' night')}</section>`;
 const icons = root => `<link rel="manifest" href="${root}${FRONT}"><link rel="apple-touch-icon" href="${root}icons/icon-180.png">`, fill = (html, o) => Object.entries(o).reduce((t, [k, v]) => t.replaceAll(`{{${k}}}`, () => v), html).replaceAll('GoodMile', esc(SITE.name)).trim();
-writeFileSync(new URL('index.html', top), page({ path: '', title: line, about: sum, styles: ['look', 'parts', 'front', 'who', 'help'],
-  more: `${icons('')}<link rel="preload" as="image" href="pictures/room/studio-wide-night.webp" media="(min-width:900px),(min-width:761px) and (orientation:landscape)"><link rel="preload" as="image" href="pictures/room/studio-tall-night.webp" media="(max-width:760px),(max-width:899px) and (orientation:portrait)"><meta name="claude:search" content="The front page of a car research site, set in a dark showroom. A curved carousel of car brands opens into each brand's cars, with prices and key facts. An ask box answers plain questions such as an SUV under 30,000 dollars with a big trunk. Below are a price finder, two cars side by side with a reason to pick each, and best sellers. Also a car comparison and car finder.">`,
-  body: fill(readFileSync(new URL('pages/home.html', top), 'utf8'), { close, two: PAIRS[0].map((c, i) => pieces(KIT).swap(c, i ? 'Second car' : 'First car', i ? 'or ' : '')).join(' '), who: WHO(''), fit: band(''), soon: soonRow(KIT, NEW), loan, count: CARS.length, month: SITE.month, first: still(rav, '', '(max-width:760px) 142vw, (max-width:899px) and (orientation:portrait) 142vw, 79vw').replace('<img ', `<img fetchpriority="high" style="${placed(rav.ends)}" `), some: some.replace('{{root}}', ''), pictures: some.replace('{{root}}', '') + (LIT ? ' The scenes with each kind of buyer were made with AI.' : '') }),
+writeFileSync(new URL('index.html', top), page({ path: '', title: line, about: sum, styles: ['look', 'parts', 'front', 'who'],
+  more: `${icons('')}<link rel="preload" as="image" href="pictures/room/studio-wide-night.webp" media="(min-width:900px),(min-width:761px) and (orientation:landscape)"><link rel="preload" as="image" href="pictures/room/studio-tall-night.webp" media="(max-width:760px),(max-width:899px) and (orientation:portrait)"><meta name="claude:search" content="The front page of a car research site, set in a dark showroom. A curved carousel of car brands opens into each brand's cars, with prices and key facts. An ask box answers plain questions such as an SUV under 30,000 dollars with a big trunk. Below are the ten best sellers, a photograph for every kind of buyer, a price finder, two cars side by side with a reason to pick each, and ways into a 3D showroom, a trunk to load and the cars that are coming. Also a car comparison and car finder.">`,
+  body: fill(readFileSync(new URL('pages/home.html', top), 'utf8'), { two: PAIRS[0].map((c, i) => pieces(KIT).swap(c, i ? 'Second car' : 'First car', i ? 'or ' : '')).join(' '), who: WHO('') + (LIT ? `<p class="note">${AI}</p>` : ''), ways, sold: `${SALES.where} in ${SALES.year} (${link(new URL(SALES.source).hostname.replace('www.', ''), SALES.source)})`, loan, count: CARS.length, month: SITE.month, first: still(rav, '', '(max-width:760px) 142vw, (max-width:899px) and (orientation:portrait) 142vw, 79vw').replace('<img ', `<img fetchpriority="high" style="${placed(rav.ends)}" `), some: some.replace('{{root}}', '') }),
   scripts: `<script type="application/json" id="data">${JSON.stringify({ brands: load('data/brands.json'), cars: CARS.map(card), also: ALSO.map(card), best: load('data/best.json'), loan: LOAN, pairs: ADDR, lead: F.LEAD, logos: LOGOS, who: Object.fromEntries(BEST.GUIDES.map(g => { const r = BEST.run(g, CARS); return [g.id, { h: g.h, win: g.win, ...(!g.rank.sure && { unit: g.rank.unit }), l: r.picks.map(p => [F.key(p.c), Math.round(p.v), ...(g.ver ? [g.ver(p.c, r.x)] : [])]) }]; })) }).replace(/</g, '\\u003c')}</script><script src="js/load.js"></script><script src="js/carry.js"></script><script src="js/ask.js"></script><script src="js/wall.js"></script><script src="js/duel.js"></script><script src="js/front.js"></script>` }));
 
 out('help/', helpPage({ ...KIT, some, brands: load('data/brands.json').map(b => ({ name: b.name, ...(b.soon && { soon: b.soon }) })) }));
 out('fit/', fitPage({ ...KIT, DATA: TRUNKS, CRASH })); writeFileSync(new URL('fit/data.json', top), JSON.stringify(trunkData(KIT, TRUNKS, CRASH)));
 out('coming/', soonPage(KIT, NEW));
 out('compare/', comparePage({ ...KIT, some }));
-out('cars/', listPage({ ...KIT, SALES: load('data/sales.json'), some, loan }));
+out('cars/', listPage({ ...KIT, SALES, some, loan }));
 
 // The road from the driver's seat, with and without a feature (js/seat.js), stands over the car from above where its pictures are there.
 const SEATS = has('pictures/seat') ? readdirSync(new URL('pictures/seat/', top)).filter(f => f.endsWith('-low.webp')).map(f => f.slice(0, -9)) : [], SEAT = SEATS.length ? `<div id="getsSeat" data-has="${SEATS.join(' ')}" hidden></div><button type="button" id="getsEye" hidden></button>` : '';

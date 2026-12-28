@@ -29,11 +29,6 @@ export function coming(kit, D) {
   const order = land => [...D.launches].sort((a, b) => (when(a, land)[0] + (a.arrival[land]?.sort || '')).localeCompare(when(b, land)[0] + (b.arrival[land]?.sort || '')) || a.make.localeCompare(b.make));
   return { when, cash, what, shape, today, next, says, order, cover: s => `pictures/cars/cover-${s}.webp`, types: l => [l.body.includes('SUV') && 'SUV', l.body, l.power.some(p => /hybrid|range/.test(p)) && 'hybrid', l.power.includes('electric') && 'electric'].filter(Boolean).join(' ') };
 }
-// The front page's row of them: the next ten to arrive in the US.
-export function soonRow(kit, D) {
-  const { esc } = kit, { text } = pieces(kit), C = coming(kit, D), L = C.order('us').filter(l => C.when(l, 'us')[0] > '0').slice(0, 10);
-  return `<section class="sec night n-row-home" id="soon"><div class="open"><h2 data-rise>New and coming soon</h2><p class="sub">The next ten to arrive in the US.</p></div><div class="scroll">${L.map(l => { const w = C.when(l, 'us')[2], p = C.cash(l, 'us')[0]; return `<a class="tile" href="coming/#${l.id}"><i><img src="${C.cover(C.shape(l))}" width="1100" height="630" alt="" loading="lazy"></i><b>${text(`${l.make} ${l.model}`)}</b><span>${esc(w)}${p[0] === '$' ? `, from ${p}` : ''}</span></a>`; }).join('')}</div><p class="acts"><a class="btn main" href="coming/">See all ${D.launches.length}</a></p></section>`;
-}
 export function soonPage(kit, D) {
   const { esc, usd, day, link, page } = kit, { text } = pieces(kit), C = coming(kit, D), root = '../', L = C.order('us'), n = L.length, img = (l, lazy, how) => `<img src="${root}${C.cover(C.shape(l))}" width="1100" height="630" alt=""${lazy ? ' loading="lazy"' : ''}${how ? ` style="${how}"` : ''}>`;
   const both = f => LAND.map(([k]) => `<span data-l="${k}">${f(k)}</span>`).join(''), name = l => `${l.make} ${l.model}`;

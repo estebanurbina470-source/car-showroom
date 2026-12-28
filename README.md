@@ -31,7 +31,7 @@ Then open the address it prints. Opening `index.html` directly will not work, be
 | --- | --- |
 | `css/look.css`, `js/look.js` | What every page shares: lettering, colors, header, footer, buttons, tabs, the heart; the header's color over dark and light parts, headings that come up softly, and the way from page to page (below) |
 | `css/parts.css` | Pieces that several pages share, such as sliders, folded lists and the small windows |
-| `pages/home.html`, `css/front.css`, `js/front.js` | The home page (the builder adds the menu and footer and writes `index.html`; edit the source, not the result), its look, and the brand wall, price finder and side by side |
+| `pages/home.html`, `css/front.css`, `js/front.js` | The home page (the builder adds the menu and footer and writes `index.html`; edit the source, not the result), its look, and the brand wall, the ten best sellers, the price finder and two cars side by side. One thing to a screen; the numbers behind a pair are on `compare/` |
 | `js/wall.js` | The turning room behind the cars: one lamp per car. Used on the home page, `coming/` and `shortlist/` |
 | `js/ask.js`, `tools/answers.mjs` | The question box: which car, versions and topic a question is about (fixed rules, no AI), and the answers about each car. The page builder writes them to one file per maker, `cars/answers-<maker>.json`, from the same data as the cars' pages |
 | `css/who.css` | "Who's it for?": nine kinds of buyer as photographs from edge to edge, on the home page, on `best/` and at the end of a ranking |
@@ -41,7 +41,7 @@ Then open the address it prints. Opening `index.html` directly will not work, be
 | `js/body.js` | The 3D cars: our own design per body type, sized from each car's measurements |
 | `js/podium.js`, `js/tags.js`, `js/garage.js`, `js/card.js` | The car on the first screen and its two views, the names written around it, the garage check and the share picture |
 | `js/explore.js`, `js/panels.js`, `js/reel.js` | Every spec on the part it describes (in a sheet over the page), the drawing for each part, and the two rows of pictures, Outside and Inside |
-| `js/duel.js`, `js/compare.js`, `tools/compare-page.mjs` | Two cars side by side: the names you can change, who each car is for and the numbers line by line, on the home page and on `compare/`; and what a chosen name does on the pages about one pair |
+| `js/duel.js`, `js/compare.js`, `tools/compare-page.mjs` | Two cars side by side: the names you can change, who each car is for (home page and `compare/`) and the numbers line by line (`compare/` only); and what a chosen name does on the pages about one pair |
 | `js/cabin.js` | Looking around inside a car: real wide photos you turn in, and the small plan that shows where you look from (`around` in `data/media.json`) |
 | `js/gets.js`, `js/steps.js`, `js/signs.js`, `js/scenes.js`, `js/inside.js`, `js/extras.js`, `js/coat.js`, `css/gets.css` | Every feature, trim by trim: what one trim has over another, one icon and one plain name per feature, and what it does, drawn from above on the road or inside the car. `coat.js` mixes the car from above in the paint on show |
 | `js/seat.js` | The same feature from the driver's seat: one view without it and one with it, with a line to drag between them. The views (`pictures/seat/<name>-low` and `-high`, made with AI) are not in this repository; without them the feature is only drawn from above |
@@ -54,7 +54,7 @@ Then open the address it prints. Opening `index.html` directly will not work, be
 | `js/trunk.js` | The see-through car: the body from `js/body.js` as glass, its seats, wheel housings and the things in it, each at its size. Without WebGL the page shows the trunk from above instead |
 | `tools/owners.mjs`, `js/owners.js` | What owners complain about: the part on each car's page (numbers above a see-through car, the part of the car each one is about, and what owners wrote), and the short lists on the rankings and on the pages about two cars |
 | `js/carry.js`, `fit/data.json` | What someone carries, read from a plain question ("Will two golf bags fit in the Camry?"), for the question box on the front page. The page builder writes the trunks it needs to `fit/data.json` |
-| `tools/soon-page.mjs`, `js/soon.js`, `css/soon.css` | New and coming cars, the row of them on the home page, and the note on a car whose next version is on its way |
+| `tools/soon-page.mjs`, `js/soon.js`, `css/soon.css` | New and coming cars, and the note on a car whose next version is on its way |
 | `tools/kept-page.mjs`, `js/list.js`, `js/shortlist.js`, `css/list.css` | The shortlist: hearts and the count in the header on every page, and the page itself |
 | `js/facts.js` | The sums and wording: cost, differences, garage fit. Shared by the showroom and the page builder |
 | `data/cars.json`, `data/recalls.json` | Every car on the site, and its recalls in the US and Canada, made by `tools/import-cars.mjs` |
@@ -137,7 +137,7 @@ Only use pictures and models licensed for a public commercial website. Manufactu
 - `parts`: a photo for each part of the car in the rows Outside and Inside and in the sheet with its facts, by the part's id in `PARTS` (`js/explore.js`): `wide` (1760 by 1100), `tall` (for phones), `alt`, `credit` and `link`. A part without a photo shows its drawing.
 - `around`: wide photos to look around from inside the car. They take the place of the Inside row (`js/cabin.js`). `base` is their folder, `note` the line under them, `size` the car's length and width in tenths of a meter, and `places` the photos in the order you meet them when you keep turning right. Each has the `part` whose figure stands under it, its `name`, `src` (the file name; `-w.webp` for computers and `-t.webp` for phones are added), `size` in pixels, `wide` (how many degrees across the whole photo saw), `lean` (how far it looks up, minus for down), `cut` (the part of the width that was kept, counted from the left), and for the plan `eye` (meters times ten from the middle of the car, to the right and to the rear) and `head` (degrees from straight ahead, clockwise). Set `wide` right and doors and wheels straighten as you turn to them. A photo that saw less than about 60 degrees leaves too little to turn in.
 - `stand`: the car alone, cut out of the showroom's first view (`src` and `big`). It stands in the showroom until 3D is ready, exactly where the 3D car will be, so nothing jumps. Its place is worked out in `css/hall.css` from the same camera as `js/podium.js`; change one and the other has to follow.
-- `close`: one strong picture for the home page, `wide` and `tall`, with `alt`.
+- `close`: one strong picture for the way into the showroom at the end of the home page, `wide` and `tall`, with `alt`.
 - `wide`: photos from edge to edge between two parts of the car's page. Each has `after` (the part it follows, `verdict` or `safety`), `wide` for computers, `tall` for phones, `alt`, a heading `h` and a line `p`. With `at: "right"` the words stand on the right, where the car leaves room.
 - `top`: the car seen from above, for the features section.
 
