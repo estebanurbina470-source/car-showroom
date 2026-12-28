@@ -3,7 +3,7 @@
 // A figure nobody has published is said to be missing, never guessed.
 const list = a => a.length < 2 ? a[0] || '' : `${a.slice(0, -1).join(', ')} and ${a.at(-1)}`, SPOT = 216; // a common US parking space is 18 feet long
 
-export function answers(c, { cars, recalls, deep }) {
+export function answers(c, { cars, recalls, deep, said }) {
   const F = globalThis.Facts, V = globalThis.Versions, U = F.units(false), { usd, BASE } = F, n = F.short(c), v = c.trim, year = F.fuelCost(c), k = F.cost(c), own = F.perMile(c), miles = BASE.miles.toLocaleString('en-US');
   const all = deep ? V.sale(deep) : [], at = t => `${V.called(t)} at ${usd(t.price)}`, first = f => all.find(f), plug = first(t => /plug/i.test(t.powertrain)), kinds = F.KINDS[c.type], kind = { SUV: 'SUV', Sedan: 'sedan', Truck: 'pickup' }[c.type];
   // One sentence of the note that came with the car's figures.
@@ -84,8 +84,10 @@ export function answers(c, { cars, recalls, deep }) {
   add('recall', !l ? found : l.length ? `Yes, ${l.length} so far.` : 'None found so far.', say(l?.length && `They cover some ${c.year} ${n}s, not all of them.`, `Checked ${F.day(recalls.checked)}. A recall is a free repair, and nhtsa.gov can check one exact car by its VIN.`), 'safety');
   const words = s => s.replace(/ \(.*\)/, '').replace(' yr / ', ' years or ').replace(/ mi\b/, ' miles'), part = /battery/.test(c.warrantyPower || '') ? 'the battery and motor' : 'the engine and transmission';
   if (c.warrantyBasic) add('warranty', `${words(c.warrantyBasic)} on the whole car.`, c.warrantyPower ? `${words(c.warrantyPower)} on ${part}.` : ''); else add('warranty', ...none('its warranty'));
-  add('reliable', `The ${c.year} is too new to know.`, say('What we can show:', l && (l.length ? `${l.length} recall${l.length > 1 ? 's' : ''} so far` : 'no recalls found so far') + (c.warrantyPower ? `, and a warranty of ${words(c.warrantyPower)} on ${part}.` : '.')), 'safety');
-  add('review', 'We don’t have reviews yet.', 'We only show figures we can point to a source for. Owners and road tests are not in here so far.');
+  add('reliable', `The ${c.year} is too new to know.`, say(said?.most, l && (l.length ? `It has ${l.length} recall${l.length > 1 ? 's' : ''} so far.` : 'No recalls found so far.'), c.warrantyPower && `The warranty is ${words(c.warrantyPower)} on ${part}.`), said ? said.to : 'safety');
+  // What owners report to the US safety agency (tools/owners.mjs).
+  if (said) { add('owners', said.h, said.p, said.to); out.owners[3] = said.too; }
+  if (said) add('review', 'We don’t test cars ourselves.', `Here is what owners write. ${said.sum}`, said.to); else add('review', 'We don’t have reviews yet.', 'We only show figures we can point to a source for. Owners and road tests are not in here so far.');
 
   const paints = [...new Set((deep?.colors || []).filter(p => p.country !== 'CA').map(p => p.name))];
   const plain = paints.filter(p => !/ with black roof$/.test(p)); if (paints.length) add('colors', `${plain.length} colors in the US${paints.length > plain.length ? `, and ${paints.length - plain.length} with a black roof` : ''}.`, `${list(plain)}. Not every trim comes in all of them.`, 'room'); else add('colors', ...none('its colors'));

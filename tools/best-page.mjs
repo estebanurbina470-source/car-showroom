@@ -1,5 +1,7 @@
 // One page for each kind of buyer: three cars in front, a dial that stays in view, every car that fits on a scale of cost, and where the others dropped out.
 // js/best.js draws everything that the dial can change, here and in the browser. js/guide.js moves it.
+import { ownersOf } from './owners.mjs';
+
 const HOST = u => new URL(u).hostname.replace('www.', '');
 export function bestPage(kit, g) {
   const { F, CARS, ADDR, MEDIA, SITE, esc, usd, name, short, list, cap, still, scene, SCENES, scenic, heart, versus, page, picture, about } = kit, B = globalThis.Best, root = '../../', d = g.dial;
@@ -17,6 +19,7 @@ ${scenic ? `<figure class="b-scene">${scene(g.id, picks[0].c, root, '100vw', { a
 <div class="near" id="near"${r.near.length ? '' : ' hidden'}><h3>Just missed</h3><ol class="rank" id="missed">${B.missed(r, s, { root, pic: small })}</ol></div></div>
 <p class="note">${esc(g.rank.how)}${g.rank.sure ? '' : ` ${pace}These costs are estimates. Gas at $${F.BASE.gas} a gallon and power at ${F.BASE.power}¢ per kWh. Each car’s page shows how we work these costs out.`}</p></section>
 <section class="sec tint" id="more"><div class="open"><h2 data-rise>${esc(d.ask)}</h2><p class="sub" id="same">${B.same(r, stretches)[0]}</p></div><ol class="b-firsts" id="firsts" style="--of:${stretches.length}">${B.firsts(r, stretches, small)}</ol><p class="note" id="from">${B.same(r, stretches)[1]}</p></section>
+${ownersOf(kit, g, picks, root)}
 <section class="sec" id="why"><div class="open"><h2 data-rise>Why these, and not the others</h2><p class="sub">All ${CARS.length} cars went through the same rules.</p></div><details class="more"><summary>See where each car stands</summary><ol class="b-falls" id="falls">${B.falls(r, root)}</ol></details><p class="note">One rule after another, in this order. A car whose figure nobody has published doesn’t pass.</p></section>
 ${g.tips.length ? `<section class="sec tint"><div class="two"><h2 data-rise>Good to know</h2><ul class="b-tips">${g.tips.map(([t, u]) => `<li>${esc(t)}${u ? ` <a href="${esc(u)}">${esc(HOST(u))}</a>` : ''}</li>`).join('')}</ul></div></section>` : ''}
 <section class="sec"><h2 data-rise>Someone else?</h2><ul class="tiles${scenic ? '' : ' drawn'}">${all.map(([o, c]) => `<li><a href="../${o.id}/" data-car="${c.id}">${scene(o.id, c, root)}<span><b>${esc(o.who)}</b><small>${esc(name(c))}</small></span></a></li>`).join('')}</ul>${scenic ? `<p class="note">${scenic} <a href="${root}credits/">Photo credits</a></p>` : ''}</section>`;

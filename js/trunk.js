@@ -160,5 +160,5 @@ const Trunk = (() => {
     };
     return api;
   }
-  return { open };
+  return { open, models, GLASS };
 })();

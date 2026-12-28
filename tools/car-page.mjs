@@ -1,5 +1,6 @@
 import { pieces } from './pieces.mjs';
 import { hybridPart, payback } from './hybrid.mjs';
+import { ownersPart } from './owners.mjs';
 
 // One car's page: whether to buy it, which trim to get, where it stands among its own kind, and every fact with its source.
 // tools/build-pages.mjs calls it once per car. The look is css/sheet.css; js/sheet.js marks the part on screen, switches country and names the marks on the scales.
@@ -59,6 +60,9 @@ ${institute(c)}
 ${every.length ? `<h3>On every ${text(short(c))}</h3>${icons(every.map(sign))}` : ''}${partly.length ? `<h3>Confirmed so far</h3>${icons(partly.map(f => ({ ...sign(f), text: `${S.plain(f)} on ${seen$(f).length} of ${all.length}` })))}` : ''}${some.length ? `<h3>Only on some trims, or for extra money</h3>${icons(some.map(sign))}` : ''}${feats.length ? `<p class="acts"><a class="btn main" href="${hall}/features">See what each one does</a></p>` : ''}
 <div class="s-rec">${calls(c)}</div><p class="note">A recall covers some cars of a model, not all of them, and the repair is free. More recalls does not mean a less safe car.${ca ? ` ${esc(ca.licence)}` : ''}</p></section>`;
 
+  // What its owners report to the US safety agency, on a see-through drawing.
+  const said = ownersPart(kit, c, root);
+
   // Three common garages, drawn from above at one scale with the car in them.
   const size = `<section class="sec" id="size"><div class="open"><h2 data-rise>Will it fit?</h2><p class="sub">Three common garages, drawn to scale.</p></div>${top[c.id] ? `<ul class="g3">${F.GARAGES.map(g => garage(c, g, root)).join('')}</ul>` : ''}<dl class="c-key z-key">${[['Length', c.len], ['Width without mirrors', c.wid], ['Height', c.hgt]].map(([t, n]) => `<div><dt>${t}</dt><dd>${num(U.len(n))}</dd><dd class="too">${M.len(n)}</dd></div>`).join('')}</dl><p class="acts"><a class="btn" href="${hall}/garage">Measure it against your own garage</a></p>${kit.loaded(c, root)}</section>`;
 
@@ -82,12 +86,13 @@ ${every.length ? `<h3>On every ${text(short(c))}</h3>${icons(every.map(sign))}` 
 <details class="more"><summary>Where all of this comes from</summary><dl class="tests">${[['Checked', esc(F.day(c.checked) || SITE.month)], ['Specifications and price', c.src.map(src).join(', ')], ['Delivery charge', src(c.destSrc)], ['Price in Canada', src(c.priceCASrc)], ['Warranty', src(c.warrantySrc)], ['Crash rating and recalls', src('https://www.nhtsa.gov/ratings')], ca && ['Recalls in Canada', src(ca.url)], ['Insurance Institute tests', c.tests && src(c.tests.src)]].filter(r => r && r[1]).map(([t, l]) => `<div><dt>${t}</dt><dd><span>${l}</span></dd></div>`).join('')}</dl></details></section>`;
 
   // The bar names six parts at most. A phone's list has the other two as well.
-  const bar = [verdict && ['verdict', 'Verdict'], T && ['trims', 'Trims'], mix && ['hybrid', 'Gas or hybrid', 1], stands && ['stands', 'Ranking', 1], ['safety', 'Safety'], ['size', 'Size'], ['cost', 'Cost'], ['facts', 'Facts'], ['next', 'Other cars', 1]].filter(Boolean);
+  const bar = [verdict && ['verdict', 'Verdict'], T && ['trims', 'Trims'], mix && ['hybrid', 'Gas or hybrid', 1], stands && ['stands', 'Ranking', 1], ['safety', 'Safety'], said && ['owners', 'Owners'], ['size', 'Size'], ['cost', 'Cost'], ['facts', 'Facts'], ['next', 'Other cars', 1]].filter(Boolean);
   // Photographs from edge to edge between the parts, for a car that has them (`wide` in data/media.json: the part each one follows, both cuts and one short sentence).
   const shots = after => (MEDIA[c.id]?.wide || []).filter(w => w.after === after).map(w => `<section class="wide${w.at ? ` ${w.at}` : ''}"><picture><source media="(max-width:899px)" srcset="${root}${w.tall}"><img data-near src="${root}${w.wide}" width="2880" height="1620" loading="lazy" alt="${esc(w.alt)}"></picture><h2 data-rise>${esc(w.h)}<span class="sub">${esc(w.p)}</span></h2><p class="by-line">${credit(c)}</p></section>\n`).join('');
   const intro = `${full} ${c.trim}: ${usd(c.price)} before delivery, ${c.range ? `${c.range} miles of range` : c.mpg ? `${c.mpg} mpg combined` : `${c.hp} hp`}, ${c.seats} seats. ${v ? spoken(c).short : 'Real cost, size, garage fit, crash rating and recalls, with sources.'}`;
   return page({
-    path: `cars/${c.id}/`, title: `${full}: should you buy it?`, about: intro, share: picture('share', c.id), data: { '@context': 'https://schema.org', ...about(c) }, styles: ['look', 'parts', 'sheet'], scripts: `<script src="${root}js/sheet.js"></script>${mix ? `<script src="${root}js/even.js"></script>` : ''}`,
-    body: `${hero}\n<nav class="jump" aria-label="On this page"><a href="#top">${text(short(c))}</a>${bar.map(([to, t, more]) => `<a href="#${to}"${more ? ' data-more' : ''}>${t}</a>`).join('')}<a class="go" href="${hall}">Walk around it</a></nav>\n${verdict}\n${shots('verdict')}${pick}\n${table}\n${mix}\n${stands}\n${safety}\n${shots('safety')}${size}\n${cost}\n${book}\n${next}`,
+    path: `cars/${c.id}/`, title: `${full}: should you buy it?`, about: intro, share: picture('share', c.id), data: { '@context': 'https://schema.org', ...about(c) }, styles: ['look', 'parts', 'sheet'], scripts: `<script src="${root}js/sheet.js"></script>${mix ? `<script src="${root}js/even.js"></script>` : ''}${/o-two/.test(said) ? `<script src="${root}js/owners.js"></script>` : ''}`,
+    body: `${hero}\n<nav class="jump" aria-label="On this page"><a href="#top">${text(short(c))}</a>${bar.map(([to, t, more]) => `<a href="#${to}"${more ? ' data-more' : ''}>${t}</a>`).join('')}<a class="go" href="${hall}">Walk around it</a></nav>\n${verdict}\n${shots('verdict')}${pick}\n${table}\n${mix}\n${stands}\n${safety}\n${shots('safety')}${said}
+${size}\n${cost}\n${book}\n${next}`,
   });
 }

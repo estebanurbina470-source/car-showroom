@@ -26,6 +26,7 @@ import { fitPage, band, loader, trunkData } from './fit-page.mjs';
 import { answers, range } from './answers.mjs';
 import { pieces } from './pieces.mjs';
 import { hybridAnswer } from './hybrid.mjs';
+import { ownersSay } from './owners.mjs';
 const F = globalThis.Facts, top = new URL('../', import.meta.url), load = f => JSON.parse(readFileSync(new URL(f, top), 'utf8'));
 const CARS = load('data/cars.json'), RECALLS = load('data/recalls.json'), OWN = load('data/ownership.json'), SITE = load('data/site.json'), U = F.units(false), M = F.units(true); F.owned(CARS, OWN); const CRASH = load('data/crash.json'); F.crashed(CARS, CRASH);
 // A car with a deep file shows the figures of its confirmed version, as the showroom does.
@@ -130,7 +131,8 @@ const asFor = c => Object.fromEntries(ORDER.map(([g, r]) => {
   return [`for ${g.id}`, i >= 0 ? [r.picks[i].c.kin ? `The hybrid ${PLACE[i] ? `comes ${PLACE[i]}` : 'is'} on our list for ${g.by}.` : PLACE[i] ? `It comes ${PLACE[i]} on our list for ${g.by}.` : `It’s on our list for ${g.by}.`, `${i > 2 ? `Number ${i + 1} of ${n}, at ` : ''}${cost(r.picks[i])}${i ? `.${first(usd(top.v))}` : `, the lowest of the ${n} that fit.`}`, `best:${g.id}`] : [`It isn’t on our list for ${g.by}.`, `${miss ? short$(miss, in$, r.x) : 'A figure we need isn’t published.'}${first(cost(top))}`, `best:${g.id}`]];
 }));
 // What the front page's question box can say about each car, in one file for each maker.
-const SAY = {}; for (const c of CARS) { const mix = hybridAnswer({ F, V, S: globalThis.Steps, U }, c, DEEP[c.id]); (SAY[c.id.split('-')[0]] ??= {})[c.id] = { say: { ...answers(c, { cars: CARS, recalls: RECALLS, deep: DEEP[c.id] }), ...(mix && { mix }), ...asFor(c) }, ...(DEEP[c.id] && { range: range(DEEP[c.id]) }) }; }
+const OWNERS = load('data/owners.json');
+const SAY = {}; for (const c of CARS) { const mix = hybridAnswer({ F, V, S: globalThis.Steps, U }, c, DEEP[c.id]); (SAY[c.id.split('-')[0]] ??= {})[c.id] = { say: { ...answers(c, { cars: CARS, recalls: RECALLS, deep: DEEP[c.id], said: ownersSay(OWNERS.cars[c.id]) }), ...(mix && { mix }), ...asFor(c) }, ...(DEEP[c.id] && { range: range(DEEP[c.id]) }) }; }
 mkdirSync(new URL('cars/', top), { recursive: true }); for (const [m, l] of Object.entries(SAY)) writeFileSync(new URL(`cars/answers-${m}.json`, top), JSON.stringify(l));
 
 // What the pages in their own files need from here.
@@ -139,7 +141,7 @@ const WORDS = load('data/words.json'), spoken = c => { const v = VERDICTS[c.id];
 const TOP = load('data/top.json'), VERDICTS = has('data/verdicts.json') ? load('data/verdicts.json') : {}, above = Object.fromEntries(CARS.map(c => { const t = MEDIA[c.id]?.top; return [c.id, t ? { size: [c.len * .0254 / (t.fill || 1), t.size[1]], src: Object.values(t.paints)[0] } : TOP[c.id]]; }));
 // What a buyer in Canada has to know before reading the prices: trims without one, and prices that may have moved since.
 const open$ = d => (d.gaps || []).flatMap(g => /^Canadian prices of/.test(g) ? [` We haven’t found ${esc(g)}`] : g.split(/(?<=\.) /).filter(s => /may have gone up/.test(s)).map(s => ` ${esc(s)}`)).join('');
-const KIT = { F, V, T, day: F.day, or: a => a.join(', ').replace(/, ([^,]*)$/, ' or $1'), MEDIA, open$, S: globalThis.Steps, Signs: globalThis.Signs, U, M, CARS, ALSO, OWN, SITE, PAIRS, ADDR, esc, usd, name, short, list, cap, and, src, link, still, scene, SCENES, scenic: LIT && AI, heart, credit, notes, photo, solid, versus, pairPath, crash, about, page, picture, top: above, verdicts: VERDICTS, spoken, deep: DEEP, places: TOPS, recallData: RECALLS, crashData: CRASH, assume: `With ${assume}` };
+const KIT = { F, V, T, day: F.day, or: a => a.join(', ').replace(/, ([^,]*)$/, ' or $1'), MEDIA, open$, S: globalThis.Steps, Signs: globalThis.Signs, U, M, CARS, ALSO, OWN, SITE, PAIRS, ADDR, esc, usd, name, short, list, cap, and, src, link, still, scene, SCENES, scenic: LIT && AI, heart, credit, notes, photo, solid, versus, pairPath, crash, about, page, picture, top: above, verdicts: VERDICTS, spoken, deep: DEEP, places: TOPS, recallData: RECALLS, crashData: CRASH, owners: OWNERS, parts: load('data/parts.json'), assume: `With ${assume}` };
 const NEW = load('data/launches.json'), TRUNKS = load('data/trunks.json');
 KIT.coming = coming(KIT, NEW); KIT.loaded = loader(KIT, TRUNKS, CRASH);
 for (const c of CARS) out(`cars/${c.id}/`, carPage(KIT, c));

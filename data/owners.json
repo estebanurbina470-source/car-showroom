@@ -1,0 +1,4152 @@
+{
+ "checked": "2026-12-27",
+ "cars": {
+  "chevrolet-equinox": {
+   "sum": "Most of the repeated complaints are electrical: a module that drains the battery, and screens that go black.",
+   "of": 373,
+   "years": [
+    2025,
+    2026
+   ],
+   "problems": [
+    {
+     "title": "Screens going black",
+     "text": "The display cuts out, which also takes away the rear camera.",
+     "years": [
+      2025,
+      2026
+     ],
+     "part": "screens",
+     "n": 21,
+     "about": 1,
+     "said": {
+      "text": "This failure significantly impairs rear visibility and creates a safety hazard while reversing",
+      "year": 2025,
+      "date": "2026-01-05",
+      "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11708782"
+     },
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11708782",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11708782",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11706886",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11706886",
+       "kind": "complaint"
+      }
+     ]
+    },
+    {
+     "title": "The OnStar module drains the battery",
+     "text": "Owners of 2025 cars say the connection module fails, drains the battery and leaves them needing a jump start. Several waited weeks for the part.",
+     "years": [
+      2025
+     ],
+     "part": "small",
+     "n": 16,
+     "about": 1,
+     "said": {
+      "text": "My Onstar module is draining my battery. I have to constantly get my car jumped to get to and from.",
+      "year": 2025,
+      "date": "2026-02-25",
+      "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11720485"
+     },
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11720485",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11720485",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11745373",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11745373",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11722295",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11722295",
+       "kind": "complaint"
+      }
+     ]
+    }
+   ],
+   "buyers": [
+    {
+     "who": "taxi-rideshare",
+     "text": "One rideshare driver says the battery drain on a 2025 car puts their work at risk, and the part was on back order.",
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11720485",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11720485",
+       "kind": "complaint"
+      }
+     ]
+    },
+    {
+     "who": "family",
+     "text": "One parent’s 2026 car stopped in an intersection with their children inside and would not start again.",
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11773684",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11773684",
+       "kind": "complaint"
+      }
+     ]
+    }
+   ],
+   "more": [
+    {
+     "name": "Kelley Blue Book",
+     "url": "https://www.kbb.com/chevrolet/equinox/2026/consumer-reviews/"
+    },
+    {
+     "name": "Cars.com",
+     "url": "https://www.cars.com/research/chevrolet-equinox-2025/consumer-reviews/"
+    }
+   ]
+  },
+  "chevrolet-silverado-1500": {
+   "sum": "Engine failure is the biggest complaint by far, mostly with the 6.2-liter V8. These reports are about the earlier design, because the 2027 Silverado is new.",
+   "of": 634,
+   "years": [
+    2024,
+    2025,
+    2026
+   ],
+   "problems": [
+    {
+     "title": "Engines that fail early",
+     "text": "Owners describe a knock or tick, then an engine that stops, some before 10,000 miles. Most who name the engine have the 6.2-liter V8. GM recalled 2021 to 2024 trucks with it; owners of 2025 and 2026 trucks report failures too.",
+     "years": [
+      2024,
+      2025,
+      2026
+     ],
+     "part": "engine",
+     "n": 166,
+     "about": 1,
+     "said": {
+      "text": "I was driving down the highway and the motor shut off. The vehicle needs a new motor now.",
+      "year": 2024,
+      "date": "2026-04-04",
+      "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11729203"
+     },
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11787182",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11787182",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11745269",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11745269",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11729203",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11729203",
+       "kind": "complaint"
+      },
+      {
+       "name": "NHTSA recall 25V274",
+       "url": "https://api.nhtsa.gov/recalls/recallsByVehicle?make=chevrolet&model=SILVERADO%201500&modelYear=2024",
+       "kind": "recall"
+      }
+     ]
+    },
+    {
+     "title": "Dropping out of gear",
+     "text": "The truck slips into neutral or loses drive. Several owners were told a transmission part called the valve body had failed, and some waited months for it.",
+     "years": [
+      2024,
+      2025,
+      2026
+     ],
+     "part": "gearbox",
+     "n": 90,
+     "about": 1,
+     "said": {
+      "text": "Truck has sat a the dealer unrepaired for 2+ months.",
+      "year": 2024,
+      "date": "2025-01-31",
+      "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11639958"
+     },
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11738325",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11738325",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11653302",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11653302",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11639958",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11639958",
+       "kind": "complaint"
+      }
+     ]
+    }
+   ],
+   "buyers": [
+    {
+     "who": "family",
+     "text": "Parents report engines failing with children in the truck. One was stranded on a busy exit ramp with three children under eight, in a truck with about 6,000 miles.",
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11723743",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11723743",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11704079",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11704079",
+       "kind": "complaint"
+      }
+     ]
+    }
+   ],
+   "notes": [
+    "The 2027 Silverado is a new design with no owner reports yet. These are for 2024 to 2026 trucks."
+   ]
+  },
+  "chevrolet-traverse": {
+   "sum": "Brake warnings are the main complaint on 2025 cars, often traced to one part. On 2024 cars, owners report coolant leaks and a long wait for the hose.",
+   "of": 393,
+   "years": [
+    2024,
+    2025,
+    2026
+   ],
+   "problems": [
+    {
+     "title": "Losing brake assist",
+     "text": "Several brake warnings come on together and the pedal can go hard or soft. Many owners were told the brake master cylinder had failed, some before 5,000 miles.",
+     "years": [
+      2024,
+      2025,
+      2026
+     ],
+     "part": "brakes",
+     "n": 98,
+     "about": 1,
+     "said": {
+      "text": "I tried to step on the brakes & the truck didn’t stop.",
+      "year": 2025,
+      "date": "2026-02-26",
+      "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11720806"
+     },
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11720806",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11720806",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11686815",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11686815",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11680512",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11680512",
+       "kind": "complaint"
+      }
+     ]
+    },
+    {
+     "title": "Transmission trouble",
+     "text": "Some cars shift hard, get stuck in park or needed a transmission repair.",
+     "years": [
+      2024,
+      2025
+     ],
+     "part": "gearbox",
+     "n": 33,
+     "about": 1,
+     "said": {
+      "text": "We were driving on a street and the vehicle suddenly just stopped. We could not get it out of park.",
+      "year": 2024,
+      "date": "2025-04-14",
+      "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11654623"
+     },
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11680408",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11680408",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11654623",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11654623",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11618149",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11618149",
+       "kind": "complaint"
+      }
+     ]
+    },
+    {
+     "title": "Coolant leaks",
+     "text": "Owners find a puddle or an empty tank. Several were told the upper radiator hose had failed and was on back order.",
+     "years": [
+      2024,
+      2025
+     ],
+     "part": "radiator",
+     "n": 28,
+     "about": 1,
+     "said": {
+      "text": "Coolant reservoir was completely emptied.",
+      "year": 2024,
+      "date": "2025-12-03",
+      "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11702673"
+     },
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11705402",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11705402",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11702911",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11702911",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11702673",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11702673",
+       "kind": "complaint"
+      }
+     ]
+    },
+    {
+     "title": "The OnStar module fails",
+     "text": "On some 2025 cars the connection module stops working or drains the battery, and the part was on back order.",
+     "years": [
+      2025
+     ],
+     "part": "small",
+     "said": {
+      "text": "Onstar telematics control module not working. Dealer says part is in back order.",
+      "year": 2025,
+      "date": "2025-12-18",
+      "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11705856"
+     },
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11717337",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11717337",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11705856",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11705856",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11741865",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11741865",
+       "kind": "complaint"
+      }
+     ]
+    }
+   ],
+   "buyers": [
+    {
+     "who": "family",
+     "text": "Many of the brake reports come from parents. One was stranded 285 miles from home, and another stopped driving the car with two young children.",
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11694880",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11694880",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11680512",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11680512",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11694360",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11694360",
+       "kind": "complaint"
+      }
+     ]
+    }
+   ],
+   "notes": [
+    "We found no recall listed for the 2024 or 2025 Traverse on December 27, 2026. Check nhtsa.gov/recalls with the car’s VIN before you buy."
+   ]
+  },
+  "chevrolet-trax": {
+   "sum": "Screens that go black while driving are the most common report. Engine failures also repeat, nearly all on 2024 cars.",
+   "of": 339,
+   "years": [
+    2024,
+    2025
+   ],
+   "problems": [
+    {
+     "title": "Both screens go black",
+     "text": "The speedometer, warnings and radio disappear, often for less than a minute, then come back. Chevrolet recalled 2024 cars for this. Owners of 2025 cars report it too.",
+     "years": [
+      2024,
+      2025
+     ],
+     "part": "screens",
+     "n": 59,
+     "about": 1,
+     "said": {
+      "text": "While driving, the entire digital display, including the speedometer, gages and information center blacked out.",
+      "year": 2024,
+      "date": "2026-11-07",
+      "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11776403"
+     },
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11776403",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11776403",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11681760",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11681760",
+       "kind": "complaint"
+      },
+      {
+       "name": "NHTSA recall 23V744",
+       "url": "https://api.nhtsa.gov/recalls/recallsByVehicle?make=chevrolet&model=TRAX&modelYear=2024",
+       "kind": "recall"
+      }
+     ]
+    },
+    {
+     "title": "Engine failure",
+     "text": "Some engines broke on the highway with little or no warning, and one owner’s shop found a hole in the engine. All but one of these are 2024 cars.",
+     "years": [
+      2024,
+      2025
+     ],
+     "part": "engine",
+     "n": 31,
+     "about": 1,
+     "said": {
+      "text": "All engine power was lost. Debris and oil from the engine was all over the road.",
+      "year": 2024,
+      "date": "2026-11-07",
+      "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11776465"
+     },
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11776465",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11776465",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11782501",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11782501",
+       "kind": "complaint"
+      }
+     ]
+    },
+    {
+     "title": "Engine fires",
+     "text": "Some owners report flames under the hood while driving.",
+     "years": [
+      2024,
+      2025
+     ],
+     "part": "fire",
+     "n": 14,
+     "about": 1,
+     "said": {
+      "text": "Saw smoke coming from an under the hood, pulled over opened hood and there were flames all across the top of the engine.",
+      "year": 2025,
+      "date": "2026-08-01",
+      "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11754170"
+     },
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11786565",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11786565",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11754170",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11754170",
+       "kind": "complaint"
+      }
+     ]
+    }
+   ],
+   "buyers": [
+    {
+     "who": "family",
+     "text": "Parents report a stalling car, an engine fire and a blank dashboard with children aboard.",
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11771594",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11771594",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11786565",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11786565",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11727118",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11727118",
+       "kind": "complaint"
+      }
+     ]
+    }
+   ]
+  },
+  "ford-explorer": {
+   "sum": "Glass roofs that shatter and seats that move by themselves are the reports that repeat. Ford has recalled both the driver’s seat and the second row.",
+   "of": 183,
+   "years": [
+    2025,
+    2026
+   ],
+   "problems": [
+    {
+     "title": "The glass roof shatters",
+     "text": "Owners describe the roof exploding while driving, with nothing hitting it. Most are 2026 cars.",
+     "years": [
+      2025,
+      2026
+     ],
+     "part": "roof",
+     "n": 18,
+     "about": 1,
+     "said": {
+      "text": "Moon roof window shattered with nothing hitting it, no rocks, trees, or anything around to imply collision.",
+      "year": 2026,
+      "date": "2026-11-10",
+      "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11776907"
+     },
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11765965",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11765965",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11776907",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11776907",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11780878",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11780878",
+       "kind": "complaint"
+      }
+     ]
+    },
+    {
+     "title": "Seats that recline or fold by themselves",
+     "text": "The driver’s seat can lie back by itself when the car is unlocked, toward whoever sits behind. Ford recalled 2025 to 2027 Explorers for this, and 2020 to 2026 ones for second-row seats that can unlatch.",
+     "years": [
+      2025,
+      2026
+     ],
+     "part": "seats",
+     "n": 9,
+     "about": 1,
+     "said": {
+      "text": "Even more concerning, the seat can begin reclining while I am driving",
+      "year": 2026,
+      "date": "2026-08-07",
+      "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11755498"
+     },
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11759080",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11759080",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11755498",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11755498",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11776199",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11776199",
+       "kind": "complaint"
+      },
+      {
+       "name": "NHTSA recall 26V470",
+       "url": "https://api.nhtsa.gov/recalls/recallsByVehicle?make=ford&model=EXPLORER&modelYear=2026",
+       "kind": "recall"
+      },
+      {
+       "name": "NHTSA recall 26V451",
+       "url": "https://api.nhtsa.gov/recalls/recallsByVehicle?make=ford&model=EXPLORER&modelYear=2026",
+       "kind": "recall"
+      }
+     ]
+    }
+   ],
+   "buyers": [
+    {
+     "who": "family",
+     "text": "One family of four had roof glass fall on both children at highway speed. Another parent says the car braked hard for nothing with a truck close behind. Closing the inside roof cover kept the glass out for one family.",
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11780878",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11780878",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11645436",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11645436",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11757224",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11757224",
+       "kind": "complaint"
+      }
+     ]
+    }
+   ]
+  },
+  "ford-f-150": {
+   "sum": "The most repeated reports are about a rear axle recall with a long wait for parts, rough or failing transmissions, and roof or rear glass that breaks by itself.",
+   "of": 415,
+   "years": [
+    2024,
+    2025,
+    2026
+   ],
+   "problems": [
+    {
+     "title": "Waiting for a rear axle repair",
+     "text": "Ford recalled 2023 to 2025 F-150s with the heaviest towing package because a rear axle bolt can break. Many owners write that the parts were not available.",
+     "years": [
+      2024,
+      2025
+     ],
+     "part": "rear-axle",
+     "n": 43,
+     "about": 1,
+     "said": {
+      "text": "I’m seriously concerned and reluctant to drive on extended trips.",
+      "year": 2024,
+      "date": "2026-03-20",
+      "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11725951"
+     },
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11732936",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11732936",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11769077",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11769077",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11725951",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11725951",
+       "kind": "complaint"
+      },
+      {
+       "name": "NHTSA recall 25V512",
+       "url": "https://api.nhtsa.gov/recalls/recallsByVehicle?make=ford&model=F-150&modelYear=2025",
+       "kind": "recall"
+      }
+     ]
+    },
+    {
+     "title": "Rough or failing transmissions",
+     "text": "Owners describe hard shifts, sudden low gears and lost power. A few had the transmission or its control module replaced.",
+     "years": [
+      2024,
+      2025,
+      2026
+     ],
+     "part": "gearbox",
+     "n": 40,
+     "about": 1,
+     "said": {
+      "text": "Brand new, less than 16k miles. Hard shifting up and down, shift delays, & clunks.",
+      "year": 2024,
+      "date": "2025-10-23",
+      "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11695280"
+     },
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11768145",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11768145",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11695280",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11695280",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11775468",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11775468",
+       "kind": "complaint"
+      }
+     ]
+    },
+    {
+     "title": "Roof or rear glass shattering",
+     "text": "Owners hear a bang like a gunshot and find the glass roof or rear window broken, with nothing hitting it.",
+     "years": [
+      2024,
+      2025,
+      2026
+     ],
+     "part": "glass",
+     "n": 23,
+     "about": 1,
+     "said": {
+      "text": "While driving the vehicle, the rear glass spontaneously shattered. There was no impact, damage, or misuse.",
+      "year": 2025,
+      "date": "2026-07-10",
+      "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11749519"
+     },
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11787010",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11787010",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11784374",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11784374",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11749519",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11749519",
+       "kind": "complaint"
+      }
+     ]
+    },
+    {
+     "title": "Hands-free driving that swerves",
+     "text": "Some owners say BlueCruise, Ford’s hands-free driving, pulled the truck toward a barrier or another lane.",
+     "years": [
+      2024,
+      2025,
+      2026
+     ],
+     "part": "auto",
+     "n": 16,
+     "about": 1,
+     "said": {
+      "text": "I immediately overrode the system and steered back to avoid a collision.",
+      "year": 2025,
+      "date": "2025-10-28",
+      "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11696016"
+     },
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11696014",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11696014",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11696016",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11696016",
+       "kind": "complaint"
+      }
+     ]
+    }
+   ],
+   "buyers": [
+    {
+     "who": "family",
+     "text": "One owner’s gear shifter locked up in the mountains with their spouse and two young children aboard, about 30 miles from cell service.",
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11744821",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11744821",
+       "kind": "complaint"
+      }
+     ]
+    }
+   ],
+   "notes": [
+    "About 27 more reports filed under the 2024 F-150 are from other drivers bothered by its bright headlights. They are left out of the problems above."
+   ]
+  },
+  "ford-maverick": {
+   "sum": "The repeated reports are about the small 12-volt battery, a rear camera that freezes, and front axles that wear out early. Most are on 2024 trucks.",
+   "of": 264,
+   "years": [
+    2024,
+    2025,
+    2026
+   ],
+   "problems": [
+    {
+     "title": "A small battery that will not hold a charge",
+     "text": "The 12-volt battery runs low, so features switch off or the truck will not start.",
+     "years": [
+      2024,
+      2025,
+      2026
+     ],
+     "part": "small",
+     "n": 30,
+     "about": 1,
+     "said": {
+      "text": "My battery will not hold a charge. This will not allow me to remote start or unlock doors.",
+      "year": 2024,
+      "date": "2025-04-02",
+      "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11652219"
+     },
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11713834",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11713834",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11636139",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11636139",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11652219",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11652219",
+       "kind": "complaint"
+      }
+     ]
+    },
+    {
+     "title": "The rear camera freezes",
+     "text": "Ford recalled 2022 to 2024 trucks for a camera picture that can freeze. At least one owner says it still froze after the repair.",
+     "years": [
+      2024,
+      2025
+     ],
+     "part": "camera",
+     "n": 20,
+     "about": 1,
+     "said": {
+      "text": "Continued frozen rear view camera on dash screen despite ford recall repair",
+      "year": 2024,
+      "date": "2026-11-09",
+      "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11776821"
+     },
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11776821",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11776821",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11661922",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11661922",
+       "kind": "complaint"
+      },
+      {
+       "name": "NHTSA recall 24V684",
+       "url": "https://api.nhtsa.gov/recalls/recallsByVehicle?make=ford&model=MAVERICK&modelYear=2024",
+       "kind": "recall"
+      }
+     ]
+    },
+    {
+     "title": "Front axles that wear out early",
+     "text": "The truck shakes when speeding up. Owners were told the front axle shafts had failed, some by 20,000 to 45,000 miles.",
+     "years": [
+      2024,
+      2025
+     ],
+     "part": "front-axle",
+     "n": 15,
+     "about": 1,
+     "said": {
+      "text": "Vehicle wobbles very harshly after around 45k miles put on the vehicle.",
+      "year": 2024,
+      "date": "2026-05-13",
+      "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11737548"
+     },
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11707036",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11707036",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11737548",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11737548",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11725464",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11725464",
+       "kind": "complaint"
+      }
+     ]
+    }
+   ],
+   "buyers": [
+    {
+     "who": "family",
+     "text": "One toddler opened a rear door at 60 mph. The parents then switched on the child lock for that door.",
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11669900",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11669900",
+       "kind": "complaint"
+      }
+     ]
+    },
+    {
+     "who": "work",
+     "text": "One owner lost rental income when an open recall took the truck off a rental program.",
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11639750",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11639750",
+       "kind": "complaint"
+      }
+     ]
+    }
+   ]
+  },
+  "gmc-sierra-1500": {
+   "sum": "About a third of the complaints are about engines failing, mostly the 6.2-liter V8.",
+   "of": 668,
+   "years": [
+    2024,
+    2025,
+    2026
+   ],
+   "problems": [
+    {
+     "title": "Engines that fail early",
+     "text": "Engines knock, lock up or shut down on the road, and many are replaced. GM recalled 2021 to 2024 trucks with the 6.2-liter V8. Owners of 2025 and 2026 trucks report the same thing.",
+     "years": [
+      2024,
+      2025,
+      2026
+     ],
+     "part": "engine",
+     "n": 222,
+     "about": 1,
+     "said": {
+      "text": "With no warning and only 10,100 miles, the engine seized, shut down, and did not restart.",
+      "year": 2026,
+      "date": "2026-12-22",
+      "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11787330"
+     },
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11787330",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11787330",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11776408",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11776408",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11769460",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11769460",
+       "kind": "complaint"
+      },
+      {
+       "name": "NHTSA recall 25V274",
+       "url": "https://api.nhtsa.gov/recalls/recallsByVehicle?make=gmc&model=SIERRA%201500&modelYear=2024",
+       "kind": "recall"
+      }
+     ]
+    },
+    {
+     "title": "Dropping out of gear",
+     "text": "The truck loses reverse or slips into neutral. Some owners were told the transmission’s valve body had failed.",
+     "years": [
+      2024,
+      2025,
+      2026
+     ],
+     "part": "gearbox",
+     "n": 48,
+     "about": 1,
+     "said": {
+      "text": "I put the truck in neutral and pushed it out of its parking spot.",
+      "year": 2024,
+      "date": "2025-01-03",
+      "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11633992"
+     },
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11662017",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11662017",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11633992",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11633992",
+       "kind": "complaint"
+      }
+     ]
+    }
+   ],
+   "buyers": [
+    {
+     "who": "family",
+     "text": "One parent’s truck shut off on the highway with two children inside, and they walked up an on-ramp to get a ride home.",
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11652351",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11652351",
+       "kind": "complaint"
+      }
+     ]
+    },
+    {
+     "who": "work",
+     "text": "The family of one contractor says they turn down jobs far from home after the engine failed within two weeks of buying the truck.",
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11769460",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11769460",
+       "kind": "complaint"
+      }
+     ]
+    }
+   ]
+  },
+  "honda-accord": {
+   "sum": "Steering that sticks or clicks is the main complaint, most often on 2024 and 2025 cars. Some hybrids show a brake warning and stop pulling.",
+   "of": 663,
+   "years": [
+    2023,
+    2024,
+    2025,
+    2026
+   ],
+   "problems": [
+    {
+     "title": "Steering that sticks or clicks",
+     "text": "The wheel catches on small corrections at highway speed, or clicks and pops in turns. Several owners had the steering rack replaced. We found no steering recall for this Accord.",
+     "years": [
+      2023,
+      2024,
+      2025,
+      2026
+     ],
+     "part": "steering",
+     "n": 139,
+     "about": 1,
+     "said": {
+      "text": "The steering seems to get really sticky and jumpy at highway speeds, anything 40 and over.",
+      "year": 2025,
+      "date": "2026-11-04",
+      "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11775614"
+     },
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11775614",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11775614",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11710811",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11710811",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11769132",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11769132",
+       "kind": "complaint"
+      }
+     ]
+    },
+    {
+     "title": "A brake warning, then no power",
+     "text": "The dash shows “Brake System Problem” and the car stops speeding up until it is restarted. Most reports are about 2023 hybrids. Honda recalled 2023 to 2025 hybrids for software that can cut the power.",
+     "years": [
+      2023,
+      2024,
+      2025,
+      2026
+     ],
+     "part": "power",
+     "n": 50,
+     "about": 1,
+     "said": {
+      "text": "…all of a sudden several errors flashed on my dashboard, and my gas pedal stopped working.",
+      "year": 2023,
+      "date": "2025-05-27",
+      "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11663058"
+     },
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11663058",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11663058",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11667294",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11667294",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11585573",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11585573",
+       "kind": "complaint"
+      },
+      {
+       "name": "NHTSA recall 25V785",
+       "url": "https://api.nhtsa.gov/recalls/recallsByVehicle?make=honda&model=ACCORD%20HYBRID&modelYear=2023",
+       "kind": "recall"
+      }
+     ]
+    },
+    {
+     "title": "Waiting for a fuel pump repair",
+     "text": "Honda recalled 2023 and 2024 cars because the fuel pump can crack and leak. Owners wrote that dealers had no parts for months.",
+     "years": [
+      2023,
+      2024
+     ],
+     "part": "pump",
+     "n": 37,
+     "about": 1,
+     "said": {
+      "text": "The Honda dealers do not have the parts to repair the fuel pump recall...and they have no idea when or if they will receive the parts",
+      "year": 2024,
+      "date": "2024-12-09",
+      "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11629695"
+     },
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11629695",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11629695",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11644717",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11644717",
+       "kind": "complaint"
+      },
+      {
+       "name": "NHTSA recall 24V763",
+       "url": "https://api.nhtsa.gov/recalls/recallsByVehicle?make=honda&model=ACCORD&modelYear=2024",
+       "kind": "recall"
+      }
+     ]
+    },
+    {
+     "title": "Braking when nothing is there",
+     "text": "The car brakes hard on a clear road. Two owners say they got whiplash.",
+     "years": [
+      2023,
+      2024,
+      2025
+     ],
+     "part": "eyes",
+     "n": 13,
+     "about": 1,
+     "said": {
+      "text": "Automatic braking has engaged at least 3 times in the last year when there was no car nearby or obstacle in the road.",
+      "year": 2025,
+      "date": "2026-08-12",
+      "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11756572"
+     },
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11652340",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11652340",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11756572",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11756572",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11767579",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11767579",
+       "kind": "complaint"
+      }
+     ]
+    },
+    {
+     "title": "The glass roof shatters",
+     "text": "Owners describe the sunroof bursting on the highway with nothing hitting it.",
+     "years": [
+      2023,
+      2024,
+      2025
+     ],
+     "part": "roof",
+     "n": 12,
+     "about": 1,
+     "said": {
+      "text": "I was driving down the highway when my sunroof exploded out of no where. No debris hit my vehicle.",
+      "year": 2024,
+      "date": "2025-06-01",
+      "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11664211"
+     },
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11664211",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11664211",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11664322",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11664322",
+       "kind": "complaint"
+      }
+     ]
+    }
+   ],
+   "buyers": [
+    {
+     "who": "family",
+     "text": "One parent’s car braked hard for nothing with their children inside. Another’s new hybrid stopped in traffic with their child in the back.",
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11779161",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11779161",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11643829",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11643829",
+       "kind": "complaint"
+      }
+     ]
+    },
+    {
+     "who": "taxi-rideshare",
+     "text": "One owner says sticky steering is a bigger worry for people who drive many miles, such as Uber drivers.",
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11757083",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11757083",
+       "kind": "complaint"
+      }
+     ]
+    }
+   ],
+   "notes": [
+    "There are no owner reports for the 2027 Accord yet. These are for 2023 to 2026 cars."
+   ]
+  },
+  "honda-civic": {
+   "sum": "Steering that sticks is the main complaint, and Honda has recalled cars for it. A few owners report the car braking by itself.",
+   "of": 315,
+   "years": [
+    2024,
+    2025,
+    2026
+   ],
+   "problems": [
+    {
+     "title": "Steering that sticks",
+     "text": "The wheel catches when making small corrections, then lets go. Honda recalled 2022 to 2025 Civics for this. A few 2026 owners now report it too.",
+     "years": [
+      2024,
+      2025,
+      2026
+     ],
+     "part": "steering",
+     "n": 61,
+     "about": 1,
+     "said": {
+      "text": "Trying to make slight course corrections on the highway the steering requires an extra push",
+      "year": 2026,
+      "date": "2026-11-15",
+      "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11778135"
+     },
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11778135",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11778135",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11750414",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11750414",
+       "kind": "complaint"
+      },
+      {
+       "name": "NHTSA recall 24V744",
+       "url": "https://api.nhtsa.gov/recalls/recallsByVehicle?make=honda&model=CIVIC&modelYear=2025",
+       "kind": "recall"
+      }
+     ]
+    },
+    {
+     "title": "Braking when nothing is there",
+     "text": "The car brakes hard on an open road, sometimes under a bridge.",
+     "years": [
+      2024,
+      2025,
+      2026
+     ],
+     "part": "eyes",
+     "n": 10,
+     "about": 1,
+     "said": {
+      "text": "The car senses a car in front and slams on its brakes but there is nothing in front of the car.",
+      "year": 2026,
+      "date": "2026-04-20",
+      "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11732570"
+     },
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11732570",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11732570",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11769926",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11769926",
+       "kind": "complaint"
+      }
+     ]
+    }
+   ],
+   "buyers": [
+    {
+     "who": "family",
+     "text": "One parent says the cup holders are too shallow, and hot drinks spilled on their children in turns.",
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11699976",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11699976",
+       "kind": "complaint"
+      }
+     ]
+    }
+   ]
+  },
+  "honda-cr-v": {
+   "sum": "Owners like how smoothly the CR-V rides and how well its controls are made. Sticky steering is by far the biggest complaint, mostly on 2023 cars, and Honda has recalled cars for it.",
+   "of": 1705,
+   "years": [
+    2023,
+    2024,
+    2025,
+    2026
+   ],
+   "problems": [
+    {
+     "title": "Steering that sticks",
+     "text": "The wheel feels sticky or catches when making small corrections at speed. Most reports are about 2023 cars. Honda recalled 2023 to 2025 CR-Vs for a steering fault, and a few 2026 owners now report it too.",
+     "years": [
+      2023,
+      2024,
+      2025,
+      2026
+     ],
+     "part": "steering",
+     "n": 390,
+     "about": 1,
+     "said": {
+      "text": "It gets sticky and struggles to come back to the center which is extremely dangerous and can cause a serious accident.",
+      "year": 2026,
+      "date": "2026-11-09",
+      "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11776625"
+     },
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11772312",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11772312",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11776625",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11776625",
+       "kind": "complaint"
+      },
+      {
+       "name": "NHTSA recall 24V744",
+       "url": "https://api.nhtsa.gov/recalls/recallsByVehicle?make=honda&model=CR-V&modelYear=2025",
+       "kind": "recall"
+      }
+     ]
+    },
+    {
+     "title": "Glass roof or rear window shattering",
+     "text": "Owners describe the glass breaking with nothing hitting it, and some paid for it themselves.",
+     "years": [
+      2023,
+      2024,
+      2025,
+      2026
+     ],
+     "part": "glass",
+     "n": 57,
+     "about": 1,
+     "said": {
+      "text": "We recently purchased a 2026 Honda CRV LX and the rear window has shattered without cause twice.",
+      "year": 2026,
+      "date": "2026-08-18",
+      "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11757736"
+     },
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11737819",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11737819",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11779173",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11779173",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11757736",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11757736",
+       "kind": "complaint"
+      }
+     ]
+    },
+    {
+     "title": "Braking when nothing is there",
+     "text": "The car brakes hard on a clear road. Reports go back to 2023 cars.",
+     "years": [
+      2023,
+      2024,
+      2025,
+      2026
+     ],
+     "part": "eyes",
+     "said": {
+      "text": "Vehicle repeatedly brakes on its own when there are no vehicles in front to avoid.",
+      "year": 2024,
+      "date": "2025-10-01",
+      "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11690703"
+     },
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11722422",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11722422",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11683788",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11683788",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11690703",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11690703",
+       "kind": "complaint"
+      }
+     ]
+    }
+   ],
+   "likes": [
+    {
+     "title": "Smooth, with good buttons and sound",
+     "text": "An owner of a 2025 hybrid liked the smooth ride, the real buttons and the Bose sound after 3,000 miles. They disliked the narrow front seats and averaged 36.4 mpg, a little less than they hoped.",
+     "src": [
+      {
+       "name": "Torque News",
+       "url": "https://www.torquenews.com/17998/i-daily-drove-my-2025-cr-v-hybrid-sport-touring-3000-miles-364-mpg-highway-and-bose-system",
+       "kind": "page"
+      }
+     ]
+    },
+    {
+     "title": "Easier to sit in than the RAV4, for one owner",
+     "text": "A 2025 CR-V Hybrid owner given a 2026 RAV4 as a rental wanted the Honda back. They sat too high in the Toyota and found its ride rougher.",
+     "src": [
+      {
+       "name": "Torque News",
+       "url": "https://www.torquenews.com/1084/honda-cr-v-hybrid-owner-rents-2026-toyota-rav4-hybrid-rejects-its-high-seating-position-and",
+       "kind": "page"
+      }
+     ]
+    }
+   ],
+   "buyers": [
+    {
+     "who": "family",
+     "text": "Parents and grandparents mostly write about the glass roof breaking and the steering sticking with children in the car.",
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11681689",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11681689",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11562588",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11562588",
+       "kind": "complaint"
+      }
+     ]
+    }
+   ],
+   "more": [
+    {
+     "name": "Kelley Blue Book",
+     "url": "https://www.kbb.com/honda/cr-v/2026/consumer-reviews/"
+    },
+    {
+     "name": "Cars.com",
+     "url": "https://www.cars.com/research/honda-cr_v-2026/consumer-reviews/"
+    }
+   ]
+  },
+  "honda-hr-v": {
+   "sum": "More than half of the complaints are about one thing: the rear window shattering, almost always on 2023 cars. Later cars rarely report it.",
+   "of": 890,
+   "years": [
+    2023,
+    2024,
+    2025,
+    2026,
+    2027
+   ],
+   "problems": [
+    {
+     "title": "The rear window shatters",
+     "text": "The back glass breaks by itself, often while parked. Many owners had just used the rear defroster. Nearly all are 2023 cars, and one owner mentions a Honda repair program for it.",
+     "years": [
+      2023,
+      2024,
+      2025,
+      2026
+     ],
+     "part": "rear",
+     "n": 528,
+     "about": 1,
+     "said": {
+      "text": "A few minutes after having parked I heard a loud sound. I thought something heavy had fallen on my car.",
+      "year": 2023,
+      "date": "2023-11-10",
+      "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11554535"
+     },
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11554535",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11554535",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11580333",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11580333",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11781041",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11781041",
+       "kind": "complaint"
+      }
+     ]
+    },
+    {
+     "title": "Steering that sticks",
+     "text": "The wheel feels sticky or catches on small corrections. Honda recalled 2023 to 2025 cars for this.",
+     "years": [
+      2023,
+      2024,
+      2025,
+      2026,
+      2027
+     ],
+     "part": "steering",
+     "n": 74,
+     "about": 1,
+     "said": {
+      "text": "…now steering is weird all the time and I only have 9,000 miles on the car.",
+      "year": 2023,
+      "date": "2023-12-02",
+      "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11558100"
+     },
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11776420",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11776420",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11558100",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11558100",
+       "kind": "complaint"
+      },
+      {
+       "name": "NHTSA recall 24V744",
+       "url": "https://api.nhtsa.gov/recalls/recallsByVehicle?make=honda&model=HR-V&modelYear=2023",
+       "kind": "recall"
+      }
+     ]
+    }
+   ],
+   "buyers": [
+    {
+     "who": "family",
+     "text": "One owner’s child was a few feet away when the rear window burst in the garage.",
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11601287",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11601287",
+       "kind": "complaint"
+      }
+     ]
+    }
+   ]
+  },
+  "hyundai-elantra": {
+   "sum": "Horns that stop working on 2024 cars, and a “consider taking a break” alert that goes off too often, are the reports that repeat.",
+   "of": 111,
+   "years": [
+    2024,
+    2025,
+    2026
+   ],
+   "problems": [
+    {
+     "title": "Horns that stop working",
+     "text": "The horn fails, often within the first 20,000 miles. Some owners had it replaced and it failed again.",
+     "years": [
+      2024
+     ],
+     "part": "horn",
+     "n": 17,
+     "about": 1,
+     "said": {
+      "text": "My 2024 Hyundai Elantra limited horn stopped working, almost causing someone to hit me.",
+      "year": 2024,
+      "date": "2024-10-31",
+      "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11622991"
+     },
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11773576",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11773576",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11622991",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11622991",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11640114",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11640114",
+       "kind": "complaint"
+      }
+     ]
+    },
+    {
+     "title": "An alert that will not leave you alone",
+     "text": "The “consider taking a break” warning comes on when the driver is steering normally, and owners could not find a way to turn it off.",
+     "years": [
+      2024,
+      2025,
+      2026
+     ],
+     "part": "gauges",
+     "n": 14,
+     "about": 1,
+     "said": {
+      "text": "It is distracting and I need it shut off!",
+      "year": 2026,
+      "date": "2026-10-17",
+      "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11771842"
+     },
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11771842",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11771842",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11714407",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11714407",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11648243",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11648243",
+       "kind": "complaint"
+      }
+     ]
+    },
+    {
+     "title": "Losing power while driving",
+     "text": "A handful of owners report the car shutting off. In 2026 Hyundai recalled 2024 to 2026 hybrids for a power unit that can overheat.",
+     "years": [
+      2024,
+      2025,
+      2026
+     ],
+     "part": "engine",
+     "n": 9,
+     "about": 1,
+     "said": {
+      "text": "Vehicle shut off 8 times on my wife while driving.",
+      "year": 2024,
+      "date": "2024-06-18",
+      "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11595178"
+     },
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11717631",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11717631",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11595178",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11595178",
+       "kind": "complaint"
+      },
+      {
+       "name": "NHTSA recall 26V308",
+       "url": "https://api.nhtsa.gov/recalls/recallsByVehicle?make=hyundai&model=ELANTRA%20HYBRID&modelYear=2025",
+       "kind": "recall"
+      }
+     ]
+    }
+   ],
+   "buyers": [
+    {
+     "who": "family",
+     "text": "One owner’s spouse and children had to be pushed off the road after their 2024 car shut off.",
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11595178",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11595178",
+       "kind": "complaint"
+      }
+     ]
+    }
+   ],
+   "notes": [
+    "Only 111 reports were found for 2024 to 2026 cars, so this picture may change."
+   ]
+  },
+  "hyundai-ioniq-5": {
+   "sum": "Well over half of the complaints are about one part, the charging control unit. When it fails, the car slows down or stops.",
+   "of": 601,
+   "years": [
+    2024,
+    2025,
+    2026,
+    2027
+   ],
+   "problems": [
+    {
+     "title": "The charging control unit fails",
+     "text": "Owners hear a pop, see a warning, and the car slows to a crawl or stops. The part, called the ICCU, keeps the small 12-volt battery charged. Hyundai recalled 2022 to 2024 cars for it, but many 2025 owners report it too, and some waited weeks for the part.",
+     "years": [
+      2024,
+      2025,
+      2026,
+      2027
+     ],
+     "part": "charger",
+     "n": 369,
+     "about": 1,
+     "said": {
+      "text": "While driving in traffic I heard a loud pop coming from the rear of the vehicle.",
+      "year": 2025,
+      "date": "2026-01-24",
+      "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11713102"
+     },
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11715826",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11715826",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11713102",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11713102",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11738598",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11738598",
+       "kind": "complaint"
+      },
+      {
+       "name": "NHTSA recall 24V868",
+       "url": "https://api.nhtsa.gov/recalls/recallsByVehicle?make=hyundai&model=IONIQ%205&modelYear=2024",
+       "kind": "recall"
+      }
+     ]
+    },
+    {
+     "title": "False “eyes on the road” warnings",
+     "text": "A camera watches the driver and warns when they are already looking ahead, often with glasses or sunglasses on. Nearly all reports are about 2025 cars.",
+     "years": [
+      2024,
+      2025,
+      2026
+     ],
+     "part": "gauges",
+     "n": 29,
+     "about": 1,
+     "said": {
+      "text": "I could not disable the alerts. Their repetition was extremely distracting and made it harder to concentrate on the road.",
+      "year": 2025,
+      "date": "2026-12-05",
+      "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11782801"
+     },
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11782801",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11782801",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11744555",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11744555",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11677196",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11677196",
+       "kind": "complaint"
+      }
+     ]
+    }
+   ],
+   "buyers": [
+    {
+     "who": "family",
+     "text": "Several parents say the car lost power with their children inside. One was on a highway and could not go above 25 mph.",
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11713067",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11713067",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11710047",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11710047",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11721849",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11721849",
+       "kind": "complaint"
+      }
+     ]
+    }
+   ],
+   "notes": [
+    "Reports cover 2024 to 2027 cars. Only six are for the 2027."
+   ]
+  },
+  "hyundai-tucson": {
+   "sum": "The two biggest complaints, hard braking for no reason and a dashboard that goes blank, have both been recalled on 2025 and 2026 cars.",
+   "of": 591,
+   "years": [
+    2025,
+    2026
+   ],
+   "problems": [
+    {
+     "title": "The dashboard goes blank",
+     "text": "The speedometer and gauges flicker or go black, sometimes showing “No Signal”. Hyundai recalled 2025 and 2026 Tucsons for a software error that can do this.",
+     "years": [
+      2025,
+      2026
+     ],
+     "part": "gauges",
+     "n": 88,
+     "about": 1,
+     "said": {
+      "text": "While driving the dash screen starts to flicker on and off and then goes black and a no signal message appears on the screen.",
+      "year": 2025,
+      "date": "2026-04-08",
+      "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11729969"
+     },
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11742863",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11742863",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11729969",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11729969",
+       "kind": "complaint"
+      },
+      {
+       "name": "NHTSA recall 26V400",
+       "url": "https://api.nhtsa.gov/recalls/recallsByVehicle?make=hyundai&model=TUCSON&modelYear=2025",
+       "kind": "recall"
+      }
+     ]
+    },
+    {
+     "title": "Braking when nothing is there",
+     "text": "Owners report hard braking on clear roads, and some were hit from behind. Hyundai recalled 2025 and 2026 Tucsons for the front camera software.",
+     "years": [
+      2025,
+      2026
+     ],
+     "part": "eyes",
+     "n": 70,
+     "about": 1,
+     "said": {
+      "text": "As I was getting on the highway my car abruptly braked with nothing in front of me and the car behind me rear ended me",
+      "year": 2026,
+      "date": "2026-12-18",
+      "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11786305"
+     },
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11736385",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11736385",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11786305",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11786305",
+       "kind": "complaint"
+      },
+      {
+       "name": "NHTSA recall 26V316",
+       "url": "https://api.nhtsa.gov/recalls/recallsByVehicle?make=hyundai&model=TUCSON&modelYear=2025",
+       "kind": "recall"
+      }
+     ]
+    }
+   ],
+   "more": [
+    {
+     "name": "Kelley Blue Book",
+     "url": "https://www.kbb.com/hyundai/tucson-plug-in-hybrid/2026/consumer-reviews/"
+    }
+   ]
+  },
+  "jeep-grand-cherokee": {
+   "sum": "Losing power while driving is the main complaint. Many reports are about the plug-in 4xe, which has open recalls for its battery and engine.",
+   "of": 573,
+   "years": [
+    2024,
+    2025,
+    2026
+   ],
+   "problems": [
+    {
+     "title": "Losing power while driving",
+     "text": "The car stalls or shuts off, sometimes at highway speed. Both the regular and the plug-in versions appear.",
+     "years": [
+      2024,
+      2025,
+      2026
+     ],
+     "part": "engine",
+     "n": 129,
+     "about": 1,
+     "said": {
+      "text": "Car cut off while driving, again.",
+      "year": 2025,
+      "date": "2026-09-16",
+      "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11764600"
+     },
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11779643",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11779643",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11759108",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11759108",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11764600",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11764600",
+       "kind": "complaint"
+      }
+     ]
+    },
+    {
+     "title": "Plug-in recalls with a long wait",
+     "text": "Jeep recalled plug-in Grand Cherokees for a battery that can catch fire and for debris in the engine. Owners were told not to charge and to park outside, and many wrote that no repair was ready.",
+     "years": [
+      2024,
+      2025,
+      2026
+     ],
+     "part": "pack",
+     "n": 103,
+     "about": 1,
+     "said": {
+      "text": "I cannot safely park the vehicle at my home or use the electric propulsion I am paying for.",
+      "year": 2024,
+      "date": "2025-12-06",
+      "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11703415"
+     },
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11703415",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11703415",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11688058",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11688058",
+       "kind": "complaint"
+      },
+      {
+       "name": "NHTSA recall 25V741",
+       "url": "https://api.nhtsa.gov/recalls/recallsByVehicle?make=jeep&model=GRAND%20CHEROKEE&modelYear=2024",
+       "kind": "recall"
+      },
+      {
+       "name": "NHTSA recall 25V766",
+       "url": "https://api.nhtsa.gov/recalls/recallsByVehicle?make=jeep&model=GRAND%20CHEROKEE%204XE&modelYear=2024",
+       "kind": "recall"
+      }
+     ]
+    },
+    {
+     "title": "Spark plug trouble on 2026 cars",
+     "text": "Owners of new cars report shaking, warning lights and lost power, traced to the spark plugs. One was told it is fairly common on 2026 models.",
+     "years": [
+      2026
+     ],
+     "part": "plugs",
+     "n": 20,
+     "about": 1,
+     "said": {
+      "text": "I had to shift from DRIVE to PARK and back to DRIVE before the vehicle would move.",
+      "year": 2026,
+      "date": "2026-05-12",
+      "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11737390"
+     },
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11737390",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11737390",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11770546",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11770546",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11776372",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11776372",
+       "kind": "complaint"
+      }
+     ]
+    }
+   ],
+   "buyers": [
+    {
+     "who": "family",
+     "text": "Parents describe the car stopping in traffic with children inside, and one says it locked itself with a baby in the car seat.",
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11785205",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11785205",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11764600",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11764600",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11773532",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11773532",
+       "kind": "complaint"
+      }
+     ]
+    }
+   ],
+   "notes": [
+    "If you are looking at a used plug-in, check that its recalls have been done."
+   ]
+  },
+  "jeep-wrangler": {
+   "sum": "Most of the repeated complaints are about the plug-in 4xe of 2024: losing power while driving, and recalls that took a long time to fix.",
+   "of": 1125,
+   "years": [
+    2024,
+    2025,
+    2026
+   ],
+   "problems": [
+    {
+     "title": "Losing power while driving",
+     "text": "The Jeep shuts off or will not speed up, sometimes on the highway. Many reports followed a wireless software update to the plug-in in October 2025, which Jeep then recalled.",
+     "years": [
+      2024,
+      2025,
+      2026
+     ],
+     "part": "engine",
+     "n": 455,
+     "about": 1,
+     "said": {
+      "text": "Performed uconnext update last night and this morning car completely lost power on the highway.",
+      "year": 2024,
+      "date": "2025-10-11",
+      "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11692855"
+     },
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11692706",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11692706",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11692855",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11692855",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11693065",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11693065",
+       "kind": "complaint"
+      },
+      {
+       "name": "NHTSA recall 25V710",
+       "url": "https://api.nhtsa.gov/recalls/recallsByVehicle?make=jeep&model=WRANGLER%204XE&modelYear=2024",
+       "kind": "recall"
+      }
+     ]
+    },
+    {
+     "title": "Plug-in recalls with a long wait",
+     "text": "Jeep recalled the plug-in for a battery that can catch fire and for debris in the engine. Many owners wrote that no repair was available yet.",
+     "years": [
+      2024,
+      2025
+     ],
+     "part": "pack",
+     "n": 254,
+     "about": 1,
+     "said": {
+      "text": "My vehicle has two fire-risk recalls with no remedy.",
+      "year": 2024,
+      "date": "2025-11-15",
+      "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11699591"
+     },
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11711906",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11711906",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11699591",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11699591",
+       "kind": "complaint"
+      },
+      {
+       "name": "NHTSA recall 25V741",
+       "url": "https://api.nhtsa.gov/recalls/recallsByVehicle?make=jeep&model=WRANGLER&modelYear=2024",
+       "kind": "recall"
+      },
+      {
+       "name": "NHTSA recall 25V766",
+       "url": "https://api.nhtsa.gov/recalls/recallsByVehicle?make=jeep&model=WRANGLER%204XE&modelYear=2024",
+       "kind": "recall"
+      }
+     ]
+    },
+    {
+     "title": "Steering that wobbles",
+     "text": "Some owners describe a strong shake through the wheel at highway speed.",
+     "years": [
+      2024,
+      2025
+     ],
+     "part": "steering",
+     "said": {
+      "text": "I noticed it around 55mph, but recently it was consistently wobbling over 70mph on the highway.",
+      "year": 2025,
+      "date": "2026-12-06",
+      "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11782922"
+     },
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11782922",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11782922",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11730228",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11730228",
+       "kind": "complaint"
+      }
+     ]
+    }
+   ],
+   "buyers": [
+    {
+     "who": "family",
+     "text": "One family got their young children out of a 2025 Wrangler just before it burned. Another parent says theirs stopped in traffic several times with a baby in the back.",
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11738566",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11738566",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11779178",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11779178",
+       "kind": "complaint"
+      }
+     ]
+    }
+   ],
+   "notes": [
+    "Reports for the gasoline Wrangler are mixed in, because owners often do not say which one they have."
+   ]
+  },
+  "kia-sportage": {
+   "sum": "Owners mostly report shattered glass roofs, and on early hybrids a warning that stops the car.",
+   "of": 573,
+   "years": [
+    2023,
+    2024,
+    2025,
+    2026
+   ],
+   "problems": [
+    {
+     "title": "The glass roof shatters",
+     "text": "Owners describe a bang like a gunshot and a broken roof, with nothing hitting it.",
+     "years": [
+      2023,
+      2024,
+      2025,
+      2026
+     ],
+     "part": "roof",
+     "n": 52,
+     "about": 1,
+     "said": {
+      "text": "Driving with no other cars around us and no debris anywhere and the moonroof suddenly shattered with a loud noise.",
+      "year": 2025,
+      "date": "2026-03-28",
+      "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11727680"
+     },
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11735724",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11735724",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11727680",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11727680",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11615611",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11615611",
+       "kind": "complaint"
+      }
+     ]
+    },
+    {
+     "title": "“Check Hybrid System, Stop Safely”",
+     "text": "The hybrid shows this warning and loses power. Almost all reports are about 2023 cars.",
+     "years": [
+      2023,
+      2024,
+      2025
+     ],
+     "part": "hybrid",
+     "n": 38,
+     "about": 1,
+     "said": {
+      "text": "I will be driving 70mph on the freeway and suddenly the \"check hybrid system\" alert flashes and I have about 20 seconds to safely pullover.",
+      "year": 2023,
+      "date": "2025-08-21",
+      "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11682126"
+     },
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11682126",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11682126",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11656919",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11656919",
+       "kind": "complaint"
+      }
+     ]
+    }
+   ],
+   "more": [
+    {
+     "name": "Kelley Blue Book",
+     "url": "https://www.kbb.com/kia/sportage/2026/consumer-reviews/"
+    }
+   ]
+  },
+  "kia-telluride": {
+   "sum": "Too few reports to see a pattern. The 2027 Telluride is a new design with 26 owner reports so far, and they are about many different things.",
+   "years": [],
+   "problems": [],
+   "notes": [
+    "Only 26 reports exist for the 2027 Telluride, so no problems are listed. Reports about the earlier design are left out.",
+    "Kia has recalled some 2027 Tellurides for seat belts: the third-row center buckle may not latch (recall 26V135), and the driver’s belt may lock and not pull out (recall 26V356)."
+   ]
+  },
+  "mazda-cx-5": {
+   "sum": "The new design has few reports so far. About two thirds of them are about the screen, its software or the emergency-call system.",
+   "of": 29,
+   "years": [
+    2026
+   ],
+   "problems": [
+    {
+     "title": "The screen and its software",
+     "text": "Owners report a frozen or blank screen, emergency-call warnings, and an app that will not connect. Because the climate controls are on the screen, a blank one means no defroster. One owner says two updates fixed the emergency-call warnings.",
+     "years": [
+      2026
+     ],
+     "part": "screen",
+     "n": 19,
+     "about": 1,
+     "said": {
+      "text": "…the screen goes completely blank unresponsive you can’t turn on the heat defroster.",
+      "year": 2026,
+      "date": "2026-12-12",
+      "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11784838"
+     },
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11784838",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11784838",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11740879",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11740879",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11753049",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11753049",
+       "kind": "complaint"
+      }
+     ]
+    }
+   ],
+   "notes": [
+    "Only 29 reports exist for the new design, so this picture may change."
+   ],
+   "more": [
+    {
+     "name": "Kelley Blue Book",
+     "url": "https://www.kbb.com/mazda/cx-5/2026/consumer-reviews/"
+    }
+   ]
+  },
+  "nissan-rogue": {
+   "sum": "Close to half of the complaints about recent Rogues are about one thing: the rear window shattering by itself.",
+   "of": 571,
+   "years": [
+    2024,
+    2025,
+    2026
+   ],
+   "problems": [
+    {
+     "title": "The rear window shatters",
+     "text": "Owners find the back glass broken, often while parked or just after closing a door. Several say the warranty did not pay.",
+     "years": [
+      2024,
+      2025,
+      2026
+     ],
+     "part": "rear",
+     "n": 272,
+     "about": 1,
+     "said": {
+      "text": "Was driving my car and heard a loud noise and my rear back glass was shattered in a million little pieces.",
+      "year": 2026,
+      "date": "2026-11-20",
+      "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11779415"
+     },
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11779415",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11779415",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11689853",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11689853",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11782190",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11782190",
+       "kind": "complaint"
+      }
+     ]
+    },
+    {
+     "title": "Engine trouble",
+     "text": "Some owners report stalling, coolant leaks or a new engine. Nissan recalled 2023 to 2025 Rogues with the 1.5-liter turbo engine in 2026.",
+     "years": [
+      2024,
+      2025
+     ],
+     "part": "engine",
+     "said": {
+      "text": "…so now I need a new engine and catalytic converter",
+      "year": 2024,
+      "date": "2026-07-24",
+      "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11752583"
+     },
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11752583",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11752583",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11741439",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11741439",
+       "kind": "complaint"
+      },
+      {
+       "name": "NHTSA recall 26V080",
+       "url": "https://api.nhtsa.gov/recalls/recallsByVehicle?make=nissan&model=ROGUE&modelYear=2025",
+       "kind": "recall"
+      }
+     ]
+    }
+   ],
+   "buyers": [
+    {
+     "who": "taxi-rideshare",
+     "text": "One driver who uses a 2023 Rogue for Uber reports repeated breakdowns with passengers inside, and lost income.",
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11775971",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11775971",
+       "kind": "complaint"
+      }
+     ]
+    }
+   ],
+   "notes": [
+    "Reports cover 2024 to 2026 cars. Nothing has been filed yet for the 2027 Rogue or the new Rogue Hybrid."
+   ],
+   "more": [
+    {
+     "name": "Kelley Blue Book",
+     "url": "https://www.kbb.com/nissan/rogue/2026/consumer-reviews/"
+    },
+    {
+     "name": "Cars.com",
+     "url": "https://www.cars.com/research/nissan-rogue-2025/consumer-reviews/"
+    }
+   ]
+  },
+  "nissan-sentra": {
+   "sum": "Only 28 reports exist for the new design. About a third of them say the backup camera picture is blurry.",
+   "of": 28,
+   "years": [
+    2026
+   ],
+   "problems": [
+    {
+     "title": "A blurry backup camera",
+     "text": "Owners say they cannot make out people or cars behind them, and that it is worse at night.",
+     "years": [
+      2026
+     ],
+     "part": "camera",
+     "n": 9,
+     "about": 1,
+     "said": {
+      "text": "Reverse camera is very blurry. You have to squint your eyes to see what the object is when reversing.",
+      "year": 2026,
+      "date": "2026-05-27",
+      "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11740277"
+     },
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11737505",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11737505",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11771816",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11771816",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11740277",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11740277",
+       "kind": "complaint"
+      }
+     ]
+    }
+   ],
+   "notes": [
+    "Only 28 reports exist for the 2026 Sentra, the first year of this design, so this picture may change. Nissan also recalled 2026 cars for front seat frames that can come loose (recall 26V145)."
+   ]
+  },
+  "ram-1500": {
+   "sum": "Most repeated reports are electrical: the truck shutting off or shifting into park, trailer warnings and lights, and a dashboard that goes black.",
+   "of": 533,
+   "years": [
+    2025,
+    2026
+   ],
+   "problems": [
+    {
+     "title": "Shutting off or shifting into park",
+     "text": "Owners say the truck turned itself off or went into park while moving, usually at low speed. Two describe it happening inside a car wash.",
+     "years": [
+      2025,
+      2026
+     ],
+     "part": "gearbox",
+     "n": 79,
+     "about": 1,
+     "said": {
+      "text": "The engine turned off and while still moving the vehicle shifted into park coming to an abrupt stop.",
+      "year": 2026,
+      "date": "2026-12-08",
+      "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11783614"
+     },
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11783614",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11783614",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11772616",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11772616",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11761372",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11761372",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11782468",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11782468",
+       "kind": "complaint"
+      }
+     ]
+    },
+    {
+     "title": "Trailer lights and false trailer warnings",
+     "text": "Some trucks say a trailer is connected when there is none. Ram recalled 2025 and 2026 trucks because trailer lights and brakes may fail, and owners report waiting for the part.",
+     "years": [
+      2025,
+      2026
+     ],
+     "part": "tow",
+     "n": 55,
+     "about": 1,
+     "said": {
+      "text": "There is no trailer connected, and never has been a trailer connected.",
+      "year": 2026,
+      "date": "2026-12-19",
+      "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11786698"
+     },
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11786698",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11786698",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11732466",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11732466",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11763050",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11763050",
+       "kind": "complaint"
+      },
+      {
+       "name": "NHTSA recall 26V059",
+       "url": "https://api.nhtsa.gov/recalls/recallsByVehicle?make=ram&model=1500&modelYear=2025",
+       "kind": "recall"
+      }
+     ]
+    },
+    {
+     "title": "The dashboard goes black",
+     "text": "The speedometer and warnings disappear while driving. Ram recalled 2025 and 2026 trucks for software that can do this.",
+     "years": [
+      2025,
+      2026
+     ],
+     "part": "gauges",
+     "n": 52,
+     "about": 1,
+     "said": {
+      "text": "I could not see my speed or any vehicle information or saftey information while this was happening",
+      "year": 2026,
+      "date": "2026-12-14",
+      "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11785232"
+     },
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11785232",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11785232",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11693110",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11693110",
+       "kind": "complaint"
+      },
+      {
+       "name": "NHTSA recall 25V826",
+       "url": "https://api.nhtsa.gov/recalls/recallsByVehicle?make=ram&model=1500&modelYear=2025",
+       "kind": "recall"
+      }
+     ]
+    }
+   ],
+   "buyers": [
+    {
+     "who": "family",
+     "text": "Parents report the truck locking up with children inside, and one says a rear seat belt came off its anchor. Ram recalled 2019 to 2026 trucks for rear belt anchors.",
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11756088",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11756088",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11665434",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11665434",
+       "kind": "complaint"
+      },
+      {
+       "name": "NHTSA recall 26V495",
+       "url": "https://api.nhtsa.gov/recalls/recallsByVehicle?make=ram&model=1500&modelYear=2025",
+       "kind": "recall"
+      }
+     ]
+    },
+    {
+     "who": "work",
+     "text": "One owner who tows for work says the unfixed trailer recall limits what they can do with the truck.",
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11730739",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11730739",
+       "kind": "complaint"
+      }
+     ]
+    }
+   ]
+  },
+  "subaru-crosstrek": {
+   "sum": "The repeated complaints are about seeing and being distracted: radio ads that cover the screen, a shaking side mirror, and windshields that crack.",
+   "of": 197,
+   "years": [
+    2024,
+    2025
+   ],
+   "problems": [
+    {
+     "title": "Radio ads that cover the screen",
+     "text": "A SiriusXM offer fills the screen while driving and stays until the driver taps it away, hiding the map and settings.",
+     "years": [
+      2024,
+      2025
+     ],
+     "part": "screen",
+     "n": 30,
+     "about": 1,
+     "said": {
+      "text": "Running ads while the vehicle is driving is not safe",
+      "year": 2024,
+      "date": "2025-11-24",
+      "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11701223"
+     },
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11742457",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11742457",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11702600",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11702600",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11701223",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11701223",
+       "kind": "complaint"
+      }
+     ]
+    },
+    {
+     "title": "The driver’s mirror shakes at highway speed",
+     "text": "The view blurs above about 55 mph. Some owners had it repaired and it still shakes.",
+     "years": [
+      2024,
+      2025
+     ],
+     "part": "mirror",
+     "n": 20,
+     "about": 1,
+     "said": {
+      "text": "When driving past 55 mph, the mirrors begin to shake so much so that vision becomes blurry.",
+      "year": 2024,
+      "date": "2025-08-18",
+      "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11681443"
+     },
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11738991",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11738991",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11689937",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11689937",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11681443",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11681443",
+       "kind": "complaint"
+      }
+     ]
+    },
+    {
+     "title": "Windshields that crack easily",
+     "text": "Owners report long cracks from a small stone, or with no hit they could find.",
+     "years": [
+      2024
+     ],
+     "part": "windshield",
+     "n": 12,
+     "about": 1,
+     "said": {
+      "text": "No visible incident but it is cracked all the way left to right.",
+      "year": 2024,
+      "date": "2025-01-06",
+      "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11634293"
+     },
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11634293",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11634293",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11756779",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11756779",
+       "kind": "complaint"
+      }
+     ]
+    },
+    {
+     "title": "Low beams that do not reach far",
+     "text": "Owners say the light stops short on dark or hilly roads.",
+     "years": [
+      2024,
+      2025
+     ],
+     "part": "lamps",
+     "n": 9,
+     "about": 1,
+     "said": {
+      "text": "Headlights are pointed low. It is hard to see down the road.",
+      "year": 2024,
+      "date": "2025-03-05",
+      "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11646581"
+     },
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11627872",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11627872",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11646581",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11646581",
+       "kind": "complaint"
+      }
+     ]
+    }
+   ]
+  },
+  "subaru-forester": {
+   "sum": "No single fault stands out. Owners write about windshields that crack easily, weak low-beam headlights and a shaking side mirror.",
+   "of": 157,
+   "years": [
+    2025,
+    2026
+   ],
+   "problems": [
+    {
+     "title": "Windshields that crack easily",
+     "text": "Owners report cracks from small chips, or with no hit they could find.",
+     "years": [
+      2025
+     ],
+     "part": "windshield",
+     "n": 9,
+     "about": 1,
+     "said": {
+      "text": "My windshield cracked by itself from the bottom without hitting anything",
+      "year": 2025,
+      "date": "2025-01-08",
+      "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11634958"
+     },
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11779207",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11779207",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11634958",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11634958",
+       "kind": "complaint"
+      }
+     ]
+    },
+    {
+     "title": "Low beams that do not reach far",
+     "text": "Owners say the low beams cut off too soon on dark roads.",
+     "years": [
+      2025,
+      2026
+     ],
+     "part": "lamps",
+     "n": 7,
+     "about": 1,
+     "said": {
+      "text": "In low beam the car is not road worthy.",
+      "year": 2025,
+      "date": "2024-09-02",
+      "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11612097"
+     },
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11612097",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11612097",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11786881",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11786881",
+       "kind": "complaint"
+      }
+     ]
+    },
+    {
+     "title": "The driver’s mirror shakes at highway speed",
+     "text": "The view blurs when changing lanes.",
+     "years": [
+      2025,
+      2026
+     ],
+     "part": "mirror",
+     "n": 7,
+     "about": 1,
+     "said": {
+      "text": "Drivers side mirror vibrates making changing lanes a Safty issue",
+      "year": 2026,
+      "date": "2026-06-02",
+      "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11741542"
+     },
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11627995",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11627995",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11741542",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11741542",
+       "kind": "complaint"
+      }
+     ]
+    }
+   ],
+   "more": [
+    {
+     "name": "Kelley Blue Book",
+     "url": "https://www.kbb.com/subaru/forester-hybrid/2026/consumer-reviews/"
+    }
+   ]
+  },
+  "subaru-outback": {
+   "sum": "Too few reports to see a clear pattern. A handful of owners of the new design mention braking for nothing, and dashboards going black.",
+   "of": 30,
+   "years": [
+    2026
+   ],
+   "problems": [
+    {
+     "title": "Braking when nothing is there",
+     "text": "The car brakes for something that is not there, once in the rain on an empty street.",
+     "years": [
+      2026
+     ],
+     "part": "eyes",
+     "n": 4,
+     "about": 1,
+     "said": {
+      "text": "…my vehicle suddenly started braking strongly for no apparent reason.",
+      "year": 2026,
+      "date": "2026-06-05",
+      "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11742331"
+     },
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11742331",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11742331",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11786954",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11786954",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11783739",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11783739",
+       "kind": "complaint"
+      }
+     ]
+    },
+    {
+     "title": "The dashboard goes black",
+     "text": "The speedometer and gauges disappear while driving.",
+     "years": [
+      2026
+     ],
+     "part": "gauges",
+     "n": 3,
+     "about": 1,
+     "said": {
+      "text": "I HAD NO ELECTRONICS AT ALL.",
+      "year": 2026,
+      "date": "2026-06-02",
+      "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11741448"
+     },
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11783719",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11783719",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11741448",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11741448",
+       "kind": "complaint"
+      }
+     ]
+    }
+   ],
+   "notes": [
+    "Only 30 reports exist for the 2026 Outback, so this picture may change. The agency’s Outback list also held 36 Forester reports, which are left out."
+   ]
+  },
+  "tesla-model-3": {
+   "sum": "Owners write most about self-driving mistakes, and about turn-signal buttons that do not always respond on 2024 and 2025 cars.",
+   "of": 410,
+   "years": [
+    2024,
+    2025,
+    2026,
+    2027
+   ],
+   "problems": [
+    {
+     "title": "Self-driving mistakes",
+     "text": "Owners report the car stopping at a green light, or moving toward oncoming traffic, while driving itself.",
+     "years": [
+      2024,
+      2025,
+      2026,
+      2027
+     ],
+     "part": "auto",
+     "n": 122,
+     "about": 1,
+     "said": {
+      "text": "…my vehicle suddenly came to a complete stop despite the traffic light being green.",
+      "year": 2024,
+      "date": "2026-12-07",
+      "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11783067"
+     },
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11783067",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11783067",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11768125",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11768125",
+       "kind": "complaint"
+      }
+     ]
+    },
+    {
+     "title": "Turn-signal buttons that do not respond",
+     "text": "These cars have buttons on the wheel instead of a lever. Owners say a press sometimes does nothing, just when they need to change lanes.",
+     "years": [
+      2024,
+      2025
+     ],
+     "part": "wheel",
+     "n": 87,
+     "about": 1,
+     "said": {
+      "text": "The turn signal buttons stick when pressed sometimes and don’t activate the turn signal.",
+      "year": 2024,
+      "date": "2025-01-03",
+      "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11633910"
+     },
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11633910",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11633910",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11621861",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11621861",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11607131",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11607131",
+       "kind": "complaint"
+      }
+     ]
+    },
+    {
+     "title": "Braking when nothing is there",
+     "text": "The car slows hard on an open road, often on cruise control.",
+     "years": [
+      2024,
+      2025,
+      2026
+     ],
+     "part": "eyes",
+     "n": 18,
+     "about": 1,
+     "said": {
+      "text": "Speed dropped very quickly to about 50 MPH. I had not touched the brake pedal.",
+      "year": 2025,
+      "date": "2025-08-04",
+      "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11678328"
+     },
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11758118",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11758118",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11678328",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11678328",
+       "kind": "complaint"
+      }
+     ]
+    },
+    {
+     "title": "A horn that goes quiet when wet",
+     "text": "Some owners say the horn is weak or silent in rain or snow.",
+     "years": [
+      2024,
+      2025
+     ],
+     "part": "horn",
+     "said": {
+      "text": "In rainy conditions the horn does not perform as expected",
+      "year": 2024,
+      "date": "2025-01-10",
+      "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11635250"
+     },
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11659950",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11659950",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11635250",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11635250",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11704947",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11704947",
+       "kind": "complaint"
+      }
+     ]
+    }
+   ]
+  },
+  "tesla-model-y": {
+   "sum": "Nearly half of the complaints are about the self-driving features. Away from that, few faults repeat.",
+   "of": 150,
+   "years": [
+    2025,
+    2027
+   ],
+   "problems": [
+    {
+     "title": "Self-driving mistakes",
+     "text": "Owners report late turns, sudden slowing and scrapes while parking when the car is driving itself.",
+     "years": [
+      2025,
+      2027
+     ],
+     "part": "auto",
+     "n": 72,
+     "about": 1,
+     "said": {
+      "text": "It makes erratic last minute turns, cannot pullover or park properly",
+      "year": 2027,
+      "date": "2026-12-21",
+      "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11786950"
+     },
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11783333",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11783333",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11781823",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11781823",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11786950",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11786950",
+       "kind": "complaint"
+      }
+     ]
+    }
+   ],
+   "likes": [
+    {
+     "title": "200,000 rideshare miles",
+     "text": "A rideshare driver reported 200,000 miles on a 2022 Model Y that still drives well. Range fell from about 300 to 248 miles, and one powertrain repair cost $582. This is the earlier version of the car.",
+     "src": [
+      {
+       "name": "Torque News",
+       "url": "https://www.torquenews.com/17998/after-200000-miles-using-my-2022-tesla-model-y-rideshare-battery-only-lost-52-miles-range-and",
+       "kind": "page"
+      }
+     ]
+    }
+   ],
+   "buyers": [
+    {
+     "who": "taxi-rideshare",
+     "text": "A rideshare driver reached 200,000 miles in a 2022 Model Y, and says the built-in cameras helped show another driver was at fault in a crash.",
+     "src": [
+      {
+       "name": "Torque News",
+       "url": "https://www.torquenews.com/17998/after-200000-miles-using-my-2022-tesla-model-y-rideshare-battery-only-lost-52-miles-range-and",
+       "kind": "page"
+      }
+     ]
+    }
+   ]
+  },
+  "toyota-camry": {
+   "sum": "Two small but stubborn faults repeat on the current Camry: a front bumper that comes loose under the headlights, and a driver’s seat that pops or shifts.",
+   "of": 189,
+   "years": [
+    2025
+   ],
+   "problems": [
+    {
+     "title": "The front bumper pops loose",
+     "text": "The clips under the headlights let go and leave a gap. Owners push it back and it comes out again, and some dealers told them there is no lasting fix.",
+     "years": [
+      2025
+     ],
+     "part": "bumper",
+     "n": 27,
+     "about": 1,
+     "said": {
+      "text": "The front bumper falls off due to the clips under the headlight failing to support the weight of the bumper.",
+      "year": 2025,
+      "date": "2026-09-18",
+      "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11765247"
+     },
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11765438",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11765438",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11765247",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11765247",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11770283",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11770283",
+       "kind": "complaint"
+      }
+     ]
+    },
+    {
+     "title": "A driver’s seat that pops or shifts",
+     "text": "The backrest or lower-back support moves when braking or speeding up. Some owners say it hurts on longer drives.",
+     "years": [
+      2025
+     ],
+     "part": "driver",
+     "n": 16,
+     "about": 1,
+     "said": {
+      "text": "This issue is very prominent when driving for over 20 mins and makes it uncomfortable to use the car.",
+      "year": 2025,
+      "date": "2026-02-12",
+      "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11717662"
+     },
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11717662",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11717662",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11690611",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11690611",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11740770",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11740770",
+       "kind": "complaint"
+      }
+     ]
+    },
+    {
+     "title": "Low beams that do not reach far",
+     "text": "A few owners say the low beams light too little of the road, even after the dealer adjusted them.",
+     "years": [
+      2025
+     ],
+     "part": "lamps",
+     "said": {
+      "text": "…they adjusted the headlights slightly higher which did not help.",
+      "year": 2025,
+      "date": "2025-10-08",
+      "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11692066"
+     },
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11692066",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11692066",
+       "kind": "complaint"
+      }
+     ]
+    }
+   ],
+   "notes": [
+    "Almost all reports are for the 2025 Camry, the first year of this design. We found none filed under 2026."
+   ]
+  },
+  "toyota-corolla": {
+   "sum": "No single fault stands out. The reports are spread thinly, with a few about recalled steering parts and shadows in the headlight beam.",
+   "of": 190,
+   "years": [
+    2023,
+    2024,
+    2025
+   ],
+   "problems": [
+    {
+     "title": "Steering parts under recall",
+     "text": "A few owners report a knocking or faulty steering column, or waiting for a recall part. Toyota recalled 2023 Corollas for wiring in the steering column, and 2023 and 2024 cars for a steering shaft that can crack.",
+     "years": [
+      2023,
+      2024,
+      2025
+     ],
+     "part": "steering",
+     "n": 15,
+     "about": 1,
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11785202",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11785202",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11657176",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11657176",
+       "kind": "complaint"
+      },
+      {
+       "name": "NHTSA recall 23V480",
+       "url": "https://api.nhtsa.gov/recalls/recallsByVehicle?make=toyota&model=COROLLA&modelYear=2023",
+       "kind": "recall"
+      },
+      {
+       "name": "NHTSA recall 24V878",
+       "url": "https://api.nhtsa.gov/recalls/recallsByVehicle?make=toyota&model=COROLLA&modelYear=2024",
+       "kind": "recall"
+      }
+     ]
+    },
+    {
+     "title": "Shadows in the low beams",
+     "text": "Owners of 2023 cars see dark lines or spots in the light on the road, and some dealers told them it was normal.",
+     "years": [
+      2023,
+      2024
+     ],
+     "part": "lamps",
+     "n": 11,
+     "about": 1,
+     "said": {
+      "text": "When driving in dark back roads I see a line of shadow about 30’ ahead of me blacking out entire view.",
+      "year": 2023,
+      "date": "2023-10-05",
+      "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11548513"
+     },
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11633441",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11633441",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11548513",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11548513",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11544225",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11544225",
+       "kind": "complaint"
+      }
+     ]
+    }
+   ],
+   "notes": [
+    "Reports cover 2023 to 2025 cars, plus two for 2027. We found none filed under 2026."
+   ]
+  },
+  "toyota-grand-highlander": {
+   "sum": "Owners report several smaller faults: clicking front axles, a pause when pulling away, glass roofs that shatter, and a fuel tank that will not fill all the way.",
+   "of": 356,
+   "years": [
+    2024,
+    2025
+   ],
+   "problems": [
+    {
+     "title": "Front axles that click or pop",
+     "text": "The noise comes when turning. Some owners had the part replaced and the noise came back. Most are 2024 cars.",
+     "years": [
+      2024,
+      2025
+     ],
+     "part": "front-axle",
+     "n": 35,
+     "about": 1,
+     "said": {
+      "text": "When I turn to the left or right I hear a clicking/popping noise.",
+      "year": 2024,
+      "date": "2026-01-08",
+      "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11709793"
+     },
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11643660",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11643660",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11709793",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11709793",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11685533",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11685533",
+       "kind": "complaint"
+      }
+     ]
+    },
+    {
+     "title": "A pause before it moves",
+     "text": "From a stop, the car waits up to five seconds after the pedal is pressed. Some owners notice it most on hot days or on a slope.",
+     "years": [
+      2024,
+      2025
+     ],
+     "part": "gas",
+     "n": 33,
+     "about": 1,
+     "said": {
+      "text": "The vehicle hesitates and does not accelerate immediately from a complete stop.",
+      "year": 2024,
+      "date": "2026-04-28",
+      "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11734376"
+     },
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11671112",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11671112",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11734376",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11734376",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11759500",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11759500",
+       "kind": "complaint"
+      }
+     ]
+    },
+    {
+     "title": "The glass roof shatters",
+     "text": "Owners hear a loud boom and find the roof broken. Some say the warranty did not pay.",
+     "years": [
+      2024,
+      2025
+     ],
+     "part": "roof",
+     "n": 24,
+     "about": 1,
+     "said": {
+      "text": "While driving on the highway, I suddenly heard a loud explosive noise.",
+      "year": 2025,
+      "date": "2026-12-12",
+      "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11784754"
+     },
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11614715",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11614715",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11784754",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11784754",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11718709",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11718709",
+       "kind": "complaint"
+      }
+     ]
+    },
+    {
+     "title": "Stones break the air conditioning",
+     "text": "The open grille lets stones reach the cooling parts. Owners report repair bills of about $1,700 to $2,300.",
+     "years": [
+      2024,
+      2025
+     ],
+     "part": "radiator",
+     "n": 18,
+     "about": 1,
+     "said": {
+      "text": "A rock went through the grill and pierced the AC condenser. The result left us with no AC.",
+      "year": 2024,
+      "date": "2026-08-22",
+      "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11758738"
+     },
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11758738",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11758738",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11785251",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11785251",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11680783",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11680783",
+       "kind": "complaint"
+      }
+     ]
+    },
+    {
+     "title": "The fuel tank will not fill",
+     "text": "On an empty tank rated for about 17 gallons, the pump stops at 10 to 12, so the car goes less far between fill-ups.",
+     "years": [
+      2024,
+      2025
+     ],
+     "part": "tank",
+     "n": 18,
+     "about": 1,
+     "said": {
+      "text": "…the most fuel I am able to get in the tank is between 11 and 11.5 gallons.",
+      "year": 2024,
+      "date": "2024-08-22",
+      "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11610343"
+     },
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11763866",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11763866",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11640762",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11640762",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11610343",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11610343",
+       "kind": "complaint"
+      }
+     ]
+    }
+   ],
+   "buyers": [
+    {
+     "who": "family",
+     "text": "One parent pulled over with their six-year-old after the glass roof burst. Toyota also recalled 2024 cars for side curtain air bags that may not open correctly.",
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11614715",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11614715",
+       "kind": "complaint"
+      },
+      {
+       "name": "NHTSA recall 24V461",
+       "url": "https://api.nhtsa.gov/recalls/recallsByVehicle?make=toyota&model=GRAND%20HIGHLANDER&modelYear=2024",
+       "kind": "recall"
+      }
+     ]
+    }
+   ],
+   "notes": [
+    "We found no reports filed under the 2026 Grand Highlander."
+   ]
+  },
+  "toyota-rav4": {
+   "sum": "Owners of the current RAV4 praise its fuel economy and quiet ride. The complaints are mostly about electronics: warning lights, sudden braking, and on the plug-in, losing power.",
+   "of": 87,
+   "years": [
+    2026
+   ],
+   "problems": [
+    {
+     "title": "Every warning light at once",
+     "text": "Airbag, parking and driver-help warnings come on together, sometimes clearing by themselves later. Several owners say the dealer could not find the cause.",
+     "years": [
+      2026
+     ],
+     "part": "gauges",
+     "n": 13,
+     "said": {
+      "text": "I got in, every warning possible was lit up on my dash",
+      "year": 2026,
+      "date": "2026-11-20",
+      "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11779478"
+     },
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11778067",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11778067",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11779478",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11779478",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11785607",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11785607",
+       "kind": "complaint"
+      }
+     ]
+    },
+    {
+     "title": "The sunglasses holder drops open",
+     "text": "The overhead holder opens while driving and the glasses fall out. Some owners had it replaced and the new one did the same.",
+     "years": [
+      2026
+     ],
+     "part": "holder",
+     "n": 11,
+     "said": {
+      "text": "The sunglasses holder suddenly popped open while driving, causing my sunglasses to fall out and me to swerve.",
+      "year": 2026,
+      "date": "2026-07-03",
+      "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11748146"
+     },
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11774832",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11774832",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11748146",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11748146",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11777476",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11777476",
+       "kind": "complaint"
+      }
+     ]
+    },
+    {
+     "title": "Losing power while driving",
+     "text": "Seven of these 11 are the plug-in. Toyota recalled about 31,000 plug-in 2026 RAV4s in October 2026 for a fault that can shut the system down; the fix is free new software.",
+     "years": [
+      2026
+     ],
+     "part": "engine",
+     "n": 11,
+     "said": {
+      "text": "The vehicle lost all propulsion and would not restart.",
+      "year": 2026,
+      "date": "2026-08-10",
+      "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11755954"
+     },
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11745309",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11745309",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11755954",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11755954",
+       "kind": "complaint"
+      },
+      {
+       "name": "Toyota recall announcement",
+       "url": "https://pressroom.toyota.com/toyota-recalls-certain-my2026-toyota-rav4-plug-in-hybrid-electric-vehicles/",
+       "kind": "recall"
+      }
+     ]
+    },
+    {
+     "title": "Braking when nothing is there",
+     "text": "The car brakes hard by itself, often when another car is turning nearby.",
+     "years": [
+      2026
+     ],
+     "part": "eyes",
+     "n": 10,
+     "said": {
+      "text": "There were no vehicles, pedestrians, or objects in front of my car that would justify emergency braking.",
+      "year": 2026,
+      "date": "2026-05-01",
+      "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11735012"
+     },
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11771970",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11771970",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11722993",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11722993",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11735012",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11735012",
+       "kind": "complaint"
+      }
+     ]
+    },
+    {
+     "title": "Roof or rear glass shattering",
+     "text": "Owners describe a loud bang and broken glass with nothing hitting the car. Some say the warranty did not cover it.",
+     "years": [
+      2026
+     ],
+     "part": "glass",
+     "n": 10,
+     "said": {
+      "text": "Yesterday on the way home I heard a loud pop that almost sounded like a gun shot.",
+      "year": 2026,
+      "date": "2026-12-16",
+      "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11785662"
+     },
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11785662",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11785662",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11769041",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11769041",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11778520",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11778520",
+       "kind": "complaint"
+      }
+     ]
+    },
+    {
+     "title": "Wavy lines in the windshield",
+     "text": "Some owners see lines or distortion in the glass, and say it tires their eyes.",
+     "years": [
+      2026
+     ],
+     "part": "windshield",
+     "n": 5,
+     "said": {
+      "text": "This gives a false moving sensation when viewing and causes eye strain.",
+      "year": 2026,
+      "date": "2026-07-08",
+      "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11749111"
+     },
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11785117",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11785117",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11749111",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11749111",
+       "kind": "complaint"
+      }
+     ]
+    }
+   ],
+   "likes": [
+    {
+     "title": "Goes a long way on a tank",
+     "text": "A Honda CR-V owner who drove a 2026 RAV4 for 450 miles reported 44.5 mpg without trying to save fuel, and thought its screen was better than the Honda’s. They still preferred the CR-V’s interior.",
+     "src": [
+      {
+       "name": "Torque News",
+       "url": "https://www.torquenews.com/1084/2025-honda-cr-v-owner-drives-2026-toyota-rav4-450-miles-hits-445-mpg-still-refuses-buy-one",
+       "kind": "page"
+      }
+     ]
+    },
+    {
+     "title": "The plug-in is quieter than the old one",
+     "text": "A Massachusetts owner who traded a 2021 plug-in RAV4 for a 2026 one found it noticeably quieter, liked the overhead camera, and reported more than 65 miles on a charge.",
+     "src": [
+      {
+       "name": "Torque News",
+       "url": "https://www.torquenews.com/1/owner-picked-2026-rav4-phev-reported-one-noticeable-advantage-over-his-2021-model-and-says-only",
+       "kind": "page"
+      }
+     ]
+    },
+    {
+     "title": "Earlier versions have lasted",
+     "text": "A Phoenix commuter reported 120,000 miles on a 2022 RAV4 with only regular maintenance. Another commuter reported 250,000 miles on a 2016 one. Neither is the current design, which is too new to have a record like this.",
+     "src": [
+      {
+       "name": "Torque News, 2022 RAV4",
+       "url": "https://www.torquenews.com/1084/2022-toyota-rav4-reliability-report-owner-hits-120000-miles-zero-mechanical-failures-using",
+       "kind": "page"
+      },
+      {
+       "name": "Torque News, 2016 RAV4",
+       "url": "https://www.torquenews.com/17992/toyota-rav4-owner-just-hit-quarter-million-miles-my-2016-le-definitely-most-reliable-vehicle",
+       "kind": "page"
+      }
+     ]
+    }
+   ],
+   "buyers": [
+    {
+     "who": "family",
+     "text": "Parents describe the car braking by itself with their children inside, and one owner says the powered tailgate closed on their spouse while loading. The owner turned off the foot sensor.",
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11722993",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11722993",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11786400",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11786400",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11775798",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11775798",
+       "kind": "complaint"
+      }
+     ]
+    },
+    {
+     "who": "taxi-rideshare",
+     "text": "One yellow taxi, a 2023 RAV4 of the earlier design, was reported for shutting off while moving. That is a single report, not a pattern.",
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11573095",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11573095",
+       "kind": "complaint"
+      }
+     ]
+    },
+    {
+     "who": "commuter",
+     "text": "A 2022 RAV4 owner who drives about 60 miles for work, four or five days a week, reported 120,000 miles with no faults.",
+     "src": [
+      {
+       "name": "Torque News",
+       "url": "https://www.torquenews.com/1084/2022-toyota-rav4-reliability-report-owner-hits-120000-miles-zero-mechanical-failures-using",
+       "kind": "page"
+      }
+     ]
+    }
+   ],
+   "notes": [
+    "There are no owner reports for the 2027 RAV4 yet. The 2026 is the same design, so its reports are used."
+   ],
+   "more": [
+    {
+     "name": "Kelley Blue Book",
+     "url": "https://www.kbb.com/toyota/rav4/2026/consumer-reviews/"
+    },
+    {
+     "name": "Cars.com",
+     "url": "https://www.cars.com/research/toyota-rav4-2026/consumer-reviews/"
+    }
+   ]
+  },
+  "toyota-tacoma": {
+   "sum": "On 2025 trucks the inside door handle breaks. On 2024 trucks, the first year of this design, the complaint is the transmission.",
+   "of": 291,
+   "years": [
+    2024,
+    2025
+   ],
+   "problems": [
+    {
+     "title": "Inside door handles that break",
+     "text": "The handle stops working, so people roll down the window and open the door from outside, or climb across the truck.",
+     "years": [
+      2024,
+      2025
+     ],
+     "part": "handle",
+     "n": 66,
+     "about": 1,
+     "said": {
+      "text": "Driver side interior door handle has broken. Not allowing me to open the door from the inside.",
+      "year": 2025,
+      "date": "2026-09-29",
+      "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11767788"
+     },
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11761503",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11761503",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11767788",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11767788",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11776088",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11776088",
+       "kind": "complaint"
+      }
+     ]
+    },
+    {
+     "title": "Transmissions that fail early",
+     "text": "Some trucks lost drive within a few thousand miles and needed a new transmission. Most of these are 2024 trucks.",
+     "years": [
+      2024,
+      2025
+     ],
+     "part": "gearbox",
+     "n": 43,
+     "about": 1,
+     "said": {
+      "text": "While driving automatic transmission revved hi, like it was in neutral. Lost power, went into limp mode.",
+      "year": 2024,
+      "date": "2024-09-13",
+      "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11614381"
+     },
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11614381",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11614381",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11609241",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11609241",
+       "kind": "complaint"
+      }
+     ]
+    },
+    {
+     "title": "Waiting for a brake hose repair",
+     "text": "Toyota recalled 2024 and 2025 four-wheel-drive trucks because packed mud can damage the rear brake hoses. Some owners waited for the fix.",
+     "years": [
+      2024,
+      2025
+     ],
+     "part": "hoses",
+     "said": {
+      "text": "…the safety recall came up from February 2025 . But the company not fixing this issue.",
+      "year": 2024,
+      "date": "2025-09-29",
+      "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11690241"
+     },
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11690241",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11690241",
+       "kind": "complaint"
+      },
+      {
+       "name": "NHTSA recall 25V058",
+       "url": "https://api.nhtsa.gov/recalls/recallsByVehicle?make=toyota&model=TACOMA&modelYear=2025",
+       "kind": "recall"
+      }
+     ]
+    }
+   ],
+   "buyers": [
+    {
+     "who": "taxi-rideshare",
+     "text": "One rideshare driver says their platform removed the truck because of an open recall that had not been fixed, and they lost their income. Check for open recalls before you buy a car to drive for a platform.",
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11690241",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11690241",
+       "kind": "complaint"
+      }
+     ]
+    }
+   ]
+  },
+  "toyota-tundra": {
+   "sum": "Slow response to the gas pedal is the most common report. Engine failures also repeat, and Toyota has recalled trucks for them.",
+   "of": 539,
+   "years": [
+    2024,
+    2025
+   ],
+   "problems": [
+    {
+     "title": "Slow to go when you press the pedal",
+     "text": "The truck waits a second or more before moving, which owners say is worst when turning across traffic.",
+     "years": [
+      2024,
+      2025
+     ],
+     "part": "gas",
+     "n": 137,
+     "about": 1,
+     "said": {
+      "text": "Even at full throttle the truck did not respond while cars were coming towards me.",
+      "year": 2025,
+      "date": "2026-01-16",
+      "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11711340"
+     },
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11643838",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11643838",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11711340",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11711340",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11704249",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11704249",
+       "kind": "complaint"
+      }
+     ]
+    },
+    {
+     "title": "Engines that fail",
+     "text": "Owners report knocking, then a shutdown. Toyota recalled 2022 to 2024 trucks for debris left in the engine from the factory.",
+     "years": [
+      2024,
+      2025
+     ],
+     "part": "engine",
+     "n": 78,
+     "about": 1,
+     "said": {
+      "text": "I was able to reach the bottom and pull over but the truck would not restart.",
+      "year": 2024,
+      "date": "2026-06-08",
+      "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11742644"
+     },
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11756889",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11756889",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11742644",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11742644",
+       "kind": "complaint"
+      },
+      {
+       "name": "NHTSA recall 25V767",
+       "url": "https://api.nhtsa.gov/recalls/recallsByVehicle?make=toyota&model=TUNDRA&modelYear=2024",
+       "kind": "recall"
+      },
+      {
+       "name": "NHTSA recall 26V320",
+       "url": "https://api.nhtsa.gov/recalls/recallsByVehicle?make=toyota&model=TUNDRA&modelYear=2024",
+       "kind": "recall"
+      }
+     ]
+    },
+    {
+     "title": "Waiting for a reverse light repair",
+     "text": "Toyota recalled 2022 to 2025 trucks because water can get into the reverse lights. Owners wrote that the parts were not available.",
+     "years": [
+      2024,
+      2025
+     ],
+     "part": "back",
+     "n": 39,
+     "about": 1,
+     "said": {
+      "text": "I am filing this complaint about the unreasonable delay in the recall remedy for my vehicle.",
+      "year": 2024,
+      "date": "2026-11-14",
+      "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11778042"
+     },
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11734290",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11734290",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11778042",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11778042",
+       "kind": "complaint"
+      },
+      {
+       "name": "NHTSA recall 25V322",
+       "url": "https://api.nhtsa.gov/recalls/recallsByVehicle?make=toyota&model=TUNDRA&modelYear=2024",
+       "kind": "recall"
+      }
+     ]
+    },
+    {
+     "title": "A fuel gauge that jumps to full",
+     "text": "After parking on a slope, the gauge can show a full tank when it is not.",
+     "years": [
+      2024
+     ],
+     "part": "gauges",
+     "n": 21,
+     "about": 1,
+     "said": {
+      "text": "…true remaining fuel amount unknown unless vehicle is stopped and electronically reset.",
+      "year": 2024,
+      "date": "2024-07-24",
+      "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11604181"
+     },
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11660326",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11660326",
+       "kind": "complaint"
+      },
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11604181",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11604181",
+       "kind": "complaint"
+      }
+     ]
+    }
+   ],
+   "buyers": [
+    {
+     "who": "taxi-rideshare",
+     "text": "One owner who uses a 2024 truck for rideshare and delivery had two recalls open for over a year. The engine had not failed.",
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11744603",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11744603",
+       "kind": "complaint"
+      }
+     ]
+    },
+    {
+     "who": "family",
+     "text": "One owner’s glass roof burst while their pregnant spouse and baby were in the truck. The inside cover was closed and caught most of the glass.",
+     "src": [
+      {
+       "name": "US safety agency (NHTSA) owner complaint 11707686",
+       "url": "https://api.nhtsa.gov/complaints/odinumber?odinumber=11707686",
+       "kind": "complaint"
+      }
+     ]
+    }
+   ],
+   "notes": [
+    "We found no reports filed under the 2026 Tundra. Toyota has also recalled 2025 and 2026 trucks for an engine camshaft that can crack (recall 26V750)."
+   ]
+  }
+ }
+}

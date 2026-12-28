@@ -52,12 +52,15 @@ Then open the address it prints. Opening `index.html` directly will not work, be
 | `tools/help-page.mjs`, `js/help.js`, `css/help.css` | The guide. Every version of a car goes along with its price, so all-wheel drive or a hybrid is priced as the version that has it. Fixed rules pick the cars (`rules` and `run` in `js/help.js`) and read typed messages (`hear`). Where the page may ask Claude (`claude.use('sample')`, only in the private previews), AI reads and answers typed messages, with two tools that return our own figures; if that fails the fixed rules take over. A public site needs a small server of its own for that part |
 | `tools/fit-page.mjs`, `js/fit.js`, `css/fit.css` | "Will it fit my life?": the page, what a tap does, and its look. `js/load.js` has the rules: it packs the things for real, with room to spare, and folds only seats nobody needs. Where nobody has published a trunk's size, it takes the range of measured trunks like it and says "should fit" or "we can't tell" |
 | `js/trunk.js` | The see-through car: the body from `js/body.js` as glass, its seats, wheel housings and the things in it, each at its size. Without WebGL the page shows the trunk from above instead |
+| `tools/owners.mjs`, `js/owners.js` | What owners complain about: the part on each car's page (numbers above a see-through car, the part of the car each one is about, and what owners wrote), and the short lists on the rankings and on the pages about two cars |
 | `js/carry.js`, `fit/data.json` | What someone carries, read from a plain question ("Will two golf bags fit in the Camry?"), for the question box on the front page. The page builder writes the trunks it needs to `fit/data.json` |
 | `tools/soon-page.mjs`, `js/soon.js`, `css/soon.css` | New and coming cars, the row of them on the home page, and the note on a car whose next version is on its way |
 | `tools/kept-page.mjs`, `js/list.js`, `js/shortlist.js`, `css/list.css` | The shortlist: hearts and the count in the header on every page, and the page itself |
 | `js/facts.js` | The sums and wording: cost, differences, garage fit. Shared by the showroom and the page builder |
 | `data/cars.json`, `data/recalls.json` | Every car on the site, and its recalls in the US and Canada, made by `tools/import-cars.mjs` |
 | `data/crash.json` | What the Insurance Institute for Highway Safety found in its own crash tests, per car, with what a result does not cover, made by `tools/import-crash.mjs` |
+| `data/owners.json` | What owners report about each car: how many complaints of how many, one owner's own words with the date, and what each kind of buyer writes, made by `tools/import-owners.mjs` |
+| `pictures/parts/`, `data/parts.json` | The see-through cars with every part that owners complain about lit, and where each part goes, drawn by `tools/see-through.mjs` |
 | `data/deep/`, `data/verdicts.json`, `data/picks.json`, `data/launches.json` | Every trim of each car, what we think of it and the trim to get, and the coming cars, each brought in and checked by its own tool in `tools/` |
 | `data/words.json` | The words for the gas version of a model whose verdict describes the hybrid |
 | `data/site.json`, `data/pairs.json`, `data/brands.json`, `data/best.json`, `data/sales.json` | The site's name and web address, matchups with their own page, the brands on the wall, the best sellers, and units sold with their source |
@@ -87,6 +90,18 @@ If a car's size or price changed, retake the link pictures first (needs Playwrig
 ## Crash tests
 
 The government's stars come with the car table. The insurance institute's results are a file of their own: `node tools/import-crash.mjs path/to/iihs.json` checks each car and result, leaves out results for an older design, and writes `data/crash.json`. What a result does not cover is in `SAY` in that script, because the pages say it too. `Facts.TESTS` gives each test its plain name and puts the front crash with a passenger in back first. In `js/best.js` the rule `BACK` asks for Good or Acceptable in that test on the lists for families and for three kids, and every other list says so where a car did worse.
+
+## What owners complain about
+
+Owners send complaints to the US safety agency (NHTSA), which publishes them. The ones that repeat are sorted by hand, one file per car. Then:
+
+    node tools/import-owners.mjs path/to/folder
+    npx serve . &
+    node tools/see-through.mjs http://localhost:3000/
+    node tools/build-pages.mjs
+
+The first command puts the most reported problem first and writes `data/owners.json`. The table `PART` at its top says where in the car each problem sits, so a new problem needs a line there. The second draws the cars (needs Playwright; about 40 seconds a car, two at a time, or only the cars you name after the address).
+A quote is always an owner's own words, spelling mistakes included, with a link to the complaint. A quote marked `hold` in the file stays out. Nobody has checked these complaints, and a car that sells more gets more of them, so the pages never rank or compare cars by how many there are. What an owner likes is only shown where a source for it was found.
 
 ## New and coming cars
 

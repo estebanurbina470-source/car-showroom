@@ -408,7 +408,7 @@ const CarBody = (() => {
     return {
       root, L, W, H, lift: .95, points, eyes, paint: coat,
       // For a car seen through (js/trunk.js): its wheels, its shadow, the arches, and where the roof, the rails and the back of the cab are.
-      frame: { wheels, shadow, shell, arch: u.uArch.value, bed: S.bed && [S.bed[0] * L - L / 2, S.bed[1] * L - L / 2], cab: gA.map(x => x - L / 2), roof: x => roofY(clamp((x + L / 2) / L, 0, 1)) * H, top: x => top(clamp(x + L / 2, 0, L)), sill: S.sill },
+      frame: { wheels, shadow, shell, arch: u.uArch.value, bed: S.bed && [S.bed[0] * L - L / 2, S.bed[1] * L - L / 2], cab: gA.map(x => x - L / 2), roof: x => roofY(clamp((x + L / 2) / L, 0, 1)) * H, top: x => top(clamp(x + L / 2, 0, L)), sill: S.sill, wide: x => halfBelt(clamp(x + L / 2, gA[0], gA[4])), fit: { root: cabinIn, floor, wide: wIn, dash: front, top: top0, side: zw, door: [(gA[0] + .3 + mid) / 2 - L / 2, (mid - gA[0] - .3) / 2] } },
       roll: d => { for (const [g, s] of spinners) g.rotation.y += s * d / R; },
       // Each value runs from 0 to 1: body lifted off, see-through, headlights.
       sit(on) { u.uSit.value.w = on ? 1 : 0; },

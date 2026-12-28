@@ -39,7 +39,8 @@ globalThis.Ask = (cars, brands, pay) => {
     ['delivery', /\b(?:delivery|destination|shipping|freight|fees?|tax|taxes|out[\s-]the[\s-]door|otd)\b/], ['when', /\b(?:release\w*|come out|comes out|coming out|available|availability|on sale)\b/], ['octane', /\b(?:premium|regular|octane|91|93)\b/], ['payload', /\bpayload\b/], ['leather', /\b(?:leather\w*|softex|vinyl|cloth|fabric|upholstery|suede)(?: seats?)?\b/],
     ['insure', /\binsur\w*/], ['charge', /\b(?:charg\w+|recharg\w*|charge)\b(?! range)/], ['month', /\b(?:month|months|monthly|payments?|financ\w*|loans?|afford)\b/], ['canada', /\b(?:canad\w+|cad)\b/],
     ['value', /\b(?:resale|resell|depreciat\w*|(?:hold|keep|lose)s? (?:its |their )?value|trade[\s-]?in|worth (?:in|after))\b/, 'Resale value', n => `Does the ${n} hold its value?`],
-    ['recall', /\brecall\w*/], ['safe', /\b(?:safe|safer|safest|safety|crash\w*|stars?|iihs|nhtsa)\b/, 'Is it safe?', n => `Is the ${n} safe?`], ['reliable', /\b(?:reliab\w*|dependab\w*|problems?|issues?|last|lasts|lifespan|break\w*)\b/], ['warranty', /\b(?:warrant\w*|guarantee\w*)\b/],
+    ['owners', /\b(?:owners?(?:\W+\w+){0,2}?\W+)?(?:complain\w*|problems?|issues?|faults?|defects?|gripes?|troubles?|lemons?|hate|dislike)\b|\b(?:go|goes|gone|going) wrong\b|\bbreak(?:s|ing)?(?: down)?\b/, 'Complaints', n => `What do owners of the ${n} complain about?`],
+    ['recall', /\brecall\w*/], ['safe', /\b(?:safe|safer|safest|safety|crash\w*|stars?|iihs|nhtsa)\b/, 'Is it safe?', n => `Is the ${n} safe?`], ['reliable', /\b(?:reliab\w*|dependab\w*|last|lasts|lifespan)\b/], ['warranty', /\b(?:warrant\w*|guarantee\w*)\b/],
     ['review', /\b(?:reviews?|owners?|ratings?|opinions?|ride|handl\w+|to drive|quiet|noisy|comfortable|comfy)\b/], ['awd', AWD], ['rows', /\b(?:third|3rd|three|3)[\s-]rows?\b/], ['garage', /\b(?:garage|driveway)\b/, 'Does it fit my garage?', n => `Does the ${n} fit in a garage?`],
     ['tow', /\b(?:tow|tows|towing|trailers?|boats?|campers?|pull)\b/, 'Towing', n => `How much can the ${n} tow?`], ['clear', /\b(?:clearance|off[\s-]?road\w*|dirt|trails?|mud|rough)\b/],
     ['front', /\b(?:driver\w*|front (?:leg\s?room|seats?)|head\s?room|tall (?:person|driver|guy|man|woman))\b/],
@@ -49,7 +50,7 @@ globalThis.Ask = (cars, brands, pay) => {
     ['mpg', /\b(?:mpg|mileage|gas|fuel|efficien\w*|economy|economical|consumption|miles?)\b/, 'Gas mileage', n => `What gas mileage does the ${n} get?`], ['fuel', /\b(?:hybrids?|electric|evs?|plug[\s-]?ins?|phev|diesel|battery)\b/], ['weight', /\b(?:weigh\w*|heavy)\b/], ['colors', /\b(?:colou?rs?|paints?|white|black|red|blue|gr[ae]y|silver|green)\b/],
     ['versions', /\b(?:trims?|versions?|models?|levels?|configurations?|packages?|options|differences?)\b/], ['rival', /\b(?:rivals?|compet\w*|alternatives?|similar|instead|other than|besides|comparable|like the)\b/, 'Closest rival', n => `What else is like the ${n}?`],
     ['price', /\b(?:prices?|priced|pricing|msrp|costs?|expensive|cheap\w*|starts?|starting)\b/, 'Price', n => `How much is the ${n}?`], ['good', /\b(?:good|worth|best|better|recommend\w*|should|pros|cons|why|bad|great|nice)\b/],
-  ], NEXT = ['safe', 'own', 'trunk', 'tow', 'legs', 'garage', 'value', 'rival', 'mpg', 'price'], NOT = [[/\b(?:used|second[\s-]?hand|pre-?owned|certified)\b/, 'We only cover new cars for now.'], [/\bleas\w+\b/, 'We only work out loans for now, not leases.'], [/\b(?:dealers?|near me|for sale|order|in stock|test drive|discounts?|deals?|rebates?|incentives?)\b/, 'We don’t sell cars or know dealers’ offers.']];
+  ], NEXT = ['safe', 'owners', 'own', 'trunk', 'tow', 'legs', 'garage', 'value', 'rival', 'mpg', 'price'], NOT = [[/\b(?:used|second[\s-]?hand|pre-?owned|certified)\b/, 'We only cover new cars for now.'], [/\bleas\w+\b/, 'We only work out loans for now, not leases.'], [/\b(?:dealers?|near me|for sale|order|in stock|test drive|discounts?|deals?|rebates?|incentives?)\b/, 'We don’t sell cars or know dealers’ offers.']];
   // Words that say nothing beyond "show me this car".
   const JUST = /\b(?:a|an|the|new|show|me|tell|about|see|look|at|i|want|to|please|hi|hello|hey|car|suv|truck|sedan|pickup|info|information|details|specs|20\d\d)\b/g;
 
@@ -87,7 +88,7 @@ globalThis.Ask = (cars, brands, pay) => {
     // The trims it names. The longest match wins, then the trim with the fewest words left over.
     const meets = l => ['awd', 'plug'].filter(k => wants.includes(k) && all.some(t => t.line === l && is[k](t))).length;
     const lines = [...new Set(all.map(t => t.line))].map(l => { const w = l.toLowerCase().split(' ').map(x => x.replace(/[^a-z0-9]/g, '.?')); for (let k = w.length; k; k--) { const re = new RegExp(`(?:^|\\s)${w.slice(0, k).join('[\\s-]?')}(?=$|[\\s,?.!])`), m = re.exec(part0); if (m) return { l, re, size: m[0].length, more: w.length - k }; } }).filter(Boolean).sort((a, b) => b.size - a.size || meets(b.l) - meets(a.l) || a.more - b.more).filter(x => take(x.re)).map(x => x.l), line = lines[0], part = PARTS.find(([re]) => take(re));
-    const topic = keys => { const l = keys.map(k => a.say[k]).filter(Boolean); return l.length && say(l[0][0], l.length > 1 ? l.slice(1).map(x => x[0]).join(' ') : l[0][1], l[0][2], l[0][2] === 'versions' && { tow: ['tow'], awd: ['awd'], charge: ['plug'] }[keys[0]], keys); };
+    const topic = keys => { const l = keys.map(k => a.say[k]).filter(Boolean); return l.length && say(l[0][0], l.length > 1 ? l.slice(1).map(x => x[3] || x[0]).join(' ') : l[0][1], l[0][2], l[0][2] === 'versions' && { tow: ['tow'], awd: ['awd'], charge: ['plug'] }[keys[0]], keys); };
 
     if (r.gone) return say(`We don’t have the ${r.gone} yet.`, `Here is what we can tell you about the ${n}.`);
     if (V) {
@@ -134,6 +135,8 @@ globalThis.Ask = (cars, brands, pay) => {
     // "How much is the hybrid?" asks for a price, when the car is one.
     if (/\bhow much\b/.test(r.rest) && (!keys.length || keys.join() === 'fuel')) keys.push('price'); if (keys.length > 1 && keys.includes('fuel') && c.f !== 'Gas') keys = [...keys.filter(k => k !== 'fuel'), 'fuel'];
     if (keys.includes('octane')) keys = keys.filter(k => k !== 'mpg');
+    // "Transmission problems" asks what goes wrong, not what the transmission is.
+    if (keys.includes('owners') && !keys.some(k => ['recall', 'safe', 'reliable', 'warranty'].includes(k))) keys = ['owners'];
     // "Trunk size" is about the trunk, and "price in Canada" about Canada: the vaguer word gives way.
     for (const k of [...WEAK, 'price']) if (keys.length > 1 && keys.includes(k) && (k !== 'price' || keys.some(o => ['own', 'month', 'insure', 'canada', 'value', 'delivery'].includes(o)))) keys = keys.filter(o => o !== k);
     // "Is it good for a family?": the car's place in that ranking.
