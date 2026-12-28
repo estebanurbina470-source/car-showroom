@@ -5,7 +5,7 @@ const Studio = (() => {
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), mix = (a, b, t) => a + (b - a) * t, ease = t => 1 - (1 - t) ** 3, smooth = t => t * t * (3 - 2 * t);
   // Where the room's pictures were taken from, and how: [picture, width of view in degrees, width / height, how far the horizon sits below the middle].
   // Each file holds the room twice: at night, lit from above, and in daylight. The two are mixed.
-  const EYE = [0, 1.35, 13], PLATE = { wide: ['room-wide.webp', 52, 2, .045], tall: ['room-tall.webp', 26, 1080 / 2040, .02] }, RAD = 17, BACK = 6.4, FAR = 13, MID = .74;
+  const EYE = [0, 1.35, 13], PLATE = { wide: ['room-wide.webp', 52, 2, .045], tall: ['room-tall.webp', 26, 1080 / 2040, .02] }, RAD = 17, BACK = 6.4, FAR = 13, MID = .74, LAMP = .93 - Math.PI / 6;
 
   function open(host, { onFrame = () => {}, onTurn = () => {}, pictures = ROOT + 'pictures/room/' } = {}) {
     const calm = matchMedia('(prefers-reduced-motion: reduce)'), small = innerWidth < 760;
@@ -16,23 +16,28 @@ const Studio = (() => {
     // The room: floor and wall show the picture from where it was taken; the car's mirror image and shadow are added to the floor.
     const tex = u => new Promise(ok => new T.TextureLoader().load(u, t => { t.encoding = T.LinearEncoding; t.generateMipmaps = false; t.minFilter = T.LinearFilter; ok(t); }, undefined, () => ok(null)));
     const U = { plate: { value: null }, view: { value: new T.Vector3() }, cut: { value: new T.Vector4() }, level: { value: 1 }, day: { value: 0 }, mir: { value: mirror.texture }, stain: { value: null }, turn: { value: new T.Vector2(1, 0) }, px: { value: new T.Vector2(1, 1) }, eye: { value: cam.position }, beam: { value: 0 }, hold: { value: 0 }, };
-    const PIC = `uniform sampler2D plate; uniform vec3 view; uniform vec4 cut; uniform float level, day; varying vec3 at;
+    const PIC = `uniform sampler2D plate; uniform vec3 view; uniform vec4 cut; uniform float level, day; uniform vec2 turn; varying vec3 at;
       vec3 shot(vec2 q){ vec3 y = pow(texture2D(plate, q).rgb, vec3(2.2)); return y / max(1. - y, .01); }
       // cut: how much of the file one picture takes, and where the second one starts
-      vec3 room(vec3 p, float a, float b){ vec3 d = p - vec3(${EYE.map(x => x.toFixed(3)).join(',')}); float z = max(-d.z, .5); vec2 q = vec2(.5 + d.x / z * view.x, .5 + d.y / z * view.y - view.z); q = clamp(q, .003, .997) * cut.xy; return mix(shot(q + vec2(0., cut.w)) * a, shot(q + vec2(cut.z, 0.)) * b, day); }`;
+      vec3 room(vec3 p, float a, float b){ vec3 d = p - vec3(${EYE.map(x => x.toFixed(3)).join(',')}); float z = max(-d.z, .5); vec2 q = vec2(.5 + d.x / z * view.x, .5 + d.y / z * view.y - view.z); q = clamp(q, .003, .997) * cut.xy; return mix(shot(q + vec2(0., cut.w)) * a, shot(q + vec2(cut.z, 0.)) * b, day); }
+      // Lamps at the foot of the round wall. They keep their place around the car, so they pass behind it as it turns: a glow at night, a softer one by day.
+      float lamps(vec3 p){ float d = (mod(atan(p.x, -p.z) + atan(turn.y, turn.x) - ${LAMP.toFixed(3)}, ${(Math.PI / 3).toFixed(5)}) - ${(Math.PI / 6).toFixed(5)}) * 6.6, w = 1.25 + p.y * .4; return exp(-d * d / (w * w)) * 1.25 / w * exp(-p.y * .3) * smoothstep(0., .9, p.y); }
+      vec3 glow(vec3 c, float g, float y){ return mix(c + vec3(1., .985, .96) * g * .28 * min(1., level * 2.7), c * mix(1., .6 + g * 1.35, smoothstep(0., 1.8, y)), day); }`;
     const V = 'varying vec3 at; varying vec4 scr; void main(){ vec4 w = modelMatrix * vec4(position, 1.); at = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; scr = gl_Position; }';
-    const floor = new T.Mesh(new T.PlaneGeometry(60, 40).rotateX(-Math.PI / 2).translate(0, 0, 8), new T.ShaderMaterial({ extensions: { shaderTextureLOD: true }, uniforms: U, vertexShader: V, fragmentShader: PIC + `uniform sampler2D mir, stain; uniform vec2 turn, px; uniform vec3 eye; uniform float beam, hold; varying vec4 scr;
+    const floor = new T.Mesh(new T.PlaneGeometry(60, 40).rotateX(-Math.PI / 2).translate(0, 0, 8), new T.ShaderMaterial({ extensions: { shaderTextureLOD: true }, uniforms: U, vertexShader: V, fragmentShader: PIC + `uniform sampler2D mir, stain; uniform vec2 px; uniform vec3 eye; uniform float beam, hold; varying vec4 scr;
       float rnd(vec2 p){ return fract(52.9829189 * fract(dot(p, vec2(.06711056, .00583715)))); }
       void main(){ vec3 c = room(at, level, 1.); vec2 car = vec2(at.x * turn.x - at.z * turn.y, at.x * turn.y + at.z * turn.x), s = car / vec2(6.4, 3.2) + .5; float dark = all(greaterThan(s, vec2(0.))) && all(lessThan(s, vec2(1.))) ? texture2D(stain, vec2(s.x, 1. - s.y)).a : 0.;
         vec3 v = normalize(eye - at); float f = .04 + .96 * pow(1. - clamp(v.y, 0., 1.), 5.);
         vec2 uv = scr.xy / scr.w * .5 + .5; float a0 = rnd(gl_FragCoord.xy) * 6.2832, h = 0.; for (int i = 0; i < 5; i++) h = max(h, texture2D(mir, uv + vec2(0., float(i) * .010)).a); h = max(0., h - .05) * 2.1; vec4 m = vec4(0.); float n = 0.; vec2 r = vec2(.0010 + .0085 * h, .0016 + .026 * h) * vec2(px.y / px.x, 1.); float lod = max(0., log2(r.y * px.y * .5 / 3.));
         for (int i = 0; i < 14; i++) { float k = (float(i) + .5) / 14., t = a0 + float(i) * 2.39996; vec4 q = texture2DLodEXT(mir, uv + vec2(cos(t), sin(t)) * sqrt(k) * r, lod); float w = 1.25 - k; q.a = min(1., q.a * 18.); m += vec4(min(q.rgb, vec3(4.)), q.a) * w; n += w; } m /= n;
-        float held = m.a; c = c * (1. - held * mix(.42, .16, day) * hold) + m.rgb * f * hold * mix(.5, .8, day); c *= 1. - mix(dark * .94, min(1., dark * 1.25) * .96, day) * hold;
+        // the lamps' mirror image: where the line of sight meets the wall once the floor has sent it back up
+        vec2 o = vec2(at.x, at.z - ${(RAD - BACK).toFixed(2)}), d = -v.xz; float q = dot(o, d), l = dot(d, d), s1 = (-q + sqrt(max(0., q * q - l * (dot(o, o) - ${(RAD * RAD).toFixed(1)})))) / l;
+        float held = m.a; vec3 up = vec3(at.x + d.x * s1, v.y * s1, at.z + d.y * s1); c = mix(c, glow(c, lamps(up), up.y), f * (1. - held * hold)); c = c * (1. - held * mix(.42, .16, day) * hold) + m.rgb * f * hold * mix(.5, .8, day); c *= 1. - mix(dark * .94, min(1., dark * 1.25) * .96, day) * hold;
         // light from the headlights, lying on the floor ahead of the nose
         vec2 b = vec2(-car.x - 2.35, car.y); if (beam > .001 && b.x > -.4) { float w = .75 + max(b.x, 0.) * .32, g = exp(-pow((abs(b.y) - .42) / w, 2.)) * smoothstep(-.3, 1.3, b.x) * exp(-max(b.x - .8, 0.) * .42); c += vec3(.62, .72, .80) * g * beam * .34; }
         gl_FragColor = vec4(c, 1.); }` }));
     const wall = (() => { const n = 64, p = [], ix = []; for (let i = 0; i <= n; i++) { const t = (i / n - .5) * 2.7, x = RAD * Math.sin(t), z = -(BACK - RAD * (1 - Math.cos(t))); p.push(x, 0, z, x, 7, z); if (i < n) ix.push(2 * i, 2 * i + 1, 2 * i + 2, 2 * i + 2, 2 * i + 1, 2 * i + 3); } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setIndex(ix);
-      return new T.Mesh(g, new T.ShaderMaterial({ side: T.DoubleSide, uniforms: U, vertexShader: V, fragmentShader: PIC + 'varying vec4 scr; void main(){ gl_FragColor = vec4(room(at, level, 1.), 1.); }' })); })();
+      return new T.Mesh(g, new T.ShaderMaterial({ side: T.DoubleSide, uniforms: U, vertexShader: V, fragmentShader: PIC + 'varying vec4 scr; void main(){ gl_FragColor = vec4(glow(room(at, level, 1.), lamps(at), at.y), 1.); }' })); })();
     const lid = new T.Mesh(new T.PlaneGeometry(60, 40).rotateX(Math.PI / 2).translate(0, 6.9, 8), new T.ShaderMaterial({ side: T.DoubleSide, uniforms: U, vertexShader: V, fragmentShader: PIC + 'varying vec4 scr; void main(){ gl_FragColor = vec4(room(at, level, 1.), 1.); }' })); for (const m of [floor, wall, lid]) { m.frustumCulled = false; scene.add(m); }
     U.stain.value = Solid.shadow();
 

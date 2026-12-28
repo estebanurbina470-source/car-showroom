@@ -2,6 +2,8 @@
 .stage{position:relative;height:100svh;min-height:600px;max-height:1180px;overflow:hidden;isolation:isolate}
 .hall{--H:max(126svh,74vw,880px);--hz:61%;position:absolute;z-index:-2;left:50%;top:var(--hz);height:var(--H);aspect-ratio:1800/1050;margin-top:calc(var(--H)*-.567);transform:translateX(-50%);background:url(../pictures/room/studio-wide-night.webp) center/100% 100%;transition:top .8s var(--ease)}
 .stage[data-s=cars] .hall{--hz:52%}
+/* Lamps along the foot of the round wall, one picture repeated: they pass behind the cars as the room turns (js/front.js) */
+#wall{position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:screen;opacity:0;transition:opacity .9s}#wall.on{opacity:.62}
 /* The light stands over the car: right of the words, then in the middle when the cars take the floor */
 .stage::before,.stage::after{content:"";position:absolute;z-index:-1;inset:0;background:radial-gradient(62% 78% at 70% 58%,#0b0c0d00 18%,#0b0c0d8c 62%,#0b0c0de6 100%),linear-gradient(#0b0c0dd9,#0b0c0d00 24%,#0b0c0d00 74%,#0b0c0dcc);transition:opacity .8s}
 .stage::after{background:radial-gradient(64% 74% at 50% 50%,#0b0c0d00 22%,#0b0c0d8c 68%,#0b0c0de6 100%),linear-gradient(#0b0c0dcc,#0b0c0d00 24%,#0b0c0d00 58%,#0b0c0dd9);opacity:0}.stage[data-s=cars]::before{opacity:0}.stage[data-s=cars]::after{opacity:1}
@@ -16,7 +18,7 @@
 .try{display:flex;flex-wrap:wrap;gap:0 24px;margin-top:12px}.try button{flex:none;min-height:40px;font-size:15px;color:#d0d6d8;text-decoration:underline 1px #ffffff4d;text-underline-offset:6px;text-align:left}@media(hover:hover){.try button:hover{color:#fff;text-decoration-color:#fff}}
 
 .car{position:absolute;z-index:1;pointer-events:none;right:calc(var(--g)*.35);bottom:15.5%;width:min(55%,calc((100svh - 300px)*1.9),1120px);aspect-ratio:1600/800;transition:transform .8s var(--ease),opacity .4s;transform-origin:50% 100%}
-.car>img,.slide img{position:absolute;left:50%;bottom:0;width:146%;max-width:none;transform:translate(-46.5%,24.5%)}.car>img{animation:drive .9s var(--ease)}@keyframes drive{from{opacity:0;transform:translate(-42%,24.5%)}}
+.car>img,.slide img{position:absolute;left:50%;bottom:0;width:146%;max-width:none;transform:translate(-46.5%,24.5%)}.car>img{transform:translate(calc(-46.5% + var(--dx,0%)),24.5%) scale(var(--fit,1));transform-origin:46.5% 73.3%;animation:drive .95s .12s var(--ease) both}.car>.gone{animation:leave .3s cubic-bezier(.4,0,.9,.7) both}@keyframes drive{from{opacity:0;translate:calc(var(--way,1)*11%) 0}}@keyframes leave{to{opacity:0;translate:calc(var(--way,1)*-9%) 0}}
 .car.soon>img{filter:brightness(0) drop-shadow(0 -1px 0 #ffffff80)}
 
 /* The cars of the brand in view, and the controls */

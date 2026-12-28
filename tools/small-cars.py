@@ -1,0 +1,31 @@
+# Every car in one small picture, for the places that show many at once: pictures/cars/small.webp, six in a row, in the order of data/cars.json.
+# data/small.json says how the picture is cut, and where each car's nose and tail are in its own large picture, as a share of the width.
+# Usage: python3 tools/small-cars.py [site folder]   (needs Pillow; run it again after a car picture changes)
+import json
+import math
+import sys
+from pathlib import Path
+from PIL import Image, ImageChops
+
+top = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent.parent
+cars = [c['id'] for c in json.loads((top / 'data/cars.json').read_text())]
+# The same cut for every car, so they keep one scale: all of them stand inside it.
+CUT, W, COLS = (50, 84, 920, 500), 300, 6
+H = round(W * (CUT[3] - CUT[1]) / (CUT[2] - CUT[0]))
+rows = math.ceil(len(cars) / COLS)
+sheet, ends = Image.new('RGBA', (W * COLS, H * rows)), {}
+# Under the tires the reflection fades to nothing, so no cell shows a trace of the one above it.
+tires, fade = round((464 - CUT[1]) / (CUT[3] - CUT[1]) * H), Image.new('L', (W, H), 255)
+for y in range(tires, H):
+    fade.paste(max(0, round(255 * (1 - (y - tires) / (H - 3 - tires)))), (0, y, W, y + 1))
+fade.paste(0, (0, 0, W, 1))
+for i, name in enumerate(cars):
+    car = Image.open(top / f'pictures/cars/{name}.webp').convert('RGBA')
+    solid = car.getchannel('A').point(lambda a: 255 if a > 200 else 0).getbbox()
+    ends[name] = [round(solid[0] / car.width, 3), round(solid[2] / car.width, 3)]
+    cell = car.crop(CUT).resize((W, H), Image.LANCZOS)
+    cell.putalpha(ImageChops.multiply(cell.getchannel('A'), fade))
+    sheet.paste(cell, (i % COLS * W, i // COLS * H))
+sheet.save(top / 'pictures/cars/small.webp', quality=82, method=6)
+(top / 'data/small.json').write_text(json.dumps({'cols': COLS, 'rows': rows, 'cars': ends}, separators=(',', ':')) + '\n')
+print(len(cars), 'cars', sheet.size, round((top / 'pictures/cars/small.webp').stat().st_size / 1024), 'KB')

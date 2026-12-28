@@ -16,7 +16,7 @@ const Showroom = (() => {
     scene.background = new T.Color(BG).convertSRGBToLinear();
 
     // The same studio as the pictures on the other pages: a smooth wall that floats into the floor, with nothing on it.
-    const ROOM = 12.5, turn = { value: 0 }, eye = { value: new T.Vector3() };
+    const ROOM = 12.5, LAMP = .4, eye = { value: new T.Vector3() };
     // Reflections come from a small copy of it, lit like a photo studio: one large soft lamp overhead, and a ring of soft light at window height that is brightest toward the four corners, so the sides carry one long highlight from wherever you look.
     const room = new T.Scene(), lamp = (w, h, f) => { const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = w; c.height = h; const m = x.createImageData(w, h); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const p = (j * w + i) * 4; m.data[p] = m.data[p + 1] = m.data[p + 2] = 255 * f(i / w, 1 - j / (h - 1)); m.data[p + 3] = 255; } x.putImageData(m, 0, 0); return new T.CanvasTexture(c); };
     const put = (geo, y, k, c, map = null) => { const m = new T.Mesh(geo, new T.MeshBasicMaterial({ side: T.DoubleSide, map, color: new T.Color(k * c[0], k * c[1], k * c[2]), ...(map && { blending: T.AdditiveBlending, depthWrite: false }) })); m.position.y = y; room.add(m); }, tube = (r, h) => new T.CylinderGeometry(r, r, h, 96, 1, true);
@@ -33,13 +33,13 @@ const Showroom = (() => {
     // Polished concrete: faint clouds in its tone, more mirror at low angles. A mirror image is sharp where a tire or the wall touches the floor and softens the higher up it goes.
     const base = T.Reflector.ReflectorShader, foot = { value: [0, 1, 2].map(i => new T.Vector4(i && 999, 0, 2.3, .95)) }, frameSize = { value: new T.Vector2(1, 1) };
     const floor = new T.Reflector(new T.CircleGeometry(60, 96), { textureWidth: innerWidth < 760 ? 640 : 1024, textureHeight: innerWidth < 760 ? 640 : 1024, clipBias: .001, multisample: 4, type: T.HalfFloatType, shader: {
-      uniforms: { ...T.UniformsUtils.clone(base.uniforms), dim: { value: 1 }, day: { value: 1 }, turn, foot, frameSize, eye },
+      uniforms: { ...T.UniformsUtils.clone(base.uniforms), dim: { value: 1 }, day: { value: 1 }, foot, frameSize, eye },
       vertexShader: 'uniform mat4 textureMatrix; varying vec4 vUv; varying vec2 at; void main(){ vUv = textureMatrix * vec4(position, 1.); at = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
-      fragmentShader: `uniform sampler2D tDiffuse; uniform float dim, turn, day; uniform vec2 frameSize; uniform vec3 eye; uniform vec4 foot[3]; varying vec4 vUv; varying vec2 at;
+      fragmentShader: `uniform sampler2D tDiffuse; uniform float dim, day; uniform vec2 frameSize; uniform vec3 eye; uniform vec4 foot[3]; varying vec4 vUv; varying vec2 at;
         float dot1(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
         float wave(vec2 p){ vec2 i = floor(p), f = fract(p); f *= f * (3. - 2. * f); return mix(mix(dot1(i), dot1(i + vec2(1., 0.)), f.x), mix(dot1(i + vec2(0., 1.)), dot1(i + 1.), f.x), f.y); }
         void main(){
-          vec2 q = mat2(cos(turn), sin(turn), sin(turn), -cos(turn)) * at + 40., uv = vUv.xy / vUv.w; float r = length(at), cloud = wave(q * .6) * .5 + wave(q * 1.4 + 7.) * .3 + wave(q * 3.3 + 3.) * .2;
+          vec2 q = at + 40., uv = vUv.xy / vUv.w; float r = length(at), cloud = wave(q * .6) * .5 + wave(q * 1.4 + 7.) * .3 + wave(q * 3.3 + 3.) * .2;
           vec3 v = normalize(eye - vec3(at.x, 0., -at.y)); float back = smoothstep(-.1, .4, dot(vec2(at.x, -at.y) / max(r, .01), -normalize(v.xz))), near = mix(9., max(0., ROOMf - r), back); for (int i = 0; i < 3; i++) near = min(near, length(max(abs(vec2(at.x, -at.y) - foot[i].xy) - foot[i].zw, 0.))); float high = min(near * v.y / max(.05, length(v.xz)) * 2.2, 1.4);
           vec2 wide = (vec2(.0009, .0014) + vec2(.0085, .024) * high) * (.7 + .6 * cloud) * vec2(frameSize.y / frameSize.x, 1.); float lod = max(0., log2(wide.y * TEXf / 3.)), spin = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))) * 6.2832, w = 0.; vec3 c = vec3(0.);
           for (int i = 0; i < 14; i++) { float k = (float(i) + .5) / 14., t = spin + float(i) * 2.39996, g = 1.25 - k; c += min(texture2DLodEXT(tDiffuse, uv + vec2(cos(t), sin(t)) * sqrt(k) * wide, lod).rgb, vec3(4.)) * g; w += g; }
@@ -47,7 +47,7 @@ const Showroom = (() => {
           float f = pow(1. - clamp(v.y, 0., 1.), 5.), g = .05 + .34 * f; vec3 dark = stone + c / w * (.03 + .55 * f) * (.8 + .4 * cloud), bright = mix(vec3(1.02, 1.02, 1.035) * (.985 + .03 * cloud), min(c / w, vec3(1.1)), g);
           gl_FragColor = vec4(mix(dark, bright, day), 1.);
         }`.replaceAll('ROOMf', ROOM.toFixed(2)).replace('TEXf', (innerWidth < 760 ? 640 : 1024).toFixed(1)) } });
-    Object.assign(floor.material.uniforms, { turn, foot, frameSize, eye });
+    Object.assign(floor.material.uniforms, { foot, frameSize, eye });
     floor.rotation.x = -Math.PI / 2; scene.add(floor);
     const shade = new T.Mesh(new T.CircleGeometry(12, 48), new T.ShadowMaterial({ opacity: .55 })); shade.rotation.x = -Math.PI / 2; shade.position.y = .002; shade.receiveShadow = true; scene.add(shade);
 
@@ -56,8 +56,10 @@ const Showroom = (() => {
     const stain = new T.Mesh(new T.PlaneGeometry(6.4, 3.2).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ map: Solid.shadow(), transparent: true, depthWrite: false })); stain.position.y = .008; stain.visible = false; scene.add(stain);
 
     // Soft light washes down the wall. At its foot it has the floor's own tone, so there is no line behind the car.
+    // Six lamps stand around the room and pass behind the car as it turns: a glow at night, a softer one by day.
     const wallM = new T.ShaderMaterial({ side: T.BackSide, uniforms: { k: { value: 1 }, day: { value: 1 }, eye }, vertexShader: 'varying vec3 at; void main(){ at = (modelMatrix * vec4(position, 1.)).xyz; gl_Position = projectionMatrix * viewMatrix * vec4(at, 1.); }', fragmentShader: `uniform float k, day; uniform vec3 eye; varying vec3 at;
-      void main(){ vec2 u = normalize(at.xz), e = normalize(eye.xz + vec2(.0001)); float h = at.y, side = dot(u, vec2(-e.y, e.x)); float wash = mix(.034, .056, smoothstep(0., 3.4, h)) * (1. - .62 * smoothstep(3.6, 9., h)) * (1. - .34 * smoothstep(-.2, .75, side)); gl_FragColor = vec4(mix(vec3(1., .995, .985) * wash * k, vec3(1., 1., 1.02) * mix(1., .9, smoothstep(0., 2.6, h)) * (1. - .1 * smoothstep(-.2, .9, side)), day), 1.); }` });
+      float lamps(){ float d = (mod(atan(at.x, -at.z) - ${LAMP.toFixed(3)}, ${(Math.PI / 3).toFixed(5)}) - ${(Math.PI / 6).toFixed(5)}) * ROOMf, w = 1.9 + at.y * .5; return exp(-d * d / (w * w)) * 1.9 / w * exp(-at.y * .22) * smoothstep(0., 1.2, at.y); }
+      void main(){ float g = lamps(); vec2 u = normalize(at.xz), e = normalize(eye.xz + vec2(.0001)); float h = at.y, side = dot(u, vec2(-e.y, e.x)); float wash = mix(.034, .056, smoothstep(0., 3.4, h)) * (1. - .62 * smoothstep(3.6, 9., h)) * (1. - .34 * smoothstep(-.2, .75, side)); gl_FragColor = vec4(mix((vec3(1., .995, .985) * wash + vec3(1., .985, .96) * g * .2) * k, vec3(1., 1., 1.02) * mix(1., .72 + g * .9, smoothstep(0., 2.4, h)) * (1. - .1 * smoothstep(-.2, .9, side)), day), 1.); }`.replace('ROOMf', ROOM.toFixed(2)) });
     const wall = new T.Mesh(new T.CylinderGeometry(ROOM, ROOM, 12, 192, 1, true), wallM); wall.position.y = 6; scene.add(wall);
 
     // The picture is drawn with real light levels first, then bright parts spill over a little, like in a camera.
@@ -132,7 +134,7 @@ const Showroom = (() => {
       }
       sun0 = near(sun0, trip ? trip.sun : opt.lights ? .22 : 1); noon = near(noon, off0 ? 0 : trip ? trip.day ?? 1 : opt.lights ? 0 : 1, .002); ruled = near(ruled, (trip ? trip.measure : opt.measure) ? 1 : 0, .004); glide(dt); if (from) { from.k -= dt / .7; busy = true; if (from.k <= 0) from = null; } if (trip && !drag && look && (trip.inside || trip.rush > .02)) look = near(Math.atan2(Math.sin(look), Math.cos(look)), 0);
       if (shadows) { gl.shadowMap.needsUpdate = true; stand(); }
-      if (stale) resize(); frame(dt); stay(dt); light(); paint();
+      if (stale) resize(); frame(dt); light(); paint();
       onFrame(project, items, { yaw, busy, eye: cam.position });
       // Drop resolution on devices that can't keep up.
       if (gapMs > 45 && gapMs < 400) { if (++slow > 24 && ratio > 1) { ratio = Math.max(1, ratio * .75); slow = 0; size(); } } else slow = Math.max(0, slow - 1);
@@ -187,13 +189,7 @@ const Showroom = (() => {
       const d = far / closeUp, eye = v.copy(target).add(focus).clone(); cam.position.copy(eye).addScaledVector(n.dir, d); cam.position.y = Math.max(.12, cam.position.y); cam.lookAt(eye);
       const aside = phone ? 0 : opt.side || -.07; /* clear of the price on the left */ shift = mix(shift, aside, s); if (Math.abs(shift - aside) > .001) dirty = true; cam.setViewOffset(W, H, W * shift, phone ? items.length === 1 && !opt.side && !calm.matches ? H * (opt.up ?? .07) : 0 : H * .035, W, H);
     }
-    // The floor keeps its place in the picture while the car turns on it. Seen from inside the car, it stands still.
-    let grip = 1; const ray = new T.Vector3();
-    function stay(dt, eyes = cam) {
-      if (trip?.inside || sit) { grip = 0; return; } if (grip < 1) { grip = calm.matches ? 1 : Math.min(1, grip + dt / .8); dirty = true; }
-      eyes.updateMatrixWorld(); ray.set(0, 0, .5).unproject(eyes).sub(eyes.position); const { x, z } = eyes.position, a = ray.x ** 2 + ray.z ** 2, b = x * ray.x + z * ray.z; if (a < 1e-9) return;
-      const k = (Math.sqrt(Math.max(0, b * b + a * (ROOM * ROOM - x * x - z * z))) - b) / a, d = Math.atan2(z + ray.z * k, x + ray.x * k) - turn.value; turn.value += Math.atan2(Math.sin(d), Math.cos(d)) * grip;
-    }
+
     // Power runs 0 to 1 while the hall switches on. `noon` runs from the lights off to daylight.
     function light() {
       const p = power, sunny = (sun0 - .22) / .78, dim = mix(.2, 1, sunny) * clamp((p - .25) * 1.8, 0, 1), day = noon * clamp(p * 3 - .5, 0, 1);
@@ -273,7 +269,7 @@ const Showroom = (() => {
         const hide = [...keep.filter(i => i !== it).map(i => i.car.root), rule], c2 = cam.clone(); hide.forEach(x => { x.visible = false; });
         it.goal.set(0, 0, 0); it.car.root.position.set(0, 0, 0); items = [it]; opt = { ...opt, open: false }; it.car.look({ open: 0, ghost: 0, lamps: 0 }); power = 1; sun0 = 1; noon = 0; light(); gl.shadowMap.needsUpdate = true;
         const n = need(y, p, w / h, .9, .8); c2.clearViewOffset(); c2.fov = LENS; c2.aspect = w / h; c2.updateProjectionMatrix(); c2.position.copy(n.c).addScaledVector(n.dir, n.d / scale); c2.lookAt(n.c);
-        const t1 = turn.value; stand(); stay(9, c2); draw(c2, w, h, rt); turn.value = t1; const px = new Uint8Array(w * h * 4); gl.readRenderTargetPixels(rt, 0, 0, w, h, px); gl.setRenderTarget(null);
+        stand(); draw(c2, w, h, rt); const px = new Uint8Array(w * h * 4); gl.readRenderTargetPixels(rt, 0, 0, w, h, px); gl.setRenderTarget(null);
         const x = canvas.getContext('2d'), im = x.createImageData(w, h); for (let r = 0; r < h; r++) im.data.set(px.subarray((h - 1 - r) * w * 4, (h - r) * w * 4), r * w * 4); x.putImageData(im, 0, 0);
         hide.forEach(e => { e.visible = true; }); rule.visible = ruled > .01; it.car.root.visible = seen; stain.visible = stained; items = keep; it.goal.copy(o); it.car.root.position.copy(was); stand(); [opt, power, sun0, noon] = state; it.car.look({ open: it.open, ghost: it.ghost, lamps: it.lamps }); light(); gl.shadowMap.needsUpdate = true; wake(); return true;
       },

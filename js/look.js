@@ -1,6 +1,6 @@
 // Shared by every page in the new look: the header's color over dark and light parts, and headings that rise line by line.
 {
-  const head = document.querySelector('.site-head'), foot = document.querySelector('.site-foot'), bar = document.querySelector('.jump,.e-bar'), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const head = document.querySelector('.site-head'), foot = document.querySelector('.site-foot'), bar = document.querySelector('.jump,.e-bar,.b-dial'), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
   // The header is white over a part marked .night and ink over the rest. It gets a background once something scrolls under it, and leaves the footer, a page's own bar and the head of a long table alone.
   // Over a picture that stays in place while the page scrolls (data-clear="all") it needs none, until that picture starts to leave.
   const nights = [...document.querySelectorAll('.night')]; let was = '';

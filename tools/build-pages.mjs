@@ -14,6 +14,7 @@ import { carPage } from './car-page.mjs';
 import { pairPage } from './pair-page.mjs';
 import { trimsPage } from './trims-page.mjs';
 import { listPage } from './list-page.mjs';
+import { bestPage } from './best-page.mjs';
 import { answers, range } from './answers.mjs';
 const F = globalThis.Facts, top = new URL('../', import.meta.url), load = f => JSON.parse(readFileSync(new URL(f, top), 'utf8'));
 const CARS = load('data/cars.json'), RECALLS = load('data/recalls.json'), OWN = load('data/ownership.json'), SITE = load('data/site.json'), U = F.units(false), M = F.units(true); for (const c of CARS) c.own = OWN.cars[c.id];
@@ -79,11 +80,13 @@ for (const d of ['cars', 'compare', 'best', 'shortlist']) rmSync(new URL(d + '/'
 const out = (path, html) => { mkdirSync(new URL(path, top), { recursive: true }); writeFileSync(new URL(path + 'index.html', top), html); };
 
 // Best cars by type of buyer, ranked by js/best.js: the figures it needs beyond those of the car's row, and where each car comes in the first three.
-const BEST = globalThis.Best, at = (v, id) => v && typeof v === 'object' ? v[id] ?? v.all : v, wheels4 = t => /AWD|4WD/.test(t.drive || '');
+const BEST = globalThis.Best, SMALL = load('data/small.json'), at = (v, id) => v && typeof v === 'object' ? v[id] ?? v.all : v, wheels4 = t => /AWD|4WD/.test(t.drive || '');
 // 1 when the cheapest version has the feature, or the cheapest one that does. Nothing when a cheaper version might have it too.
 const got = (d, l, re) => { const s = l.map(t => { const v = (d.features || []).filter(f => re.test(f.name)).map(f => at(f.trims, t.id)); return ['standard', 'option', 'none'].find(x => v.includes(x)); }), i = s.indexOf('standard'); return i < 0 || s.slice(0, i).includes(undefined) ? undefined : i ? [V.called(l[i]), l[i].price] : 1; };
 // This site shows pickups with four doors. Some files price the smaller cab instead, and name the four-door price in their note.
 const crew = (d, t) => +new RegExp(`\\b${t.name} (?:also comes with four doors )?from \\$([\\d,]+)`).exec(d.note || '')?.[1].replace(',', '') || null, small = (d, t) => new RegExp(`\\b${t.name}\\b`).test(d.note || '');
+// `cell` is a car's place in pictures/cars/small.webp, `ends` its nose and tail in its own picture (tools/small-cars.py).
+CARS.forEach((c, i) => { c.cell = i; c.ends = SMALL.cars[c.id]; });
 for (const c of CARS) {
   const d = DEEP[c.id], l = d ? V.sale(d) : [], own = d && (V.match(d, c.base || c)), same = t => !own ? c.type !== 'Truck' || !small(d, t) : V.cab(t) === V.cab(own), a = d && !V.loose(d) && l.find(t => wheels4(t) && same(t)), leg = d && (d.specs || []).find(s => s.key === 'rearLeg')?.values;
   c.awd = /All|Four/.test(c.drive) ? { price: c.price, name: c.trim } : a ? { price: a.price, name: V.called(a) } : null;
@@ -113,34 +116,15 @@ for (const c of CARS) { mkdirSync(new URL(`cars/${c.id}/`, top), { recursive: tr
 const TOP = load('data/top.json'), VERDICTS = has('data/verdicts.json') ? load('data/verdicts.json') : {}, above = Object.fromEntries(CARS.map(c => { const t = MEDIA[c.id]?.top; return [c.id, t ? { size: [c.len * .0254 / (t.fill || 1), t.size[1]], src: Object.values(t.paints)[0] } : TOP[c.id]]; }));
 // What a buyer in Canada has to know before reading the prices: trims without one, and prices that may have moved since.
 const open$ = d => (d.gaps || []).flatMap(g => /^Canadian prices of/.test(g) ? [` We haven’t found ${esc(g)}`] : g.split(/(?<=\.) /).filter(s => /may have gone up/.test(s)).map(s => ` ${esc(s)}`)).join('');
-const KIT = { F, V, T, open$, S: globalThis.Steps, Signs: globalThis.Signs, U, M, CARS, OWN, SITE, PAIRS, esc, usd, name, short, list, cap, and, src, link, still, heart, credit, notes, photo, solid, versus, pairPath, crash, recalls, about, page, picture, top: above, verdicts: VERDICTS, deep: DEEP, places: TOPS, recallData: RECALLS, assume: `With ${assume}` };
+const KIT = { F, V, T, MEDIA, open$, S: globalThis.Steps, Signs: globalThis.Signs, U, M, CARS, OWN, SITE, PAIRS, esc, usd, name, short, list, cap, and, src, link, still, heart, credit, notes, photo, solid, versus, pairPath, crash, recalls, about, page, picture, top: above, verdicts: VERDICTS, deep: DEEP, places: TOPS, recallData: RECALLS, assume: `With ${assume}` };
 for (const c of CARS) out(`cars/${c.id}/`, carPage(KIT, c));
 
 for (const [id, d] of Object.entries(DEEP)) out(`cars/${id}/trims/`, trimsPage(KIT, byId(id), d));
 
 for (const p of PAIRS) out(pairPath(p), pairPage(KIT, p));
 
-// Best cars by type of buyer: one page each. The page holds the whole ranking; js/guide.js reorders it when someone moves the dial.
-// The part of a car's row that the ranking needs in the browser.
-const lean = c => ({ ...Object.fromEntries('id make model year trim type fuel price dest seats stars legF legR headF cargo cargoMid cargo3 mpg city hwy kwh range clear len turn awd pulls get'.split(' ').filter(k => c[k] != null).map(k => [k, c[k]])), ...(F.cargoRow(c) === 3 && { note: 'third row' }), ...(c.own && { own: { left: { 5: c.own.left?.[5] }, insurance: c.own.insurance, upkeep: c.own.upkeep } }), ...(MEDIA[c.id]?.big && { big: 1 }) });
-const tick = (g, q, x) => q.fixed ? `<span data-rule="${q.id}"><i></i><b>${esc(BEST.say(q, x))}</b></span>` : `<button type="button" data-rule="${q.id}" aria-pressed="${!x.off.includes(q.id)}"><i></i><b>${esc(BEST.say(q, x))}</b></button>`;
-for (const g of BEST.GUIDES) {
-  const root = '../../', r = BEST.run(g, CARS), { x, picks } = r, three = picks.slice(0, 3), d = g.dial, t = BEST.turn(r, CARS), path = `best/${g.id}/`, few = picks.length > 7 ? 6 : picks.length;
-  out(path, page({
-    path, title: `${g.h}: ${picks.length} picks from ${CARS.length} new cars`, share: picture('share', three[0].c.id), styles: ['site', 'brand', 'page', 'best'],
-    about: `${g.h}, ranked: ${list(three.map(p => `${name(p.c)}, ${usd(p.v)}`))} ${g.rank.unit}. See why, change the rules to match your life, and check the sources.`,
-    data: { '@context': 'https://schema.org', '@type': 'ItemList', name: g.h, itemListOrder: 'https://schema.org/ItemListOrderAscending', itemListElement: picks.map((p, i) => ({ '@type': 'ListItem', position: i + 1, item: about(p.c) })) },
-    body: `<section class="lineup"><div class="ground"></div><i></i><div class="in"><h1>${esc(g.h)}</h1><p>${esc(g.lead)}</p></div><div class="pods" id="pods">${three.map((p, i) => `<a class="pod" data-id="${p.c.id}" data-r="${i + 1}" href="${root}cars/${p.c.id}/">${still(p.c, root, '(max-width:760px) 152vw, 78vw')}</a>`).join('')}</div><ol class="trio" id="trio">${three.map((p, i) => `<li><b>${esc(name(p.c))}</b><span>${usd(p.v)}${i ? '' : ` ${g.rank.unit}`}</span></li>`).join('')}</ol></section>
-<div class="w"><div class="dials"><div><label for="dial">${esc(d.say)}<output id="dialOut" for="dial">${esc(d.show(d.at))}</output></label><input type="range" id="dial" min="${d.min}" max="${d.max}" step="${d.step}" value="${d.at}" aria-valuetext="${esc(d.tell(d.at))}"><p id="turn">${t ? `${t[2] > 0 ? 'From' : 'Down to'} ${esc(d.tell(t[0]))}, first place goes to the ${esc(name(t[1]))}.` : ''}</p></div>
-<div><div class="rules" id="rules" role="group" aria-label="What the car has to have">${g.rules.map(q => tick(g, q, x)).join('')}</div>${g.road ? `<div class="chips" role="group" aria-label="Where an electric car charges"><button type="button" data-road="0" aria-pressed="true">Electric cars charge at home</button><button type="button" data-road="1" aria-pressed="false">On the road</button></div>` : ''}<p id="count" role="status">${picks.length} of ${CARS.length} cars ${picks.length === 1 ? 'has' : 'have'} all of this.</p></div></div>
-<ol class="rank" id="rank">${picks.slice(0, few).map((p, i) => BEST.row(i, r, { root, pic: c => still(c, root, '263px', i > 1), save: c => heart(c.id, name(c)) })).join('')}</ol><div class="go"><a id="both" href="${versus(three[0].c, three[1].c, root)}">${esc(short(three[0].c))} or ${esc(short(three[1].c))}, side by side</a><button type="button" class="rest" id="rest"${few === picks.length ? ' hidden' : ''}>Show the other ${picks.length - few}</button></div>
-<section class="near" id="near"${r.near.length ? '' : ' hidden'}><h2>Just missed</h2><ul id="missed">${BEST.missed(r, root)}</ul></section></div>
-<section class="light"><div class="in"><div><h2>How we picked</h2><p>We checked every car on this site against the same rules. A car whose figure nobody has published doesn’t pass.</p><p>${esc(g.rank.how)}</p>${g.rank.sure ? '' : `<p><small>${g.id === 'taxi-and-ride-share' ? '' : `${F.BASE.miles.toLocaleString('en-US')} miles a year unless you move the dial. `}Gas at $${F.BASE.gas} a gallon and power at ${F.BASE.power}¢ per kWh. These costs are estimates. Each car’s page shows how we work them out.</small></p>`}</div><ol class="funnel" id="funnel">${BEST.funnel(r)}</ol></div></section>
-<div class="w">${g.tips.length ? `<section><h2>Good to know</h2><ul class="tips">${g.tips.map(([s, u]) => `<li>${esc(s)}${u ? `<a href="${esc(u)}">${esc(host(u))}</a>` : ''}</li>`).join('')}</ul></section>` : ''}
-<section><h2>Other kinds of buyers</h2><ul class="links">${BEST.GUIDES.filter(o => o !== g).map(o => `<li><a href="../${o.id}/">${esc(o.who)}</a></li>`).join('')}</ul></section></div>`,
-    scripts: `<script type="application/json" id="data">${JSON.stringify({ id: g.id, root, cars: CARS.map(lean), pairs: PAIRS.map(p => p.map(c => c.id)) }).replace(/</g, '\\u003c')}</script>${['facts', 'best', 'guide'].map(f => `<script src="${root}js/${f}.js"></script>`).join('')}`,
-  }));
-}
+// Best cars by type of buyer: one page each.
+for (const g of BEST.GUIDES) out(`best/${g.id}/`, bestPage(KIT, g));
 
 // The way in: every kind of buyer, with the car that comes first for them.
 const WHO = root => { const l = BEST.GUIDES.map(g => [g, BEST.run(g, CARS).picks[0].c]), on = i => i ? '' : ' class="on"'; return `<div class="who" id="who"><ul>${l.map(([g, c], i) => `<li><a href="${root}best/${g.id}/"${on(i)} data-i="${i}"><span>${esc(g.who)}<small>${esc(name(c))}</small></span><i>${still(c, root, '150px', true)}</i></a></li>`).join('')}</ul><div class="view" aria-hidden="true">${l.map(([g, c], i) => still(c, root, '(max-width:1320px) 62vw, 820px', true).replace('<img ', `<img${on(i)} data-i="${i}" `)).join('')}${l.map(([g, c], i) => `<p${on(i)} data-i="${i}"><b>${esc(name(c))}</b>${esc(g.win)}</p>`).join('')}</div></div>`; };
@@ -163,7 +147,7 @@ const some = PHOTOS.length ? `${PHOTOS.length < CARS.length ? 'Photos and drawin
 const FRONT = 'manifest.webmanifest', LOGOS = has('pictures/brands/toyota.svg'), LOAN = { down: F.BASE.down, months: F.BASE.months, apr: F.BASE.apr }, loan = `${usd(LOAN.down)} down, ${LOAN.months} months at ${LOAN.apr}%`, rav = byId('toyota-rav4');
 // All-wheel drive: 1 when it is standard, or the cheapest version that has it, where we know the versions.
 const driven = c => !c.awd ? 0 : /All|Four/.test(c.drive) ? 1 : [c.awd.price, c.awd.name];
-const card = c => ({ id: c.id, b: c.make, n: c.model, y: c.year, p: c.price, d: c.dest ?? 0, mpg: c.mpg ?? null, mi: c.fuel === 'Electric' ? c.range ?? null : null, hp: c.hp, s: c.seats, t: c.type, f: c.fuel, c: c.cargo ?? null, l: c.legR ?? null, tow: c.tow ?? null, len: c.len, cl: c.clear ?? null, st: c.stars ?? null, o: Math.round(F.perMile(c)?.all || 0) || null, i: c.own?.insurance ?? null, k: Math.round(c.own?.left?.[5] || 0) || null, aw: driven(c), ...(photo(c) ? { ph: photo(c) } : MEDIA[c.id]?.credit && { credit: MEDIA[c.id].credit }), ...(MEDIA[c.id]?.big && { big: 1 }), ...(DEEP[c.id] && { nt: V.sale(DEEP[c.id]).length }), ...(solid(c) && { solid: 1 }) });
+const card = c => ({ id: c.id, e: c.ends, b: c.make, n: c.model, y: c.year, p: c.price, d: c.dest ?? 0, mpg: c.mpg ?? null, mi: c.fuel === 'Electric' ? c.range ?? null : null, hp: c.hp, s: c.seats, t: c.type, f: c.fuel, c: c.cargo ?? null, l: c.legR ?? null, tow: c.tow ?? null, len: c.len, cl: c.clear ?? null, st: c.stars ?? null, o: Math.round(F.perMile(c)?.all || 0) || null, i: c.own?.insurance ?? null, k: Math.round(c.own?.left?.[5] || 0) || null, aw: driven(c), ...(photo(c) ? { ph: photo(c) } : MEDIA[c.id]?.credit && { credit: MEDIA[c.id].credit }), ...(MEDIA[c.id]?.big && { big: 1 }), ...(DEEP[c.id] && { nt: V.sale(DEEP[c.id]).length }), ...(solid(c) && { solid: 1 }) });
 const line = `${SITE.name}: compare new cars and see what each one really costs`, sum = `Buying a car? Ask us first. Compare ${CARS.length} new cars by price, size, gas mileage and what they cost to own, with a source behind every number.`;
 // The ride around one car, where finished pictures of it exist (data/media.json names their folder). It comes between the dark first screen and the light pages.
 const FILM = MEDIA[rav.id]?.film && has(MEDIA[rav.id].film + 'film.json') ? load(MEDIA[rav.id].film + 'film.json') : null, crv = byId('honda-cr-v');
