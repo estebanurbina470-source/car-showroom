@@ -20,6 +20,8 @@ img,svg{display:block}img{max-width:100%;height:auto}[hidden]{display:none!impor
 .sec{padding:var(--gap) var(--g);background:var(--paper);overflow-x:clip}.sec.tint{background:var(--tint)}
 .lead{margin-top:24px;max-width:36ch;font-size:clamp(19px,1.5vw,24px);line-height:1.42;letter-spacing:-.008em;color:var(--soft);text-wrap:pretty}
 .note{margin-top:32px;max-width:70ch;font-size:15px;color:var(--soft);text-wrap:pretty}
+/* The same for several notes under one another: two columns where there is room */
+.fine{columns:2;column-gap:clamp(40px,5vw,96px);margin-top:36px;font-size:15px;color:var(--soft)}.fine p{break-inside:avoid;text-wrap:pretty}.fine p+p{margin-top:12px}.fine b{font-weight:500;color:var(--ink)}@media(max-width:899px){.fine{columns:auto}}@media(hover:none){.by-mouse{display:none}}
 .first{padding-top:clamp(116px,12vw,196px)}
 /* A heading with its sentence on the left, and the controls for both on the right */
 .open{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 clamp(40px,5vw,96px);align-items:end}.open>:is(h1,h2,.sub){grid-column:1}.open>:not(h1,h2,.sub){grid-column:2;grid-row:1/span 2}.open>.lead{grid-area:auto/1;margin:.8em 0 0}.open .tabs{margin:0;padding:0}
@@ -73,7 +75,7 @@ img,svg{display:block}img{max-width:100%;height:auto}[hidden]{display:none!impor
 ::view-transition-group(car),::view-transition-group(car-b){animation-duration:.42s;animation-timing-function:cubic-bezier(.3,.7,.1,1)}
 @media(prefers-reduced-motion:no-preference){:is(.stay,.c-pic>img,.car>i:only-child>img,.pod[data-r="1"]>img,.pair>a:first-child>img){view-transition-name:car}.pair>a:nth-child(2)>img{view-transition-name:car-b}}
 
-@media(max-width:899px){.open{display:block}.open .tabs{margin:18px calc(var(--g)*-1) 0;padding-inline:var(--g)}.site-head .in>nav{display:none}.site-head .kept{display:none}.seek{display:grid;place-items:center;width:44px;height:44px;margin:0 -10px 0 auto}.seek svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}.two{grid-template-columns:minmax(0,1fr)}.stick{position:static}.site-foot{display:block}.site-foot .plan{max-width:46ch;margin:32px 0 40px}}
+@media(max-width:899px){.open{display:block}.open .tabs{margin:18px calc(var(--g)*-1) 0;padding-inline:var(--g)}.site-head .in>nav{display:none}.site-head .kept{display:none}.seek{display:grid;place-items:center;width:44px;height:44px;margin:0 -10px 0 auto}.seek svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}.two{grid-template-columns:minmax(0,1fr)}.stick{position:static}.site-foot{display:block;padding-top:56px}.site-foot .big{max-width:17ch;margin-top:36px;font-size:clamp(28px,4.6vw,44px)}.site-foot .plan{max-width:46ch;margin:18px 0 24px;font-size:17px}.site-foot p:last-child{margin-top:26px;padding-top:20px;font-size:14px;line-height:1.45}}
 @media(max-width:760px){.site-head .in{height:60px}.site-head .brand img{height:32px}.toast{bottom:14px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-property:opacity,color,background-color,visibility!important}}
 /* The bar at the bottom on phones and small tablets. It is dark over dark parts, steps aside while you read on and comes back when you scroll up (js/look.js). --dock is its height, --full the screen above it. */
@@ -83,3 +85,6 @@ img,svg{display:block}img{max-width:100%;height:auto}[hidden]{display:none!impor
 .dock.dark{background:#0b0c0df2;border-color:#ffffff1f;color:#a5adb0}.dock.dark [aria-current]{color:#fff}.dock.dark .kept b{background:#fff;color:#0e1112}.site-foot{padding-bottom:calc(32px + var(--dock))}}
 @media(prefers-reduced-motion:reduce){.dock{transition:none}}
 @media print{.site-head nav,.kept,.seek,.dock,.save,.toast,.site-foot{display:none}.site-head{position:static;color:#000}}
+/* A finger lands less exactly than a mouse. Links that stand in a line of text, and names that open something, can be hit well outside their letters. Nothing moves. */
+@media(pointer:coarse){:is(.note,.fine,.b-tips,.c-by,.v-then,.r-none,.why,.taken,.rec,.soon) a{padding-block:10px}
+:is(.told h3 a,.b-three a,.r-say a,.t-who h3 a,.th summary,.k-cars h2 a,.stars .num,.tests .num,.entry h2 button,.entry .drop,.site-head .brand){position:relative;z-index:1}:is(.told h3 a,.b-three a,.r-say a,.t-who h3 a,.th summary,.k-cars h2 a,.stars .num,.tests .num,.entry h2 button,.entry .drop,.site-head .brand)::after{content:"";position:absolute;inset:-10px -4px}.t-who h3 a::after{inset:-8px -10px}.site-head .brand::after{inset:-14px -8px}}

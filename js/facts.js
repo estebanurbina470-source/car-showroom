@@ -61,7 +61,7 @@ globalThis.Facts = (() => {
   // Each has a value, which direction is better, the smallest gap worth naming, wording, and a reason to choose the winner.
   const GAPS = [
     [c => c.price, -1, 300, d => usd(d), ['less to buy', 'more to buy'], 'the lower price matters most'],
-    [(c, a) => fuelCost(c, a), -1, 40, d => usd(d), ['less fuel cost a year', 'more fuel cost a year'], 'you want smaller fuel bills'],
+    [(c, a) => fuelCost(c, a), -1, 40, d => usd(d), ['less fuel cost a\u00a0year', 'more fuel cost a year'], 'you want smaller fuel bills'],
     [c => c.hp, 1, 8, d => Math.round(d) + ' hp', ['more power', 'less power'], 'you want more power'],
     [c => c.seats, 1, 1, d => { const n = Math.round(d); return n + (n > 1 ? ' seats' : ' seat'); }, ['more', 'fewer'], 'you need more seats'],
     [c => c.legR, 1, 1, (d, U) => U.len(+d.toFixed(1)), ['more rear legroom', 'less rear legroom'], 'adults ride in the back'],
@@ -107,8 +107,9 @@ globalThis.Facts = (() => {
     return { level: Math.min(...checks.map(c => c[0])), checks, back, side, each, door: door - MIRRORS };
   }
   // How much a recall list can say: nothing here is a judgement on the car.
-  // Names such as CR-V and F-150 stay on one line, and so do 3.5-liter and 18-inch: a word joiner after the hyphen. Links stay as they are.
-  const whole = s => s.replace(/(<[^>]*>)|\b([A-Z]{1,2}(?=-[A-Z0-9])|\d[\d.,]*(?=-[a-z]))-/g, (m, tag, l) => tag || `${l}-\u2060`);
+  // What belongs together stays on one line: names such as CR-V and F-150, 3.5-liter and 18-inch (a word joiner after the hyphen), and in a sentence also a number with its unit, "a year", and a name with its number, such as Silverado 1500. Tags stay as they are.
+  const JOIN = /(<[^>]*>)|\b([A-Z]{1,2}(?=-[A-Z0-9])|\d[\d.,]*(?=-[a-z]))-/g, PAIR = /(<[^>]*>)|(\d(?= (?:months?|years?|miles?|hp|mpg|lb|kWh|gallons?|cu ft)\b)|\.\d(?= in\b)|\bcu(?= ft\b)|\b(?:a|per)(?= (?:year|month|mile|gallon|week|day)\b)|\S(?= - )|\bCC(?= BY\b)|\bSA(?= \d)|©|\S (?:Silverado|Sierra)(?= 1500\b)|\S Model(?= [Y3]\b)) /g;
+  const whole = s => s.replace(JOIN, (m, tag, l) => tag || `${l}-\u2060`).replace(PAIR, (m, tag, l) => tag || `${l}\u00a0`);
   const recallLine = (c, r) => { const l = r?.cars?.[c.id]; return !l ? 'Recalls not checked yet' : l.length ? `${l.length} ${l.length > 1 ? 'recalls cover' : 'recall covers'} some ${c.year} ${short(c)}s` : 'Recalls: none found, check your VIN'; };
   const day = s => { const [y, m, d] = String(s).split('-').map(Number); return y && m && d ? `${['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][m - 1]} ${d}, ${y}` : ''; };
   const VERDICT = ['Doesn’t fit', 'Tight fit', 'Fits with room'];
@@ -117,7 +118,10 @@ globalThis.Facts = (() => {
   const TESTS = { 'Front crash, moderate overlap': 'Front crash, with a passenger in back', 'Front crash, small overlap': 'Front crash, on one corner', 'Side crash': 'Side crash', Headlights: 'Headlights', 'Avoiding other cars': 'Braking for other cars', 'Avoiding pedestrians': 'Braking for people on foot', 'Seat belt reminders': 'Seat belt reminders', 'Child seat anchors': 'Fitting a child seat' };
   const GRADES = ['Poor', 'Marginal', 'Acceptable', 'Good'], grade = v => 1 + Math.min(...String(v).replace(/, by trim$|\+$/g, '').split(' or ').map(w => GRADES.indexOf(w))), graded = r => Object.entries(TESTS).filter(([k]) => r?.[k]).map(([k, t]) => [t, r[k]]), bars = v => { const n = grade(v); return `<span class="grade" data-g="${n}" aria-hidden="true">${'<i class="on"></i>'.repeat(n)}${'<i></i>'.repeat(4 - n)}</span>`; };
   // Adds those results to the cars: `tests` is what the institute found, `backSeat` its result for a passenger in back.
-  const crashed = (cars, d) => { for (const c of cars) { const r = d?.cars?.[c.id]; if (!r) continue; c.tests = r; if (r.award) c.iihs ||= r.award; const b = r.ratings?.['Front crash, moderate overlap']; if (b) c.backSeat = b; } };
+  const BACK = 'Front crash, moderate overlap', crashed = (cars, d) => { for (const c of cars) { const r = d?.cars?.[c.id]; if (!r) continue; c.tests = r; if (r.award) c.iihs ||= r.award; const b = r.ratings?.[BACK]; if (b) c.backSeat = b; } };
+  // The hybrid of a gas model has the model's results. For most the institute doesn't say whether they count for the hybrid, and the pages say so (`quiet`).
+  // Where it does say, `hybrid` holds what counts: the Crosstrek Hybrid's own results, or the Corolla's without the one for a passenger in back. `backGas` is then what the gas version got.
+  const UNSAID = 'The institute doesn’t say whether its results cover the hybrid.', asHybrid = c => { const t = c.tests?.hybrid; if (t) Object.assign(c, { tests: t, iihs: t.award, backSeat: t.ratings[BACK], backGas: t.gasBack }); return c; };
   // What each car costs to keep: its own figures, and those of its hybrid version, which has a worth, an insurance price and an upkeep of its own.
   const owned = (cars, d) => { for (const c of cars) { c.own = d?.cars?.[c.id]; const h = d?.hybrids?.[c.id]; if (h) c.ownHybrid = h; } };
   // A car by its address. The hybrid of a gas model stands beside it as a car of its own name: `kin` is then the name of the model (tools/build-pages.mjs).
@@ -126,5 +130,5 @@ globalThis.Facts = (() => {
   const line = c => name({ ...c, model: c.kin || c.model });
   // Where two cars stand side by side: on a page of their own, where data/pairs.json gives them one, or else in the showroom, each in the version meant where the model has a hybrid too. `pairs` holds two addresses each.
   const beside = (a, b, pairs) => { const l = [a, b].map(key), p = pairs.find(p => l.every(k => p.includes(k))); return p ? `compare/${p.join('-vs-')}/` : `showroom.html#${[a, b].map(c => c.id + (c.version && (c.kin || c.also) ? `.${c.version}` : '')).join('--')}`; };
-  return { usd, name, short, DRIVE, KINDS, BASE, units, cost, costs, perMile, KEEP, why, GUESSED, cents: cents1, absent, fuelCost, cargoKind, cargoRow, hasFuel, mates, gaps, rivals, MIRRORS, GARAGES, fit, VERDICT, TESTS, grade, graded, bars, crashed, owned, key, line, beside, whole, recallLine, day, shipping };
+  return { usd, name, short, DRIVE, KINDS, BASE, units, cost, costs, perMile, KEEP, why, GUESSED, cents: cents1, absent, fuelCost, cargoKind, cargoRow, hasFuel, mates, gaps, rivals, MIRRORS, GARAGES, fit, VERDICT, TESTS, UNSAID, asHybrid, grade, graded, bars, crashed, owned, key, line, beside, whole, recallLine, day, shipping };
 })();

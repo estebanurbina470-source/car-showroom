@@ -37,6 +37,7 @@ const and = (v, f) => v == null ? '<span class="soft">Not listed</span>' : f(v),
 const picture = (kind, id) => has(`pictures/${kind}/${id}.jpg`) ? `pictures/${kind}/${id}.jpg` : null;
 // A car's picture stands on the showroom's floor: a real photo where data/media.json names one, with its maker credited beside it and on the photo credits page, or else a drawing.
 const DRAWN = 'Drawn at real size, not the real styling', photo = c => MEDIA[c.id]?.photo, PHOTOS = CARS.filter(photo), solid = c => !!MEDIA[c.id]?.solid, link = (t, u) => u ? `<a href="${esc(u)}">${esc(t)}</a>` : esc(t);
+for (const { photo: p } of Object.values(MEDIA)) if (p) { p.shows = F.whole(p.shows); p.license = F.whole(p.license); }
 const credit = c => { const p = photo(c); return p ? `${esc(p.shows)} shown. Photo: ${link(p.by, p.link)}, ${link(p.license, p.terms)}` : esc(MEDIA[c.id]?.credit || DRAWN); };
 const notes = cs => [...new Set(cs.map(credit))].sort((a, b) => (a === DRAWN) - (b === DRAWN)).map(t => t === DRAWN ? `${cs.every(c => credit(c) === DRAWN) ? 'Cars are drawn' : 'Other cars are drawn'} at real size, not the real styling.` : F.whole(`${t}.`)).join(' ');
 // Large pictures are for wide and sharp screens. `sizes` says how wide the picture gets on the page.
@@ -58,6 +59,8 @@ const DOCK = [['Home', '', /^(index\.html)?$/, '<path d="M4 11.2 12 4.4l8 6.8v7.
 const dock = (root, path) => { const now = (to, re) => re.test(path) ? ` aria-current="${path === to || !to ? 'page' : 'true'}"` : ''; return `<nav class="dock" aria-label="Main">${DOCK.map(([t, to, re, d]) => `<a href="${root + to || './'}"${now(to, re)}><svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>${t}</a>`).join('')}<a class="kept" href="${root}shortlist/" aria-label="Shortlist"${now('shortlist/', /^shortlist\//)}>${HEART}Shortlist<b hidden></b></a></nav>`; };
 const end = (root, at) => `<footer class="site-foot">${brand(root)}<p class="big" data-rise>Every number shows where it came from.</p><p class="plan">Here now: research on ${CARS.length} new cars. Planned: insurance, car loans and cars for sale, each only with the right licenses and partners in place.</p><nav aria-label="Footer">${links(root, at)}<a href="${root}shortlist/">Shortlist</a>${PHOTOS.length || LIT ? `<a href="${root}credits/">Photo credits</a>` : ''}</nav><p>${esc(SITE.name)} is a car research site. It is not a lender, insurer, broker or dealer, and it does not offer loans, insurance or cars for sale. Costs shown are estimates, not offers. Car and brand names belong to their owners, who do not sponsor ${esc(SITE.name)}.</p></footer>`;
 
+// In every sentence of a page, what belongs together stays on one line (F.whole). Labels of a word or two are left alone: they stand in narrow places.
+const tidy = html => html.replace(/<(script|style|textarea)\b[^]*?<\/\1>|<[^>]*>|[^<]+/g, m => m[0] === '<' || m.length < 26 ? m : F.whole(m));
 function page({ path, title, about, share, data, body, scripts = '', styles, more = '', main = true }) {
   const root = '../'.repeat(path.split('/').filter(Boolean).length - (/\.html$/.test(path) ? 1 : 0)), here = url && `${url}/${path}`, img = share && url && `${url}/${share}`;
   return `<!DOCTYPE html>
@@ -70,7 +73,7 @@ ${img ? `<meta property="og:image" content="${esc(img)}"><meta property="og:imag
 <style>@view-transition{navigation:auto}</style>${styles.map(f => `<link rel="stylesheet" href="${root}css/${f}.css">`).join('')}<link rel="icon" href="${root}icons/favicon.svg" type="image/svg+xml">${more}
 ${data ? `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>\n` : ''}</head><body>
 ${head(root, path, !/^(?!.*\bdawn\b).*\bnight\b/.test(body.match(/class="([^"]*)"/)?.[1] || ''))}
-${main ? `<main>${body}</main>\n${end(root)}\n${dock(root, path)}` : body}
+${main ? `<main>${tidy(body)}</main>\n${tidy(end(root))}\n${dock(root, path)}` : tidy(body)}
 <script src="${root}js/list.js"></script><script src="${root}js/look.js"></script>${scripts}</body></html>
 `;
 }
@@ -103,7 +106,7 @@ for (const c of CARS) {
 const bare$ = t => V.called(t).replace(/\s*\bHybrid\b/, '').trim();
 for (const c of CARS) {
   const d = DEEP[c.id], t = c.ownHybrid && V.sale(d).find(t => t.id === c.ownHybrid.version); if (!t) continue; const h = globalThis.Explore.variant(c.base || c, d, t.id), kin = V.sale(d).filter(o => o.powertrain === t.powertrain);
-  c.also = [Object.assign(h, { kin: c.model, model: `${c.model} Hybrid`, trim: bare$(t), cell: c.cell, ends: c.ends, awd: null, pulls: [], get: { blind: got(d, kin, /^Blind spot monitor/), cruise: got(d, kin, /^Adaptive cruise/) } }, c.tests?.gas && { backSeat: undefined, backGas: c.backSeat })];
+  c.also = [Object.assign(h, { kin: c.model, model: `${c.model} Hybrid`, trim: bare$(t), cell: c.cell, ends: c.ends, awd: null, pulls: [], get: { blind: got(d, kin, /^Blind spot monitor/), cruise: got(d, kin, /^Adaptive cruise/) } })];
 }
 // The pairs with a page of their own, as cars and as addresses. A hybrid is named with `-hybrid` after its model.
 const ALSO = CARS.flatMap(c => c.also || []), PAIRS = load('data/pairs.json').map(p => p.map(k => [...CARS, ...ALSO].find(c => F.key(c) === k))).filter(p => p.every(Boolean)), ADDR = PAIRS.map(p => p.map(F.key));
@@ -182,7 +185,7 @@ const SEATS = has('pictures/seat') ? readdirSync(new URL('pictures/seat/', top))
 // Photo credits: who took each picture, under which license, and what was changed. The page exists only when there are such photos.
 rmSync(new URL('credits/', top), { recursive: true, force: true });
 if (PHOTOS.length || LIT) out('credits/', page({ path: 'credits/', title: `Photo credits`, about: `Who took the car photos on ${SITE.name}, and under which license.`, styles: ['look', 'parts', 'sheet'],
-  body: `<section class="sec first"><div class="open"><h1>Photo credits</h1><p class="sub">Shared for free by the people who took them.</p></div><ul class="taken">${PHOTOS.map((c, i) => { const p = photo(c); return `<li><i>${still(c, '../', '(max-width:760px) 120vw, 600px', i > 5)}</i><b>${esc(name(c))}</b><span>${esc(p.shows)}</span><span>${link(p.by, p.link)}, ${link(p.license, p.terms)}</span></li>`; }).join('')}</ul><p class="note">We cut out each car, put it in our showroom, dimmed the light and the windows, and blanked the number plate. Our versions may be reused under the same license.</p></section>${LIT ? `<section class="sec tint"><div class="open"><h2 data-rise>The scenes</h2><p class="sub">Made with AI. No real people or places.</p></div><p class="note">They stand beside each kind of buyer, on the home page and on our lists.${SEATS.length ? ' The night road in the showroom’s features is one too.' : ''}</p></section>` : ''}` }));
+  body: `<section class="sec first"><div class="open"><h1>Photo credits</h1><p class="sub">Shared for free by the people who took them.</p></div><ul class="taken">${PHOTOS.map((c, i) => { const p = photo(c); return `<li><i>${still(c, '../', '(max-width:760px) 120vw, 600px', i > 5)}</i><b>${esc(name(c))}</b><span>${esc(p.shows.replace(/,$/, ''))}</span><span>${link(p.by, p.link)}, ${link(p.license, p.terms)}</span></li>`; }).join('')}</ul><p class="note">We cut out each car, put it in our showroom, dimmed the light and the windows, and blanked the number plate. Our versions may be reused under the same license.</p></section>${LIT ? `<section class="sec tint"><div class="open"><h2 data-rise>The scenes</h2><p class="sub">Made with AI. No real people or places.</p></div><p class="note">They stand beside each kind of buyer, on the home page and on our lists.${SEATS.length ? ' The night road in the showroom’s features is one too.' : ''}</p></section>` : ''}` }));
 
 // The showroom: one car in 3D, stop by stop, then the tools that need it. Until 3D is ready a picture of the car stands in its place (`stand` in data/media.json), unless another car or paint was asked for.
 const STAND = MEDIA[rav.id]?.stand, STAY = `${STAND ? `<img class="stay" fetchpriority="high" src="${STAND.src}" srcset="${STAND.src} 1100w, ${STAND.big} 2200w" sizes="(max-width:760px) 142vw, 99vw" width="1100" height="630" alt="">` : ''}<script>{ let s = {}; try { s = JSON.parse(localStorage.getItem('car-showroom-v2')) || {}; } catch {} const id = '${rav.id}'; if ((location.hash.slice(1).split('/')[0] || (s.cars || [id]).join('--')) !== id || s.chose?.[id]) document.documentElement.classList.add('other'); }</script>`;

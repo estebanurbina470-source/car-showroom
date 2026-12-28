@@ -43,10 +43,8 @@ export function pieces(kit) {
   // Each of the institute's results as four small bars and its word, the one with a passenger in back first. `about` says what the results don't cover.
   const graded = v => `${F.bars(v)}<span>${esc(v)}</span>`;
   const institute = c => { const l = F.graded(c.tests?.ratings), more = `${c.tests?.note ? `${text(c.tests.note)} ` : ''}`; return l.length ? `<h3>In the insurance institute’s tests</h3><ul class="grades">${l.map(([t, v]) => `<li><span>${t}</span><b>${graded(v)}</b></li>`).join('')}</ul><p class="note">Good is the best result, then Acceptable, Marginal and Poor. ${more}Checked ${esc(F.day(kit.crashData.checked))}. ${kit.link('See the results', c.tests.src)}.</p>` : more ? `<p class="note">${more}${kit.link('See its results', c.tests.src)}.</p>` : ''; };
-  // What the institute's results leave out. A passenger in back was tested only with the gas engine in some models: their hybrids have no result, and the gas version's is told.
-  const covers = c => `${(c.tests?.note || '').replace(c.backGas ? / The result with a passenger in back is for the gas engine only\./ : /$^/, '')}${c.backGas ? ` With a passenger in back the gas version got ${c.backGas}, ${globalThis.Best.WEAK[c.backGas]}. The hybrid has no result of its own.` : ''}`;
   // Two of them as a page's title, each on a line of its own. The longer line sets the size of the letters.
   // Long names leave out the makes on a small phone (css/sheet.css), and `--m` is the longest line then.
   const versusTitle = ([a, b]) => { const [n, m] = [name, short].map(f => Math.max(f(a).length, f(b).length + 3)); return `<h1 style="--n:${n};--m:${m}"${n > 18 ? ' class="long"' : ''}>${swap(a, 'First car')} ${swap(b, 'Second car', 'or ')}</h1>`; };
-  return { text, whole, swap, versusTitle, icons, sign, near$, nth, num, star, linked, measures, scale, garage, recalls, calls, tests, rated, tested, award, graded, institute, covers };
+  return { text, whole, swap, versusTitle, icons, sign, near$, nth, num, star, linked, measures, scale, garage, recalls, calls, tests, rated, tested, award, graded, institute };
 }

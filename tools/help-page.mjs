@@ -15,7 +15,7 @@ export function helpPage(kit) {
   }
   const lean = c => {
     const v = verdicts[c.id], g = v?.pick?.US;
-    return { ...Object.fromEntries('id make model year type fuel price dest stars legF headF cargo cargoMid clear len awdUnpriced cell ends backSeat'.split(' ').filter(k => c[k] != null).map(k => [k, c[k]])), ...(F.cargoRow(c) === 3 && { note: 'third row' }), ...Object.fromEntries(['own', 'ownHybrid'].filter(k => c[k]).map(k => [k, { left: { 5: c[k].left?.[5] }, insurance: c[k].insurance, upkeep: c[k].upkeep }])), ...(MEDIA[c.id]?.big && { big: 1 }), vers: versions(c),
+    return { ...Object.fromEntries('id make model year type fuel price dest stars legF headF cargo cargoMid clear len awdUnpriced cell ends backSeat'.split(' ').filter(k => c[k] != null).map(k => [k, c[k]])), ...(F.cargoRow(c) === 3 && { note: 'third row' }), ...Object.fromEntries(['own', 'ownHybrid'].filter(k => c[k]).map(k => [k, { left: { 5: c[k].left?.[5] }, insurance: c[k].insurance, upkeep: c[k].upkeep }])), ...(MEDIA[c.id]?.big && { big: 1 }), ...(c.tests?.hybrid && { backHybrid: c.tests.hybrid.ratings['Front crash, moderate overlap'] || '' }), vers: versions(c),
       ...(v && { say: v.short, but: v.drawbacks.slice(0, 2) }), ...(g && { pick: { id: g.trim, n: g.name, why: g.why } }) };
   };
   const cars = CARS.map(lean), n = CARS.length, rows = Math.ceil(n / 6), first = globalThis.Help.ASK[0];

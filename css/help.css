@@ -31,7 +31,7 @@
 #left .lead{max-width:60ch}#rules .note{max-width:92ch}
 
 /* The way in from the home page */
-.h-band{background:var(--tint)}.h-band .h-opts{margin-top:clamp(24px,2.8vw,44px)}.h-band .h-opts a{display:inline-flex;align-items:center;min-height:56px;padding:8px 24px;border-radius:var(--r);background:#fff;box-shadow:inset 0 0 0 1px #0e111226;font-weight:500;text-decoration:none;transition:background .16s}@media(hover:hover){.h-band .h-opts a:hover{background:#dfe3e4}}
+.h-band{background:var(--tint)}.h-band:has(+.tint){padding-bottom:0}.h-band .h-opts{margin-top:clamp(24px,2.8vw,44px)}.h-band .h-opts a{display:inline-flex;align-items:center;min-height:56px;padding:8px 24px;border-radius:var(--r);background:#fff;box-shadow:inset 0 0 0 1px #0e111226;font-weight:500;text-decoration:none;transition:background .16s}@media(hover:hover){.h-band .h-opts a:hover{background:#dfe3e4}}
 
 @media(max-width:899px){
  .h-top{display:block;min-height:0;padding:84px var(--g) 28px}.h-talk h1,.h-talk h1+.sub{font-size:clamp(29px,8vw,44px)}.h-talk .lead{margin-top:14px;font-size:18px}.h-opts{gap:8px}.h-opts button{min-height:48px;padding:8px 16px}.h-opts.twist{flex-wrap:nowrap;margin-inline:calc(var(--g)*-1);padding-inline:var(--g);overflow-x:auto;scrollbar-width:none}.h-opts.twist::-webkit-scrollbar{display:none}.h-opts.twist button{flex:none}

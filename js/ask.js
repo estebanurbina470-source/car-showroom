@@ -119,7 +119,7 @@ globalThis.Ask = (cars, brands, pay) => {
       const SEE = { warm: /^Heated front seats/, rear: /^Heated rear seats/, cool: /^Cooled front seats/, gate: /tailgate$/, glass: /moonroof|glass roof/i, camera: /^360-degree/, charge: /^Wireless phone charging/, dirt: /^All-terrain/ };
       const f = [part?.[1], ...wants.map(k => SEE[k]), cut && /\bleather\b/.test(s) && /^leather/i].filter(Boolean).map(re => parts.find(([name]) => re.test(name))).find(Boolean);
       if (f) {
-        const [name, has] = f, thing = /^[A-Z][a-z]/.test(name) ? name[0].toLowerCase() + name.slice(1) : name, i = has.indexOf('s'), extra = all.filter((t, k) => has[k] === 'o').map(t => t.n), on = and(extra.length > 4 ? [...extra.slice(0, 3), extra.length - 3 + ' more'] : extra);
+        const [name, has] = f, thing = /^(\S+[A-Z]|Apple|Google|\d)/.test(name) ? name : name[0].toLowerCase() + name.slice(1), i = has.indexOf('s'), extra = all.filter((t, k) => has[k] === 'o').map(t => t.n), on = and(extra.length > 4 ? [...extra.slice(0, 3), extra.length - 3 + ' more'] : extra);
         if (!/[^s]/.test(has)) return say('Yes, on every trim.', `Included: ${thing}.`, 'versions');
         if (i >= 0) return say(i ? `Yes, from the ${all[i].n} at ${usd(all[i].p)}.` : 'Yes, even on the cheapest one.', `Included: ${thing}.${extra.length ? ` It costs extra on the ${on}.` : ''}`, 'versions', [all[i].id]);
         if (/^[n?]*\?[n?]*$/.test(has)) return say('Nobody has confirmed that yet.', `No source we trust says which ${n} has it.`, 'versions');

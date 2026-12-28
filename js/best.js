@@ -1,14 +1,14 @@
 // Best cars by type of buyer: the rules, the ranking and the wording.
 // Shared by tools/build-pages.mjs, which writes each page, and js/guide.js, where a visitor can switch a rule off or move the dial.
 globalThis.Best = (() => {
-  const F = Facts, { usd, short, BASE } = F, YEARS = 5, num = n => n.toLocaleString('en-US'), feet = n => `${Math.floor(Math.round(n) / 12)} ft ${Math.round(n) % 12} in`, cap = t => t[0].toUpperCase() + t.slice(1);
+  const F = Facts, { usd, short, BASE } = F, YEARS = 5, num = n => n.toLocaleString('en-US'), feet = n => `${Math.floor(Math.round(n) / 12)} ft ${Math.round(n) % 12} in`, cap = t => t[0].toUpperCase() + t.slice(1), lower = t => t.replace(/^(?:No|It|An?|We|Trunk) /, w => w.toLowerCase());
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
   // What a car has to have. `ok` answers true or false, or null where nobody has published the figure. `but` says how it falls short, and `shy` whether that was close.
   // A rule marked `fixed` is what the page is about, so it cannot be switched off.
   const STARS = { id: 'crash', say: '5-star crash rating', ok: c => c.stars ? c.stars >= 5 : null, but: c => c.stars ? `${c.stars} of 5 stars in the crash tests` : 'No overall crash rating yet', shy: () => true, brief: c => c.stars ? `${c.stars} of 5 stars` : 'Not rated yet' };
   // The insurance institute's front crash test has had a passenger in the back seat since 2022. A car that keeps that passenger safe gets Good or Acceptable.
-  const WEAK = { Poor: 'the lowest result', Marginal: 'the second-lowest result' }, BACK = { id: 'back', say: 'Back seat crash test', ok: c => c.backSeat ? !WEAK[c.backSeat] : null, but: c => c.backSeat ? `${c.backSeat}, ${WEAK[c.backSeat]}, for the passenger in back in the insurance institute’s front crash test` : c.kin ? 'No crash test result for the hybrid with a passenger in back' : 'No crash test result with a passenger in back', shy: () => true, brief: c => c.backSeat || 'No result yet' };
+  const WEAK = { Poor: 'the lowest result', Marginal: 'the second-lowest result' }, BACK_AT = 'for the passenger in back in the insurance institute’s front crash test', BACK = { id: 'back', say: 'Back seat crash test', ok: c => c.backSeat ? !WEAK[c.backSeat] : null, but: c => c.backSeat ? `${c.backSeat}, ${WEAK[c.backSeat]}, ${BACK_AT}` : c.kin ? 'No crash test result for the hybrid with a passenger in back' : 'No crash test result with a passenger in back', shy: () => true, brief: c => c.backSeat || 'No result yet' };
   const LEG = n => ({ id: 'leg', say: `${n} in of rear legroom`, ok: c => c.legR == null ? null : c.legR >= n, but: c => c.legR == null ? 'No published rear legroom' : `${c.legR} in of rear legroom`, shy: c => c.legR >= n - 2, brief: c => c.legR == null ? 'Not published' : `${c.legR} in` });
   const TRUNK = n => ({ id: 'trunk', say: `${n} cu ft of trunk`, ok: c => F.cargoRow(c) % 3 === 0 || c.cargo == null ? null : c.cargo >= n, but: c => c.type === 'Truck' ? 'An open bed, no trunk' : F.cargoRow(c) === 3 ? 'Trunk size known only behind the third row' : c.cargo == null ? 'No published trunk size' : `${c.cargo} cu ft of trunk`, shy: c => F.cargoRow(c) && (c.cargo == null || c.cargo >= n - 4), brief: c => c.type === 'Truck' ? 'Open bed' : F.cargoRow(c) === 3 ? 'Third row up only' : c.cargo == null ? 'Not published' : `${c.cargo} cu ft` });
 
@@ -16,7 +16,7 @@ globalThis.Best = (() => {
   const own = (c, miles) => F.perMile(c, { ...BASE, miles })?.all ?? null, OWN = 'The order is the cost to own for five years: lost value, delivery, loan interest, gas or charging, insurance and upkeep.';
   // For people who drive for a living: the car, and everything that keeps it moving. Nothing comes off for selling it, because so many miles leave little.
   const work = (c, x) => { const fuel = F.fuelCost(c, { ...BASE, miles: x.dial, power: x.road ? ROAD : BASE.power }); return fuel == null || c.dest == null || !c.own ? null : c.price + c.dest + YEARS * (fuel + x.dial * c.own.upkeep / 100); };
-  const ROAD = 43.7, trip = d => d * 2 * 240 + 5000, MILES = { say: 'Miles you drive a year', ask: 'What if you drive more?', min: 5000, max: 40000, step: 1000, at: 12000, show: num, tell: v => `${num(v)} miles a year` };
+  const ROAD = 43.7, trip = d => d * 2 * 240 + 5000, MILES = { say: 'Miles you drive a year', ask: 'What if you drive more?', min: 5000, max: 40000, step: 1000, at: 12000, show: num, tell: v => `${num(v)}\u00a0miles a\u00a0year` };
 
   // The cheapest version rated for a trailer, and the most any version can pull.
   const hauls = (c, x) => c.pulls?.find(t => t.tow >= x.dial), most = c => c.pulls?.length ? Math.max(...c.pulls.map(t => t.tow)) : null, mid = c => c.cargo3 != null ? ', third row folded' : '';
@@ -34,7 +34,7 @@ globalThis.Best = (() => {
 
   // Sources for the tips.
   const CARS = 'https://www.cars.com/articles/', TIPS = {
-    back: ['In 2022 the insurance institute put a second dummy, the size of a small woman or a 12-year-old, in the back seat for its front crash test. Some cars with 5 government stars still do poorly there.', 'https://www.iihs.org/ratings/about-our-tests/moderate-overlap-front'],
+    back: ['In 2022 the insurance institute put a second dummy, the size of a small woman or a 12-year-old, in the back seat for its front crash test. Some cars with 5 government stars still do poorly there. The institute rarely says whether a result covers the hybrid of the same car, so we hold the hybrid to it too.', 'https://www.iihs.org/ratings/about-our-tests/moderate-overlap-front'],
     seats: ['Cars.com’s child seat testers gave the 2025 Hyundai Tucson Hybrid and Subaru Crosstrek straight As for fitting child seats.', CARS + '2025-best-cars-for-car-seats-512646/'],
     three: ['Three child seats side by side fit in the back of the Jeep Grand Cherokee, Chevrolet Silverado 1500, Ford F-150, GMC Sierra 1500, Ram 1500 and Toyota Tundra, in Cars.com’s own tests of 2025 and 2026 models.', CARS + 'which-cars-fit-3-car-seats-436141'],
     age: ['Insurance depends on your age. Full coverage averages $4,641 a year at 20 and $2,167 at 40. Our five-year costs are for a 40-year-old, so get a quote before you choose.', 'https://www.insurance.com/auto-insurance/average-cost-car-insurance'],
@@ -53,7 +53,7 @@ globalThis.Best = (() => {
     { id: 'first-car', by: 'a first car', who: 'First-time buyers', h: 'Best first cars', lead: 'Easy to afford, safe and cheap to keep.', win: 'Under your limit, and the least to own',
       rules: [{ id: 'price', say: x => `Under ${usd(x.dial)}`, fixed: true, ok: (c, x) => c.price <= x.dial, but: c => `It starts at ${usd(c.price)}`, shy: (c, x) => c.price <= x.dial + 1500, brief: c => usd(c.price) }, STARS], dial: { say: 'The most you want to pay', ask: 'What if you spend more?', span: (a, b) => a === b ? usd(a) : `${usd(a)} to ${usd(b)}`, min: 23000, max: 45000, step: 500, at: 30000, show: usd, tell: v => `a ${usd(v)} limit` }, rank: { of: c => own(c, BASE.miles), unit: 'to own for five years', how: OWN }, bits: ['price', 'mpg', 'leg'], edge: ['price', 'mpg', 'leg', 'trunk'], want: 'blind', tips: [TIPS.age] },
     { id: 'taxi-and-ride-share', by: 'taxi and ride-share work', who: 'Taxi and ride-share drivers', h: 'Best cars for taxi and ride-share drivers', lead: 'Room for riders, and cheap to run all day.', win: 'Room for riders, and the least to buy and run',
-      rules: [LEG(37), TRUNK(14), STARS], road: true, dial: { say: 'Miles you drive a year', ask: 'What if you drive more?', min: 10000, max: 80000, step: 2500, at: 32500, show: num, tell: v => `${num(v)} miles a year` }, rank: { of: work, unit: 'to buy and run for five years', how: 'The order is what five years on the road cost: the car, delivery, gas or charging, service, repairs and tires. We leave out insurance for paid driving, licenses, and what the car might sell for after so many miles.' }, bits: ['leg', 'trunk', 'city'], edge: ['price', 'mpg', 'leg', 'trunk'], tips: [TIPS.uber, TIPS.miles, TIPS.plug] },
+      rules: [LEG(37), TRUNK(14), STARS], road: true, dial: { say: 'Miles you drive a year', ask: 'What if you drive more?', min: 10000, max: 80000, step: 2500, at: 32500, show: num, tell: v => `${num(v)}\u00a0miles a\u00a0year` }, rank: { of: work, unit: 'to buy and run for five years', how: 'The order is what five years on the road cost: the car, delivery, gas or charging, service, repairs and tires. We leave out insurance for paid driving, licenses, and what the car might sell for after so many miles.' }, bits: ['leg', 'trunk', 'city'], edge: ['price', 'mpg', 'leg', 'trunk'], tips: [TIPS.uber, TIPS.miles, TIPS.plug] },
     { id: 'long-commutes', by: 'a long commute', who: 'Long commutes', h: 'Best cars for a long commute', lead: 'The lowest cost when you drive a lot.', win: 'Easy on gas, and the least to own',
       rules: [{ id: 'far', say: '40 mpg on the highway, or electric', ok: c => c.kwh ? true : c.hwy == null ? null : c.hwy >= 40, but: c => c.hwy == null ? 'No published highway figure' : `${c.hwy} mpg on the highway`, shy: c => c.hwy >= 37, brief: c => c.hwy == null ? 'Not published' : `${c.hwy} mpg` }, STARS], dial: { say: 'Miles to work, one way', ask: 'What if work is farther away?', min: 10, max: 90, step: 5, at: 40, show: num, tell: v => `${v} miles each way` }, rank: { of: (c, x) => own(c, trip(x.dial)), unit: 'to own for five years', how: OWN + ' We count 240 workdays a year, there and back, and 5,000 other miles.' }, bits: ['hwy', 'leg', 'price'], edge: ['price', 'mpg', 'leg', 'trunk'], want: 'cruise', tips: [] },
     { id: 'snow-and-dirt-roads', by: 'snow and dirt roads', who: 'Snow and dirt roads', h: 'Best cars for snow and dirt roads', lead: 'All four wheels driven, for the least money.', win: 'All four wheels driven, for the least money',
@@ -70,10 +70,10 @@ globalThis.Best = (() => {
 
   // Costs to own are estimates, so two of them this close say nothing about which car is cheaper.
   const TIE = 500, close = (r, gap) => !r.g.rank.sure && gap < TIE;
-  // A model stands in a ranking once: with its cheapest version, or with its hybrid (`also`) where that costs less or is the only one that gets in. `other` is the one left out, if it would have got in too.
+  // A model stands in a ranking once: with its cheapest version, or with its hybrid (`also`) where that costs less or is the only one that gets in. `other` is the one left out, if it would have got in too, and `out` the one that a rule stopped.
   function stand(c, g, x, on) {
     const [r, o] = [c, ...(c.also || [])].map(c => ({ c, v: g.rank.of(c, x), miss: on.filter(q => q.ok(c, x) !== true) })).sort((a, b) => (a.v == null) - (b.v == null) || a.miss.length - b.miss.length || a.v - b.v);
-    if (o?.v != null && !r.miss.length && !o.miss.length) r.other = o; return r;
+    if (o && !r.miss.length) if (o.v != null && !o.miss.length) r.other = o; else r.out = o; return r;
   }
   // Runs a guide. x: { dial, off: [ids of rules switched off], road: an electric car charges on the road }.
   function run(g, cars, x = {}) {
@@ -94,16 +94,16 @@ globalThis.Best = (() => {
 
   const edges = (c, r) => r.picks.length < 3 ? [] : r.g.edge.filter(k => { const f = EDGE[k][0], l = r.picks.map(p => f(p.c, r.x)), v = f(c, r.x); return v != null && v !== -1 && l.every(o => o != null) && l.filter(o => o >= v).length === 1; }).slice(0, 2).map(k => EDGE[k][1](c, r.x));
   function why(i, r) {
-    const { c, v, other } = r.picks[i], top = r.picks[0], next = r.picks[1], e = edges(c, r), gap = Math.round(i ? v - top.v : next ? next.v - v : 0), of = c => `the ${esc(short(c))}`, more = other && Math.round(other.v - v);
+    const { c, v, other, out } = r.picks[i], top = r.picks[0], next = r.picks[1], e = edges(c, r), gap = Math.round(i ? v - top.v : next ? next.v - v : 0), of = c => `the ${esc(short(c))}`, more = other && Math.round(other.v - v);
     if (e.length > 1) e[1] = e[1].replace(' of these', '');
-    return [!i && !next ? 'The only one that has it all.' : !gap ? `The same as ${of((i ? top : next).c)}.` : close(r, gap) ? `About the same as ${of((i ? top : next).c)}, ${usd(gap)} apart.` : i ? `${usd(gap)} more than ${of(top.c)}.` : `${usd(gap)} less than the next one, ${of(next.c)}.`, other && `The ${c.kin ? 'gas version' : 'hybrid'} ${close(r, more) ? 'costs about the same' : `comes to ${usd(more)} more`}.`, e.length && `${cap(e.join(', and '))}.`].filter(Boolean).join(' ');
+    return [!i && !next ? 'The only one that has it all.' : !gap ? `The same as ${of((i ? top : next).c)}.` : close(r, gap) ? `About the same as ${of((i ? top : next).c)}, ${usd(gap)} apart.` : i ? `${usd(gap)} more than ${of(top.c)}.` : `${usd(gap)} less than the next one, ${of(next.c)}.`, other && `${c.kin ? 'With the gas engine' : 'As a hybrid'} it costs ${close(r, more) ? 'about the same' : `${usd(more)} more`}.`, out && `The ${c.kin ? 'gas version' : 'hybrid'} is left out: ${out.miss.length ? lower(out.miss[0].but(out.c, r.x)) : 'we don’t know all its costs yet'}.`, e.length && `${cap(e.join(', and '))}.`].filter(Boolean).join(' ');
   }
   // The cheapest version with one more thing worth having, where every cheaper one is known to go without it.
   const extra = (g, c) => { const w = g.want && c.get?.[g.want]; return w ? w === 1 ? `${WANT[g.want]} is included.` : `${WANT[g.want]} comes with the ${esc(w[0])}, ${usd(w[1])}.` : ''; };
 
   // A weak result for the passenger in back is said wherever such a car is ranked, also where it is no rule.
   // So is a resale figure we had to work out, because the ranking leans on it.
-  const warn = c => (c.kin && c.own?.leftGuess?.includes('5') ? `<p class="b-warn">This hybrid is new, so what it will be worth in five years is our estimate.</p>` : '') + (WEAK[c.backSeat] ? `<p class="b-warn">${esc(BACK.but(c))}.</p>` : WEAK[c.backGas] ? `<p class="b-warn">The gas version got ${c.backGas}, ${WEAK[c.backGas]}, for the passenger in back in the insurance institute’s front crash test. The hybrid has no result of its own.</p>` : '');
+  const warn = c => (c.kin && c.own?.leftGuess?.includes('5') ? `<p class="b-warn">This hybrid is new, so what it will be worth in five years is our estimate.</p>` : '') + (WEAK[c.backSeat] ? `<p class="b-warn">${esc(BACK.but(c))}.${c.kin ? ' The institute doesn’t say whether that covers the hybrid.' : ''}</p>` : WEAK[c.backGas] ? `<p class="b-warn">The gas version got ${c.backGas}, ${WEAK[c.backGas]}, ${BACK_AT}. The institute says that doesn’t count for the hybrid.</p>` : '');
   // The page of a car. A hybrid of a gas model has its part of the model's page.
   const page = (c, root) => `${root}cars/${c.id}/${c.kin ? '#hybrid' : ''}`;
 
@@ -137,5 +137,5 @@ globalThis.Best = (() => {
     let left = r.field.map(f => f.c); const rows = Math.ceil(r.total / 6), x = r.x, l = r.on.map(q => { const gone = left.filter(c => q.ok(c, x) !== true); left = left.filter(c => q.ok(c, x) === true); return [say(q, x), gone, c => q.brief(c, x), left.length]; });
     return l.filter(e => e[1].length).map(([t, gone, b, n]) => `<li><div><h3>${esc(t)}</h3><p>${gone.length === 1 ? 'One car stops here' : `${gone.length} cars stop here`}, ${n} ${n === 1 ? 'goes' : 'go'} on.</p></div><ul>${gone.map(c => wee(c, b(c), root, rows)).join('')}</ul></li>`).join('') + (r.picks.length ? `<li class="in"><div><h3>All of it</h3><p>${r.picks.length === 1 ? 'One car' : `${r.picks.length} cars`}, in order of cost.</p></div><ul>${r.picks.map(p => wee(p.c, usd(p.v), root, rows)).join('')}</ul></li>` : '');
   }
-  return { GUIDES, WANT, WEAK, guide, page, run, spans, say, why, count, same, scale, axis, row, missed, three, firsts, falls, feet, ends, YEARS };
+  return { GUIDES, WANT, WEAK, guide, trip, page, run, spans, say, why, count, same, scale, axis, row, missed, three, firsts, falls, feet, ends, YEARS };
 })();
