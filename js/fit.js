@@ -1,8 +1,8 @@
 // "Will it fit my life?": what you tap goes into the car on show, and the list below says which of the others take it. The rules are in js/load.js, the drawing in js/trunk.js.
 // The address keeps the load, so a link opens it again: #<car>/<thing>-<how many>,…/<people>/<child seats>. A thing with a size of its own is own:<length>x<width>x<height>.
 {
-  const $ = i => document.getElementById(i), D = JSON.parse($('data').textContent), { cars, G, sets } = D, BY = Object.fromEntries(cars.map(c => [c.id, c])), TH = Object.fromEntries(D.things.map(t => [t.id, t])), MOST = 14, ROOT = '../', view = $('view'), OWN = { id: 'own', name: 'Something else', one: 'thing you typed in', many: 'things you typed in', color: '#c9a377' };
-  const st = {}, order = [...$('car').options].map(o => o.value); let R = new Map(), job = 0, stage = null, tags = null, top = false, said = '';
+  const $ = i => document.getElementById(i), D = JSON.parse($('data').textContent), { cars, G, sets } = D, BY = Object.fromEntries(cars.map(c => [c.id, c])), TH = Object.fromEntries(D.things.map(t => [t.id, t])), MOST = 14, ROOT = '../', view = $('view'), OWN = { id: 'own', name: 'Your own thing', one: 'thing you typed in', many: 'things you typed in', color: '#c9a377' };
+  const st = {}, order = [...$('car').options].map(o => o.value); let R = new Map(), job = 0, stage = null, tags = null, top = false, said = '', rows = null;
   const own = (l, w, h) => { const d = [l, w, h].map(v => Math.round(v * 10) / 10).sort((a, b) => b - a); return d.every(v => v >= 1 && v <= 240) ? { ...OWN, d } : null; };
   const parse = s => { const b = new Map(); for (const p of (s || '').split(',')) { const m = /^(own:([\d.]+)x([\d.]+)x([\d.]+)|[\w-]+?)-(\d)$/.exec(p); if (!m || !+m[5]) continue; const t = m[2] ? own(+m[2], +m[3], +m[4]) : TH[m[1]]; if (t) b.set(t.id, [t, +m[5]]); } return b; };
   const write = b => [...b.values()].map(([t, n]) => `${t.id === 'own' ? 'own:' + t.d.join('x') : t.id}-${n}`).join(','), pieces = b => [...b.values()].reduce((a, [t, n]) => a + n * (t.each || 1), 0);
@@ -16,21 +16,24 @@
   function draw(fresh) {
     if (R.key !== key()) { R = new Map(); R.key = key(); } const c = BY[st.car], r = R.get(c.id) || judge(c); R.set(c.id, r); const w = Load.say(r);
     history.replaceState(null, '', `#${st.car}/${key()}`); $('car').value = c.id; const words = `<p class="l-head2">${Facts.whole(Load.esc(w.head))}</p><p class="l-more">${Facts.whole(Load.esc(w.more))}</p>`; if (words !== said) $('says').innerHTML = said = words;
-    $('says').classList.toggle('no', r.state === 'no'); $('size').innerHTML = Facts.whole(Load.size(r)); $('seat').innerHTML = kids(c, r); $('seat').hidden = !st.kids;
+    $('says').classList.toggle('no', r.state === 'no'); $('size').innerHTML = Facts.whole(Load.size(r)); $('seat').innerHTML = Load.anchors(c, st.kids); $('seat').hidden = !st.kids; const is = Load.boxIs(r), sum = $('box').querySelector('summary'); sum.children[0].textContent = is[0]; sum.children[1].textContent = is[1]; $('box').hidden = !is[1];
     for (const a of document.querySelectorAll('[data-more]')) a.href = `${ROOT}cars/${c.id}/`; for (const b of document.querySelectorAll('.l-top .save')) { b.dataset.save = c.id; b.dataset.name = c.name; } Shortlist.paint();
     view.setAttribute('aria-label', `${c.name} from behind. ${w.head} ${w.more}`); if (stage) stage.show(r, fresh); else view.innerHTML = Load.plan(r); $('turn').hidden = !stage;
     for (const li of $('things').children) { const n = st.bag.get(li.dataset.id)?.[1] || 0; li.classList.toggle('on', n > 0); li.querySelector('output').textContent = n; } $('who').textContent = st.who; $('kids').textContent = st.kids;
-    const o = st.bag.get('own'); $('ownAsk').querySelector('span').textContent = o ? `${o[0].d.join(' × ')} in` : 'Type its size'; sets.forEach((s, i) => $('sets').children[i].setAttribute('aria-pressed', write(parse(s.bag)) === write(st.bag) && s.who === st.who)); $('sets').lastElementChild.setAttribute('aria-pressed', !st.bag.size); $('colors').innerHTML = Load.colors({ items: r.items, left: [] });
-    if (fresh) { const s = $('sets'), on = s.querySelector('[aria-pressed=true]'); if (on) { const a = s.getBoundingClientRect(), b = on.getBoundingClientRect(); s.scrollLeft += b.left - a.left - (a.width - b.width) / 2; } } // on a phone the row is wider than the screen
+    const o = st.bag.get('own'); $('ownAsk').querySelector('span').textContent = o ? `${o[0].d.join(' × ')} in` : 'Type its size'; sets.forEach((s, i) => $('sets').querySelectorAll('button')[i].setAttribute('aria-pressed', write(parse(s.bag)) === write(st.bag) && s.who === st.who && s.kids === st.kids)); $('crewIs').textContent = Load.crew(st.who, st.kids); $('colors').innerHTML = Load.colors({ items: r.items, left: [] }); inside();
     for (const b of document.querySelectorAll('[data-who]')) b.disabled = st.who + +b.dataset.who < 1 || st.who + +b.dataset.who > 8; for (const b of document.querySelectorAll('[data-kids]')) b.disabled = st.kids + +b.dataset.kids < 0 || st.kids + +b.dataset.kids > Math.min(3, st.who - 1);
     others(++job);
   }
+  // What is in the trunk, one row for each kind of thing. The rows stay while only a number changes, so that a finger or a key keeps its place.
+  function inside() {
+    const b = [...st.bag.values()], k = b.map(([t]) => t.id + t.d).join(), box = $('cart'); $('none').hidden = !!b.length; $('empty').hidden = !b.length;
+    if (k !== rows) { rows = k; box.innerHTML = Load.cart(b, D.at); } else b.forEach(([, n], i) => { box.children[i].querySelector('output').textContent = n; });
+  }
   function others(mine) {
-    const left = cars.filter(c => !R.has(c.id)), go = () => { if (mine !== job) return; const t = performance.now(); while (left.length && performance.now() - t < 9) { const c = left.shift(); R.set(c.id, judge(c)); } if (left.length) return setTimeout(go); const all = cars.map(c => R.get(c.id)); $('count').textContent = Load.count(all); $('lists').innerHTML = Load.lists(all, st.car); fold(); }; go();
+    const left = cars.filter(c => !R.has(c.id)), go = () => { if (mine !== job) return; const t = performance.now(); while (left.length && performance.now() - t < 9) { const c = left.shift(); R.set(c.id, judge(c)); } if (left.length) return setTimeout(go); const all = cars.map(c => R.get(c.id)); $('count').textContent = Load.count(all); $('order').textContent = Load.order(all); $('few').innerHTML = Load.few(all, st.car, ROOT); $('lists').innerHTML = Load.lists(all, st.car); fold(); }; go();
   }
   // On a phone each group shows its first six
   const fold = () => { for (const u of $('lists').querySelectorAll('.l-cards')) { const n = u.children.length; if (n > 7) { u.classList.add('few'); u.insertAdjacentHTML('afterend', `<button type="button" class="btn l-rest">Show all ${n}</button>`); } } };
-  const kids = (c, r) => !st.kids ? '' : `${c.anchors ? `Child seat anchors: <b>${c.anchors}</b>. That is how easy the <a href="https://www.iihs.org/ratings/child-seat-anchors">Insurance Institute</a> finds them to use.` : 'The Insurance Institute has not rated its child seat anchors.'}${st.kids > 2 ? ' Three child seats side by side are tight in most cars, so try yours before you buy.' : ''}`;
 
   function add(id, by) {
     const had = st.bag.get(id), t = had?.[0] || TH[id]; if (!t) return; const n = (had?.[1] || 0) + by; if (n < 0 || n > Load.MOST) return;
@@ -38,14 +41,18 @@
   }
   const tell = t => { $('says').innerHTML = `<p class="l-head2">That’s a full load.</p><p class="l-more">${t}</p>`; said = ''; };
 
-  $('things').addEventListener('click', e => { const b = e.target.closest('button'), li = e.target.closest('li'); if (!b) return; const id = li.dataset.id; if (b.dataset.by) { add(id, +b.dataset.by); if (!st.bag.has(id)) li.querySelector('.l-add').focus({ preventScroll: true }); } else if (id === 'own') { const f = $('ownForm'); f.hidden = !f.hidden; b.setAttribute('aria-expanded', !f.hidden); if (!f.hidden) f.elements.l.focus(); } else add(id, 1); });
+  // A row more or less above must not move the picture someone is tapping
+  const still = (e, act) => { const y = e.getBoundingClientRect().top; act(); const d = e.getBoundingClientRect().top - y; if (d) scrollBy({ top: d, behavior: 'instant' }); };
+  $('cart').addEventListener('click', e => { const b = e.target.closest('button'), id = b?.closest('li').dataset.id; if (!b) return; add(id, +b.dataset.by); if (!st.bag.has(id)) $('adds').firstElementChild.focus({ preventScroll: true }); });
+  $('empty').addEventListener('click', () => { set({ bag: '', who: st.who, kids: st.kids }); $('adds').open = true; draw(); $('adds').firstElementChild.focus({ preventScroll: true }); });
+  $('things').addEventListener('click', e => { const b = e.target.closest('button'), li = e.target.closest('li'); if (!b) return; const id = li.dataset.id; if (b.dataset.by) { still(li, () => add(id, +b.dataset.by)); if (!st.bag.has(id)) li.querySelector('.l-add').focus({ preventScroll: true }); } else if (id === 'own') { const f = $('ownForm'); f.hidden = !f.hidden; b.setAttribute('aria-expanded', !f.hidden); if (!f.hidden) f.elements.l.focus(); } else still(li, () => add(id, 1)); });
   $('ownForm').addEventListener('submit', e => { e.preventDefault(); const f = e.target.elements, t = own(...['l', 'w', 'h'].map(k => +f[k].value / +f.u.value)); if (!t) return; if (!st.bag.has('own') && pieces(st.bag) >= MOST) return tell(`We load up to ${MOST} things at once. Take something out first.`); st.bag.set('own', [t, 1]); e.target.hidden = true; $('ownAsk').setAttribute('aria-expanded', 'false'); $('ownAsk').focus({ preventScroll: true }); draw(); });
   document.querySelector('.l-who').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.who) { st.who += +b.dataset.who; st.kids = Math.min(st.kids, st.who - 1); } else st.kids += +b.dataset.kids; draw(); });
-  $('sets').addEventListener('click', e => { const s = e.target.closest('button')?.dataset.set; if (s == null) return; set(s === 'none' ? { bag: '', who: st.who, kids: st.kids } : sets[s]); draw(); });
-  const go = id => { st.car = id; draw(true); for (const b of $('lists').querySelectorAll('[data-car]')) b.toggleAttribute('aria-current', b.dataset.car === id); };
+  $('sets').addEventListener('click', e => { const s = e.target.closest('button')?.dataset.set; if (s == null) return; set(sets[s]); draw(); });
+  const go = id => { st.car = id; draw(true); for (const b of $('all').querySelectorAll('[data-car]')) b.dataset.car === id ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'); };
   $('car').addEventListener('change', e => go(e.target.value));
   for (const b of document.querySelectorAll('[data-go]')) b.addEventListener('click', () => go(order[(order.indexOf(st.car) + +b.dataset.go + order.length) % order.length]));
-  $('lists').addEventListener('click', e => { const c = e.target.closest('[data-car]'), m = e.target.closest('.l-rest'); if (m) { m.previousElementSibling.classList.remove('few'); m.remove(); } if (c) { go(c.dataset.car); $('top').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); } });
+  $('all').addEventListener('click', e => { const c = e.target.closest('[data-car]'), m = e.target.closest('.l-rest'); if (m) { m.previousElementSibling.classList.remove('few'); m.remove(); } if (c) { go(c.dataset.car); $('top').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); } });
   addEventListener('hashchange', () => { if (read()) draw(true); });
 
   // The 3D car takes the place of the drawing once everything it needs is here. Where the browser can't show it, the drawing stays.

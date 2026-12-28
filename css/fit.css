@@ -1,4 +1,5 @@
 /* "Will it fit my life?": the see-through car stays in view while you pick what to carry (tools/fit-page.mjs, js/fit.js, js/trunk.js) */
+html{overflow-anchor:none} /* js/fit.js keeps the tapped picture in place itself */
 .l-top{display:grid;grid-template-columns:minmax(0,1fr) clamp(410px,36vw,660px);grid-template-rows:auto 1fr;padding:0 var(--g) clamp(56px,6vw,110px) 0;scroll-margin-top:80px}
 .l-head{grid-area:1/2;padding-top:var(--finds)}.l-head h1,.l-head .sub{font-size:clamp(32px,3.05vw,58px)}
 .l-load{grid-area:2/2}
@@ -14,19 +15,31 @@
 .l-head2{font-size:clamp(29px,3.1vw,54px);font-weight:430;font-stretch:112%;letter-spacing:-.022em;line-height:1.06;text-wrap:balance}.no .l-head2{color:#b3261e}
 .l-more{margin-top:8px;max-width:58ch;font-size:clamp(16px,1.2vw,19px);line-height:1.45;color:var(--soft);text-wrap:pretty}.l-says .acts{margin-top:10px}
 
-/* What you carry: tiles in even rows. A tap adds one, a chosen one gets an ink line and its own counter. */
-.l-load .tabs{flex-wrap:wrap;gap:0 clamp(16px,1.5vw,26px);margin:clamp(18px,1.9vw,34px) 0 0;padding:0}
-.l-who{display:flex;flex-wrap:wrap;gap:0 clamp(24px,2.6vw,52px);margin-top:14px;padding-block:6px;border-block:1px solid var(--line)}.l-step{display:flex;align-items:center}.l-step span{margin-right:8px;font-weight:500}
+/* Six loads to start with, each a picture of what goes in */
+.l-sets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:clamp(18px,1.9vw,34px);list-style:none}
+.l-sets button{display:block;width:100%;height:100%;padding:4px 4px 11px;text-align:left;border-radius:var(--r);background:var(--tint);transition:background .16s,box-shadow .16s}.l-sets i{display:block;aspect-ratio:840/598;background:url(../pictures/loads.webp) calc(var(--x)*50%) calc(var(--y)*100%)/300% 200% no-repeat;transition:transform .2s var(--ease)}.l-sets b{display:block;padding:3px 9px 0;font-weight:500;line-height:1.25}
+.l-sets button:active i{transform:scale(.97)}.l-sets [aria-pressed=true]{background:#fff;box-shadow:inset 0 0 0 2px var(--ink)}
+/* What is in the trunk now, one row for each kind of thing */
+.l-in{margin-top:clamp(16px,1.5vw,26px)}.l-in>div{display:flex;justify-content:space-between;align-items:center;min-height:48px}.l-in h2{font-size:19px;font-weight:450;font-stretch:100%;letter-spacing:0;line-height:1.3}.l-in>p{padding:4px 0 18px;color:var(--soft)}
+.l-cart{list-style:none}.l-cart li{display:flex;align-items:center;gap:14px;min-height:60px;border-top:1px solid var(--line)}.l-cart i{flex:none;width:68px;margin-left:-4px}.l-cart p{flex:1;min-width:0;line-height:1.25}.l-cart b{display:block;font-weight:500}.l-cart small{font-size:14px;color:var(--soft)}
+/* All the rest waits behind one line each, with its answer in it */
+.l-load .more{margin-top:0}.l-load .more+.more{margin-top:-1px}.l-load .more>summary{min-height:58px}.l-load .more>:last-child{margin-bottom:22px}.l-load #size{color:var(--text)}
+.l-who{display:flex;flex-wrap:wrap;gap:0 clamp(24px,2.6vw,52px)}.l-step{display:flex;align-items:center}.l-step span{margin-right:8px;font-weight:500}
 :is(.l-step,.l-n) button{display:grid;place-items:center;width:46px;height:46px;font-size:23px;font-weight:400;line-height:1;color:var(--ink)}:is(.l-step,.l-n) button:disabled{opacity:.25;cursor:default}:is(.l-step,.l-n) output{min-width:1.4ch;font-size:19px;font-weight:500;text-align:center;font-variant-numeric:tabular-nums}
-.l-things{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px;margin-top:18px;list-style:none}
+/* Everything that can go in: a tap adds one, a chosen one gets an ink line and its own counter */
+.l-things{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px;margin-top:4px;list-style:none}
 .l-things li{position:relative;border-radius:var(--r);background:var(--tint);transition:background .16s,box-shadow .16s}.l-things .on{background:#fff;box-shadow:inset 0 0 0 2px var(--ink)}
-.l-add{display:block;width:100%;padding:10px 12px 12px;text-align:left;border-radius:var(--r)}.l-add i{display:block;aspect-ratio:4/3;margin:0 -4px 6px;background:url(../pictures/things.webp) calc(var(--x)*20%) calc(var(--y)*50%)/600% 300% no-repeat;transition:transform .2s var(--ease)}.l-add:active i{transform:scale(.96)}
+.l-add{display:block;width:100%;padding:10px 12px 12px;text-align:left;border-radius:var(--r)}:is(.l-add,.l-cart) i{display:block;aspect-ratio:4/3;background:url(../pictures/things.webp) calc(var(--x)*20%) calc(var(--y)*50%)/600% 300% no-repeat}.l-add i{margin:0 -4px 6px;transition:transform .2s var(--ease)}.l-add:active i{transform:scale(.96)}
 .l-add b{display:block;font-size:16px;font-weight:500;line-height:1.25}.l-add span{display:block;margin-top:2px;font-size:14px;line-height:1.5;color:var(--soft);white-space:nowrap}.on .l-add{padding-bottom:46px}.on .l-add span{display:none}
-.l-n{display:none}.on .l-n{position:absolute;inset:auto 2px 2px;display:flex;justify-content:space-between;align-items:center}
-.own i{background:none;position:relative}.own i::before{content:"";position:absolute;inset:16% 22%;border:1.6px dashed #0e111280;border-radius:4px}.own i::after{content:"+";position:absolute;inset:0;display:grid;place-items:center;font-size:30px;font-weight:300;font-style:normal}
+.l-things .l-n{display:none}.l-cart .l-n{display:flex;align-items:center;margin-right:-10px}.l-things .on .l-n{position:absolute;inset:auto 2px 2px;display:flex;justify-content:space-between;align-items:center}
+.l-load .any{background:none;position:relative}.any::before{content:"";position:absolute;inset:16% 22%;border:1.6px dashed #0e111280;border-radius:4px}.any::after{content:"+";position:absolute;inset:0;display:grid;place-items:center;font-size:30px;font-weight:300;font-style:normal}
 .l-own{margin-top:18px;padding:18px 20px 20px;border-radius:var(--r);background:var(--tint)}.l-own div{display:flex;flex-wrap:wrap;align-items:end;gap:10px 14px;margin-top:12px}.l-own label{display:grid;gap:4px;font-size:15px;color:var(--soft)}.l-own :is(input,select){height:52px;width:86px;padding:0 12px;border:0;border-radius:var(--r);background:#fff;box-shadow:inset 0 0 0 1px #0e111240;color:var(--ink);font-size:17px}.l-own select{width:98px}.l-own :is(input,select):focus-visible{outline:2px solid var(--ink);outline-offset:-2px;border-radius:var(--r)}
-.l-after .note{margin-top:18px}.l-after .acts{display:none}
-@media(hover:hover){.l-things li:not(.on):hover{background:#e3e6e6}.l-add:hover i{transform:scale(1.04)}.l-card:hover svg{background:#fff}}
+.l-load>.acts{display:none}
+@media(hover:hover){.l-sets [aria-pressed=false]:hover{background:#e3e6e6}.l-sets button:hover i{transform:scale(1.02)}.l-things li:not(.on):hover{background:#e3e6e6}.l-add:hover i{transform:scale(1.04)}.l-card:hover svg{background:#fff}.l-card:hover img{translate:calc(var(--fwd,1)*-1.2%) 0}}
+
+/* The cheapest that take it all, each with its picture */
+.l-cards.l-few{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(24px,2.6vw,44px) clamp(16px,1.8vw,32px);margin-top:clamp(28px,3vw,52px)}.l-few li{width:auto}.l-few img{display:block;width:132%;max-width:none;height:auto;margin:-6% -16% -3%;transition:translate .5s var(--ease)}#all{overflow-x:clip}.l-few b{font-size:18px}.l-few [aria-current] b{text-decoration:underline 2px;text-underline-offset:7px}
+#trunks .l-colors{margin-top:6px}
 
 /* All trunks from above, to one scale. The front of the car is on the left. Two short groups share a row. */
 #lists{--cg:clamp(16px,1.8vw,32px);--card:calc((100cqw - 4*var(--cg))/5);display:flex;flex-wrap:wrap;gap:0 var(--cg);container-type:inline-size}.l-group{margin-top:clamp(36px,3.8vw,68px)}.l-group:not(.l-some){width:100%}.l-some{display:flex;flex-direction:column}.l-some .l-cards{margin-top:auto;padding-top:20px}.l-group>:is(h3,p){contain:inline-size}.l-group h3 span{margin-left:.3em;color:var(--lose);font-weight:400}.l-group>p{margin-top:4px;color:var(--soft)}
@@ -36,7 +49,8 @@
 .l-key i{display:inline-block;width:26px;height:15px;margin:0 6px -2px 0;border:1.5px dashed var(--ink);border-radius:3px}.l-rest{margin-top:14px}
 .l-src{table-layout:auto}#colors{margin-top:clamp(20px,2vw,34px)}.l-src small a{font-size:inherit}
 
-@media(max-width:1239px){#lists{--card:calc((100cqw - 3*var(--cg))/4)}}@media(max-width:899px){#lists{--card:calc((100cqw - 2*var(--cg))/3)}}
+#how .fine{margin-top:4px}
+@media(max-width:1239px){.l-cards.l-few{grid-template-columns:repeat(4,minmax(0,1fr))}.l-few>:nth-child(n+5){display:none}#lists{--card:calc((100cqw - 3*var(--cg))/4)}}@media(max-width:899px){.l-cards.l-few{grid-template-columns:repeat(2,minmax(0,1fr))}#lists{--card:calc((100cqw - 2*var(--cg))/3)}}
 @media(min-width:960px){.l-rest{display:none}.l-view canvas{--m:linear-gradient(#0000 40px,#000 116px),linear-gradient(90deg,#000 calc(100% - 90px),#0000);-webkit-mask:var(--m);mask:var(--m);-webkit-mask-composite:source-in;mask-composite:intersect}}
 /* A phone or a small tablet: the car stands still at the top while the things go by */
 @media(max-width:959px){
@@ -45,21 +59,23 @@
  /* The car's name stands over the picture and the answer under it, so that two rows of things fit below on a small phone */
  .l-says{position:static}.l-car{position:absolute;inset:-4px var(--g) auto;margin:0 -11px 0 0}.l-car select{max-width:none;margin-right:auto;padding-left:0;font-size:19px}.l-car .ctl{order:1;width:44px}#says{position:absolute;inset:auto var(--g) 10px}
  .l-view canvas{--m:linear-gradient(#0000 26px,#000 66px);-webkit-mask:var(--m);mask:var(--m)}
- .l-turn{top:42px;right:var(--g);font-size:15px}.l-says .acts{display:none}.l-after .acts{display:flex;margin-top:14px}
+ .l-turn{top:42px;right:var(--g);font-size:15px}.l-says .acts{display:none}.l-load>.acts{display:flex;margin-top:18px}
  .l-head2{font-size:22px;letter-spacing:-.015em;line-height:1.15}.l-more{margin-top:3px;font-size:15px;line-height:1.35}
- .l-load{padding:0 var(--g)}.l-load .tabs{flex-wrap:nowrap;margin:10px calc(var(--g)*-1) 0;padding-inline:var(--g)}.l-who{margin-top:6px}
+ .l-load{padding:0 var(--g)}.l-sets{margin-top:16px}
  .l-things{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
  .few>:nth-child(n+7){display:none}
 }
+@media(min-width:620px) and (max-width:959px) and (min-height:481px){.l-sets{grid-template-columns:repeat(6,minmax(0,1fr))}.l-sets b{padding-inline:7px;font-size:15px}}
 @media(max-width:619px){
- .l-things{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}.l-add{padding:6px 9px 9px}.l-add i{margin:0 -3px 4px}.l-add b{font-size:14.5px;min-height:2.5em}.l-add span{font-size:12.5px;letter-spacing:-.02em}.on .l-add{padding-bottom:44px}.l-n button{width:38px;height:44px}
+ .l-sets{gap:8px}.l-sets button{padding:2px 2px 9px}.l-sets b{padding:1px 8px 0;font-size:15px}
+ .l-things{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.l-add{padding:6px 9px 9px}.l-add i{margin:0 -3px 4px}.l-add b{font-size:14.5px;min-height:2.5em}.l-add span{font-size:12.5px;letter-spacing:-.02em}.on .l-add{padding-bottom:44px}.l-things .l-n button{width:38px;height:44px}.l-cart p{line-height:1.3}
  #lists{--cg:14px;--card:calc((100cqw - var(--cg))/2)}.l-some{width:100%}.l-cards{row-gap:24px}.l-card em,.l-card span{font-size:16px}.l-tag{font-size:12.5px}
- .l-turn i{display:none}.l-turn{text-transform:capitalize}.l-who{justify-content:space-between;gap:0;padding-block:2px}.l-step span{margin-right:0;font-size:15.5px}.l-step button{width:38px}
+ .l-turn i{display:none}.l-turn{text-transform:capitalize}.l-who{justify-content:space-between;gap:0}.l-step span{margin-right:0;font-size:15.5px}.l-step button{width:38px}
  .l-src thead{display:none}.l-src :is(tr,th,td){display:block;padding:0;border:0}.l-src tr{padding:12px 0;border-top:1px solid var(--line)!important}
 }
 /* A phone held sideways: the car on one side, the things on the other */
 @media(max-width:959px) and (max-height:480px) and (orientation:landscape){
- .l-top{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding-right:var(--g)}.l-head{padding:var(--finds) 0 0}.l-head h1,.l-head .sub{font-size:26px}.l-load{padding:0}.l-load .tabs{margin:8px 0 0;padding:0;overflow-x:auto}
+ .l-top{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding-right:var(--g)}.l-head{padding:var(--finds) 0 0}.l-head h1,.l-head .sub{font-size:26px}.l-load{padding:0}.l-sets{margin-top:10px}
  .l-stage{top:0;height:calc(100svh - var(--dock));margin:0;padding-top:60px;box-shadow:none}.l-view{inset:52px 0 0}.l-view canvas{--m:linear-gradient(#0000,#000 34px)}.l-turn{display:none}.l-says{position:absolute;right:16px;bottom:6px}.l-car,#says{position:static}.l-car select{font-size:17px}.l-head2{font-size:19px}.l-more{font-size:14px}
- .l-who{flex-wrap:wrap}.l-things{grid-template-columns:repeat(auto-fill,minmax(122px,1fr))}
+ .l-who{flex-wrap:wrap}.l-sets{gap:8px}.l-sets b{padding-inline:7px;font-size:15px}.l-things{grid-template-columns:repeat(auto-fill,minmax(122px,1fr))}
 }
