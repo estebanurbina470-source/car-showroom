@@ -40,13 +40,34 @@ const PART = {
   'toyota-tundra': { 'Slow to go when you press the pedal': 'gas', 'Engines that fail': 'engine', 'Waiting for a reverse light repair': 'back', 'A fuel gauge that jumps to full': 'gauges' },
 };
 
+// The model years a total covers, first and last, where that is more than the years of the problems named. Counted in the agency's records that the files were made from.
+const SPAN = { 'chevrolet-equinox': [2025, 2027], 'chevrolet-traverse': [2024, 2027], 'chevrolet-trax': [2024, 2026], 'jeep-grand-cherokee': [2024, 2027], 'ram-1500': [2025, 2027], 'subaru-crosstrek': [2024, 2026], 'tesla-model-y': [2025, 2027], 'toyota-camry': [2025, 2027], 'toyota-corolla': [2023, 2027] };
+
+// A line of our own for the notes.
+const NOTE = { 'tesla-model-y': 'Only one of these reports is filed under 2026.' };
+
+// Our words in place of a sentence that says more than its count, or that repeats what the page says already. A line can go once the file itself says something else; the importer tells when that is.
+const SAY = [
+  ['toyota-rav4', 'Owners of the current RAV4 praise its fuel economy and quiet ride. The complaints are mostly about electronics: warning lights, sudden braking, and on the plug-in, losing power.', 'About four in ten complaints are about electronics: warning lights, sudden braking and, mostly on the plug-in, losing power. Drivers praise its fuel economy and quiet ride.'],
+  ['toyota-rav4', 'Seven of these 11 are the plug-in.', 'Seven of the 11 reports are about the plug-in.'],
+  ['honda-cr-v', 'Owners like how smoothly the CR-V rides and how well its controls are made. Sticky steering is by far the biggest complaint, mostly on 2023 cars, and Honda has recalled cars for it.', 'Sticky steering is by far the biggest complaint, mostly on 2023 cars, and Honda has recalled cars for it. Two owners we found praise the smooth ride.'],
+  ['kia-sportage', 'Owners mostly report shattered glass roofs, and on early hybrids a warning that stops the car.', 'Shattered glass roofs are the most common report. A warning that stops the car, on early hybrids, comes next.'],
+  ['kia-telluride', 'Only 26 reports exist for the 2027 Telluride, so no problems are listed. Reports about the earlier design are left out.', 'Reports about the earlier design are left out.'],
+  ['nissan-sentra', 'Only 28 reports exist for the 2026 Sentra, the first year of this design, so this picture may change.', 'The 2026 is the first year of this design, so this picture may change.'],
+  ['subaru-outback', 'Only 30 reports exist for the 2026 Outback, so this picture may change.', 'The 2026 is the first year of this design, so this picture may change.'],
+  ['mazda-cx-5', 'Only 29 reports exist for the new design, so this picture may change.', 'With so few reports, this picture may change.'],
+  ['hyundai-elantra', 'Only 111 reports were found for 2024 to 2026 cars, so this picture may change.', 'With so few reports, this picture may change.'],
+];
+
 // An owner's own words, exactly as they wrote them. A quote cut out of a longer sentence starts with dots. Quotes marked `hold` stay out.
 const said = s => s && !s.hold && { text: (/^[a-z]/.test(s.text) ? '…' : '') + s.text.trim(), year: s.carYear, date: s.date, url: s.url };
 const kind = s => /recall/i.test(s.name) ? 'recall' : /complaint/i.test(s.name) ? 'complaint' : 'page', link = s => ({ name: s.name, url: s.url, kind: kind(s) });
 const out = {}; let latest = '', lost = 0;
 for (const file of readdirSync(dir).filter(f => /-20\d\d\.json$/.test(f)).sort()) {
-  const d = JSON.parse(readFileSync(`${dir}/${file}`, 'utf8')), id = `${d.make} ${d.model}`.toLowerCase().replace(/[^a-z0-9]+/g, '-'), at = file.replace(/-20\d\d\.json$/, ''); if (d.format !== 'owner-voices/1') { console.warn(file, 'has another format'); continue; } if (!ids.has(at)) { console.log(at, 'is not on the site'); continue; }
-  const of = d.problems.map(p => p.complaints?.of).find(Boolean), years = [...new Set(d.problems.flatMap(p => p.years))].sort(), where = PART[at] || {};
+  const at = file.replace(/-20\d\d\.json$/, ''), raw = readFileSync(`${dir}/${file}`, 'utf8'), d = JSON.parse(SAY.filter(s => s[0] === at).reduce((t, [, was, now]) => t.includes(was) ? t.replaceAll(was, now) : (console.log(`${at}: the file no longer says “${was.slice(0, 60)}…”, so our words for it can go`), t), raw)); if (d.format !== 'owner-voices/1') { console.warn(file, 'has another format'); continue; } if (!ids.has(at)) { console.log(at, 'is not on the site'); continue; }
+  const of = d.problems.map(p => p.complaints?.of).find(Boolean), seen = d.problems.flatMap(p => p.years), years = SPAN[at] || (seen.length ? [...new Set([Math.min(...seen), Math.max(...seen)])] : []), where = PART[at] || {};
+  // Recalls that no problem names stand on their own; the first two notes are the same for every car and stand on the page anyway
+  const notes = [], recalled = []; for (const n of d.notes.slice(2)) { const l = n.split(/(?<=\.) (?=[A-Z])/), one = s => /\(recall \d\dV\d+/.test(s), rest = l.filter(s => !one(s)).join(' '); recalled.push(...l.filter(one)); if (rest) notes.push(rest); } if (NOTE[at]) notes.push(NOTE[at]);
   for (const p of d.problems) if (!where[p.title]) { console.warn(`${at}: “${p.title}” has no place in the car yet`); lost++; }
   out[at] = {
     sum: d.summary, ...(of && { of }), years,
@@ -54,8 +75,7 @@ for (const file of readdirSync(dir).filter(f => /-20\d\d\.json$/.test(f)).sort()
     problems: d.problems.map(p => ({ title: p.title, text: p.text, years: p.years, part: where[p.title] || null, ...(p.complaints && { n: p.complaints.count, ...(p.complaints.approximate && { about: 1 }) }), ...(said(p.said) && { said: said(p.said) }), src: p.sources.map(link) })).sort((a, b) => (b.n ?? -1) - (a.n ?? -1)),
     ...(d.loves.length && { likes: d.loves.map(l => ({ title: l.title, text: l.text, src: l.sources.map(link) })) }),
     ...(d.byBuyer.length && { buyers: d.byBuyer.map(b => ({ who: b.buyer, text: b.text, src: b.sources.map(link) })) }),
-    // The first two notes are the same for every car and stand on the page anyway
-    ...(d.notes.length > 2 && { notes: d.notes.slice(2) }), ...(d.readMore?.length && { more: d.readMore.map(m => ({ name: m.name.replace('Owner reviews at ', ''), url: m.url })) }),
+    ...(recalled.length && { recalled }), ...(notes.length && { notes }), ...(d.readMore?.length && { more: d.readMore.map(m => ({ name: m.name.replace('Owner reviews at ', ''), url: m.url })) }),
   }; if (d.checked > latest) latest = d.checked;
 }
 for (const id of ids) if (!out[id]) console.warn(id, 'has no file about its owners');

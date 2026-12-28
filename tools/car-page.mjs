@@ -5,7 +5,7 @@ import { ownersPart } from './owners.mjs';
 // One car's page: whether to buy it, which trim to get, where it stands among its own kind, and every fact with its source.
 // tools/build-pages.mjs calls it once per car. The look is css/sheet.css; js/sheet.js marks the part on screen, switches country and names the marks on the scales.
 export function carPage(kit, c) {
-  const { F, V, S, Signs, U, M, CARS, OWN, SITE, PAIRS, MEDIA, esc, usd, name, short, list, cap, and, src, link, still, heart, credit, versus, about, page, picture, top, verdicts, spoken, deep, places, assume } = kit, { text, icons, sign, near$, nth, num, linked, measures, scale, garage, calls, rated, tested, award, institute } = pieces(kit);
+  const { F, V, S, Signs, U, M, CARS, OWN, SITE, PAIRS, MEDIA, esc, usd, name, short, list, cap, and, src, link, still, heart, credit, versus, about, page, picture, top, verdicts, spoken, deep, places, assume } = kit, { text, icons, six, sign, near$, nth, num, linked, measures, scale, garage, calls, rated, tested, award, institute } = pieces(kit);
   const root = '../../', full = `${c.year} ${name(c)}`, v = verdicts[c.id], d = deep[c.id], k = F.cost(c), own = F.perMile(c), ev = c.fuel === 'Electric', all = d ? V.sale(d) : [], T = d && V.table(d), hall = `${root}showroom.html#${c.id}`, north = d ? V.canada(d) : { list: [] }, near = F.rivals(c, CARS).slice(0, 4), kinds = F.KINDS[c.type];
 
   // The first screen: the car, what we think of it in one line, what it costs.
@@ -57,7 +57,7 @@ ${few.length ? `<div class="p-gets"><h3>${got.base ? `What every ${text(short(c)
   const feats = d?.features?.length ? S.sorted(d).filter(f => S.kind(f) === 'safety') : [], on = (f, t) => f.trims[t.id] ?? f.trims.all, seen$ = f => all.map(t => on(f, t)).filter(Boolean), every = feats.filter(f => all.every(t => on(f, t) === 'standard')), partly = feats.filter(f => !every.includes(f) && seen$(f).length && seen$(f).every(s => s === 'standard')), some = feats.filter(f => !every.includes(f) && !partly.includes(f) && seen$(f).some(s => s !== 'none')), ca = kit.recallData.canada;
   const safety = `<section class="sec tint" id="safety"><h2 data-rise>How safe is it?</h2><div class="s-two">${rated(c)}${tested(c)}${award(c)}</div>
 ${institute(c)}
-${every.length ? `<h3>On every ${text(short(c))}</h3>${icons(every.map(sign))}` : ''}${partly.length ? `<h3>Confirmed so far</h3>${icons(partly.map(f => ({ ...sign(f), text: `${S.plain(f)} on ${seen$(f).length} of ${all.length}` })))}` : ''}${some.length ? `<h3>Only on some trims, or for extra money</h3>${icons(some.map(sign))}` : ''}${feats.length ? `<p class="acts"><a class="btn main" href="${hall}/features">See what each one does</a></p>` : ''}
+${every.length ? six('every-one', `On every ${text(short(c))}`, every.map(sign)) : ''}${partly.length ? six('partly', 'Confirmed so far', partly.map(f => ({ ...sign(f), text: `${S.plain(f)} on ${seen$(f).length} of ${all.length}` }))) : ''}${some.length ? six('some', 'Only on some trims, or for extra money', some.map(sign)) : ''}${feats.length ? `<p class="acts"><a class="btn main" href="${hall}/features">See what each one does</a></p>` : ''}
 <div class="s-rec">${calls(c)}</div><p class="note">A recall covers some cars of a model, not all of them, and the repair is free. More recalls does not mean a less safe car.${ca ? ` ${esc(ca.licence)}` : ''}</p></section>`;
 
   // What its owners report to the US safety agency, on a see-through drawing.

@@ -42,7 +42,7 @@
 
 /* Safety */
 .s-two{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px clamp(32px,4.4vw,76px);margin-top:clamp(32px,4vw,64px)}.s-big .stars{display:block;font-size:clamp(38px,3.7vw,60px);letter-spacing:.05em;line-height:1;margin-bottom:14px}.stars i{font-style:normal;color:color-mix(in srgb,var(--ink) 22%,var(--tint))}.s-big b,.s-iihs b{display:block;font-size:clamp(23px,1.9vw,30px);font-weight:450;font-stretch:108%;letter-spacing:-.022em;line-height:1.15}.s-who,.s-iihs p{max-width:36ch;margin-top:8px;color:var(--soft);text-wrap:pretty}
-#safety>h3{margin:clamp(40px,4.4vw,72px) 0 14px}#safety>.acts{margin-top:28px}.s-rec{margin-top:clamp(36px,4.4vw,72px)}.s-rec .more{margin-top:0}.s-rec .more+.more,.s-rec .r-none+.more{border-top:0}.s-rec .why span{max-width:90ch}.r-none{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 32px;padding:20px 0;border-top:1px solid var(--line)}.r-none:last-child{border-bottom:1px solid var(--line)}.r-none b{font-size:19px;font-weight:450}.r-none span{color:var(--soft)}
+#safety>h3,.s-six>h3{margin:clamp(40px,4.4vw,72px) 0 14px}#safety>.acts{margin-top:28px}.s-rec{margin-top:clamp(36px,4.4vw,72px)}.s-rec .more{margin-top:0}.s-rec .more+.more,.s-rec .r-none+.more{border-top:0}.s-rec .why span{max-width:90ch}.r-none{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 32px;padding:20px 0;border-top:1px solid var(--line)}.r-none:last-child{border-bottom:1px solid var(--line)}.r-none b{font-size:19px;font-weight:450}.r-none span{color:var(--soft)}
 
 /* What owners complain about: a see-through car on the left, numbers above it, and what each number stands for on the right */
 .o-two{display:grid;grid-template-columns:minmax(0,59fr) minmax(0,41fr);gap:0 clamp(32px,4.2vw,72px);align-items:start;margin-top:clamp(32px,3.8vw,62px)}
@@ -59,7 +59,7 @@
 .o-cars{list-style:none;padding:0;margin-top:clamp(28px,3.4vw,56px)}.o-cars>li{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:12px clamp(32px,4.2vw,72px);padding:20px 0 24px;border-top:1px solid var(--line)}.o-cars>li>a{display:flex;align-items:center;gap:22px;align-self:start;color:var(--ink);text-decoration:none}.o-cars>li>a i{flex:none;width:min(44%,220px)}.o-cars>li>a img{display:block;width:100%;height:auto}.o-cars>li>a b{font-size:clamp(20px,1.6vw,25px);font-weight:450;font-stretch:104%;letter-spacing:-.018em;line-height:1.2}
 .o-cars ul{list-style:none;padding:0}.o-cars ul li{padding:3px 0;font-size:clamp(18px,1.4vw,21px);font-weight:450;letter-spacing:-.01em;line-height:1.35;color:var(--ink)}.o-cars ul small{margin-left:12px;font-size:15px;font-weight:400;letter-spacing:0;color:var(--soft)}.o-cars p:not([class]){max-width:66ch;margin-top:12px;font-size:17px;line-height:1.48;text-wrap:pretty}.o-cars p:first-child{margin-top:0!important}.o-cars p b{font-weight:500;color:var(--ink)}
 #owners .fine{margin-top:0;padding-top:26px;border-top:1px solid var(--line)}.o-two+.fine{margin-top:clamp(40px,4.6vw,76px)!important}
-.o-head{display:flex;justify-content:space-between;gap:16px;padding:4px 0 9px;font-size:15px;color:var(--soft)}@media(min-width:900px){#owners .open{grid-template:1fr auto/minmax(0,59fr) minmax(0,41fr);gap:0 clamp(32px,4.2vw,72px)}#owners .open>.lead{grid-area:1/2/span 2;margin:0;max-width:none;text-wrap:balance}}
+.o-head{display:flex;justify-content:space-between;align-items:end;gap:28px;padding:0 0 9px;font-size:15px;line-height:1.4;color:var(--soft);text-wrap:pretty}.o-head span{flex:none}@media(min-width:900px){#owners .open{grid-template:auto 1fr/minmax(0,59fr) minmax(0,41fr);gap:0 clamp(32px,4.2vw,72px);align-items:start}#owners .open>.lead{grid-area:1/2/span 2;margin:.3em 0 0;max-width:none;text-wrap:balance}}
 @media(prefers-reduced-motion:no-preference){.live .on>.o-say{animation:o-in .28s var(--ease)}}@keyframes o-in{from{opacity:0;transform:translateY(6px)}}
 @media(hover:hover){.o-list button:hover b{color:#b3261e}:is(.o-by,.o-src) a:hover{color:var(--ink);text-decoration-thickness:2px}}
 
@@ -124,6 +124,13 @@
 @media(max-width:899px){
  .o-two{display:flex;flex-direction:column;align-items:stretch;gap:0;margin:26px calc(var(--g)*-1) 0}.o-two>div:last-child{display:contents}.o-head{order:-1;padding-inline:var(--g)}.o-head span{display:none}.o-see{position:relative;top:0;border-radius:0}.o-nums .a{display:none}.o-nums .b{display:inline}.o-nums button{left:var(--b)}
  .o-list{display:flex;align-items:flex-start;gap:20px;padding:22px var(--g) 0;border:0;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-left:var(--g);scrollbar-width:none}.o-list::-webkit-scrollbar{display:none}.o-list>li{flex:none;width:min(84vw,400px);scroll-snap-align:start}.o-list button{grid-template-columns:28px minmax(0,1fr);padding:16px 0 12px}.o-list small{grid-column:2;padding:3px 0 0;text-align:left}.o-list small i{display:inline;margin-left:14px}.live .o-list>li:not(.on)>.o-say{display:block}.live .on>.o-say{animation:none}.o-say{padding:0 0 8px}
+}
+.fine [data-fold]{margin-top:12px}.when-open{display:none}
+/* On a phone what each kind of buyer writes, the notes, and long lists of icons open with a tap */
+@media(max-width:760px){
+ .o-who>.fold{display:block;padding:0}.o-who>.fold h3{margin:0}.o-who>.fold h3 button{justify-content:space-between}.o-who>.fold .rest{padding-bottom:24px}
+ .fine>.fold{margin-top:6px}.fine>.fold h3{margin:0;font-size:17px;font-weight:450;letter-spacing:-.005em;color:var(--ink)}.fine>.fold h3 button{min-height:48px}.fine>.fold .rest{padding:4px 0 6px}
+ .s-six [data-head]{border-top:1px solid var(--line);font-size:17px;font-weight:450;color:var(--ink)}.s-six.open .when-shut{display:none}.s-six.open .when-open{display:inline}
 }
 /* On a tablet two things still stand side by side; on a phone one comes after the other */
 @media(max-width:619px){

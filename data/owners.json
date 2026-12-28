@@ -6,7 +6,7 @@
    "of": 373,
    "years": [
     2025,
-    2026
+    2027
    ],
    "problems": [
     {
@@ -112,7 +112,6 @@
    "of": 634,
    "years": [
     2024,
-    2025,
     2026
    ],
    "problems": [
@@ -219,8 +218,7 @@
    "of": 393,
    "years": [
     2024,
-    2025,
-    2026
+    2027
    ],
    "problems": [
     {
@@ -390,7 +388,7 @@
    "of": 339,
    "years": [
     2024,
-    2025
+    2026
    ],
    "problems": [
     {
@@ -626,7 +624,6 @@
    "of": 415,
    "years": [
     2024,
-    2025,
     2026
    ],
    "problems": [
@@ -792,7 +789,6 @@
    "of": 264,
    "years": [
     2024,
-    2025,
     2026
    ],
    "problems": [
@@ -930,7 +926,6 @@
    "of": 668,
    "years": [
     2024,
-    2025,
     2026
    ],
    "problems": [
@@ -1035,8 +1030,6 @@
    "of": 663,
    "years": [
     2023,
-    2024,
-    2025,
     2026
    ],
    "problems": [
@@ -1255,7 +1248,6 @@
    "of": 315,
    "years": [
     2024,
-    2025,
     2026
    ],
    "problems": [
@@ -1340,12 +1332,10 @@
    ]
   },
   "honda-cr-v": {
-   "sum": "Owners like how smoothly the CR-V rides and how well its controls are made. Sticky steering is by far the biggest complaint, mostly on 2023 cars, and Honda has recalled cars for it.",
+   "sum": "Sticky steering is by far the biggest complaint, mostly on 2023 cars, and Honda has recalled cars for it. Two owners we found praise the smooth ride.",
    "of": 1705,
    "years": [
     2023,
-    2024,
-    2025,
     2026
    ],
    "problems": [
@@ -1514,9 +1504,6 @@
    "of": 890,
    "years": [
     2023,
-    2024,
-    2025,
-    2026,
     2027
    ],
    "problems": [
@@ -1613,7 +1600,6 @@
    "of": 111,
    "years": [
     2024,
-    2025,
     2026
    ],
    "problems": [
@@ -1735,7 +1721,7 @@
     }
    ],
    "notes": [
-    "Only 111 reports were found for 2024 to 2026 cars, so this picture may change."
+    "With so few reports, this picture may change."
    ]
   },
   "hyundai-ioniq-5": {
@@ -1743,8 +1729,6 @@
    "of": 601,
    "years": [
     2024,
-    2025,
-    2026,
     2027
    ],
    "problems": [
@@ -1941,8 +1925,7 @@
    "of": 573,
    "years": [
     2024,
-    2025,
-    2026
+    2027
    ],
    "problems": [
     {
@@ -2086,7 +2069,6 @@
    "of": 1125,
    "years": [
     2024,
-    2025,
     2026
    ],
    "problems": [
@@ -2220,12 +2202,10 @@
    ]
   },
   "kia-sportage": {
-   "sum": "Owners mostly report shattered glass roofs, and on early hybrids a warning that stops the car.",
+   "sum": "Shattered glass roofs are the most common report. A warning that stops the car, on early hybrids, comes next.",
    "of": 573,
    "years": [
     2023,
-    2024,
-    2025,
     2026
    ],
    "problems": [
@@ -2307,9 +2287,11 @@
    "sum": "Too few reports to see a pattern. The 2027 Telluride is a new design with 26 owner reports so far, and they are about many different things.",
    "years": [],
    "problems": [],
-   "notes": [
-    "Only 26 reports exist for the 2027 Telluride, so no problems are listed. Reports about the earlier design are left out.",
+   "recalled": [
     "Kia has recalled some 2027 Tellurides for seat belts: the third-row center buckle may not latch (recall 26V135), and the driver’s belt may lock and not pull out (recall 26V356)."
+   ],
+   "notes": [
+    "Reports about the earlier design are left out."
    ]
   },
   "mazda-cx-5": {
@@ -2354,7 +2336,7 @@
     }
    ],
    "notes": [
-    "Only 29 reports exist for the new design, so this picture may change."
+    "With so few reports, this picture may change."
    ],
    "more": [
     {
@@ -2368,7 +2350,6 @@
    "of": 571,
    "years": [
     2024,
-    2025,
     2026
    ],
    "problems": [
@@ -2508,8 +2489,11 @@
      ]
     }
    ],
+   "recalled": [
+    "Nissan also recalled 2026 cars for front seat frames that can come loose (recall 26V145)."
+   ],
    "notes": [
-    "Only 28 reports exist for the 2026 Sentra, the first year of this design, so this picture may change. Nissan also recalled 2026 cars for front seat frames that can come loose (recall 26V145)."
+    "The 2026 is the first year of this design, so this picture may change."
    ]
   },
   "ram-1500": {
@@ -2517,7 +2501,7 @@
    "of": 533,
    "years": [
     2025,
-    2026
+    2027
    ],
    "problems": [
     {
@@ -2673,7 +2657,7 @@
    "of": 197,
    "years": [
     2024,
-    2025
+    2026
    ],
    "problems": [
     {
@@ -2975,7 +2959,7 @@
     }
    ],
    "notes": [
-    "Only 30 reports exist for the 2026 Outback, so this picture may change. The agency’s Outback list also held 36 Forester reports, which are left out."
+    "The 2026 is the first year of this design, so this picture may change. The agency’s Outback list also held 36 Forester reports, which are left out."
    ]
   },
   "tesla-model-3": {
@@ -2983,8 +2967,6 @@
    "of": 410,
    "years": [
     2024,
-    2025,
-    2026,
     2027
    ],
    "problems": [
@@ -3185,13 +3167,17 @@
       }
      ]
     }
+   ],
+   "notes": [
+    "Only one of these reports is filed under 2026."
    ]
   },
   "toyota-camry": {
    "sum": "Two small but stubborn faults repeat on the current Camry: a front bumper that comes loose under the headlights, and a driver’s seat that pops or shifts.",
    "of": 189,
    "years": [
-    2025
+    2025,
+    2027
    ],
    "problems": [
     {
@@ -3291,8 +3277,7 @@
    "of": 190,
    "years": [
     2023,
-    2024,
-    2025
+    2027
    ],
    "problems": [
     {
@@ -3570,7 +3555,7 @@
    ]
   },
   "toyota-rav4": {
-   "sum": "Owners of the current RAV4 praise its fuel economy and quiet ride. The complaints are mostly about electronics: warning lights, sudden braking, and on the plug-in, losing power.",
+   "sum": "About four in ten complaints are about electronics: warning lights, sudden braking and, mostly on the plug-in, losing power. Drivers praise its fuel economy and quiet ride.",
    "of": 87,
    "years": [
     2026
@@ -3642,7 +3627,7 @@
     },
     {
      "title": "Losing power while driving",
-     "text": "Seven of these 11 are the plug-in. Toyota recalled about 31,000 plug-in 2026 RAV4s in October 2026 for a fault that can shut the system down; the fix is free new software.",
+     "text": "Seven of the 11 reports are about the plug-in. Toyota recalled about 31,000 plug-in 2026 RAV4s in October 2026 for a fault that can shut the system down; the fix is free new software.",
      "years": [
       2026
      ],
@@ -4144,8 +4129,11 @@
      ]
     }
    ],
+   "recalled": [
+    "Toyota has also recalled 2025 and 2026 trucks for an engine camshaft that can crack (recall 26V750)."
+   ],
    "notes": [
-    "We found no reports filed under the 2026 Tundra. Toyota has also recalled 2025 and 2026 trucks for an engine camshaft that can crack (recall 26V750)."
+    "We found no reports filed under the 2026 Tundra."
    ]
   }
  }

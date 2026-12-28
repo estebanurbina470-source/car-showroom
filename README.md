@@ -100,7 +100,7 @@ Owners send complaints to the US safety agency (NHTSA), which publishes them. Th
     node tools/see-through.mjs http://localhost:3000/
     node tools/build-pages.mjs
 
-The first command puts the most reported problem first and writes `data/owners.json`. The table `PART` at its top says where in the car each problem sits, so a new problem needs a line there. The second draws the cars (needs Playwright; about 40 seconds a car, two at a time, or only the cars you name after the address).
+The first command puts the most reported problem first and writes `data/owners.json`. The table `PART` at its top says where in the car each problem sits, so a new problem needs a line there. `SPAN` has the model years that a total counts, where those are more than the years of the problems named, and `SAY` our words for a few sentences that said more than their count; the command tells when a line there is no longer needed. The second draws the cars (needs Playwright; about 40 seconds a car, two at a time, or only the cars you name after the address).
 A quote is always an owner's own words, spelling mistakes included, with a link to the complaint. A quote marked `hold` in the file stays out. Nobody has checked these complaints, and a car that sells more gets more of them, so the pages never rank or compare cars by how many there are. What an owner likes is only shown where a source for it was found.
 
 ## New and coming cars

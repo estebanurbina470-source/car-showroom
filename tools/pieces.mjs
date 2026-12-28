@@ -1,7 +1,9 @@
 // Pieces that the car pages, the side by side pages and the trims pages share: features as signs, a car in a garage from above, and the scales with a mark for every car.
 export function pieces(kit) {
   const { F, S, Signs, U, CARS, ALSO, esc, usd, name, short, top, versus } = kit;
-  const whole = F.whole, text = s => whole(esc(s).replace(/&#39;/g, '’')), icons = l => `<ul class="signs">${l.map(i => `<li>${Signs.icon(i.icon)}<span>${text(i.text)}</span></li>`).join('')}</ul>`, sign = f => ({ icon: Signs.of(f.name)[0], text: S.plain(f) });
+  const whole = F.whole, text = s => whole(esc(s).replace(/&#39;/g, '’')), icons = (l, few = l.length) => `<ul class="signs">${l.map((o, i) => `<li${i < few ? '' : ' class="rest"'}>${Signs.icon(o.icon)}<span>${text(o.text)}</span></li>`).join('')}</ul>`,
+    // On a phone a long list shows its first six, and the row below them opens the others (data-fold, js/look.js)
+    six = (name, title, l) => l.length > 8 ? `<div class="s-six" data-fold="${name}"><h3>${title}</h3>${icons(l, 6)}<p class="tap" data-head><span class="when-shut">${l.length - 6} more</span><span class="when-open">Show fewer</span></p></div>` : `<h3>${title}</h3>${icons(l)}`, sign = f => ({ icon: Signs.of(f.name)[0], text: S.plain(f) });
   // A car's name in a title, with an invisible list of all cars on top (js/duel.js fills it), so another car can be picked.
   const swap = (c, label, lead = '') => `<label class="swap">${lead}<b><i>${text(name(c).slice(0, -short(c).length))}</i>${text(short(c))}</b><select aria-label="${label}"></select></label>`;
   // Estimated totals are rounded: a dollar more or less would promise what nobody can know.
@@ -46,5 +48,5 @@ export function pieces(kit) {
   // Two of them as a page's title, each on a line of its own. The longer line sets the size of the letters.
   // Long names leave out the makes on a small phone (css/sheet.css), and `--m` is the longest line then.
   const versusTitle = ([a, b]) => { const [n, m] = [name, short].map(f => Math.max(f(a).length, f(b).length + 3)); return `<h1 style="--n:${n};--m:${m}"${n > 18 ? ' class="long"' : ''}>${swap(a, 'First car')} ${swap(b, 'Second car', 'or ')}</h1>`; };
-  return { text, whole, swap, versusTitle, icons, sign, near$, nth, num, star, linked, measures, scale, garage, recalls, calls, tests, rated, tested, award, graded, institute };
+  return { text, whole, swap, versusTitle, icons, six, sign, near$, nth, num, star, linked, measures, scale, garage, recalls, calls, tests, rated, tested, award, graded, institute };
 }
