@@ -33,7 +33,7 @@ globalThis.Best = (() => {
     clear: [c => c.clear, c => `the most room under the car, ${c.clear} in`], pull: [most, (c, x) => hauls(c, x).tow === most(c) ? `it tows the most of these, ${num(most(c))} lb` : `up to ${num(most(c))} lb in other versions, the most of these`], back: [(c, x) => hauls(c, x)?.leg ?? c.legR, (c, x) => `the most rear legroom of these, ${hauls(c, x)?.leg ?? c.legR} in`], long: [c => -c.len, c => `the shortest of these, ${feet(c.len)}`], legs: [c => c.legF, c => `the most front legroom of these, ${c.legF} in`], head: [c => c.headF, c => `the most front headroom of these, ${c.headF} in`],
   };
 
-  // Sources for the tips.
+  // The tips: what to know, where we read it and, where "How cars work" (learn/) shows it, the place there and the words of the link.
   const CARS = 'https://www.cars.com/articles/', TIPS = {
     back: ['In 2022 the insurance institute put a second dummy, the size of a small woman or a 12-year-old, in the back seat for its front crash test. Some cars with 5 government stars still do poorly there. The institute rarely says whether a result covers the hybrid of the same car, so we hold the hybrid to it too.', 'https://www.iihs.org/ratings/about-our-tests/moderate-overlap-front'],
     seats: ['Cars.com’s child seat testers gave the 2025 Hyundai Tucson Hybrid and Subaru Crosstrek straight As for fitting child seats.', CARS + '2025-best-cars-for-car-seats-512646/'],
@@ -41,9 +41,9 @@ globalThis.Best = (() => {
     age: ['Insurance depends on your age. Full coverage averages $4,641 a year at 20 and $2,167 at 40. Our five-year costs are for a 40-year-old, so get a quote before you choose.', 'https://www.insurance.com/auto-insurance/average-cost-car-insurance'],
     uber: ['Uber asks for four doors and five seats, and for seven seats to drive XL. In Chicago the car can be up to 15 years old. Every city sets its own rules, so check yours.', 'https://www.uber.com/drive/chicago/vehicle-requirements/'],
     miles: ['We start at 32,500 miles a year because that is what a full-time app driver in New York drives, in a 2024 study for the city.', 'https://www.nyc.gov/assets/tlc/downloads/pdf/driver_expense_report.pdf'],
-    plug: ['Public chargers average 43.7¢ per kWh. We count 19¢ at home. That gap decides whether an electric car pays off.', 'https://gasprices.aaa.com/ev-charging-prices/'],
-    tires: ['All-wheel drive gets you going. Tires stop you. In Consumer Reports’ tests an all-wheel-drive Honda CR-V took almost 700 feet to stop from 60 mph in snow on all-season tires. On winter tires, in a later test, about 300.', 'https://www.consumerreports.org/cro/magazine/2015/09/do-you-really-need-awd-in-the-snow/index.htm'],
-    hitch: ['Weigh the trailer with everything in it. About 10 to 15 percent of that should rest on the hitch, and people and bags use up part of what the car can carry.', 'https://mwg.aaa.com/via/car/safe-towing-tips'],
+    plug: ['Public chargers average 43.7¢ per kWh. We count 19¢ at home. That gap decides whether an electric car pays off.', 'https://gasprices.aaa.com/ev-charging-prices/', 'cold/cold', 'See what cold does to the range'],
+    tires: ['All-wheel drive gets you going. Tires stop you. In Consumer Reports’ tests an all-wheel-drive Honda CR-V took almost 700 feet to stop from 60 mph in snow on all-season tires. On winter tires, in a later test, about 300.', 'https://www.consumerreports.org/cro/magazine/2015/09/do-you-really-need-awd-in-the-snow/index.htm', 'drive/all', 'See it from above'],
+    hitch: ['Weigh the trailer with everything in it. About 10 to 15 percent of that should rest on the hitch, and people and bags use up part of what the car can carry.', 'https://mwg.aaa.com/via/car/safe-towing-tips', 'towing', 'See what each car may pull'],
   };
 
   const GUIDES = [

@@ -51,10 +51,21 @@ const WORDS = [
   ['Warranty', 'For how long the maker repairs faults for free. Basic covers most of the car, powertrain only the engine, gearbox and what drives the wheels.'],
   ['Wheelbase', 'The distance between the front and back wheels. A longer one gives more legroom and a calmer ride, and needs more room to turn.'],
 ];
+// Common trailers with everything in them, in pounds (SRC.loads), and what frost and heat take from an electric car's range and a hybrid's mileage (SRC.cold). tools/means.mjs uses both.
+export const LOADS = [['Jet ski', 1500, 'a jet ski'], ['Small camper', 3500, 'a small camper'], ['Mid-size camper', 5500, 'a mid-size camper'], ['Large camper', 8000, 'a large camper']], LOSS = { cold: [.39, .228], hot: [.085, .12] };
 const slug = w => `word-${w.toLowerCase().replace(/\(.*?\)/g, '').trim().replace(/[^a-z0-9]+/g, '-').replace(/-$/, '')}`;
 
+// Our see-through car, with a name on every part that "How cars work" explains. Places are in its picture's own pixels. `to` stands before the part's address.
+// On a phone the names stand above and below the car, which starts 190 lower in a taller frame.
+const SEE = [['gearbox', 'Gearbox', 610, 660, 470, 905], ['engine', 'Engine', 548, 560, 330, 330], ['helpers', 'Driver aids', 803, 338, 800, 118], ['kinds', 'Kind of car', 1192, 138, 1240, 58], ['cold', 'Range', 1110, 585, 1110, 830], ['towing', 'Towing', 1478, 470, 1560, 300], ['drive', 'Driven wheels', 705, 768, 800, 905]];
+const TALL = { gearbox: [240, 1235], engine: [190, 330], helpers: [600, 100], kinds: [1150, 100], cold: [1240, 1235], towing: [1480, 330], drive: [745, 1235] };
+export function seen({ parts }, root, to, more = ' loading="lazy"') {
+  const art = parts['toyota-rav4'], lines = tall => `<svg class="${tall ? 'tall' : 'flat'}" viewBox="0 0 1680 ${tall ? 1340 : 960}" aria-hidden="true">${SEE.map(([id, , x, y, ...end]) => `<path d="M${x} ${y + tall * 190}L${(tall ? TALL[id] : end).join(' ')}"/><circle cx="${x}" cy="${y + tall * 190}" r="9"/>`).join('')}</svg>`;
+  return `<div class="x-car"><img src="${root}pictures/parts/toyota-rav4.webp" width="${art.w}" height="${art.tall}" alt="An SUV drawn see-through, with its engine, wheels, seats and cameras"${more}>${lines(0)}${lines(1)}${SEE.map(([id, t, , , a, b]) => `<a href="${to}${id}" style="--x:${(a / 16.8).toFixed(2)}%;--y:${(b / 9.6).toFixed(2)}%;--tx:${(TALL[id][0] / 16.8).toFixed(2)}%;--ty:${(TALL[id][1] / 13.4).toFixed(2)}%">${t}</a>`).join('')}</div>`;
+}
+
 export function learnPage(kit) {
-  const { F, V, CARS, U, M, esc, usd, name, short, list, link, still, credit, page, places, sky, deep: DEEP, top: TOP, parts: PARTS } = kit, { text } = pieces(kit), root = '../', byId = id => CARS.find(c => c.id === id);
+  const { F, V, CARS, U, M, esc, usd, name, short, list, link, still, credit, page, places, sky, deep: DEEP, top: TOP } = kit, { text } = pieces(kit), root = '../', byId = id => CARS.find(c => c.id === id);
   const start = { kind: 'sedan', engine: 'hybrid', moment: 'start', drive: 'front', tires: 'all', gear: 'cvt', power: 'honda-cr-v', aid: 'brake', temp: 'mild' };
   const when = s => `data-when="${s}"${s.split(' ').every(w => { const [k, v] = w.split(':'); return v.split(',').includes(start[k]); }) ? '' : ' hidden'}`;
   const tabs = (g, label, l) => `<div class="tabs" role="group" aria-label="${label}">${l.map(([v, t]) => `<button type="button" data-g="${g}" data-v="${v}" aria-pressed="${v === start[g]}">${t}</button>`).join('')}</div>`;
@@ -63,12 +74,8 @@ export function learnPage(kit) {
   const more = (t, body) => `<details class="more"><summary>${t}</summary><div class="l-more">${body}</div></details>`, facts = l => `<dl class="l-facts">${l.map(([t, d]) => `<div><dt>${t}</dt><dd class="fig">${d}</dd></div>`).join('')}</dl>`;
   const part = (id, h, sub, control, body, tint) => `<section class="sec${tint ? ' tint' : ''}" id="${id}"><div class="open"><h2 data-rise>${h}</h2><p class="sub">${sub}</p>${control}</div>${body}</section>`;
 
-  // The way in: our see-through car, with a name on every part that this page explains. Places are in its picture's own pixels.
-  const art = PARTS['toyota-rav4'], SEE = [['gearbox', 'Gearbox', 610, 660, 470, 905], ['engine', 'Engine', 548, 560, 330, 330], ['helpers', 'Driver aids', 803, 338, 800, 118], ['kinds', 'Kind of car', 1192, 138, 1240, 58], ['cold', 'Range', 1110, 585, 1110, 830], ['towing', 'Towing', 1478, 470, 1560, 300], ['drive', 'Driven wheels', 705, 768, 800, 905]],
-    // On a phone the names stand above and below the car, which starts 190 lower in a taller frame.
-    TALL = { gearbox: [240, 1235], engine: [190, 330], helpers: [600, 100], kinds: [1150, 100], cold: [1240, 1235], towing: [1480, 330], drive: [745, 1235] };
-  const first = `<section class="sec first l-top"><h1>How cars work</h1><p class="sub">Tap a part. See what it does, and if you need it.</p>
-<div class="l-car"><img src="${root}pictures/parts/toyota-rav4.webp" width="${art.w}" height="${art.tall}" alt="An SUV drawn see-through, with its engine, wheels, seats and cameras" fetchpriority="high">${[0, 1].map(tall => `<svg class="${tall ? 'tall' : 'flat'}" viewBox="0 0 1680 ${tall ? 1340 : 960}" aria-hidden="true">${SEE.map(([id, , x, y, ...to]) => `<path d="M${x} ${y + tall * 190}L${(tall ? TALL[id] : to).join(' ')}"/><circle cx="${x}" cy="${y + tall * 190}" r="9"/>`).join('')}</svg>`).join('')}${SEE.map(([id, t, , , a, b]) => `<a href="#${id}" style="--x:${(a / 16.8).toFixed(2)}%;--y:${(b / 9.6).toFixed(2)}%;--tx:${(TALL[id][0] / 16.8).toFixed(2)}%;--ty:${(TALL[id][1] / 13.4).toFixed(2)}%">${t}</a>`).join('')}</div>
+  const first = `<section class="sec first x-top"><h1>How cars work</h1><p class="sub">Tap a part to see what it does.</p>
+${seen(kit, root, '#', ' fetchpriority="high"')}
 <nav class="l-list" aria-label="On this page">${[['kinds', 'Which kind of car?'], ['engine', 'Gas, hybrid or electric?'], ['drive', 'Do I need all-wheel drive?'], ['gearbox', 'What is a CVT?'], ['power', 'Is it strong enough?'], ['towing', 'What can it pull?'], ['helpers', 'What do driver aids do?'], ['cold', 'Does cold cut the range?'], ['words', 'What does this word mean?']].map(([id, t]) => `<a href="#${id}">${t}</a>`).join('')}</nav></section>`;
 
   // Kinds of cars.
@@ -140,7 +147,7 @@ ${more('Horsepower or torque?', `<dl class="l-dl"><div><dt>Torque</dt><dd>How ha
 
   // Towing. For each car the cheapest version that reaches each limit.
   const T = CARS.map(c => { const l = [...(c.pulls || []), ...(c.also || []).flatMap(h => (h.pulls || []).map(p => ({ ...p, name: `Hybrid ${p.name}` })))].filter(p => p.tow && p.price).sort((a, b) => a.price - b.price), up = []; for (const p of l) if (!up.length || p.tow > up.at(-1)[0]) up.push([p.tow, p.price, p.name]); return [c.id, short(c), up]; }).filter(t => t[2].length), noT = CARS.filter(c => !T.some(t => t[0] === c.id)), most = t => t[2].at(-1)[0], LOAD = 3500;
-  const LOADS = [['Jet ski', 1500], ['Small camper', 3500], ['Mid-size camper', 5500], ['Large camper', 8000]], topmost = Math.ceil(high(T.map(most)) / 500) * 500;
+  const topmost = Math.ceil(high(T.map(most)) / 500) * 500;
   const towing = part('towing', 'What can it pull?', 'Pick a load. See which cars are left.', '',
     `<div class="l-under l-tow"><div><label class="l-slide"><span>Trailer with everything in it</span><b class="fig" id="lb">3,500 lb</b><input type="range" id="load" min="500" max="${topmost}" step="100" value="${LOAD}" style="--p:${((LOAD - 500) / (topmost - 500) * 100).toFixed(1)}%" aria-label="Trailer weight in pounds"></label><div class="tabs" role="group" aria-label="Common trailers">${LOADS.map(([t, v]) => `<button type="button" data-lb="${v}" aria-pressed="${v === LOAD}">${t}</button>`).join('')}</div></div><div id="pull" class="l-say" aria-live="polite">${L.pull(T, LOAD, CARS.length)}</div></div>
 <ul id="yard">${[...T].sort((a, b) => most(a) - most(b)).map(t => `<li data-i="${t[0]}"${L.able(t, LOAD) ? '' : ' class="no"'}><a href="${root}cars/${t[0]}/"><img src="${root}${TOP[t[0]].src || `pictures/top/${t[0]}.webp`}" style="--l:${(TOP[t[0]].size[0] / longest).toFixed(3)}" loading="lazy" alt=""><b>${esc(t[1])}</b><span>up to ${most(t).toLocaleString('en-US')} lb</span></a></li>`).join('')}</ul>
@@ -156,7 +163,7 @@ ${more('Why you should not plan for the maximum', `<p>The limit usually counts o
 <p class="note">Makers give these features their own names, so look for what one does, not what it is called. We use the same plain name for all of them. Dirt, snow or glare on a camera can switch them off. The colored areas show where a feature looks, not how far. ${from('nhtsa')} Every feature a car can have, drawn like this: <a href="${root}showroom.html#toyota-rav4/features">open the showroom</a>.</p>`);
 
   // Cold and heat: AAA's average loss, on the official range of the electric cars and the mileage of the hybrids.
-  const TEMP = { mild: ['Mild, 75°F', 0, 0, 'At 75°F you get about what the label says.'], cold: ['Freezing, 20°F', .39, .228, 'In hard frost more than a third of an electric car’s range is gone, mostly for heating. Hybrids lose too, but you fill up in minutes.'], hot: ['Hot, 95°F', .085, .12, 'Heat costs much less than frost. Here hybrids lose a little more than electric cars.'] }, far = high(evs.map(c => c.range)), hy = [...CARS.filter(hyb), ...CARS.flatMap(c => c.also || [])].filter(c => c.mpg && ['Camry', 'RAV4', 'CR-V Hybrid'].includes(c.model)), topM = high(hy.map(c => c.mpg)), ten = v => Math.round(v / 5) * 5;
+  const TEMP = { mild: ['Mild, 75°F', 0, 0, 'At 75°F you get about what the label says.'], cold: ['Freezing, 20°F', ...LOSS.cold, 'In hard frost more than a third of an electric car’s range is gone, mostly for heating. Hybrids lose too, but you fill up in minutes.'], hot: ['Hot, 95°F', ...LOSS.hot, 'Heat costs much less than frost. Here hybrids lose a little more than electric cars.'] }, far = high(evs.map(c => c.range)), hy = [...CARS.filter(hyb), ...CARS.flatMap(c => c.also || [])].filter(c => c.mpg && ['Camry', 'RAV4', 'CR-V Hybrid'].includes(c.model)), topM = high(hy.map(c => c.mpg)), ten = v => Math.round(v / 5) * 5;
   const lines = (l, get, top, unit, i) => `<div class="l-bars">${l.map(c => `<div class="one"><span>${esc(name(c))}</span>${Object.entries(TEMP).map(([k, t]) => { const v = get(c) * (1 - t[i]); return `<i ${when(`temp:${k}`)} style="--w:${(v / top).toFixed(3)};--was:${(get(c) / top).toFixed(3)}"></i><b ${when(`temp:${k}`)}>${k === 'mild' ? get(c) : `about ${unit === 'mpg' ? Math.round(v) : ten(v)}`} ${unit}</b>`; }).join('')}</div>`).join('')}</div>`;
   const cold = part('cold', 'Does cold cut the range?', 'Yes, most of all in an electric car.', tabs('temp', 'Outside temperature', Object.entries(TEMP).map(([k, t]) => [k, t[0]])),
     `<div class="l-say l-wide" aria-live="polite">${Object.entries(TEMP).map(([k, t]) => `<p ${when(`temp:${k}`)}>${t[3]}</p>`).join('')}</div><div class="l-cold"><div><h3>Range of electric cars</h3>${lines(evs, c => c.range, far, 'miles', 1)}</div><div><h3>Mileage of hybrids</h3>${lines(hy, c => c.mpg, topM, 'mpg', 2)}</div></div>
