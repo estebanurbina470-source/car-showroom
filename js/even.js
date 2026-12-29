@@ -25,7 +25,7 @@ globalThis.Even = (() => {
   }
   // Where the hybrid starts to cost less, as a share of the dial.
   const from = e => +Math.min(1, Math.max(0, (e.even - MILES.min) / (MILES.max - MILES.min))).toFixed(4);
-  if (globalThis.document) {
+  if (globalThis.document?.getElementById('eMiles')) {
     const $ = i => document.getElementById(i), dial = $('eMiles'), { g, h, names, other } = JSON.parse(dial.dataset.two); let n = Facts.mine();
     const draw = () => {
       const e = sums(g, h, n), m = n.miles; if (!e) return; if (+dial.value !== m) dial.value = m; dial.parentNode.style.setProperty('--even', from(e)); $('eFrom').hidden = e.even > MILES.max;
