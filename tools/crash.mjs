@@ -29,9 +29,9 @@ const PIECE = { belt: 'belt', head: 'head', chest: 'chest', hips: 'hips', legs: 
 // Everybody did well overall: only the weaker spots, in one line. l: [who, what each part got].
 const spots = l => { const all = l.map(([who, d]) => [who, less(d)]).filter(x => x[1].length), low = all.some(x => x[1].some(([, g]) => GRADE[g] < 3)); return all.length ? ` ${low ? 'Weaker' : 'A little weaker'}: ${all.map(([who, x]) => who === 'driver' ? `the driver’s ${and(x.map(([p]) => PIECE[p]))}` : `the ${and(x.map(([p]) => PIECE[p]))} of the ${who}`).join(', and ')}.` : ''; };
 const BACK = 'passenger in back';
-// Two people in one crash: what went wrong for whom
+// Two people in one crash: what went wrong for whom. What went wrong stands first, because on a phone the end of it can lie below the screen.
 const both = (d, b, n) => { const x = less(d), y = less(b); if (n === 4) return x.length + y.length ? `Both were well protected.${spots([['driver', d], [BACK, b]])}` : `The driver and the ${BACK} were well protected.`;
-  const no = n === 3 ? 'was less well protected' : 'was not', say = (who, l, first) => `The ${who} ${first ? no.replace('was not', 'was not well protected') : no}: ${tell(l)}.`; return x.length && y.length ? `${say('driver', x, 1)} ${say(BACK, y, 1)}` : y.length ? `The driver was well protected. ${say(BACK, y)}` : `The ${BACK} was well protected. ${say('driver', x)}`; };
+  const say = (who, l) => `The ${who} was ${n === 3 ? 'less' : 'not'} well protected: ${tell(l)}.`, fine = who => `The ${who} was well protected.`; return x.length && y.length ? `${say('driver', x)} ${say(BACK, y)}` : y.length ? `${say(BACK, y)} ${fine('driver')}` : `${say('driver', x)} ${fine(BACK)}`; };
 // What stands in the large answer under a test, for one car
 export function did(c, key) {
   const { corner, front, side } = c.tests.parts, gave = r => r?.cabin && r.cabin !== 'G', give = r => gave(r) ? ' The cabin gave way a little.' : '';
@@ -76,7 +76,7 @@ export function crashPart(kit, c, root, stars, more) {
     c.crash?.frontal >= 4 && l.some(t => t.key === 'front' && t.n < 3) && 'The government’s front crash has nobody in the back seat, so its stars say nothing about people there.'].filter(Boolean).join(' '), own = Object.values(OWN[c.id] || {}).includes(c.tests.note) ? '' : c.tests.note;
   // What a hybrid takes over from its gas model: everything but the tests that the institute says don't count for it. js/crash.js reads it where the hybrid stands beside another car.
   const kin = c.also?.map(h => h.tests).find(t => t && t !== c.tests), none = kin && l.filter(t => !kin.ratings[t.of]).map(t => t.key); if (kin && tested({ tests: kin }).some(t => t.got !== c.tests.ratings[t.of])) throw new Error(`${c.id}: the hybrid got another result than the gas version. tools/crash.mjs only knows results that are missing.`);
-  const ones = l.map(t => `<div class="a-one${t.key === first.key ? ' on' : ''}" data-t="${t.key}"><h3><small>${t.full}</small>${word(t.got)}</h3><p class="a-rank">${bars(t.n)}${RANK[t.n]}</p><p>${esc(did(c, t.key))}</p><p class="a-what">${t.what} ${kit.link('How the test works', SITE + t.how)}</p></div>`).join('');
+  const ones = l.map(t => `<div class="a-one${t.key === first.key ? ' on' : ''}" data-t="${t.key}"><h3><small>${t.full}</small>${word(t.got)}</h3><p class="a-rank">${bars(t.n)}<span>${RANK[t.n]}</span></p><p>${esc(did(c, t.key))}</p><p class="a-what">${t.what} ${kit.link('How the test works', SITE + t.how)}</p></div>`).join('');
   return `<section class="a-crash night" id="safety" data-lb="${c.weight || ''}" data-kind="${c.type}"><div class="a-head"><h2 data-rise>How safe is it? <span class="sub">${c.stars ? `${c.stars} of 5 stars${but || ' in crash tests'}` : `No overall rating yet${but}`}</span></h2></div>
 ${html}<div class="a-say" aria-live="polite">${ones}</div>
 ${row(l, first)}

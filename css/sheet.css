@@ -98,6 +98,8 @@
 #owners .fine{margin-top:0;padding-top:26px;border-top:1px solid var(--line)}.o-two+.fine{margin-top:clamp(40px,4.6vw,76px)!important}
 .o-head{display:flex;justify-content:space-between;align-items:end;gap:28px;padding:0 0 9px;font-size:15px;line-height:1.4;color:var(--soft);text-wrap:pretty}.o-head span{flex:none}@media(min-width:900px){#owners .open{grid-template:auto 1fr/minmax(0,59fr) minmax(0,41fr);gap:0 clamp(32px,4.2vw,72px);align-items:start}#owners .open>.lead{grid-area:1/2/span 2;margin:.3em 0 0;max-width:none;text-wrap:balance}}
 @media(prefers-reduced-motion:no-preference){.live .on>.o-say{animation:o-in .28s var(--ease)}}@keyframes o-in{from{opacity:0;transform:translateY(6px)}}
+/* On computers the lines stay where they are, and what owners say about the chosen one stands below them. All of it shares one place, as tall as the longest, so nothing below moves either. */
+@media(min-width:900px){.live .o-list{display:grid;border-bottom:0}.live .o-list>li{display:contents}.live .o-list h3{position:relative;border-top:1px solid var(--line)}.live .o-list h3::before{content:"";position:absolute;top:-1px;left:0;height:2px;width:var(--n);background:var(--lose)}.live .o-list .on h3::before{background:#b3261e}.live .o-list button{padding:14px 0 13px}.live .o-list>li:nth-child(n)>.o-say{display:block;grid-area:9/1;padding:20px 0 0;border-top:1px solid var(--line)}.live .o-list>li:not(.on)>.o-say{visibility:hidden}.live .o-list>li:not(.on) b{color:var(--soft)}}
 @media(hover:hover){.o-list button:hover b{color:#b3261e}:is(.o-by,.o-src) a:hover{color:var(--ink);text-decoration-thickness:2px}}
 
 /* The car in three garages, all drawn to one scale */

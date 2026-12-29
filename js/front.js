@@ -233,7 +233,7 @@
     title([a, b]); const t = table(a, b); $('picks').innerHTML = t.picks; $('both').href = t.both; $('full').href = t.own || `compare/#${a}--${b}`; $('pair').innerHTML = [BY[a], BY[b]].map(c => `<a href="${Duel.page(c)}"${c.i ? '' : ` data-id="${c.id}"`} aria-label="See the ${full(c)}">${img(c, '(max-width:760px) 66vw, 62vw', 'loading="lazy"')}</a>`).join('');
     [...$('pairs').children].forEach((x, i) => x.setAttribute('aria-pressed', POP[i].join() === [a, b].join()));
   }
-  $('pairs').innerHTML = POP.map(p => `<button type="button" aria-pressed="false">${BY[p[0]].n} or ${BY[p[1]].n}</button>`).join(''); $('pairs').addEventListener('click', e => { const i = [...$('pairs').children].indexOf(e.target.closest('button')); if (i >= 0) duel(...POP[i]); });
+  $('pairs').innerHTML = POP.map(p => `<button type="button" aria-pressed="false">${BY[p[0]].n} or ${BY[p[1]].n}</button>`).join(''); $('pairs').addEventListener('click', e => { const b = e.target.closest('button'), i = [...$('pairs').children].indexOf(b); if (i >= 0) hold(b, () => duel(...POP[i])); });
 
   // Four cabins, and one part of all of them at a time.
   const cabins = $('inside'), named = cabins?.querySelector('.tabs'), point = (a, to) => a.setAttribute('href', a.getAttribute('href').replace(/#.*/, '#' + to)); named?.addEventListener('click', e => {

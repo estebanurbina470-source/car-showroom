@@ -51,7 +51,7 @@ globalThis.Pick = (() => {
     // Another trim: the list, the answer and the cost follow, and the address keeps it, so a copied link opens the same view.
     function use(to, part = 'which') { id = to; draw(); sums?.draw(); const t = now(), words = [...want, ...(want.length && find(D, want).hit?.t === t ? [] : [t.i])]; try { history.replaceState(history.state, '', `#${part}/${words.join('.')}`); } catch {} }
     if (cost) sums = Sums.open({ cars: () => [car(now())], own: D.own, trims: D.trims.map(t => [t.i, t.cab ? `${t.cab[0]}, ${usd(t.cab[1])}` : `${t.n}, ${usd(t.p)}`]), at: () => now().i, pick: to => use(to, 'cost') });
-    box?.addEventListener('click', e => { const b = e.target.closest('button'), k = b?.dataset.want; if (k) { want = want.includes(k) ? want.filter(o => o !== k) : [...want, k]; const r = find(D, want); use((r.hit || r.near).t.i); } else if (b?.dataset.trim) use(b.dataset.trim); });
+    box?.addEventListener('click', e => { const b = e.target.closest('button'), k = b?.dataset.want; if (k) { want = want.includes(k) ? want.filter(o => o !== k) : [...want, k]; const r = find(D, want); use((r.hit || r.near).t.i); } else if (b?.dataset.trim) hold(b, () => use(b.dataset.trim)); });
     document.addEventListener('numbers', draw);
     // `#which/awd.warm` ticks those wishes, `#which/us-ex-awd` and `#cost/us-ex-awd` name a trim. An address with a slash is no id on the page, so the page goes there itself.
     function asked() { const [part, words] = location.hash.slice(1).split('/'), at = words && ['which', 'cost', 'trims'].includes(part) && $(part); if (!at) return; const t = told(D, words); want = t.want; if (t.id) id = t.id; draw(); sums?.draw(); landOn(at); }

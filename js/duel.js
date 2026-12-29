@@ -41,10 +41,21 @@ globalThis.Duel = (() => {
   const said = (root, heart) => (c, i, why) => `<div><h2><i class="dot${i ? ' b' : ''}"></i>${short(c)}</h2><p>Choose it ${list(why.slice(0, 3))}</p><p class="d-cash"><b>${usd(c.p)}</b> <span>${c.v}, ${c.y}</span></p><p class="acts"><a class="btn" href="${root}${page(c)}">All about it</a>${heart(of(c), full(c).replace(c.i ? / Hybrid$/ : /$^/, ''), true)}</p></div>`;
   // The institute compares front crashes only between cars of similar weight. How much heavier one of two cars is, in pounds and with a minus where it is the second one: 0 where that's close enough. Where we don't know a weight, a pickup beside another kind of car counts as heavier. two: for each [weight, kind]
   const heavier = ([[a, x], [b, y]]) => a && b ? (Math.abs(a - b) > 500 ? a - b : 0) : (x === 'Truck') === (y === 'Truck') ? 0 : x === 'Truck' ? 1 : -1;
-  // How two cars did in the insurance institute's tests, in one line: a bad result first, then who did better in how many of them. grades: for each car the tests with 1 for Poor to 4 for Good.
+  // How two cars did in the insurance institute's tests, in one line. What both do badly comes first, because choosing the other one doesn't help there. Then a bad result, then the one test where they differ, then who did better in how many. grades: for each car the tests with 1 for Poor to 4 for Good. apart: their weights differ too much to compare the front crashes.
+  const WHERE = { front: 'for people in back', corner: 'in the corner crash', side: 'in the side crash', cars: 'at braking for cars', people: 'at braking for people', night: 'with its headlights', belts: 'with its belt reminders', child: 'with child seats' };
+  const fits = l => l.find(s => s.length <= 45) || l[l.length - 1];
   const safer = (names, grades, apart) => {
-    const of = grades.map(g => Object.keys(g)), both = of[0].filter(k => grades[1][k] && !(apart && /^(?:front|corner)$/.test(k))), new$ = of.findIndex(l => !l.length), bad = grades.map(g => Object.keys(g).filter(k => g[k] === 1)), N = ['', 'one bad result', 'two bad results', 'three bad results'], won = [0, 1].map(i => both.filter(k => grades[i][k] > grades[1 - i][k]).length);
-    return bad[0].length && bad[1].length ? bad.map(String)[0] === String(bad[1]) && bad[0].length === 1 ? 'Both did badly in the same test' : 'Both have a bad result' : bad[0].length || bad[1].length ? `The ${names[bad[0].length ? 0 : 1]} has ${N[Math.max(bad[0].length, bad[1].length)]}` : new$ >= 0 ? `The ${names[new$]} has no results yet` : !won[0] && !won[1] ? `The same in all ${both.length} tests` : won[0] === won[1] ? `Each wins ${won[0]} of ${both.length} tests` : won[0] && won[1] ? `${names[won[0] > won[1] ? 0 : 1]} wins ${Math.max(...won)} tests, ${names[won[0] > won[1] ? 1 : 0]} ${Math.min(...won)}` : `The ${names[won[0] ? 0 : 1]} wins ${won[0] || won[1]} of ${both.length} tests`;
+    const [x, y] = grades, both = Object.keys(WHERE).filter(k => x[k] && y[k]), low = both.filter(k => !/^(?:belts|child)$/.test(k) && x[k] < 3 && y[k] < 3).sort((a, b) => x[a] + y[a] - x[b] - y[b])[0], bad = grades.map(g => Object.keys(WHERE).filter(k => g[k] === 1)), one = bad[0].length ? 0 : 1, none = grades.findIndex(g => !Object.keys(g).length);
+    if (low) return `${x[low] + y[low] === 2 ? 'Both do badly' : 'Neither does well'} ${WHERE[low]}`;
+    if (bad[0].length && bad[1].length) return 'Both have a bad result';
+    if (bad[one].length) return bad[one].length === 1 ? `The ${names[one]} does badly ${WHERE[bad[one][0]]}` : `The ${names[one]} has ${['two', 'three', 'four'][bad[one].length - 2] || 'several'} bad results`;
+    if (none >= 0) return `The ${names[none]} has no results yet`;
+    const fair = both.filter(k => !(apart && /^(?:front|corner)$/.test(k))), won = [0, 1].map(i => fair.filter(k => grades[i][k] > grades[1 - i][k])), n = won.map(l => l.length), more = n[0] < n[1] ? 1 : 0, same = fair.length - n[0] - n[1], as = `The same in ${same} test${same > 1 ? 's' : ''}`;
+    if (!n[more]) return `The same in all ${fair.length} tests`;
+    if (n[0] + n[1] === 1) return `The ${names[more]} does better ${WHERE[won[more][0]]}`;
+    if (!n[1 - more]) return same ? fits([`${as}, and the ${names[more]} wins ${n[more]}`, `${as}, ${names[more]} wins ${n[more]}`]) : `The ${names[more]} wins all ${fair.length} tests`;
+    if (n[0] === n[1]) return same ? `${as}, and each wins ${n[0]}` : `Each wins ${n[0]} of ${fair.length} tests`;
+    return fits([same && `${names[more]} wins ${n[more]}, ${names[1 - more]} ${n[1 - more]}, ${same} ${same > 1 ? 'are' : 'is'} the same`, `${names[more]} wins ${n[more]} tests, ${names[1 - more]} ${n[1 - more]}`].filter(Boolean));
   };
   return { names, table, safer, heavier, page, of, put, list, said, mini, scale, usd, full, short };
 })();

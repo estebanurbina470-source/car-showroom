@@ -29,7 +29,9 @@ globalThis.Sums = (() => {
     return {
       ok, dry, many, fuel: up1(word || (F.hasFuel(c) === 'charging' ? 'charging' : 'gas')), parts, tops: up, top: Math.max(...up), reach, totals: ks.map(k => k?.all), names: cars.map(short),
       h: !ok ? many ? 'What each costs to own' : 'What it costs to own' : !many ? `About ${near$(ks[0].all)} to own it for ${YEARS[a.years]} years${dry ? ', before gas' : ''}` : dry ? same ? 'Before gas, they cost about the same to own' : `Before gas, ${less}` : same ? 'They cost about the same to own' : up1(less),
-      p: !ok || dry ? unlisted : many ? `About ${near$(ks[0].all)} or ${near$(ks[1].all)} in ${YEARS[a.years]} years.` : `${/^\d/.test(c.trim) ? 'This one' : `The ${c.trim}`}, at ${a.metric ? `${F.cents(ks[0].all / ks[0].driven / 1.609)} a kilometer` : `${ks[0].text} a mile`}.`,
+      p: !ok || dry ? unlisted : many ? `Over ${YEARS[a.years]} years.` : `${/^\d/.test(c.trim) ? 'This one' : `The ${c.trim}`}, at ${a.metric ? `${F.cents(ks[0].all / ks[0].driven / 1.609)} a kilometer` : `${ks[0].text} a mile`}.`,
+      // Every form that the answer about two cars can take, for the room it needs.
+      heads: !ok || !many ? [] : [...cars.map(c => `the ${short(c)} costs about $1,200 less to own`), 'they cost about the same to own'].map(t => dry ? `Before gas, ${t}` : up1(t)),
       foot: !ok ? '' : `${many ? `Counted over ${F.far(ks[0].driven, a.metric)}. Lost value, insurance and upkeep are estimates. ` : `We count ${F.far(ks[0].driven, a.metric)}, and ${ks[0].worth < 300 ? 'that it is worth almost nothing' : `selling it for about ${near$(ks[0].worth)}`} after ${YEARS[a.years]} years. `}Not counted: ${dry ? 'gas, ' : ''}${a.tax ? '' : 'sales tax, '}registration, parking and dealer fees.${many ? ' Each car’s own page shows how we work it out.' : ' Tap a part to see how we work it out.'}`,
       drive: `Green grows as you drive.${a.miles === F.BASE.miles ? '' : ` ${many ? 'Both sell' : 'The car sells'} for ${a.miles > F.BASE.miles ? 'less' : 'more'}.`}`,
       makes: ok ? `Over ${YEARS[a.years]} years that makes ${and(ks.map((k, i) => `<b>${near$(k.all)}</b>${many ? ` for the ${say(short(cars[i]))}` : ''}`))}${dry ? ', before gas' : ''}.` : '',
@@ -79,9 +81,12 @@ globalThis.Sums = (() => {
     }
     // The part you point at, or whose explanation is open, keeps its color.
     const lit = key => { fig.classList.toggle('picked', !!key); for (const e of all('[data-part]')) e.classList.toggle('on', e.dataset.part === key); }, opened = () => all('details[open]')[0], shut = but => { for (const d of all('details[open]')) if (d !== but) d.open = false; }, rest = () => lit(opened()?.closest('li').dataset.part || held);
+    // The answer gets a line longer or shorter as the numbers change. Its longest form has room from the start, so the road and the buttons below stay under the finger.
+    let room = '', most = 0, last;
+    const steady = v => { last = v; const h = $('ownH'), key = [h.clientWidth, v.heads].join(); if (key !== room) { room = key; const c = h.cloneNode(); c.removeAttribute('id'); c.style.cssText = `position:absolute;visibility:hidden;width:${h.clientWidth}px`; h.after(c); most = Math.max(0, ...v.heads.map(t => { c.textContent = F.whole(t); return c.offsetHeight; })); c.remove(); } $('ownP').style.paddingBottom = `${Math.max(0, most - h.offsetHeight)}px`; };
     function draw(ms = 300) {
       const cars = x.cars(), v = view(cars, a, x.own), id = cars.map(c => F.key(c)).join(); fig.hidden = $('ownD').hidden = $('ownN').hidden = $('ownM').hidden = $('ownY').hidden = !v.ok;
-      $('ownH').textContent = F.whole(v.h); $('ownP').textContent = F.whole(v.p); $('ownN').textContent = F.whole(v.foot); $('ownM').innerHTML = v.makes; $('ownA').textContent = F.whole(v.ask); $('ownG').textContent = F.whole(v.drive); $('ownT').textContent = F.whole(v.told); $('ownW').innerHTML = v.from; $('loanT').textContent = F.whole(v.loanT); $('loanE').textContent = v.loanE; $('loanB').innerHTML = v.loan;
+      $('ownH').textContent = F.whole(v.h); $('ownP').textContent = F.whole(v.p); steady(v); $('ownN').textContent = F.whole(v.foot); $('ownM').innerHTML = v.makes; $('ownA').textContent = F.whole(v.ask); $('ownG').textContent = F.whole(v.drive); $('ownT').textContent = F.whole(v.told); $('ownW').innerHTML = v.from; $('loanT').textContent = F.whole(v.loanT); $('loanE').textContent = v.loanE; $('loanB').innerHTML = v.loan;
       // The picture is written again only for other cars or other parts, which a number kept from another page can bring too. Otherwise its prices change in place and the discs move.
       const other = who && id !== who || !fig.firstElementChild, parts = v.parts.map(p => p.key).join();
       if (v.ok && (other || parts !== all('.m-car:first-child [data-part]').map(e => e.dataset.part).join())) {
@@ -115,7 +120,7 @@ globalThis.Sums = (() => {
     fig.addEventListener('pointerover', e => { if (e.pointerType === 'mouse') { const p = e.target.closest('[data-part]'); if (p) lit(p.dataset.part); else rest(); } }); fig.addEventListener('pointerleave', rest);
     fig.addEventListener('click', e => { const p = e.target.closest('[data-part]')?.dataset.part, d = fig.querySelector(`li[data-part=${p}] details`); if (!d) { held = p && p !== held ? p : null; rest(); } else if (e.target.closest('i')) { d.open = !d.open; } });
     fig.addEventListener('toggle', e => { if (e.target.open) shut(e.target); rest(); }, true); fig.addEventListener('keydown', e => { const d = e.key === 'Escape' && opened(); if (d) { d.open = false; d.firstElementChild.focus(); } }); document.addEventListener('click', e => { if (!fig.contains(e.target)) { shut(); if (held) { held = null; rest(); } } });
-    addEventListener('pageshow', e => { if (e.persisted) { a = F.mine(); draw(); fill(); } }); draw(0); fill();
+    addEventListener('pageshow', e => { if (e.persisted) { a = F.mine(); draw(); fill(); } }); draw(0); fill(); addEventListener('resize', () => steady(last)); document.fonts?.ready.then(() => { room = ''; steady(last); });
     return { draw, get numbers() { return a; } };
   }
   return { view, picture, road, fields, open, near$ };
