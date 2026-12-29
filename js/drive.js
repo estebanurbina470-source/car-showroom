@@ -15,7 +15,7 @@ const Drive = (() => {
     const put = (o, x, y, w, h) => { o.style.cssText += `;left:${x / W * 100}%;top:${y / H * 100}%;width:${w / W * 100}%;height:${h / H * 100}%`; return o; }, span = (cls, ...in$) => { const o = Object.assign(document.createElement('span'), { className: cls }); o.append(...in$); return o; };
 
     // The road is drawn on a canvas of its own, as light that is added to the picture.
-    const road = sheet(W, H), ink = road.getContext('2d'); road.className = 'i-road'; let q = 1; const fit = () => { q = Math.min(W, pic.clientWidth * Math.min(devicePixelRatio, 1.6)) / W || 1; road.width = Math.ceil(W * q); road.height = Math.ceil(H * q); };
+    const road = sheet(W, H), ink = road.getContext('2d'); road.className = 'i-road'; let q = 1; const fit = () => { q = Math.min(W, pic.clientWidth * Math.min(devicePixelRatio, 1.6)) / W || 1; const w = Math.ceil(W * q); if (w === road.width) return false; road.width = w; road.height = Math.ceil(H * q); return true; };
 
     // The two rims on this side are cut out of the picture and turn, dark and lit. At speed they give way to the same rim turned through a whole circle.
     const lit = pic.querySelector('canvas[data-i=wheels]'), [lx, ly] = lit ? ['left', 'top'].map((s, i) => parseFloat(lit.style[s]) / 100 * [W, H][i]) : [], hole = lit && Object.assign(sheet(lit.width, lit.height), { className: lit.className }), cutter = hole?.getContext('2d'); if (lit) { hole.dataset.i = 'wheels'; hole.style.cssText = lit.style.cssText; cutter.drawImage(lit, 0, 0); }
@@ -42,7 +42,7 @@ const Drive = (() => {
     const pool = (x, z, R, rgb, a) => { if (a < .005) return; const [X, Y] = at(x, z), [p, q$] = at(x + .5, z), [r, s] = at(x, z + .5); ink.save(); ink.transform((p - X) * 2, (q$ - Y) * 2, (r - X) * 2, (s - Y) * 2, X, Y); round(ink, R, rgb, a); ink.restore(); }, lamp = (x, y, R, rgb, a) => { if (a < .005) return; ink.save(); ink.translate(x, y); round(ink, R, rgb, a, .24); ink.restore(); };
     const wind = air.map((l, n) => { const p = []; let s = 0; for (let i = 0; i < l.length; i += 2) { if (i) s += Math.hypot(l[i] - l[i - 2], l[i + 1] - l[i - 1]); p.push([l[i], l[i + 1], s]); } return { p, s, n }; }), on = ({ p }, s) => { let i = 1; while (i < p.length - 1 && p[i][2] < s) i++; const [x, y, u] = p[i - 1], [X, Y, v] = p[i], k = lim((s - u) / (v - u || 1)); return [x + (X - x) * k, y + (Y - y) * k]; };
 
-    let name = '', once = false, t = 0, v = 0, first = 0, way = 0, ang = 0, blow = 0, ahead = null, cut = null, seen = true, raf = 0, last = 0, most = 1; // ahead: how far it still is to the line at the traffic light, negative once it lies behind
+    let name = '', once = false, t = 0, v = 0, first = 0, way = 0, ang = 0, blow = 0, ahead = null, cut = null, seen = true, held = false, raf = 0, last = 0, most = 1; // ahead: how far it still is to the line at the traffic light, negative once it lies behind
     const now = { show: 0, red: 0, green: 0, lamp: 0, heat: 0, wind: 0 }, goal = { ...now };
 
     function draw() {
@@ -71,8 +71,8 @@ const Drive = (() => {
       slow('show', 5, dt); slow('red', 7, dt); slow('green', 7, dt); slow('lamp', 14, dt); slow('heat', name === 'brake' ? 4 : 1.2, dt); slow('wind', 2.5, dt);
       see.classList.toggle('i-still', v < .05 && name !== 'stop');
     }
-    const again = () => { cut = START[name][1]; }, tick = dt => { step(dt); draw(); }, loop = n => { raf = 0; if (!name || !seen || !see.isConnected) return; tick(lim((n - last) / 1000, 0, .05)); last = n; raf = requestAnimationFrame(loop); }, wake = () => { if (raf || !name || !seen || still.matches || Drive.rest) return; last = performance.now(); raf = requestAnimationFrame(loop); };
-    fit(); if ('ResizeObserver' in window) new ResizeObserver(() => { const w = road.width; fit(); if (name && w !== road.width) draw(); }).observe(pic); if ('IntersectionObserver' in window) new IntersectionObserver(l => { seen = l.at(-1).isIntersecting; wake(); }).observe(see);
+    const again = () => { cut = START[name][1]; }, tick = dt => { step(dt); draw(); }, loop = n => { raf = 0; if (!name || !seen || held || !see.isConnected) return; tick(lim((n - last) / 1000, 0, .05)); last = n; raf = requestAnimationFrame(loop); }, wake = () => { if (raf || !name || !seen || held || still.matches || Drive.rest) return; last = performance.now(); raf = requestAnimationFrame(loop); };
+    fit(); if ('ResizeObserver' in window) new ResizeObserver(() => { if (fit() && name) draw(); }).observe(pic); if ('IntersectionObserver' in window) new IntersectionObserver(l => { seen = l.at(-1).isIntersecting; wake(); }).observe(see);
     // Who asked for less movement sees each moment as one picture.
     const PICTURE = { away: { v: 1.6, ahead: -1.5, green: .8 }, cruise: { v: FAST, ahead: null, wind: 1 }, brake: { v: 1.6, ahead: 1, lamp: 1, heat: 1, red: .7 }, stop: { v: 0, ahead: 0, red: 1, lamp: .55 } };
     return see.drive = {
@@ -83,6 +83,7 @@ const Drive = (() => {
         if (fresh) { now.show = 0; if (START[id][1]) START[id][1](); begin(); } else if (START[id][0]()) begin(); else again(); wake();
       },
       off() { if (!name) return; name = ''; cut = null; v = 0; ahead = null; ang = 0; for (const k in now) now[k] = 0; draw(); pic.classList.remove('i-moves'); see.classList.remove('i-still'); },
+      hold(on) { held = on; wake(); }, // everything stands still until it goes on
       tick, get state() { return { name, t, v, ahead, ...now }; },
     };
   };

@@ -17,7 +17,7 @@ export function pairPage(kit, p) {
   const rows = measures(a).map(m => {
     const [t, low, get, dir, f, , lead] = m, n = p.map(get), full = n.every(x => x != null), d = full ? (n[0] - n[1]) * dir : 0, i = Math.abs(d) >= F.LEAD[LEAD[t]] ? d > 0 ? 0 : 1 : -1, s = full && scale(p, m, group); if (n.every(x => x == null)) return ''; if (i >= 0) won[i].push(low);
     const words = i < 0 ? '' : lead(Math.abs(n[0] - n[1]), n);
-    return `<li><h3>${t}</h3>${p.map((c, k) => `<p class="r-my${i >= 0 && k !== i ? ' n' : ''}">${n[k] == null ? '<span class="none">Not published</span>' : num(f(n[k]))}</p>`).join('')}${s ? s.html : '<div></div>'}<p class="r-say">${i >= 0 ? `<b>${text(short(p[i]))}</b><span>${cap(words)}</span>` : full ? '<b>About the same</b>' : '<b>Can’t compare yet</b>'}</p></li>`;
+    return `<li><h3>${t === 'Length' ? 'Easy parking' : t}</h3>${p.map((c, k) => `<p class="r-my${i >= 0 && k !== i ? ' n' : ''}">${n[k] == null ? '<span class="none">Not published</span>' : num(f(n[k]))}</p>`).join('')}${s ? s.html : '<div></div>'}<p class="r-say">${i >= 0 ? `<b>${text(short(p[i])).replace(/(?<=[a-z]) 1500$/, '<i> 1500</i>')}</b><span>${cap(words)}</span>` : full ? '<b>About the same</b>' : '<b>Can’t compare yet</b>'}</p></li>`;
   }).join('');
   const sum = p.map((c, i) => won[i].length ? `The ${short(c)} wins on ${list(won[i])}.` : '').filter(Boolean).join(' ').replace(/^[^.]*\.$/, '$& The rest is close.') || 'On paper these two are about the same.';
 

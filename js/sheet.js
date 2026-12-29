@@ -11,6 +11,17 @@
   const unfold = () => { const d = location.hash.length > 1 && document.getElementById(location.hash.slice(1)); if (d && d.matches('details')) d.open = true; };
   addEventListener('hashchange', unfold); unfold(); document.addEventListener('click', e => { if (e.target.closest(`a[href="${location.hash}"]`)) unfold(); });
 
+  // "The CR-V in one minute" (tools/story.mjs): js/story.js loads when someone wants to watch it. It has an address of its own, so Back closes it, and Back from a part of the page that it led to opens it again where you left it.
+  const watch = document.querySelector('[data-minute]'); if (watch) {
+    const HERE = '#minute', on = (tag, o) => new Promise((yes, no) => document.head.append(Object.assign(document.createElement(tag), o, { onload: yes, onerror: no }))); let coming = null, film = null, own = false;
+    const get = () => coming ??= Promise.all([on('link', { rel: 'stylesheet', href: '../../css/story.css' }), on('script', { src: '../../js/story.js' })]).catch(e => { coming = null; throw e; });
+    const left = to => { film = null; if (to) location.hash = to; else if (own) history.back(); else history.replaceState(null, '', location.pathname + location.search); own = false; watch.focus({ preventScroll: true }); };
+    const play = async () => { await get(); if (!film && location.hash === HERE) film = Story.open(history.state?.at || 0, left, at => history.replaceState({ at }, '')); };
+    for (const e of ['pointerenter', 'focus']) watch.addEventListener(e, () => { get().catch(() => {}); });
+    watch.addEventListener('click', () => { if (location.hash !== HERE) { history.pushState({ at: 0 }, '', HERE); own = true; } play(); });
+    addEventListener('popstate', () => { if (location.hash === HERE) play(); else if (film) { own = false; film.shut(null, true); film = null; } }); if (location.hash === HERE) play();
+  }
+
   document.addEventListener('click', e => { const b = e.target.closest('[data-to]'); if (!b) return; for (const o of b.parentNode.children) o.setAttribute('aria-pressed', o === b); for (const p of b.closest('section').querySelectorAll('[data-land]')) p.hidden = p.dataset.land !== b.dataset.to; });
 
   // The nearest mark under the pointer says which car it is.
