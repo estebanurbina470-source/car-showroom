@@ -16,7 +16,7 @@ const Podium = (() => {
     }
     // How far the picture moves up so that the car stands just above the words. A car too tall for the space is seen through a wider lens.
     function stand(v) {
-      const W = box.clientWidth, H = box.clientHeight, low = H - strip.offsetHeight, high = innerWidth <= 760 ? 60 : 72, c = new THREE.PerspectiveCamera(v.fov, W / H, .1, 100), p = new THREE.Vector3(); c.position.set(...v.pos); c.lookAt(...v.aim); c.updateMatrixWorld(); let top = Infinity, foot = -Infinity;
+      const aside = strip.offsetWidth < box.clientWidth - 2 /* on a phone held sideways the words stand beside the car */, see = aside ? $('stage') : box, W = see.clientWidth, H = see.clientHeight, low = aside ? H - 52 : H - strip.offsetHeight, high = aside ? 40 : innerWidth <= 760 ? 60 : 72, c = new THREE.PerspectiveCamera(v.fov, W / H, .1, 100), p = new THREE.Vector3(); c.position.set(...v.pos); c.lookAt(...v.aim); c.updateMatrixWorld(); let top = Infinity, foot = -Infinity;
       for (const a of [-1, 1]) for (const h of [0, 1]) for (const b of [-1, 1]) { const y = (1 - p.set(a * body.L / 2, h * body.H, b * body.W / 2).project(c).y) / 2 * H; top = Math.min(top, y); foot = Math.max(foot, y); }
       const much = (foot - top) / (low - high - H * .05); if (much > 1.005) { v.fov = 2 * Math.atan(Math.tan(v.fov * Math.PI / 360) * much) * 180 / Math.PI; return stand(v); }
       v.off = [0, (foot - Math.min(low - H * .035, (high + low + foot - top) / 2 + H * .012)) / H];
