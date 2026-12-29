@@ -47,8 +47,8 @@ See.side = studio => {
   const rgb = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16) / 255);
 
   // One car as a sheet of pieces: the car without its wheels, and beside it everything that the page puts in or takes away.
-  // m: { clear, legF, legR, headF, headR, leg3, trunk (true where its length is known), along, volt }; packs: how js/load.js packs one suitcase, two, three …; heights: how tall the passengers are
-  function sheet(q, is, m, packs, box, { n = 24, few = 12, heights = [.913, 1, 1.087] } = {}) {
+  // m: { clear, legF, legR, headF, headR, leg3, trunk (true where its length is known), along, volt }; packs: how js/load.js packs one suitcase, two, three …; rows: the same number in tidy rows, `rows(n)`; heights: how tall the passengers are
+  function sheet(q, is, m, packs, box, { n = 24, few = 12, heights = [.913, 1, 1.087], rows } = {}) {
     const f = S.body.frame, truck = q.type === 'Truck', t = box && trunk(q, box), wheels = f.wheels; if (m.clear) hang(m.clear); S.pool.scale.setScalar(.001); // the page draws the ground
     const cab = cabin(q, { ...m, trunk: truck ? f.cab[4] - .02 : m.trunk && t ? t.s : null }), P = S.P, r3 = P.row3 || [];
     // The length of a trunk that nobody measured is what stands behind the seat.
@@ -62,7 +62,7 @@ See.side = studio => {
     if (cab.two) heights.forEach((k, i) => { const r = rider(cab, m, k); say['p' + i] = { over: +r.over.toFixed(3), top: +r.top.toFixed(3), x: +r.x.toFixed(3), lean: +r.lean.toFixed(2) }; keep('p' + i, C.alone({ a: dress(r.p) }, n, { through: .78 }).a); });
     // As many of them as stay under the roof and the glass
     if (!truck && bags) say.poke = packs.map(l => +Math.max(...l.flatMap(b => [b.y, b.Y].map(n => bags.y + b.Z * IN - inside(bags.s + n * IN) - .05))).toFixed(3)).join(' ');
-    const best = truck || !bags ? null : [...packs].reverse().find(l => l.every(b => [b.y, b.Y].every(n => bags.y + b.Z * IN <= inside(bags.s + n * IN) + .035))); if (best) keep('bags', C.alone({ a: things(bags, best) }, n, { through: .72 }).a);
+    const under = l => l.every(b => [b.y, b.Y].every(n => bags.y + b.Z * IN <= inside(bags.s + n * IN) + .035)), most = truck || !bags ? null : [...packs].reverse().find(under), best = most && ((rows?.(most.length) || []).find(under) || most); if (best) keep('bags', C.alone({ a: things(bags, best) }, n, { through: .72 }).a);
     const store = m.volt ? P.pack : P.tank; if (store?.length) keep('store', only(store, few, rgb(m.volt ? '#6cb0ff' : '#ffb347')));
     // What hangs lowest under a car with an engine, a little brighter than the rest: the page shows it above the curb
     if (!m.volt && P.exhaust?.length) { const o = only(P.exhaust, few); for (let i = 0; i < o.px.length; i++) o.px[i] = Math.min(255, o.px[i] * 1.9); keep('low', o); }

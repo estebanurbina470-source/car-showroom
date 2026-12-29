@@ -59,6 +59,20 @@ export const tested = c => TESTS.filter(t => c.tests?.ratings?.[t.of]).map(t => 
 export const worst = l => l.find(t => t.n === 1) || l.filter(t => ['front', 'corner', 'side'].includes(t.key)).reduce((a, b) => (b.n < a.n ? b : a));
 const word = v => v.replace(/, by trim$/, ''), bars = n => `<span class="grade" data-g="${n}" aria-hidden="true">${'<i class="on"></i>'.repeat(n)}${'<i></i>'.repeat(4 - n)}</span>`;
 
+// One test of one car in a few words, for the page with every car (tools/wall.mjs): the parts that light up in its picture, each with its own result, or what the word alone doesn't say. `only`: which version it is about, where it isn't all of them. The long sentence is the car's own `note` (data/crash.json).
+const DOORS = { front: 'With four full doors', corner: 'With four full doors', side: 'With four full doors' }, ONLY = {
+  'toyota-rav4': { front: 'The plug-in got Marginal' }, 'honda-civic': { front: 'The hatchback got Good' }, 'toyota-corolla': { front: 'Doesn’t count for the hybrid' }, 'subaru-crosstrek': { front: 'If built after November 2026' }, 'kia-telluride': { night: 'Marginal only before June 2026' }, 'jeep-wrangler': { people: 'It has no such brakes' },
+  'chevrolet-trax': Object.fromEntries(TESTS.map(t => [t.key, 'Tested as the 2026 model'])), 'ford-f-150': DOORS, 'ram-1500': DOORS, 'toyota-tacoma': DOORS, 'toyota-tundra': DOORS,
+};
+export function brief(c, key) {
+  const t = tested(c).find(t => t.key === key); if (!t) return null; const p = c.tests.parts, far = p?.corner?.decides === 'passenger side', half = p?.corner?.[far ? 'passenger side' : 'driver side'], r = { front: p?.front, side: p?.side, corner: half }[key], found = {};
+  if (r) { const add = (q, g, who = '') => { const n = who + NAME[q].toLowerCase(); if (!found[n] || GRADE[g] < GRADE[found[n]]) found[n] = g; }; for (const [who, d] of key === 'corner' ? [['', far ? r.passenger : r.driver]] : [['', r.back], [key === 'front' ? 'driver’s ' : '', r.driver]]) for (const [q, g] of less(d)) add(q, g, who); if (r.cabin && r.cabin !== 'G') add('cage', r.cabin); }
+  const glow = Object.entries(found).map(([n, g]) => [n, GRADE[g]]).sort((a, b) => a[1] - b[1]), best = String(t.got).split(' or ')[0], word = WORD['PMAG'[t.n - 1]];
+  return { n: t.n, got: t.got, ...(glow.length ? { glow } : { text: r ? t.n === 4 ? 'No weak spot' : word : /by trim/.test(t.got) ? `${best} on some trims` : t.got === 'Good+' ? t.got : word }), ...(ONLY[c.id]?.[key] && { only: ONLY[c.id][key] }) };
+}
+// The institute's award for the whole car, and from when on
+export const award = c => { const [, name, later] = /^(Top Safety Pick\+?)(?: if built after (.+))?$/.exec(c.tests?.award || '') || []; return name ? { name, ...(later && { only: `If built after ${later}` }) } : null; };
+
 // The stage: the picture, the words of each test, and the row of tests. js/crash.js fills the picture, with the glass car that the page already shows under "How it works". `view` is the car's part of data/crash-view.json, `art` its part of data/works.json.
 export function stage(kit, c, root) {
   const { F, esc, short } = kit, view = kit.crashView[c.id], art = kit.works[c.id], l = tested(c), first = worst(l), own = Object.fromEntries(l.filter(t => ['front', 'corner', 'side'].includes(t.key)).map(t => [t.key, marks(c, t.key, view)])), { tall, spots, ...rest } = view;
@@ -76,7 +90,8 @@ export function crashPart(kit, c, root, stars, more) {
     c.crash?.frontal >= 4 && l.some(t => t.key === 'front' && t.n < 3) && 'The government’s front crash has nobody in the back seat, so its stars say nothing about people there.'].filter(Boolean).join(' '), own = Object.values(OWN[c.id] || {}).includes(c.tests.note) ? '' : c.tests.note;
   // What a hybrid takes over from its gas model: everything but the tests that the institute says don't count for it. js/crash.js reads it where the hybrid stands beside another car.
   const kin = c.also?.map(h => h.tests).find(t => t && t !== c.tests), none = kin && l.filter(t => !kin.ratings[t.of]).map(t => t.key); if (kin && tested({ tests: kin }).some(t => t.got !== c.tests.ratings[t.of])) throw new Error(`${c.id}: the hybrid got another result than the gas version. tools/crash.mjs only knows results that are missing.`);
-  const ones = l.map(t => `<div class="a-one${t.key === first.key ? ' on' : ''}" data-t="${t.key}"><h3><small>${t.full}</small>${word(t.got)}</h3><p class="a-rank">${bars(t.n)}<span>${RANK[t.n]}</span></p><p>${esc(did(c, t.key))}</p><p class="a-what">${t.what} ${kit.link('How the test works', SITE + t.how)}</p></div>`).join('');
+  const all = { SUV: ['SUVs', ''], Truck: ['pickups', 'pickups'], Sedan: ['sedans', 'sedans'] }[c.type]; // the page with every car shows them all in the same test (tools/wall.mjs)
+  const ones = l.map(t => `<div class="a-one${t.key === first.key ? ' on' : ''}" data-t="${t.key}"><h3><small>${t.full}</small>${word(t.got)}</h3><p class="a-rank">${bars(t.n)}<span>${RANK[t.n]}</span></p><p>${esc(did(c, t.key))}</p><p class="a-what">${t.what} <span class="a-more">${kit.link('How the test works', SITE + t.how)}<a class="a-all" href="${root}cars/#safety${[t.key === 'front' ? '' : t.key, all[1]].filter(Boolean).map(w => `/${w}`).join('')}">All ${all[0]} in this test</a></span></p></div>`).join('');
   return `<section class="a-crash night" id="safety" data-lb="${c.weight || ''}" data-kind="${c.type}"><div class="a-head"><h2 data-rise>How safe is it? <span class="sub">${c.stars ? `${c.stars} of 5 stars${but || ' in crash tests'}` : `No overall rating yet${but}`}</span></h2></div>
 ${html}<div class="a-say" aria-live="polite">${ones}</div>
 ${row(l, first)}

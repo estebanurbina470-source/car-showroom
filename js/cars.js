@@ -1,23 +1,37 @@
 // The list of every car. It filters by type and power source and sorts by one figure; the cars are already on the page, so it works without this too.
-// The same cars also stand on a wall, from the driver's seat ("Inside") or as glass ("X-ray"). There one part is chosen for all of them at once (tools/wall.mjs): every cabin moves to its screen, every engine lights up.
+// The same cars also stand on a wall, from the driver's seat ("Inside"), as glass ("X-ray") or in a crash test ("Safety"). There one part is chosen for all of them at once (tools/wall.mjs): every cabin moves to its screen, every engine lights up, every car goes through the same test. All eight tests together are a board, with a car in each row.
 {
   const $ = i => document.getElementById(i), items = [...$('grid').children].map(el => ({ el, id: el.querySelector('a').getAttribute('href').replace(/\/(index\.html)?$/, ''), t: el.dataset.t, f: el.dataset.f, n: el.dataset.n, v: JSON.parse(el.dataset.v), all: el.dataset.all, rough: 'rough' in el.dataset, fact: el.querySelector('.know'), usual: el.querySelector('.know').innerHTML })), tabs = [...$('types').querySelectorAll('button')], calm = matchMedia('(prefers-reduced-motion:reduce)');
   const SAY = { sold: (v, c) => `${c.rough ? 'About ' : ''}${v.toLocaleString('en-US')} sold<span> in 2025</span>${c.all ? `, ${c.all}` : ''}`, leg: v => `${v} in of back seat legroom`, cargo: v => `${v} cu ft of trunk space`, hp: v => `${v} hp`, tow: v => `Tows up to ${v.toLocaleString('en-US')} lb`, clear: v => `${v} in off the ground`, own: v => `About $${(-v).toLocaleString('en-US')} to own for five years` };
 
   // The wall: for each way the cars with their pictures and short facts, and for each part its name, heading, sentence and groups. All of it comes from tools/wall.mjs.
-  const DATA = JSON.parse($('wall').textContent), WAYS = { inside: DATA.seat, 'x-ray': DATA.glass }, mine = c => WAYS[way]?.cars[c.id]?.few[part];
+  const DATA = JSON.parse($('wall').textContent), WAYS = { inside: DATA.seat, 'x-ray': DATA.glass, safety: DATA.safety }, mine = c => WAYS[way]?.cars[c.id]?.few[part];
 
-  // Each kind has its own link, such as cars/#suvs, and so has each part of the wall: cars/#inside/screen, cars/#x-ray/engine/suvs.
-  const word = b => b.textContent.toLowerCase().replace(/\W+/g, '-'); let kind = tabs[0], way = '', part = 'all';
-  const read = () => { const l = location.hash.slice(1).split('/'); way = WAYS[l[0]] && $('ways') ? l.shift() : ''; part = way && WAYS[way].parts[l[0]] ? l.shift() : 'all'; kind = tabs.find((b, i) => i && l.includes(word(b))) || tabs[0]; };
-  const write = () => { const l = [way, way && part !== 'all' && part, kind !== tabs[0] && word(kind)].filter(Boolean).join('/'); history.replaceState(null, '', l ? '#' + l : location.pathname); };
+  // Each kind has its own link, such as cars/#suvs, and so has each part of the wall: cars/#inside/screen, cars/#x-ray/engine/suvs, cars/#safety/side/sedans.
+  // The crash tests open with one kind of car, because a front crash says nothing about two cars of different weight. `lent`: nobody has asked for that kind, so it goes again with the crash tests.
+  const word = b => b.textContent.toLowerCase().replace(/\W+/g, '-'), start = w => WAYS[w]?.first || ['all', word(tabs[0])], named = k => tabs.find(b => word(b) === k); let kind = tabs[0], way = '', part = 'all', lent = false;
+  const read = () => { const l = location.hash.slice(1).split('/'); way = WAYS[l[0]] && $('ways') ? l.shift() : ''; part = way && WAYS[way].parts[l[0]] ? l.shift() : start(way)[0]; const asked = tabs.find(b => l.includes(word(b))); kind = asked || named(start(way)[1]); lent = !asked && kind !== tabs[0]; };
+  const write = () => { const [p, k] = start(way), l = [way, way && part !== p && part, word(kind) !== k && word(kind)].filter(Boolean).join('/'); history.replaceState(null, '', l ? '#' + l : location.pathname); };
 
   // The pictures of the wall come when a car is about to be seen. In a copy that may only hold so many files, all of them travel in one.
   const packs = {}, picture = (at, id) => !/\.json$/.test(at) ? Promise.resolve(`${at}${id}.webp`) : (packs[at] ||= fetch(at).then(r => r.json()).then(all => { for (const k in all) { const [head, b] = all[k].split(','), a = atob(b), u = new Uint8Array(a.length); for (let i = 0; i < a.length; i++) u[i] = a.charCodeAt(i); all[k] = URL.createObjectURL(new Blob([u], { type: head.slice(5, head.indexOf(';')) })); } return all; })).then(all => all[id]);
   const near = 'IntersectionObserver' in window && new IntersectionObserver(l => { for (const e of l) if (e.isIntersecting) { near.unobserve(e.target); e.target.wake(); } }, { rootMargin: '500px 0px' });
   const MOST = Math.max(...Object.values(DATA.glass?.cars || {}).map(c => c.size));
+  // One car in the crash tests. Below its picture it says what lights up, each part in the color of its light. The same car also has a row on the board with all eight tests.
+  const make = (tag, cls, html = '') => Object.assign(document.createElement(tag), { className: cls, innerHTML: html }), bars = n => n ? `<span class="grade" data-g="${n}" aria-hidden="true">${'<i class="on"></i>'.repeat(n)}${'<i></i>'.repeat(4 - n)}</span>` : '<span class="x-no" aria-hidden="true"></span>', GRADE = ['No result', 'Poor', 'Marginal', 'Acceptable', 'Good'], own = c => c.el.querySelector('a').getAttribute('href').replace(/#.*/, '');
+  function test(c) {
+    const { at, parts, cars } = DATA.safety, { few, cut } = cars[c.id]; if (!cut) return null; const a = make('a', 'x-car x-safe', '<i></i><span><b></b><strong></strong></span>'), [pic, say] = a.children, pics = {}; let on = ''; say.firstChild.textContent = c.n;
+    const row = make('div', 'x-row', '<a class="x-who"><i></i><span><b></b></span></a>'), who = row.firstChild, photo = c.el.querySelector('a i img')?.cloneNode(); who.href = `${own(c)}#safety`; who.querySelector('b').textContent = c.n; if (few.all.only) who.lastChild.append(make('small', '', few.all.only)); if (photo) { photo.alt = ''; if (photo.sizes) photo.sizes = '150px'; photo.loading = 'lazy'; who.firstChild.append(photo); }
+    Object.keys(parts).filter(k => k !== 'all').forEach((k, i) => { const n = few.all.n[i], o = make('a', 'x-cell', bars(n)); o.href = `${own(c)}#safety/${k}`; o.setAttribute('aria-label', `${parts[k].name}: ${GRADE[n]}`); if (!n) o.removeAttribute('href'); row.append(o); });
+    // Another test: the new picture comes over the old one, first without color, and then what went wrong lights up.
+    const light = () => { for (const k in pics) pics[k].classList.toggle('on', k === on); };
+    a.wake = () => { const p = on; if (!few[p]?.at || pics[p] || p === 'all') return; const im = pics[p] = make('img', ''); im.alt = ''; im.width = 720; im.height = 480; pic.append(im); const lost = () => { im.remove(); delete pics[p]; }; picture(at.replace('*', p), c.id).then(u => { im.onload = () => { im.offsetWidth; if (on === p) light(); }; im.onerror = lost; im.src = u; }).catch(lost); };
+    const show = p => { on = p; const f = few[p]; if (!f?.at || p === 'all') return; a.href = `${own(c)}#safety/${p}`; const text = f.glow ? f.glow.map(([n, g], i) => `<em data-g="${g}">${i ? n : n[0].toUpperCase() + n.slice(1)}</em>`).join(', ') : f.text; say.children[1].innerHTML = `${bars(f.n)}<span class="vh">${GRADE[f.n]}. </span><span>${text}</span>`; say.querySelector('small')?.remove(); if (f.only) say.append(make('small', '', f.only)); if (pics[p]?.naturalWidth) light(); else if (near) near.observe(a); else a.wake(); };
+    c.el.append(a, row); return { el: a, few, show };
+  }
   // One car on the wall: a link to the same part on its own page.
   function tile(c, w) {
+    if (w === 'safety') return test(c);
     const { at, to, cars } = WAYS[w], car = cars[c.id]; if (!car?.cut) return null; const a = document.createElement('a'), glass = w === 'x-ray', pic = document.createElement('i'), img = document.createElement('img'), say = document.createElement('span'), lit = {};
     a.className = `x-car x-${glass ? 'glass' : 'seat'}`; img.alt = ''; say.innerHTML = '<b></b><strong></strong>'; say.firstChild.textContent = c.n; pic.append(img); a.append(pic, say); let src, on = '', ring;
     // Every glass car stands on the same ground and at the same scale: the longest one fills its place.
@@ -43,7 +57,7 @@
   }
   const HEAD = [$('top').textContent, $('under').textContent], sect = $('grid').closest('section'), sort = $('sort').closest('label'), kinds = $('kinds').closest('label');
   function draw(move, up) {
-    const was = move === 'glide' && spots(), by = $('sort').value, { t, f = '' } = kind.dataset, fits = items.filter(c => (!t || c.t === t) && c.f.includes(f)); for (const h of $('grid').querySelectorAll('.x-set')) h.remove();
+    const was = move === 'glide' && spots(), by = $('sort').value, { t, f = '' } = kind.dataset, fits = items.filter(c => (!t || c.t === t) && c.f.includes(f)); for (const h of $('grid').querySelectorAll('.x-set,.x-heads')) h.remove();
     let show = fits; const wall = WAYS[way], set = wall?.parts[part], order = () => [...$('grid').children].filter(e => !e.hidden).map(e => e.dataset.n).join(), old = order();
     if (!wall) {
       const known = c => by === 'name' || c.v[by] != null; show.sort((a, b) => by === 'name' ? a.n.localeCompare(b.n) : known(b) - known(a) || b.v[by] - a.v[by] || b.v.price - a.v.price);
@@ -53,20 +67,22 @@
       for (const c of fits) c[way] ??= tile(c, way) || false;
       // First the cars whose picture shows the part, then the others with what we know about them, then the ones we know nothing about.
       const sets = Object.keys(set.sets || {}), known = fits.filter(mine).sort((a, b) => sets.indexOf(mine(a).group) - sets.indexOf(mine(b).group) || mine(a).by - mine(b).by || b.v.sold - a.v.sold), rest = known.filter(c => !mine(c).at), gone = fits.filter(c => !mine(c)); show = known.filter(c => mine(c).at);
-      $('top').textContent = set.head; $('under').textContent = known.length ? set.sums[kind === tabs[0] ? '' : word(kind)] : 'None of these.'; $('say').textContent = known.length ? set.say : '';
-      $('rest').hidden = !rest.length; $('rest').innerHTML = `<h2>The others <span>${wall.others}</span></h2><ul>${rest.map(() => '<li><a><b></b> <span></span></a></li>').join('')}</ul>`; [...$('rest').querySelectorAll('a')].forEach((a, i) => { a.href = rest[i].el.querySelector('a').getAttribute('href'); a.firstChild.textContent = rest[i].n; a.lastChild.textContent = mine(rest[i]).text; });
+      const now = kind === tabs[0] ? '' : word(kind); $('top').textContent = set.head.replace('{cars}', wall.called?.[now]); $('under').textContent = known.length ? set.sums[now] : 'None of these.'; $('say').textContent = known.length ? set.say : '';
+      $('rest').hidden = !rest.length; $('rest').innerHTML = `<h2>${rest.length > 1 ? 'The others' : 'One more'} <span>${rest.length > 1 ? wall.others : wall.other}</span></h2><ul>${rest.map(() => '<li><a><b></b> <span></span></a></li>').join('')}</ul>`; [...$('rest').querySelectorAll('a')].forEach((a, i) => { a.href = rest[i].el.querySelector('a').getAttribute('href'); a.firstChild.textContent = rest[i].n; a.lastChild.textContent = mine(rest[i]).text; });
       $('without').textContent = `${gone.length ? `${(part === 'all' ? '' : wall.none[part]) || wall.gone}: ${gone.map(c => c.n).join(', ')}. ` : ''}${wall.note || ''}`; $('without').hidden = !$('without').textContent;
     }
+    if ($('next')) { $('next').innerHTML = way === 'safety' ? tabs.slice(1, 4).filter(b => b !== kind).map(b => `<button type="button" class="btn" data-kind="${word(b)}">${b.textContent}</button>`).join('') : ''; $('next').hidden = way !== 'safety'; }
     for (const c of items) c.el.hidden = !show.includes(c); $('grid').append(...show.map(c => c.el)); $('grid').dataset.by = by; tabs.forEach(b => b.setAttribute('aria-pressed', b === kind)); $('kinds').value = tabs.indexOf(kind);
-    if (set?.sets) for (const [g, title] of Object.entries(set.sets)) { const l = show.filter(c => mine(c).group === g); if (l.length) { const h = document.createElement('li'); h.className = l[0] === show[0] ? 'x-set x-one' : 'x-set'; h.innerHTML = '<h2></h2><span></span>'; h.firstChild.textContent = title; h.lastChild.textContent = l.length; l[0].el.before(h); } }
+    if (set?.sets) for (const [g, title] of Object.entries(set.sets)) { const l = show.filter(c => mine(c).group === g); if (l.length) { const h = document.createElement('li'); h.className = l[0] === show[0] ? 'x-set x-one' : 'x-set'; h.innerHTML = '<h2></h2><span></span>'; h.firstChild.textContent = title; if (way === 'safety' && part !== 'all') h.firstChild.insertAdjacentHTML('afterbegin', bars(mine(l[0]).n)); h.lastChild.textContent = l.length; l[0].el.before(h); } }
+    if (way === 'safety' && part === 'all' && show.length) { const h = make('li', 'x-heads', `<p>${[4, 3, 2, 1].map(n => `<span>${bars(n)}${GRADE[n]}</span>`).join('')}</p>${Object.entries(wall.parts).filter(([k]) => k !== 'all').map(([k, { name }]) => `<button type="button" data-part="${k}"><svg viewBox="0 0 32 32" aria-hidden="true">${wall.icons[k]}</svg><b>${name}</b></button>`).join('')}`); h.style.setProperty('--bar', `${document.querySelector('.e-bar').offsetHeight}px`); $('grid').prepend(h); }
     const anew = order() !== old; if (up) back(); if (move === 'glide' && !wall) glide(was); else if (move && anew && !calm.matches) $('grid').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: 'ease-out' });
     // Now that each car stands in its place, its picture moves to the part, or the part lights up, one car after the other.
     if (wall) { $('grid').offsetWidth; show.forEach((c, i) => { c[way].el.style.setProperty('--n', Math.min(i, 24)); c[way].show(part); }); }
   }
   // What stands around the cars for each way to look at them.
   function dress() {
-    const wall = WAYS[way]; if (way) $('grid').dataset.way = way; else delete $('grid').dataset.way; for (const b of $('ways')?.children || []) b.setAttribute('aria-pressed', b.dataset.way === (way || 'front'));
-    sect.classList.toggle('night', way === 'x-ray'); document.dispatchEvent(new Event('look')); $('types').hidden = sort.hidden = !!way; $('parts').hidden = kinds.hidden = $('say').hidden = !way; $('usual').hidden = !!way; $('usual').nextElementSibling.hidden = way === 'x-ray'; if (!way) $('rest').hidden = $('without').hidden = true;
+    const wall = WAYS[way], dark = way === 'x-ray' || way === 'safety'; if (way) { $('grid').dataset.way = way; $('grid').dataset.part = part; } else { delete $('grid').dataset.way; delete $('grid').dataset.part; } for (const b of $('ways')?.children || []) b.setAttribute('aria-pressed', b.dataset.way === (way || 'front'));
+    sect.classList.toggle('night', dark); document.dispatchEvent(new Event('look')); $('types').hidden = sort.hidden = !!way; $('parts').hidden = kinds.hidden = $('say').hidden = !way; $('usual').hidden = !!way; $('usual').nextElementSibling.hidden = dark && !(way === 'safety' && part === 'all'); if ($('theirs')) $('theirs').hidden = way !== 'safety'; if (!way) $('rest').hidden = $('without').hidden = true;
     if (wall && $('parts').dataset.way !== way) { $('parts').dataset.way = way; $('parts').innerHTML = Object.entries(wall.parts).map(([p, { name }]) => `<button type="button" data-part="${p}">${name}</button>`).join(''); $('parts').scrollLeft = 0; }
     for (const b of $('parts').children) b.setAttribute('aria-pressed', b.dataset.part === part);
   }
@@ -77,10 +93,13 @@
   // A heading with a line more or less pushes what stands below it. The button you just pressed stays under your finger.
   const hold = (b, act) => { const y = b.getBoundingClientRect().top; act(); scrollBy({ top: b.getBoundingClientRect().top - y, behavior: 'instant' }); };
 
-  $('types').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b === kind) return; kind = b; write(); draw('glide'); });
-  $('kinds').addEventListener('change', () => { kind = tabs[$('kinds').value]; write(); hold($('kinds'), () => draw('glide', true)); }); $('sort').addEventListener('change', () => draw('glide'));
-  if ($('ways')) { $('ways').hidden = false; $('ways').addEventListener('click', e => { const b = e.target.closest('button'), to = b?.dataset.way === 'front' ? '' : b?.dataset.way; if (!b || to === way) return; way = to; part = 'all'; write(); hold(b, () => { dress(); draw('fade'); }); }); }
-  $('parts').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.dataset.part === part) return; part = b.dataset.part; write(); hold(b, () => { dress(); draw('glide', true); }); middle(b, 'smooth'); });
+  $('types').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b === kind) return; kind = b; lent = false; write(); draw('glide'); });
+  $('kinds').addEventListener('change', () => { kind = tabs[$('kinds').value]; lent = false; write(); hold($('kinds'), () => draw('glide', true)); }); $('sort').addEventListener('change', () => draw('glide'));
+  if ($('ways')) { $('ways').hidden = false; $('ways').addEventListener('click', e => { const b = e.target.closest('button'), to = b?.dataset.way === 'front' ? '' : b?.dataset.way; if (!b || to === way) return; if (lent) kind = tabs[0]; lent = false; way = to; part = start(way)[0]; if (kind === tabs[0] && start(way)[1] !== word(kind)) { kind = named(start(way)[1]); lent = true; } write(); hold(b, () => { dress(); draw('fade'); }); }); }
+  const choose = (p, b) => { part = p; write(); hold(b, () => { dress(); draw('glide', true); }); middle([...$('parts').children].find(o => o.dataset.part === p), 'smooth'); };
+  $('parts').addEventListener('click', e => { const b = e.target.closest('button'); if (b && b.dataset.part !== part) choose(b.dataset.part, b); });
+  // On the board the name of a test leads to all cars in that test, and below the last car the other kinds are one tap away.
+  $('grid').addEventListener('click', e => { const b = e.target.closest('.x-heads button'); if (b) choose(b.dataset.part, $('parts')); }); $('next')?.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; kind = named(b.dataset.kind); lent = false; write(); draw('fade', true); });
   const now = () => middle($('parts').querySelector('[aria-pressed=true]'));
   addEventListener('hashchange', () => { read(); dress(); now(); draw('fade'); }); read(); dress(); now(); draw();
 }
