@@ -77,5 +77,12 @@ See.side = studio => {
     const list = Object.entries(rest).sort((a, b) => b[1].cut[3] - a[1].cut[3]), at = { car: [0, 0, ...car.cut.slice(2), ...car.cut.slice(0, 2)] }, W = car.cut[2]; let x = 0, y = car.cut[3] + 2, row = 0; for (const [n, { cut }] of list) { if (x + cut[2] > W) { x = 0; y += row + 2; row = 0; } at[n] = [x, y, cut[2], cut[3], cut[0], cut[1]]; x += cut[2] + 2; row = Math.max(row, cut[3]); }
     const c = S.canvas(W, y + row), g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height); for (const [n, { cut, px }] of Object.entries({ car, ...rest })) g.drawImage(S.picture(px, cut[2], cut[3]), at[n][0], at[n][1]); return { canvas: c, at };
   }
-  return { aim, sheet, lay, trunk, get K() { return K; }, LOW };
+  // The edge of the body without its wheels, wipers and antenna, for a second car that stands behind the first: corners in steps of 2 mm from the middle of the car and up from the ground
+  function line() {
+    const f = S.body.frame, on = new Uint8Array(w * h), px = new Uint8Array(w * h * 4), old = [], gl = S.gl, mine = new Set(S.skins.filter(o => { const s = new T.Box3().setFromObject(o).getSize(V()); return s.x > 1; })); scene.traverse(o => { if (!o.isMesh) return; old.push([o, o.visible, o.material]); if (mine.has(o)) { o.material = S.white; for (let p = o; p; p = p.parent) p.visible = true; } else o.visible = false; }); const was = gl.toneMapping; gl.toneMapping = T.NoToneMapping; gl.render(scene, cam); gl.toneMapping = was;
+    const g = gl.getContext(); g.readPixels(0, 0, w, h, g.RGBA, g.UNSIGNED_BYTE, px); old.forEach(([o, v, m]) => { o.visible = v; o.material = m; }); const { x: a0, y: a1, z: R, w: r } = f.arch;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const X = (x + .5 - w / 2) / K, Y = (y + .5) / K - LOW; on[(h - 1 - y) * w + x] = px[(y * w + x) * 4] > 127 && Math.min(Math.hypot(X - a0, Y - R), Math.hypot(X - a1, Y - R)) > r; }
+    const l = See.trace(on, w, h); return Array.from({ length: l.length / 2 }, (_, i) => [Math.round((l[i * 2] + .5 - w / 2) / K * 500), Math.round(((h - l[i * 2 + 1] - .5) / K - LOW) * 500)]).flat();
+  }
+  return { aim, sheet, lay, trunk, line, get K() { return K; }, LOW };
 };

@@ -233,7 +233,7 @@
     } else if (hall) {
       const list = await Promise.all(st.cars.map(async id => { const s = byId(id), { solid, model: url } = MEDIA[id] || {}; let model = null; try { model = solid ? await Showroom.solid(solid) : url ? await Showroom.model(url, s) : null; } catch { console.warn('Could not load the 3D model for ' + id); } return { id, spec: s, ...coat(id, !!model?.solid), model }; }));
       if (list.map(l => l.id).join() !== st.cars.join()) return;
-      apply(); await hall.cars(list, face.real); $('stage').classList.toggle('real', !!spin?.length); park(!waits); stand?.set(); if (moved) hall.start(true);
+      apply(); await hall.cars(list, face.real || first && list.length > 1); $('stage').classList.toggle('real', !!spin?.length); park(!waits); stand?.set(); if (moved) hall.start(true);
       requestAnimationFrame(() => requestAnimationFrame(() => face.turned()));
     } else { $('flatPic')?.remove(); face.turned(); if (!spin?.length) $('stage').insertAdjacentHTML('afterbegin', `<div id="flatPic">${st.cars.map(id => `<span>${still(byId(id), '100vw')}</span>`).join('')}</div>`); } // Without 3D the car's picture stands in the same room
   }
@@ -328,7 +328,7 @@
     const b = e.target.closest('button'); if (!b) return; const d = b.dataset, id = b.id, smooth = calm.matches ? 'auto' : 'smooth';
     if (d.row != null) { receipt(b); return; }
     if (d.wear) { wear(st.cars[st.slot], d.wear); return; }
-    if (d.part) { explore(d.part); return; }
+    if (d.part) { explore(d.part, d.for); return; }
     if (d.duel != null) { if (d.duel) rival(d.duel); $('compare').scrollIntoView({ behavior: smooth }); return; }
     if (d.topic) { st.topic = d.topic; versus(true); $(id)?.focus({ preventScroll: true }); save(); return; }
     if (d.open) { chooser(d.open === 'add'); return; }
@@ -375,8 +375,8 @@
   // `#toyota-rav4/cargo` shows that picture.
   const toSection = id => { const box = reel.to(id, 'instant') || sized.part(id) || ['outside', 'inside', 'numbers', 'features', 'garage', 'compare'].includes(id) && $(id); if (!box || box.hidden) return false; box.scrollIntoView({ behavior: 'instant' }); return true; };
 
-  // The sheet tells about one car, so with several on display the others step out. The picture behind it follows, so both show the same part when it closes.
-  async function explore(id) { if (st.cars.length > 1) await change([st.cars[st.slot]], 0); ex.go(id); }
+  // The sheet tells about one car: with several on display the one it was asked for, or else the one chosen last. The stage with the numbers follows, so both show the same part when it closes.
+  function explore(id, who) { const at = st.cars.indexOf(who); if (at >= 0 && at !== st.slot) { st.slot = at; all(true); } ex.go(id); }
 
   async function start(saved) {
     if (self.moved(location.hash)) return; // On its way to the car's own page
@@ -390,13 +390,13 @@
     face = Face.open({ $, esc, car: () => st.cars.length === 1 ? byId(st.cars[0]) : null, media: id => MEDIA[id], solids: () => rooms.hall !== null, drawn(c) { const d = deep(c.id), h = d && c.fuel === 'Hybrid' && c.base && c.base.fuel !== 'Hybrid' && c.base.ownHybrid?.version, t = h ? { id: h } : d && c.base && (Versions.match(d, c.base) || Versions.like(d, c.base)); return { id: h ? `${c.id}-hybrid` : c.id, trim: t ? Explore.variant(c.base, d, t.id).trim : (c.base || c).trim }; }, changed() { slots(); hello(); display(); }, fit: () => room() });
     if (!face.on) { enter(); if (!hall) document.documentElement.classList.add('flat'); }
     bay = Garage.open($('gStage'), { stage(...a) { if (due) { build(); return null; } return hall?.stage(...a); } }, gLabels);
-    ex = Explore.open({ $, esc, hall: () => hall, car: () => byId(st.cars[st.slot]), cars: () => CARS, deep, units: () => U, fuel: fuelCost, mile: perMile, years: () => mine.years, recalls: c => F.recallLine(c, RECALLS), photo: id => MEDIA[st.cars[st.slot]]?.parts?.[id], paints: paintsOf, seats: seatsOf, seat: c => st.seat[c.id] || 0, pickSeat(i) { const id = st.cars[0]; st.seat[id] = i; save(); display(); ex.draw(); $('seat' + i)?.focus({ preventScroll: true }); },
+    ex = Explore.open({ $, esc, hall: () => hall, car: () => byId(st.cars[st.slot]), cars: () => CARS, deep, units: () => U, fuel: fuelCost, mile: perMile, years: () => mine.years, recalls: c => F.recallLine(c, RECALLS), photo: id => MEDIA[st.cars[st.slot]]?.parts?.[id], paints: paintsOf, seats: seatsOf, seat: c => st.seat[c.id] || 0, pickSeat(i) { const id = st.cars[st.slot]; st.seat[id] = i; save(); display(); ex.draw(); $('seat' + i)?.focus({ preventScroll: true }); },
       trim: v => wear(st.cars[st.slot], v), moved(id) { setHash(); if (id) reel.to(id, 'instant') || sized.part(id); } });
     stand = Podium.open({ $, calm, hall: () => hall, car: () => byId(st.cars[0]), solo: () => st.cars.length === 1 && !photo && !face.on });
     reel = Reel.open({ $, esc, calm, car: () => byId(st.cars[st.slot]), facts: id => ex.brief(id), photos: c => MEDIA[c.id]?.parts, around: c => MEDIA[c.id]?.around, spec: key => ex.figure(key) });
     // The car's numbers on the car itself, for the version that is on show (js/size.js)
     sized = Size.hall({ box: $('numbers'), get: () => get('cars/sizes.json'), cars: () => st.cars.map(byId), car: () => byId(st.cars[st.slot]), deep, units: () => U, gas: () => mine.gas, power: () => mine.power, parts: () => ['power', 'lights', 'wheels', 'front-seats', 'screen', 'safety'].map(id => ex.brief(id)).filter(Boolean).map(p => [p.id, p.name]) });
-    $('numbersPick').addEventListener('change', e => wear(st.cars[st.slot], e.target.value));
+    for (const id of ['numbersPick', 'numbersPick2']) $(id).addEventListener('change', e => wear(e.target.dataset.of, e.target.value));
     gets = Gets.open({ $, esc, calm, deep, car: () => st.cars.map(byId).find(c => deep(c.id)), units: () => U, use: wear, top, ready(c, sizes) { const own = c && !MEDIA[c.id]?.top && sizes[c.id]; return own?.open && Promise.race([mix(c, own).catch(() => {}), new Promise(r => setTimeout(r, 2500))]); } });
     all(true); document.documentElement.classList.add('set'); if (hp === 'features' && hx) gets.show(hx);
     try { await Promise.race([document.fonts.load('600 100px "GM Sans"'), new Promise(r => setTimeout(r, 1500))]); } catch {}

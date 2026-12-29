@@ -48,11 +48,19 @@
   const phone = matchMedia('(max-width:760px)'), opened = new Set(), fold = () => { if (phone.matches) for (const f of document.querySelectorAll('[data-fold]:not(.fold)')) { const h = f.querySelector('[data-head]'), b = document.createElement('button'), on = opened.has(f.dataset.fold); b.type = 'button'; b.append(...h.childNodes); h.append(b); b.setAttribute('aria-expanded', on); f.classList.add('fold'); f.classList.toggle('open', on); } };
   fold(); phone.addEventListener('change', fold); document.addEventListener('folds', fold); document.addEventListener('click', e => { const b = e.target.closest?.('.fold [data-head] button'); if (!b || !phone.matches) return; const f = b.closest('.fold'), on = f.classList.toggle('open'); b.setAttribute('aria-expanded', on); if (f.dataset.fold) opened[on ? 'add' : 'delete'](f.dataset.fold); });
 
+  // A script that only one part of a page needs comes when that part is near, or when the address asks for it. `data-js` holds its address, and without it the part shows all it has in words. Whoever else needs it asks here too, so that it runs once.
+  const asked = {}; self.script = src => { const s = document.createElement('script'); s.src = src; return asked[s.src] ??= new Promise((yes, no) => { s.async = false; s.onload = yes; s.onerror = () => { delete asked[s.src]; no(new Error(src)); }; document.head.append(s); }); };
+  const parts = [...document.querySelectorAll('[data-js]')], fetchFor = e => self.script(e.dataset.js).catch(() => e.classList.remove('live'));
+  if (parts.length) { const here = () => { for (const e of parts) if (location.hash.split('/')[0] === `#${e.id}`) fetchFor(e); }, soon = new IntersectionObserver(l => { for (const e of l) if (e.isIntersecting) { soon.unobserve(e.target); fetchFor(e.target); } }, { rootMargin: '1400px 0px' }); for (const e of parts) { e.classList.add('live'); soon.observe(e); } here(); addEventListener('hashchange', here); }
+
   // What someone presses stays under their finger: where an answer above it grows or shrinks, the page moves by as much.
   self.hold = (e, change) => { const was = e.getBoundingClientRect().top; change(); const by = e.isConnected ? e.getBoundingClientRect().top - was : 0; if (Math.abs(by) < 1) return; if (dock) dock.led = performance.now() + 200; scrollBy({ top: by, behavior: 'instant' }); };
 
-  // A page that opens at one of its parts brings it to the top of the screen. The scripts after that one can still change what stands above it, so it is brought there once more when they are done, unless someone has begun to scroll.
-  self.landOn = e => { const go = () => e.scrollIntoView({ behavior: 'instant' }); go(); if (document.readyState !== 'loading') return; document.addEventListener('DOMContentLoaded', go, { once: true }); for (const k of ['wheel', 'touchmove', 'keydown']) addEventListener(k, () => document.removeEventListener('DOMContentLoaded', go), { once: true, passive: true }); };
+  // A page that opens at one of its parts brings it to the top of the screen. What stands above it can still grow while scripts and pictures come, so it is brought there again each time, until someone moves the page.
+  let landed = null; self.landOn = e => {
+    landed?.(); const on = new AbortController(), o = new ResizeObserver(() => go()), top = () => e.getBoundingClientRect().top, end = () => { on.abort(); o.disconnect(); landed = null; }, go = () => { if (dock) dock.led = performance.now() + 200; e.scrollIntoView({ behavior: 'instant' }); at = top(); tall = document.body.offsetHeight; }; let at, tall; landed = end; go(); o.observe(document.body);
+    for (const k of ['wheel', 'touchmove', 'keydown', 'pointerdown']) addEventListener(k, end, { passive: true, signal: on.signal }); addEventListener('scroll', () => { if (Math.abs(top() - at) > 3 && document.body.offsetHeight === tall) end(); }, { passive: true, signal: on.signal });
+  };
 
   // A link to a closed row, or to something in it, opens it.
   const reveal = hash => { if (!phone.matches || hash.length < 2) return; for (let f = document.getElementById(decodeURIComponent(hash.slice(1)))?.closest('.fold'); f; f = f.parentNode.closest('.fold')) if (!f.classList.contains('open')) f.querySelector('[data-head] button').click(); };

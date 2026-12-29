@@ -1,5 +1,6 @@
 // Draws every car exactly from its side for "What do its numbers mean?" (tools/size.mjs, js/size.js): the see-through car, its wheels, the driver, a passenger in back in three heights, the suitcases that go in the trunk, and its tank or battery.
 // Writes pictures/size/<body>.webp, one sheet of pieces for each body, and data/size-view.json, which says where the pieces stand and where the numbers are to be drawn, in meters from the middle of the car and up from the ground.
+// LINES=1 only traces the outlines again and leaves the pictures as they are.
 // Needs Playwright and a running copy of the site. Usage: npx serve . &   then   node tools/see-size.mjs http://localhost:3000/ [how many at once] [only these cars or bodies, by id]
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -42,16 +43,17 @@ async function studio() {
   await page.addScriptTag({ content: ['draw', 'people', 'dark', 'crash', 'side'].map(f => read(`tools/see-through/${f}.js`)).join('\n').replace('const See =', 'var See =') }); await page.evaluate(() => { window.D = JSON.parse(document.getElementById('data').textContent); window.sizes = {}; });
   for (let o; (o = list.shift());) {
     const t = Date.now(), W = Math.ceil((o.v.len * IN + .3) * K / 2) * 2, H = Math.ceil((o.v.hgt * IN + .1 + .12) * K / 2) * 2, bed = o.v.bed;
-    const r = await page.evaluate(async ({ o, W, H, K, is, shots, few, q, bed }) => {
+    const r = await page.evaluate(async ({ o, W, H, K, is, shots, few, q, bed, only }) => {
       const IN = .0254, studio = await See.dark('../pictures/things.json', W, H), S = studio.inner, k = D.cars.find(c => c.id === o.id), L = o.v.len * IN, shape = { ...k.shape, len: o.v.len, hgt: o.v.hgt, wb: o.v.wb, ...(o.hatch && { shape: 'hatch' }) }, own = { wheel: o.wheel };
       if (o.look) { const suv = k.type !== 'Sedan'; if (suv && !/^tesla|^hyundai-ioniq/.test(o.id)) own.rear = [[0, .11], [.14, .03], [.3, 0], [.46, .006], [.56, .036], [.8, .042], [1, .058]]; own.g = [...o.look.slice(0, 4), Math.min(o.look[4], 1 - ((own.rear ? .058 : suv ? .1 : .05) + .014) / L)]; } if (o.look && k.type === 'Sedan') own.end = .945; if (o.id === 'jeep-wrangler') Object.assign(own, { hi: [[0, .6], [.02, .625], [.1, .65], [.28, .665], [.55, .66], [.9, .665], [1, .655]], roof: .975, end: .985 }); if (o.hatch) Object.assign(own, { hi: [[0, .455], [.03, .485], [.11, .56], [.27, .66], [.55, .675], [.85, .72], [1, .71]], sill: .2, clad: 0, end: .92 });
       // The cab of a pickup is what its bed leaves of it.
-      if (bed) { const wb = o.v.wb * IN, nose = (L - wb) * .165 / (1 - .792 + .165); own.cab = L * .978 - .03 - bed * IN - .013 * L - nose - .42; } shape.own = own; S.build(shape, { ...is, rows: o.rows }); const X = See.side(studio); X.aim(K);
+      if (bed) { const wb = o.v.wb * IN, nose = (L - wb) * .165 / (1 - .792 + .165); own.cab = L * .978 - .03 - bed * IN - .013 * L - nose - .42; } shape.own = own; S.build(shape, { ...is, rows: o.rows }); const X = See.side(studio); X.aim(K); const line = X.line(); if (only) { S.gl.dispose(); S.gl.forceContextLoss(); return { line }; }
       // The large suitcases that js/load.js finds room for with the back seat up and, where there is one, the third row folded: one packing for each number of them. Together they take less than half of the published volume of an SUV, because a real one has corners, wheel housings and a sloping window, and the volume goes up to the roof. A sedan's trunk is measured in a way that leaves the corners out.
       let packs = [], box = null; if (!o.truck) { const big = D.things.find(t => t.id === 'big'), sure = r => ['fits', 'tight', 'likely'].includes(r.state) && !r.fold; for (let n = 1; n < 13 && n * 26.5 * 16.5 * 12 / 1728 <= (o.v.cargo || 99) * (k.type === 'Sedan' ? .62 : .45); n++) { const r = Load.judge(k, [[big, n]], 2, 0, D.G); if (!sure(r)) break; packs.push(r.put); box = r.box; } box ||= Load.judge(k, [], 2, 0, D.G).box; } else box = Load.judge(k, [], 2, 0, D.G).box; if (bed) box = { ...box, L: bed };
       const { parts, view, say } = X.sheet(shape, is, o.m, o.near ? [] : packs, box, { n: shots, few }), { canvas, at } = X.lay(parts), b = await new Promise(r => canvas.toBlob(r, 'image/webp', q)); S.gl?.dispose?.(); S.gl?.forceContextLoss?.();
-      return { view: { at, ...view, ...(bed && { bedLen: bed }) }, say, size: [canvas.width, canvas.height], data: await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(b); }) };
-    }, { o, W, H, K, is: IS[o.id], shots: SHOTS, few: FEW, q: Q, bed });
+      return { view: { at, ...view, ...(bed && { bedLen: bed }), line }, say, size: [canvas.width, canvas.height], data: await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(b); }) };
+    }, { o, W, H, K, is: IS[o.id], shots: SHOTS, few: FEW, q: Q, bed, only: !!process.env.LINES });
+    if (r.line) { all.bodies[o.key].line = r.line; save(); console.log(o.key, r.line.length / 2, 'corners'); continue; }
     writeFileSync(`${out}/${o.key}.webp`, Buffer.from(r.data.split(',')[1], 'base64')); all.bodies[o.key] = { ...r.view, clear: o.m.clear }; save(); console.log(o.key, `${((Date.now() - t) / 1000).toFixed(0)} s`, `${Math.round(r.data.length * .75 / 1024)} KB`, r.size.join('x'), JSON.stringify(r.say), r.view.bags ?? '');
   }
   await browser.close();

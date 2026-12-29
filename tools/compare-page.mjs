@@ -4,6 +4,7 @@ import { insidePart } from './works.mjs';
 import { cabinArt, cabinsPart } from './cabin.mjs';
 import { duoPart } from './crash.mjs';
 import { bothButton, record } from './both.mjs';
+import { sizeDuo } from './size.mjs';
 
 // Any two cars, side by side: the names in the title are choosers, and the words, prices, numbers and costs follow. Below, the close matches that have a page of their own.
 // js/compare.js changes the pair in place with the words and lines of js/duel.js. The first pair is written out here, so the page is whole before a script runs.
@@ -17,6 +18,7 @@ export function comparePage(kit) {
 <div class="d-names" id="picks" aria-live="polite">${first.picks}</div></section>
 ${insidePart(kit, two, root)}
 ${cabinsPart(kit, two, root, true)}
+${sizeDuo(kit, two, root)}
 <section class="sec" id="numbers"><h2 data-rise>Line by line</h2><div class="duels" id="lines" role="table" aria-label="The numbers side by side">${first.lines}</div><p class="note">Cheapest version of each, before delivery. A figure nobody has published is left out. The cost of five years is our estimate. ${some.replace('{{root}}', root)}</p><p class="acts"><a class="btn" id="full" href="${first.own}">Full comparison</a></p></section>
 ${duoPart(kit, two, root)}
 ${costPart(kit, two, root, { tint: true })}

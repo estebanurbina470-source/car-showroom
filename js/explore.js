@@ -3,7 +3,7 @@
 globalThis.Explore = (() => {
   const F = Facts, { usd } = F;
   // at: the point of the car it is named at. big: the headline figure. line: the one sentence next to it under a picture. bar: a field of cars.json to compare with similar cars. fields: rows for cars without a deep file.
-  const ONE = { SUV: 'SUV', Sedan: 'sedan', Truck: 'pickup' }, middle = (c, x, key) => { const l = F.mates(c, x.cars()).map(o => o[key]).filter(Boolean).sort((a, b) => a - b); return l.length > 3 ? l[l.length >> 1] : null; };
+  const ONE = { SUV: 'SUV', Sedan: 'sedan', Truck: 'pickup' }, middle = (c, x, key) => F.middle(c, x.cars(), o => o[key]);
   // What a pickup's bed holds, told with the sheet of plywood every hardware store sells: 48 by 96 inches.
   const bed = (c, U) => !c.bedLen ? '' : c.bedMin >= 48 ? `A ${U.sheet} sheet of plywood lies flat between the wheels, with the tailgate down.` : c.bedMin ? `It is ${U.len(c.bedMin)} wide between the wheels, so a ${U.sheet} sheet of plywood rests on top of the wheel housings.` : `A ${U.sheet} sheet of plywood is ${U.len(+(96 - c.bedLen).toFixed(1))} longer than the bed.`;
   const PARTS = [

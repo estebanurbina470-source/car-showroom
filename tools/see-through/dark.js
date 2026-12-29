@@ -132,6 +132,6 @@ See.dark = async (things, w, h) => {
     return { canvas: c, w, h, tall: y, parts: Object.fromEntries(tiles.map(t => [t.name, { kind: t.kind, at: t.at, box: t.cut, from: t.from }])), ...rest };
   }
   // For tools/see-through/crash.js
-  const inner = { w, h, car, scene, cam, pool, kit, build, take, soft, canvas, picture, dark, at, white, black, get body() { return body; }, get P() { return P; }, get skins() { return skins; }, get shape() { return q; }, set slide(v) { slide = v; cam.setViewOffset(w, h, ...v, w, h); cam.updateProjectionMatrix(); } };
+  const inner = { gl, w, h, car, scene, cam, pool, kit, build, take, soft, canvas, picture, dark, at, white, black, get body() { return body; }, get P() { return P; }, get skins() { return skins; }, get shape() { return q; }, set slide(v) { slide = v; cam.setViewOffset(w, h, ...v, w, h); cam.updateProjectionMatrix(); } };
   return { sheet, where, inner };
 };

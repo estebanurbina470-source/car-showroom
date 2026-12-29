@@ -101,6 +101,8 @@ globalThis.Facts = (() => {
   // Two electric cars are charged, not fueled.
   const VOLT = [['less for charging a\u00a0year', 'more for charging a year'], 'you want smaller charging bills'];
   const mates = (c, cars) => cars.filter(o => o.type === c.type && o !== c);
+  // The middle of all the cars of its kind here. The car itself counts too, as the maker's starting version, so every car of a kind is held against one and the same figure. like: which of them can be compared at all
+  const middle = (c, cars, of, like = () => true) => { const l = cars.filter(o => o.type === c.type && like(o)).map(o => of(o.base || o)).filter(Boolean).sort((a, b) => a - b); return l.length > 4 ? l[l.length >> 1] : null; };
   function gaps(cs, cars, a = BASE, U = units(false)) {
     const solo = cs.length === 1, others = solo ? mates(cs[0], cars) : [], volt = !solo && cs.every(c => c.kwh);
     return cs.map(c => {
@@ -170,5 +172,5 @@ globalThis.Facts = (() => {
   const beside = (a, b, pairs) => { const l = [a, b].map(key), p = pairs.find(p => l.every(k => p.includes(k))); return p ? `compare/${p.join('-vs-')}/` : `compare/#${l.join('--')}`; };
   // The same two in the showroom, each in the version meant where the model has a hybrid too.
   const hall = (a, b) => `showroom.html#${[a, b].map(c => c.id + (c.version && (c.kin || c.also) ? `.${c.version}` : '')).join('--')}`;
-  return { usd, name, short, DRIVE, KINDS, BASE, SPAN, mine, keep, forCar, changed, held, km, far, pump, units, cost, costs, perMile, apart, KEEP, why, GUESSED, cents: cents1, absent, tows, fuelCost, cargoKind, cargoRow, hasFuel, mates, LEAD, gaps, rivals, MIRRORS, GARAGES, fit, TESTS, UNSAID, asHybrid, grade, graded, weak, but, bars, crashed, owned, key, line, beside, hall, shows, whole, recallLine, day, shipping };
+  return { usd, name, short, DRIVE, KINDS, BASE, SPAN, mine, keep, forCar, changed, held, km, far, pump, units, cost, costs, perMile, apart, KEEP, why, GUESSED, cents: cents1, absent, tows, fuelCost, cargoKind, cargoRow, hasFuel, mates, middle, LEAD, gaps, rivals, MIRRORS, GARAGES, fit, TESTS, UNSAID, asHybrid, grade, graded, weak, but, bars, crashed, owned, key, line, beside, hall, shows, whole, recallLine, day, shipping };
 })();
