@@ -70,11 +70,11 @@
   for (const i of document.images) if (i.loading === 'lazy' && !i.complete) i.addEventListener('load', () => { const r = i.getBoundingClientRect(); if (r.bottom > 0 && r.top < innerHeight) i.animate?.([{ opacity: 0 }, { opacity: getComputedStyle(i).opacity }], { duration: 260, easing: 'ease-out' }); }, { once: true });
 
   // The car you press goes along: its picture glides to its place on the next page while the rest fades. Pages without that car, and every other way of leaving, just fade.
-  let went = false; const file = i => [i.currentSrc, i.srcset, i.dataset.set, i.src].find(s => s && !s.startsWith('data:')) || '', car = i => file(i).match(/cars\/(?:big\/)?([a-z0-9-]+)\.webp/)?.[1], cars = () => [...document.images].filter(car), free = v => { for (const i of cars()) i.style.viewTransitionName = v; };
+  let went = false; const file = i => [i.currentSrc, i.srcset, i.dataset.set, i.src].find(s => s && !s.startsWith('data:')) || '', car = i => file(i).match(/(?:cars\/(?:big\/)?|turn\/)([a-z0-9-]+?)(?:-back)?\.webp/)?.[1], cars = () => [...document.images].filter(car), glide = (i, v) => { (i.closest('.c-turn') || i).style.viewTransitionName = v; }, free = v => { for (const i of cars()) glide(i, v); };
   addEventListener('click', e => {
     const a = e.target.closest?.('a[href]'); if (calm || !a || e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey || a.target || a.origin !== location.origin || a.pathname === location.pathname) return;
     const to = a.pathname + a.hash, own = a.dataset.car, ids = (to.match(/compare\/([a-z0-9-]+)-vs-([a-z0-9-]+)/) || to.match(/(?:\/cars\/|showroom\.html#)([a-z0-9-]+)(?:\/|$)/) || [, own]).slice(1), far = i => { const r = i.getBoundingClientRect(); return Math.hypot(r.left + r.width / 2 - innerWidth / 2, r.top + r.height / 2 - innerHeight / 2); };
-    free('none'); went = true; ids.forEach((id, n) => { const i = cars().filter(i => { const r = i.getBoundingClientRect(); return car(i) === id && r.width && r.bottom > 40 && r.top < innerHeight - 40 && r.right > 40 && r.left < innerWidth - 40; }).sort((x, y) => a.contains(y) - a.contains(x) || far(x) - far(y))[0]; if (i) i.style.viewTransitionName = n ? 'car-b' : 'car'; });
+    free('none'); went = true; ids.forEach((id, n) => { const i = cars().filter(i => { const r = i.getBoundingClientRect(); return car(i) === id && r.width && r.bottom > 40 && r.top < innerHeight - 40 && r.right > 40 && r.left < innerWidth - 40; }).sort((x, y) => a.contains(y) - a.contains(x) || far(x) - far(y))[0]; if (i) glide(i, n ? 'car-b' : 'car'); });
   });
   addEventListener('pageswap', () => { if (!went) free('none'); }); addEventListener('pageshow', e => { if (e.persisted) { went = false; free(''); } });
 }

@@ -11,8 +11,23 @@
     const next = document.getElementById('trims'), met = e => e && e.getBoundingClientRect().top < innerHeight * .62, turn = () => { if (!tail.src && scrollY > 40 && stand.offsetWidth) tail.src = tail.dataset.src; stand.classList.toggle('turned', tail.naturalWidth > 0 && met(good) && !met(next)); };
     tail.addEventListener('load', turn); addEventListener('scroll', turn, { passive: true }); addEventListener('resize', turn); turn();
   }
+  // A car we have photographs of from all around turns under the finger (js/turn.js), and beside the words it turns by itself: you see its back while what's good about it passes by. Its pictures, 5 to 6 MB, come once the page itself is there. On a slow connection, or where someone saves data, they come when the car is touched.
+  const facts = document.querySelector('[data-turn]'); if (facts) {
+    const d = JSON.parse(facts.dataset.turn), next = document.getElementById('trims'), met = e => e && e.getBoundingClientRect().top < innerHeight * .62; let mine = false, wish = d.front;
+    const cars = [...document.querySelectorAll('.c-real>.c-turn')].map(box => {
+      let asked = null, car = null; box.classList.add('can'); box.tabIndex = 0; box.setAttribute('role', 'img'); box.setAttribute('aria-label', `${box.querySelector('img').alt}. The arrow keys turn it.`);
+      const used = () => { mine = true; box.classList.add('used'); }, open = () => { if (box.offsetWidth) asked ??= self.script('../../js/turn.js').then(() => {
+        car = Turn.open(box, { src: `../../${d.src}`, fit: d.fit, floor: d.floor, at: d.front, sway: scrollY < 80 }); car.hold(box, () => true, used, () => car.nudge()); if (wish !== d.front) car.to(wish);
+        return car.ready; }).catch(() => { car?.stop(); car = asked = null; box.classList.remove('live'); }); };
+      const hint = box.querySelector('.c-drag'), words = hint.textContent, wait = () => { if (car?.shown >= 0) return; hint.textContent = 'Loading its pictures'; const t = setInterval(() => { if (car ? car.shown >= 0 : !asked) { clearInterval(t); hint.textContent = words; } }, 200); }; // says so when someone touches it before they are here
+      for (const e of ['pointerenter', 'pointerdown', 'focus']) box.addEventListener(e, () => { open(); if (e === 'pointerdown') wait(); }); box.addEventListener('keydown', e => { const by = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (by && car) { e.preventDefault(); used(); car.key(by); } });
+      return { open, to: v => car?.to(v) };
+    });
+    const read = () => { const v = met(good) && !met(next) ? d.back : d.front; if (v !== wish) { wish = v; if (!mine) cars[0].to(v); } }; if (stand) { addEventListener('scroll', read, { passive: true }); read(); }
+    const n = navigator.connection || {}, slow = () => { const t = performance.now(), sent = performance.getEntriesByType('resource').reduce((s, r) => s + (r.transferSize || 0), 0); return n.saveData || /2g|3g/.test(n.effectiveType || '') || t > 2500 && sent / t < 350; /* less than 350 KB a second */ }, come = () => { if (!slow()) setTimeout(() => cars.forEach(c => c.open()), 700); }; if (document.readyState === 'complete') come(); else addEventListener('load', come);
+  }
   // A tap on the car does what the button under it says: walk around it.
-  const walk = document.querySelector('.c-buy .btn.main[href*="showroom.html"]'); if (walk) for (const p of document.querySelectorAll('.c-pic')) { p.classList.add('c-walk'); p.addEventListener('click', e => { if (e.target.closest('img')) walk.click(); }); }
+  const walk = document.querySelector('.c-buy .btn.main[href*="showroom.html"]'); if (walk) for (const p of document.querySelectorAll('.c-pic:not(.c-real)')) { p.classList.add('c-walk'); p.addEventListener('click', e => { if (e.target.closest('img')) walk.click(); }); }
 
   // A link to a closed part opens it.
   const unfold = () => { const d = location.hash.length > 1 && document.getElementById(location.hash.slice(1)); if (d && d.matches('details')) d.open = true; };

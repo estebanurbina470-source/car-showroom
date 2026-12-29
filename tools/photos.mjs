@@ -1,6 +1,6 @@
 // A car's trims in photographs, each taken from the same places: pick a trim, then a part of it, and the picture changes where it stands. js/photos.js moves it.
 // data/trim-photos.json says which trims have photographs, from where and by whom. Neither the list nor the pictures are in this repository, because they belong to others; without them the part is left out.
-//   { "<car>": { "more": "<page with all of them>", "trims": [{ "at": "<name of its files>", "ids": ["us-st", …], "year": 2026, "by": "<whose>", "link": "<where from>", "views": ["front", "side", …] }] } }
+//   { "<car>": { "more": "<page with all of them>", "turn": "<page where a real one turns, if there is one>", "trims": [{ "at": "<name of its files>", "ids": ["us-st", …], "year": 2026, "by": "<whose>", "link": "<where from>", "views": ["front", "side", …] }] } }
 // The files are pictures/trims/<car>/<at>-<view>.webp, 1200 by 900.
 const VIEWS = c => ({ front: 'Front', side: 'Side', back: 'Back', driver: 'Driver’s seat', rear: 'Back seat', cargo: c.type === 'Truck' ? 'Bed' : 'Trunk', wheel: 'Wheel' });
 
@@ -32,6 +32,6 @@ export function photosPart(kit, c, d, root) {
 ${many ? `<div class="ph-trims" role="group" aria-label="Trim">${trims.map((t, i) => `<button type="button" data-ph="${i}" aria-pressed="${i === at}"><b>${esc(t.name)}</b><span>${cash(t)}</span></button>`).join('')}</div>` : ''}
 <figure class="ph-see"><div class="ph-pic"><img src="${folder}${T.at}-front.webp" width="1200" height="900" alt="${esc(`${short(c)} ${T.name}, front`)}" loading="lazy"></div><div class="tabs ph-views" role="group" aria-label="Part of the car">${all.map(k => `<button type="button" data-view="${k}" aria-pressed="${k === 'front'}"${T.views.includes(k) ? '' : ' hidden'}>${names[k]}</button>`).join('')}</div>
 <figcaption class="note"><span id="phBy">${data.trims[at].by}</span>. The car in a photo can have extras that cost more.${without.length ? ` No photos yet: ${say(list(without))}.` : ''} Dealers’ photos, here only to try them out.</figcaption></figure>
-<div class="ph-say"><p class="ph-name"><b>${esc(T.name)}</b> <span>${cash(T)}</span></p><p id="phSay" aria-live="polite">${say(T.says.front)}</p>${P.more ? `<a class="btn" href="${root}${P.more}">All ${shots} photos on one page</a>` : ''}</div></div>
+<div class="ph-say"><p class="ph-name"><b>${esc(T.name)}</b> <span>${cash(T)}</span></p><p id="phSay" aria-live="polite">${say(T.says.front)}</p>${P.turn || P.more ? `<p class="ph-go">${P.turn ? `<a class="btn main" href="${root}${P.turn}">Turn a real one with your finger</a>` : ''}${P.more ? `<a class="btn" href="${root}${P.more}">All ${shots} photos on one page</a>` : ''}</p>` : ''}</div></div>
 <script type="application/json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script></section>`;
 }

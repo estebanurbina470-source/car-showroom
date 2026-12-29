@@ -16,7 +16,7 @@ const Minute = (() => {
 
   function stage(kit, D, card, cost) {
     const { $, make, loaded, lim, calm, SOFT, OUT, shots, shot, look, whole, run, cam, cue, name, show } = kit;
-    { const img = $('.c-top .c-pic img').cloneNode(); img.sizes = '(max-width:760px) 130vw, 90vw'; img.alt = ''; shot('front', img, { size: [1100, 630], box: D.front, ready: loaded(img) }); }
+    { const img = document.importNode($('.c-top .c-pic template')?.content.querySelector('img') || $('.c-top .c-pic img')); img.sizes = '(max-width:760px) 130vw, 90vw'; img.alt = ''; shot('front', img, { size: [1100, 630], box: D.front, ready: loaded(img) }); }
     if ($('#cabin .q-see')) { const see = $('#cabin .q-see').cloneNode(true), img = $('img', see); img.loading = 'eager'; for (const o of see.querySelectorAll('.on,.hint')) o.classList.remove('on', 'hint'); shot('cabin', see, { size: [1500, 1000], box: [0, 1, 0, 1], cover: true, ready: loaded(img), spot: id => { const o = $(`circle[data-i=${id}]`, see); return o && ['cx', 'cy'].map((k, i) => o.getAttribute(k) / [1500, 1000][i]); } }); }
     const from$ = $('#works .i-works') || $('#works'), glass = make('div', 'i-works j-works'), see = $('.i-see', from$).cloneNode(true), dark = $('.i-pic img', see); for (const o of see.querySelectorAll('canvas,.i-rim,.i-glow,.i-heat')) o.remove(); see.className = 'i-see'; $('.i-pic', see).className = 'i-pic'; dark.loading = 'eager'; glass.append(see, $('.i-route', from$).cloneNode(true));
     shot('glass', glass, { size: [1680, 1000], box: D.line, ready: loaded(dark), spot: id => { const o = $(`circle[data-i=${id}]`, see); return o && [o.getAttribute('cx') / 1680, o.getAttribute('cy') / 1000]; } });
