@@ -1,3 +1,5 @@
+import { WEAK } from './story.mjs';
+
 // Pieces that the car pages, the side by side pages and the trims pages share: features as signs, a car in a garage from above, and the scales with a mark for every car.
 export function pieces(kit) {
   const { F, S, Signs, U, CARS, ALSO, esc, usd, name, short, top, versus } = kit;
@@ -41,17 +43,19 @@ export function pieces(kit) {
   const tests = c => [['Front crash', c.crash?.frontal], ['Side crash', c.crash?.side], ['Rollover', c.crash?.rollover]].filter(x => x[1]);
   const rated = c => `<div><p class="s-big">${c.stars ? `${star(c.stars)}<b>${c.stars} of 5 stars overall</b>` : `<b>No overall crash rating yet</b>`}</p><p class="s-who">${c.stars ? 'From the US government’s crash tests.' : tests(c).length ? 'The US government has finished only some of its tests.' : `The US government has not rated this ${c.year} version.`}</p></div>`;
   const tested = c => tests(c).length ? `<dl class="tests">${tests(c).map(([t, n]) => `<div><dt>${t}</dt><dd>${star(n)}${n} of 5</dd></div>`).join('')}</dl>` : '';
-  const award = c => `<div class="s-iihs">${c.iihs ? `<b>${esc(c.iihs)}</b><p>Award from the Insurance Institute for Highway Safety.</p>` : `<b>No Insurance Institute award</b><p>The Insurance Institute for Highway Safety lists none for this ${c.year} version.</p>`}</div>`;
+  // What the insurance institute found, in one line: its award, or what went badly.
+  const badly = c => Object.keys(WEAK).filter(k => F.grade(c.tests?.ratings?.[k]) === 1).map(k => WEAK[k]);
+  const award = c => { const bad = badly(c); return `<div class="s-iihs">${c.iihs ? `<b>${esc(c.iihs)}</b><p>Award from the Insurance Institute for Highway Safety.</p>` : bad.length ? `<b>${['', 'One', 'Two', 'Three'][bad.length]} bad result${bad.length > 1 ? 's' : ''}</b><p>${kit.cap(kit.list(bad))}, in the tests of the Insurance Institute for Highway Safety. It gave this ${c.year} version no award.</p>` : `<b>No Insurance Institute award</b><p>The Insurance Institute for Highway Safety lists none for this ${c.year} version.</p>`}</div>`; };
   // Each of the institute's results as four small bars and its word, the one with a passenger in back first. `about` says what the results don't cover.
   const graded = v => `${F.bars(v)}<span>${esc(v)}</span>`;
   // The grades of all its tests in a few words: "5 good, 3 acceptable, 1 poor".
   const tally = l => { const n = [4, 3, 2, 1].map(g => [l.filter(t => F.grade(t[1]) === g).length, ['poor', 'marginal', 'acceptable', 'good'][g - 1]]).filter(t => t[0]); return n.length > 1 || l.length < 2 ? n.map(t => t.join('\u00a0')).join(', ') : `All ${l.length} ${n[0][1]}`; };
   const institute = c => { const l = F.graded(c.tests?.ratings), more = `${c.tests?.note ? `${text(c.tests.note)} ` : ''}`; return l.length ? `<div class="s-inst"><h3>In the insurance institute’s tests</h3><ul class="grades">${l.map(([t, v]) => `<li><span>${t}</span><b>${graded(v)}</b></li>`).join('')}</ul><p class="note">Good is the best result, then Acceptable, Marginal and Poor. ${more}Checked ${esc(F.day(kit.crashData.checked))}. ${kit.link('See the results', c.tests.src)}.</p></div>` : more ? `<p class="note">${more}${kit.link('See its results', c.tests.src)}.</p>` : ''; };
-  // Every single crash result of a car. On a phone all of them stand behind one line, which says how the car did. An award is news, so it always stands before them.
+  // Every single crash result of a car. On a phone all of them stand behind one line, which says how the car did. An award is news, and so is a bad result, so these always stand before them.
   const crashes = c => {
-    const l = tests(c), g = F.graded(c.tests?.ratings), one = `${tested(c)}${c.iihs ? '' : award(c)}${institute(c)}`, few = l.map(([t, n]) => `${t.replace(' crash', '').toLowerCase()} ${n}`);
+    const l = tests(c), g = F.graded(c.tests?.ratings), news = c.iihs || badly(c).length, one = `${tested(c)}${news ? '' : award(c)}${institute(c)}`, few = l.map(([t, n]) => `${t.replace(' crash', '').toLowerCase()} ${n}`);
     const did = [few.length && `${kit.cap(kit.list(few))} of 5 stars.`, g.length && `Insurance institute: ${tally(g).replace(/^A/, 'a')}.`].filter(Boolean).join(' ');
-    return `${c.iihs ? award(c) : ''}${did ? `<div class="s-by" data-fold="tests"><h3 class="tap" data-head>Crash by crash<span class="gist">${did}</span></h3><div class="rest">${one}</div></div>` : one}`;
+    return `${news ? award(c) : ''}${did ? `<div class="s-by" data-fold="tests"><h3 class="tap" data-head>Crash by crash<span class="gist">${did}</span></h3><div class="rest">${one}</div></div>` : one}`;
   };
   // Two of them as a page's title, each on a line of its own. The longer line sets the size of the letters.
   // Long names leave out the makes on a small phone (css/sheet.css), and `--m` is the longest line then.

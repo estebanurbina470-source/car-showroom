@@ -16,7 +16,7 @@ const and = l => l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} and $
 // Tucson: only the higher versions have the stalk, cars.com/articles/479593. Telluride: a small touch screen for the heat beside the driver's display, thedrive.com/news/the-kia-tellurides-only-fault-is-its-awful-climate-controls.
 // RAV4: real buttons for the temperature, the fan on the screen, carscoops.com/2026/07/toyota-rav4-touchscreen-buttons and edmunds.com/car-news/2026-toyota-rav4-interior-review-functional-boring.html; a shift knob on the SE, XLE Premium and GR SPORT, a toggle switch on the Limited, pressroom.toyota.com/the-next-adventure-begins-2026-rav4-arrives-this-winter.
 // Tesla: a swipe on the screen for drive and reverse, tesla.com/ownersmanual/modely.
-const SINCE = {
+export const SINCE = {
   'ford-f-150': { screen: 'The photo shows the smaller one it had before.' },
   'ford-maverick': { screen: 'The photo shows the smaller one it had before.', climate: 'The two knobs in this older photo are gone, so setting them takes a look.' },
   'chevrolet-silverado-1500': { screen: 'The photo shows the smaller one it had before.', gear: 'The lever in this older photo is gone. That frees the space between the seats for bags and phones.' },

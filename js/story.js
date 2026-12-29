@@ -58,7 +58,7 @@ const Story = (() => {
     };
 
     // Where the camera stands: z closer, looking at a point of the picture. A photograph that covers the screen never shows its edge.
-    const look = (s, z = 1, [x, y] = s.flat || s.cover ? [.5, .5] : [(s.box[0] + s.box[1]) / 2, (s.box[2] + s.box[3]) / 2], [mx, my] = [0, 0], low = 0) => { z *= s.fit; const [cx, cy] = mid(); let X = cx + mx * W - z * (s.x + x * s.w), Y = cy + my * H - z * (s.y + y * s.h); if (s.cover) { X = lim(X, W - z * (s.x + s.w), -z * s.x); Y = lim(Y, s.down - z * (s.y + s.h), -z * s.y); if (low) Y = Math.min(Y, free[3] - 58 - z * (s.y + low * s.h)); } return `translate(${X.toFixed(1)}px,${Y.toFixed(1)}px) scale(${z.toFixed(4)})`; };
+    const look = (s, z = 1, [x, y] = s.flat || s.cover ? [.5, .5] : [(s.box[0] + s.box[1]) / 2, (s.box[2] + s.box[3]) / 2], [mx, my] = [0, 0], low = 0) => { z *= s.fit; const [cx, cy] = mid(); let X = cx + mx * W - z * (s.x + x * s.w), Y = cy + my * H - z * (s.y + y * s.h); if (s.cover) { /* beside the words its left edge may come in as far as they hide it */ X = lim(X, W - z * (s.x + s.w), -z * s.x + (free[0] > W * .25 ? W * .27 : 0)); Y = lim(Y, s.down - z * (s.y + s.h), -z * s.y); if (low) Y = Math.min(Y, free[3] - 58 - z * (s.y + low * s.h)); } return `translate(${X.toFixed(1)}px,${Y.toFixed(1)}px) scale(${z.toFixed(4)})`; };
     // The camera that has all of this in view: left, right, top and bottom, as shares of the picture. foot: how much of the free part something else takes at its lower edge.
     const whole = (s, [l, r, t, b], foot = 0) => look(s, Math.min((free[2] - free[0]) / (r - l) / s.w, (free[3] - free[1] - foot) * .94 / (b - t) / s.h), [(l + r) / 2, (t + b) / 2], [0, -foot / 2 / H]);
     let moves = [], cues = [], now = 0, clock = null, i = -1, held = false, over = false, raf = 0, last = null;
@@ -74,7 +74,7 @@ const Story = (() => {
 
     const PLAY = {
       top(c, T) { const s = shots.front; show('front', true); cam(s, look(s), T, OUT, look(s, 1.16, undefined, [.05, 0])); },
-      climate(c, T) { sit(c, T, 'climate', ['wheel', 'cluster']); }, screen(c, T) { sit(c, T, 'screen', ['climate', 'wheel']); },
+      inside(c, T) { sit(c, T, c.rings); },
       power(c, T) {
         const s = shots.glass, n = c.light.length, step = .6 / n, fresh = show('glass'), near = id => look(s, W < 761 ? 1.75 : 1.5, s.spot(id)); bare(); pick('none');
         c.light.forEach((id, k) => cue(T * (.04 + step * k), () => { pick(id); name(called(id), $(`button[data-i=${id}]`, from$) && /fuel|volt/.exec($(`.i-one[data-i=${id}]`, from$)?.className)?.[0]); cam(s, near(id), T * step * .9, SOFT, !k && fresh ? look(s, W < 761 ? 2 : 1.7, s.spot(id)) : null); }));
@@ -93,15 +93,21 @@ const Story = (() => {
       },
       pick(c, T) { const s = shots.front; show('front', true); cam(s, look(s), 1400, OUT, look(s, .92)); },
     };
-    // The cabin: from what the eye finds first to the part the words are about, which gets its ring.
-    function sit(c, T, id, first) { const s = shots.cabin, fresh = show('cabin'), a = first.map(s.spot).find(Boolean), b = s.spot(id), ring = on => { for (const g of s.el.querySelectorAll('g,circle')) g.classList.toggle('on', on && g.dataset.i === id); s.el.classList.toggle('j-lit', on); }; ring(false); if (fresh) cam(s, look(s, 1.02, b), T * .62, SOFT, look(s, 1, a)); const o = s.el.querySelector(`g[data-i=${id}] .q-ring`)?.getBBox(), low = o ? (o.y + o.height) / 1000 : 0; cam(s, look(s, 1.08, b, [0, 0], low), T * .5, SOFT, fresh ? look(s, 1, a) : null); cue(T * .3, () => ring(true)); }
+    // The cabin: from what the eye finds first to the part the words begin with, which gets its ring. Halfway the ring goes on to the next one.
+    function sit(c, T, ids) {
+      const s = shots.cabin, fresh = show('cabin'), spots = ids.map(s.spot), from = ['wheel', 'cluster'].map(s.spot).find(Boolean) || spots[0], ring = on => { for (const g of s.el.querySelectorAll('g,circle')) g.classList.toggle('on', on.includes(g.dataset.i)); s.el.classList.toggle('j-lit', !!on.length); }, low = ids.map(id => { const o = s.el.querySelector(`g[data-i=${id}] .q-ring`)?.getBBox(); return o ? (o.y + o.height) / 1000 : 0; });
+      // A wide screen has room for both, so its camera stays where it sees them. So does a picture that stands still.
+      const near = W < 761 && !calm.matches, both = [0, 1].map(k => spots.reduce((n, p) => n + p[k], 0) / spots.length), at = n => near ? look(s, ids.length > 1 ? 1.08 : 1.35, spots[n], [0, 0], low[n]) : look(s, calm.matches ? 1 : 1.07, both, [0, 0], Math.max(...low));
+      if (calm.matches) { ring(ids); return cam(s, at(0), 0); }
+      ring([]); ids.forEach((id, n) => { if (!n) cam(s, at(0), T * (near ? .42 : .8), SOFT, fresh ? look(s, 1, from) : null); else if (near) cue(T * .52, () => cam(s, at(n), T * .42)); cue(T * (n ? .6 : .16), () => ring([id])); });
+    }
 
     // One card. at: the moment it starts from.
     const tick = t => { while (cues.length && cues[0].at <= t) { const c = cues.shift(); now = c.at; c.fn(); } }, loop = () => { raf = 0; if (!clock || held) return; tick(clock.currentTime || 0); raf = requestAnimationFrame(loop); };
     async function go(n) {
       if (n < 0) n = 0; if (n >= cards.length) return; const c = cards[n], T = c.ms || 7000; i = n; over = false; turns?.(n); clock?.cancel(); clock = null; for (const a of moves) if (a.effect.target.className !== 'j-cam') a.cancel(); moves = moves.filter(a => a.effect.target.className === 'j-cam'); cues = []; now = 0; name();
       ones.forEach((o, k) => { o.classList.toggle('on', k === n); o.inert = k !== n; }); marks.forEach((o, k) => { o.style.transform = `scaleX(${k < n || (calm.matches && k === n) ? 1 : 0})`; }); film.dataset.k = c.k; paint();
-      const s = shots[{ top: 'front', climate: 'cabin', screen: 'cabin', room: 'back', cost: 'cost', pick: 'front' }[c.k] || 'glass']; if (s.ready) { film.classList.add('j-wait'); await Promise.race([Promise.all([s.ready, c.k === 'said' && s.red]), new Promise(r => setTimeout(r, 9000))]); if (i !== n || !film.isConnected) return; film.classList.remove('j-wait'); if (!s.set) { s.set = true; place(); } }
+      const s = shots[{ top: 'front', inside: 'cabin', room: 'back', cost: 'cost', pick: 'front' }[c.k] || 'glass']; if (s.ready) { film.classList.add('j-wait'); await Promise.race([Promise.all([s.ready, c.k === 'said' && s.red]), new Promise(r => setTimeout(r, 9000))]); if (i !== n || !film.isConnected) return; film.classList.remove('j-wait'); if (!s.set) { s.set = true; place(); } }
       PLAY[c.k](c, T); cues.sort((a, b) => a.at - b.at); if (calm.matches) { tick(1e9); return; }
       clock = marks[n].animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: T, fill: 'both' }); clock.onfinish = () => { tick(1e9); if (n < cards.length - 1) go(n + 1); else { over = true; paint(); } }; if (held) clock.pause(); else raf ||= requestAnimationFrame(loop);
     }

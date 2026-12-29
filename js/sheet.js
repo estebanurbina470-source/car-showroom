@@ -6,6 +6,13 @@
   if (bar) { addEventListener('scroll', mark, { passive: true }); addEventListener('resize', mark); mark(); }
   // Where the car stands beside the first parts (css/sheet.css), the bar is out of sight until you read the first of them, and then takes the place of the site's menu.
   const first = document.querySelector('.beside>.sec'); if (bar && first) { const come = () => { const on = first.getBoundingClientRect().top < innerHeight * .5; if (on !== bar.classList.contains('in')) { bar.classList.toggle('in', on); document.dispatchEvent(new Event('look')); } }; addEventListener('scroll', come, { passive: true }); addEventListener('resize', come); come(); }
+  // The car beside the words turns around: you see it from behind while what's good about it passes by, and from the front again for the trim to get. The second photograph loads once you begin to read.
+  const stand = document.querySelector('.beside>.c-pic'), tail = stand?.querySelector('.c-back img'), good = document.getElementById('good'); if (tail && good) {
+    const next = document.getElementById('trims'), met = e => e && e.getBoundingClientRect().top < innerHeight * .62, turn = () => { if (!tail.src && scrollY > 40 && stand.offsetWidth) tail.src = tail.dataset.src; stand.classList.toggle('turned', tail.naturalWidth > 0 && met(good) && !met(next)); };
+    tail.addEventListener('load', turn); addEventListener('scroll', turn, { passive: true }); addEventListener('resize', turn); turn();
+  }
+  // A tap on the car does what the button under it says: walk around it.
+  const walk = document.querySelector('.c-buy .btn.main[href*="showroom.html"]'); if (walk) for (const p of document.querySelectorAll('.c-pic')) { p.classList.add('c-walk'); p.addEventListener('click', e => { if (e.target.closest('img')) walk.click(); }); }
 
   // A link to a closed part opens it.
   const unfold = () => { const d = location.hash.length > 1 && document.getElementById(location.hash.slice(1)); if (d && d.matches('details')) d.open = true; };

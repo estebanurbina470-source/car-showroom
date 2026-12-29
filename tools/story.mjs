@@ -1,12 +1,12 @@
-import { cabinSay, cabinArt } from './cabin.mjs';
+import { cabinSay, cabinArt, SINCE } from './cabin.mjs';
 
-// "The CR-V in one minute": the whole car in ten pictures with one idea each, for people who would rather watch than read. A button on the first screen of a car's page starts it, or the address #minute.
+// "The CR-V in one minute": the whole car in up to nine pictures with one idea each, for people who would rather watch than read. A button on the first screen of a car's page starts it, or the address #minute.
 // The pictures are the ones the page already has: its photographs, its cabin, its glass car. js/story.js borrows them, moves the camera and keeps the time, and css/story.css is the look. Both load when someone asks for them.
 // This file writes the words, from the same data as the page below. Every card leads to the part of the page that says more.
 const MINUTE = 60, LAST = 7; // seconds, all cards together and the last one, which stays
 const WHEELS = { Front: 'the front wheels', Rear: 'the back wheels', All: 'all four wheels', Four: 'two or four wheels' };
 // The institute's tests as the thing that went wrong
-const WEAK = { 'Front crash, moderate overlap': 'a front crash with someone in the back seat', 'Front crash, small overlap': 'a front crash on one corner', 'Side crash': 'a side crash', 'Avoiding other cars': 'braking for other cars', 'Avoiding pedestrians': 'braking for people on foot', Headlights: 'its headlights' };
+export const WEAK = { 'Front crash, moderate overlap': 'a front crash with someone in the back seat', 'Front crash, small overlap': 'a front crash on one corner', 'Side crash': 'a side crash', 'Avoiding other cars': 'braking for other cars', 'Avoiding pedestrians': 'braking for people on foot', Headlights: 'its headlights' };
 // What the glass car shows of its helpers, the ones that matter most first. Only those that every version has.
 const WATCH = ['brake', 'keep', 'blind', 'behind', 'cruise', 'back', 'beams'];
 // Seen from behind, these cars were photographed with their tail on the right. The things to load stand by the tail.
@@ -17,17 +17,18 @@ const upTo = (s, n) => sentences(s).reduce((t, x) => !t ? x : t.length > n || (t
 const box = line => [0, 1].flatMap(k => { const l = line.filter((_, i) => i % 2 === k); return [Math.min(...l), Math.max(...l)]; });
 
 export function storyPart(kit, c, root) {
-  const { F, S, Signs, V, U, MEDIA, deep, usd, short, esc, credit, link, crashData, owners, parts, works, verdicts, spoken, day } = kit, art = works[c.id], v = verdicts[c.id] && spoken(c), d = deep[c.id]; if (!art || !v?.pick?.US || !d) return null;
+  const { F, S, Signs, V, U, MEDIA, deep, usd, short, esc, credit, crashData, owners, parts, works, verdicts, spoken, day } = kit, art = works[c.id], v = verdicts[c.id] && spoken(c), d = deep[c.id]; if (!art || !v?.pick?.US || !d) return null;
   const me = short(c), ev = c.fuel === 'Electric', hybrid = !ev && !!art.parts.battery, wheels = WHEELS[c.drive], far = F.far(F.BASE.miles), has = l => l.filter(id => art.parts[id]), cards = [];
   const add = (k, small, h, p, more) => cards.push({ k, small, h, p, ...more });
 
   add('top', `${c.year} ${c.make}`, c.model, v.short, { note: credit(c) });
 
-  // Inside, on the photograph of its cabin: how you set the heat, then the screen.
-  const seat = cabinArt(kit, c); if (seat) {
-    const say = cabinSay(kit, c, seat, root), p = MEDIA[c.id].views.cabin, note = `${esc(F.shows(p))}. ${p.credit ? esc(p.credit) : `Photo: ${link(p.by, p.link)}, ${link(p.license, p.terms)}${p.changes ? ', edited' : ''}`}.`, n = say.screen.head;
-    add('climate', 'Inside', say.climate.head, sentences(say.climate.text).filter(s => !/set their own/.test(s)).slice(0, 2).join(' '), { note: `${note} Other versions can look different inside.`, to: '#cabin/climate', go: 'Look around the cabin' });
-    add('screen', 'Inside', /touchscreen/.test(n) ? n : `A screen of ${low(n).replace(/^from /, '')}`, sentences(say.screen.text).filter(s => !/^Apple CarPlay and/.test(s)).join(' '), { note, to: '#cabin/screen', go: 'See which version has what' });
+  // Inside, on the photograph of its cabin: how you set the heat, and halfway the ring goes on to the screen. Two pictures of one dashboard would look alike.
+  // A part that has changed since the photograph is left out, and so is the whole picture when the cabin is a new design: a picture that has to be explained away teaches nothing.
+  const seat = cabinArt(kit, c), shot = seat && MEDIA[c.id].views.cabin, since = SINCE[c.id] || {}, first = seat && !/old design/.test(F.shows(shot)) && ['climate', 'gear'].find(k => seat.at[k] && !since[k]); if (first) {
+    const say = cabinSay(kit, c, seat, root), both = first === 'climate' && seat.at.screen && !since.screen, n = say.screen.head, size = /(\S+)-inch/.exec(n)?.[1], its = size ? `the ${size}-inch screen` : `a screen of ${low(n).replace(/^from /, '')}`;
+    const words = sentences(say[first].text).filter(s => !/set their own/.test(s)).slice(0, 2), then = both ? sentences(say.screen.text).filter(s => /show up here|on it too/.test(s)).slice(0, 1).map(s => /* the words are about the screen already */ ['sides', 'screen', 'split'].includes(seat.heat) && / here/.test(s) ? `The screen measures ${size || low(n).replace(/^from /, '')} inches and shows your phone’s maps and music too${/cable/.test(s) ? ', without a cable' : ''}.`.replace('inches inches', 'inches') : s.replace('show up here', `show up on ${its}`).replace('on it too', `on the ${size}-inch screen too`)) : [];
+    add('inside', 'Inside', first === 'gear' ? low(say.gear.head).replace(/^a dial you turn$/, 'a dial in place of a lever').replace(/^./, x => x.toUpperCase()) : say[first].head, [...(first === 'gear' ? ['You turn it to drive or to reverse, and it takes less room than a lever.'] : words), ...then].join(' '), { rings: then.length ? [first, 'screen'] : [first], note: `${credit(c, undefined, shot)}. Other versions can look different inside.`, to: `#cabin/${first}`, go: 'Look around the cabin' });
   }
 
   // The same car as glass: one part after the other lights up, then the power runs.
@@ -46,9 +47,11 @@ export function storyPart(kit, c, root) {
   const weak = poor.length > 1 ? `${{ 2: 'Two', 3: 'Three' }[poor.length]} of the insurance institute’s tests went badly: ${list(poor)}.` : poor.length ? `One of the insurance institute’s tests went badly: ${poor[0]}.` : marginal.length ? `Its weakest result: ${marginal[0]}.` : '', award = /^Top Safety Pick\+?/.exec(c.iihs || '')?.[0], later = /if built after (.+)$/.exec(c.iihs || '')?.[1];
   const feats = S.sorted(d).filter(f => S.kind(f) === 'safety' && V.sale(d).every(t => (f.trims[t.id] ?? f.trims.all) === 'standard')), seen = WATCH.map(k => [k, feats.find(f => Signs.of(f.name)[0] === k)]).filter(x => x[1]).slice(0, 4).map(([k, f]) => [k, S.plain(f)]);
   const prize = award && `It also earned the insurance institute’s ${award}${later ? ` if it was built after ${later}` : ''}.`, helps = seen.length > 1 ? `Every version has ${list(seen.slice(0, 2).map(([, t]) => low(t)))}.` : '';
-  if (c.stars) add('safe', 'How safe is it?', `${c.stars} of 5 stars in crash tests`, weak || prize || helps);
+  // A bad result belongs in the large line, beside the stars: someone who watches for a minute would only take away "safe".
+  const but = poor.length ? `, and ${{ 1: 'one bad result', 2: 'two bad results', 3: 'three bad results' }[poor.length]}` : '';
+  if (c.stars) add('safe', 'How safe is it?', `${c.stars} of 5 stars${but || ' in crash tests'}`, but ? `The stars come from the government. ${weak}` : weak || prize || helps);
   else if (award) add('safe', 'How safe is it?', award, `That is the insurance institute’s ${/\+$/.test(award) ? 'best' : 'second best'} award${later ? `, for those built after ${later}` : ''}. The government hasn’t rated it yet.`);
-  else add('safe', 'How safe is it?', 'No overall crash rating yet', crash.length ? `So far it has ${list(crash.map(([t, n]) => `${n} of 5 stars for the ${t}${t === 'rollover' ? '' : ' crash'}`))}.${weak ? ` ${weak}` : ''}` : `The government hasn’t tested the ${c.year} ${me} yet.${weak ? ` ${weak}` : ''}`);
+  else add('safe', 'How safe is it?', but ? `No overall rating yet${but}` : 'No overall crash rating yet', crash.length ? `So far it has ${list(crash.map(([t, n]) => `${n} of 5 stars for the ${t}${t === 'rollover' ? '' : ' crash'}`))}.${weak ? ` ${weak}` : ''}` : `The government hasn’t tested the ${c.year} ${me} yet.${weak ? ` ${weak}` : ''}`);
   Object.assign(cards.at(-1), { watch: seen, every: `On every ${me}`, to: '#safety', go: 'See every test' });
 
   // What owners complain about most, with the part in red. Nobody checks these reports, so the card says so.
@@ -61,7 +64,7 @@ export function storyPart(kit, c, root) {
 
   // Its own trunk with a family's things, and the back seat.
   const load = kit.loaded.say(c), leg = c.legR ? ` The back seat has ${U.len(c.legR)} of legroom.`.replace(' in ', ' inches ') : '';
-  add('room', 'A stroller, two suitcases and a carry-on', load.head, `${upTo(load.more, 90)}${leg}`, { note: MEDIA[c.id]?.views?.back ? `${esc(F.shows(MEDIA[c.id].views.back))}. ${/* the same person's photograph as the front, or its own line */ (p => `Photo: ${link(p.by, p.link)}, ${link(p.license, p.terms)}${p.changes ? ', edited' : ''}`)(MEDIA[c.id].views.back)}. The things are drawn.` : '', to: '#size', go: 'See how it fits' });
+  add('room', 'A stroller, two suitcases and a carry-on', load.head, `${upTo(load.more, 90)}${leg}`, { note: MEDIA[c.id]?.views?.back ? `${credit(c, undefined, MEDIA[c.id].views.back)}. The things are drawn.` : '', to: '#size', go: 'See how it fits' });
 
   // What it costs, in the visitor's own numbers: js/story.js reads them from the page.
   add('cost', 'What it costs', '', '', { to: '#cost', go: 'Change the numbers' });
