@@ -298,7 +298,7 @@
   let mark; const logo = () => mark ??= new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = 'icons/logo-on-dark.svg'; });
   async function picture(ids = st.cars) {
     if (due) await build(); const cs = ids.map(byId), c = Object.assign(document.createElement('canvas'), { width: 1200, height: 630 });
-    try { await Promise.all([document.fonts.load('600 60px "Mona Sans"'), document.fonts.load('500 24px "Mona Sans"')]); } catch {}
+    try { await Promise.all([document.fonts.load('600 60px "GM Sans"'), document.fonts.load('500 24px "GM Sans"')]); } catch {}
     ShareCard.draw(c, cs, { site: document.documentElement.dataset.site, logo: await logo(), gaps: F.gaps(cs, CARS), still: (car, w, h, scale) => { const x = Object.assign(document.createElement('canvas'), { width: w, height: h }); hall?.still(car.id, .78, .1, x, scale); return x; } }); return c;
   }
   async function share() {
@@ -395,7 +395,7 @@
     reel = Reel.open({ $, esc, calm, car: () => byId(st.cars[st.slot]), facts: id => ex.brief(id), photos: c => MEDIA[c.id]?.parts, around: c => MEDIA[c.id]?.around, spec: key => ex.figure(key) });
     gets = Gets.open({ $, esc, calm, deep, car: () => st.cars.map(byId).find(c => deep(c.id)), units: () => U, use: wear, top, ready(c, sizes) { const own = c && !MEDIA[c.id]?.top && sizes[c.id]; return own?.open && Promise.race([mix(c, own).catch(() => {}), new Promise(r => setTimeout(r, 2500))]); } });
     all(true); document.documentElement.classList.add('set'); if (hp === 'features' && hx) gets.show(hx);
-    try { await Promise.race([document.fonts.load('600 100px "Mona Sans"'), new Promise(r => setTimeout(r, 1500))]); } catch {}
+    try { await Promise.race([document.fonts.load('600 100px "GM Sans"'), new Promise(r => setTimeout(r, 1500))]); } catch {}
     if (hp === 'xray') face.go('xray'); const shown = display(true); hall?.start(true); shown.then(() => { if (hp && hp !== 'xray' && !toSection(hp)) explore(hp); }); ex.draw();
     // The line that says how to move goes away once you have.
     const moved = () => { $('hall').classList.add('touched'); for (const [on, n] of [[$('stage'), 'pointerdown'], [$('stage'), 'keydown'], [window, 'scroll']]) on.removeEventListener(n, seen); }, seen = e => { if (e.type !== 'scroll' || scrollY > 80) moved(); }; for (const [on, n] of [[$('stage'), 'pointerdown'], [$('stage'), 'keydown'], [window, 'scroll']]) on.addEventListener(n, seen, { passive: true });

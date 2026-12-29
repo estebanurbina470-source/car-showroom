@@ -83,18 +83,21 @@ const dock = (root, path) => { const now = (to, re) => re.test(path) ? ` aria-cu
 const end = (root, at) => `<footer class="site-foot">${brand(root)}<p class="big" data-rise>Every number shows where it came from.</p><p class="plan">Here now: research on ${CARS.length} new cars. Planned: insurance, car loans and cars for sale, each only with the right licenses and partners in place.</p><nav aria-label="Footer">${links(root, at, [...FINDS, ...NAV.slice(1)])}<a href="${root}shortlist/">Shortlist</a>${links(root, at, COMPANY)}${PHOTOS.length || LIT ? `<a href="${root}credits/">Photo credits</a>` : ''}</nav><p>${esc(SITE.name)} is a car research site. It is not a lender, insurer, broker or dealer, and it does not offer loans, insurance or cars for sale. Costs shown are estimates, not offers. Car and brand names belong to their owners, who do not sponsor ${esc(SITE.name)}.</p></footer>`;
 
 // In every sentence of a page, what belongs together stays on one line (F.whole). Labels of a word or two are left alone: they stand in narrow places.
+// The photographs. The first one on a page comes before anything else, and the first two where cars stand in pairs.
+// One that is wider than the screen would have a phone fetch the large file. It gets the small one, which is there in half the time, and js/look.js puts the sharp one in its place once the page stands (data-sharp).
+const photos = (html, path) => { let n = /fetchpriority="high"/.test(html) ? 0 : /^(compare\/.*|cars\/)$/.test(path) ? 2 : 1; return html.replace(/<img [^>]*?pictures\/cars\/[^>]*>/g, m => { if (n && !/loading="lazy"|data-src=/.test(m)) { n--; m = m.replace('<img ', '<img fetchpriority="high" '); } return m.replace(/ sizes="([^"]*)"/, (all, s) => { const w = +(/(?:^|\) )(\d+)vw/.exec(s) || [])[1]; return w > 94 ? ` sizes="(max-width:440px) 83vw, ${s}"${w > 105 ? ` data-sharp="${s}"` : ''}` : all; }); }); };
 const tidy = html => html.replace(/<(script|style|textarea)\b[^]*?<\/\1>|<[^>]*>|[^<]+/g, m => m[0] === '<' || m.length < 26 ? m : F.whole(m));
 function page({ path, title, about, share, data, body, scripts = '', styles, more = '', early = '', main = true }) {
   // A value that was never filled in would stand there for everyone to read, so the page is not written.
   const gap = `${title} ${about} ${body.replace(/<script\b[^]*?<\/script>/g, '')}`.match(/.{0,60}(\$\{|\bundefined\b|\bNaN\b|\[object ).{0,40}/); if (gap) throw new Error(`${path}: a value is missing in "${gap[0]}"`);
-  const root = '../'.repeat(path.split('/').filter(Boolean).length - (/\.html$/.test(path) ? 1 : 0)), here = url && `${url}/${path}`, img = share && url && `${url}/${share}`;
+  body = photos(body, path); const root = '../'.repeat(path.split('/').filter(Boolean).length - (/\.html$/.test(path) ? 1 : 0)), here = url && `${url}/${path}`, img = share && url && `${url}/${share}`;
   return `<!DOCTYPE html>
 <html lang="en" data-site="${esc(SITE.name)}"><head><meta charset="utf-8">
 <title>${esc(title)}</title>${early}
 <meta name="description" content="${esc(about)}">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b0c0c">
 ${here ? `<link rel="canonical" href="${esc(here)}">\n<meta property="og:url" content="${esc(here)}">\n` : ''}<meta property="og:type" content="website"><meta property="og:site_name" content="${esc(SITE.name)}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(about)}">
-${img ? `<meta property="og:image" content="${esc(img)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">\n` : ''}<link rel="preload" as="font" type="font/woff2" href="${root}vendor/mona-sans/mona-sans.woff2" crossorigin>
+${img ? `<meta property="og:image" content="${esc(img)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">\n` : ''}<link rel="preload" as="font" type="font/woff2" href="${root}vendor/gm-sans/gm-sans.woff2" crossorigin>
 <style>@view-transition{navigation:auto}${RIGHT}</style>${styles.map(f => `<link rel="stylesheet" href="${root}css/${f}.css">`).join('')}<link rel="icon" href="${root}icons/favicon.svg" type="image/svg+xml">${more}
 ${data ? `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>\n` : ''}</head><body>
 ${head(root, path, !/^(?!.*\bdawn\b).*\b(night|lit)\b/.test(body.match(/class="([^"]*)"/)?.[1] || ''))}

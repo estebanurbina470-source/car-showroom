@@ -2,7 +2,7 @@
 // The link holds the whole list. Nothing is kept anywhere but on the two devices.
 {
   const $ = i => document.getElementById(i), S = Shortlist, { cars, rows } = JSON.parse($('data').textContent), BY = Object.fromEntries(cars.map(c => [c.id, c])), esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-  const and = l => l.length < 2 ? l[0] || '' : `${l.slice(0, -1).join(', ')} and ${l.at(-1)}`, img = c => { const at = '../pictures/cars/'; return `<img src="${at}${c.id}.webp"${c.big ? ` srcset="${at}${c.id}.webp 1100w, ${at}big/${c.id}.webp 2200w" sizes="(max-width:760px) 110vw, 760px"` : ''} width="1100" height="630" alt="">`; }, phone = matchMedia('(max-width:760px)'), calm = matchMedia('(prefers-reduced-motion:reduce)');
+  const and = l => l.length < 2 ? l[0] || '' : `${l.slice(0, -1).join(', ')} and ${l.at(-1)}`, img = c => { const at = '../pictures/cars/'; return `<img src="${at}${c.id}.webp"${c.big ? ` srcset="${at}${c.id}.webp 1100w, ${at}big/${c.id}.webp 2200w" ${fitted('(max-width:760px) 110vw, 760px')}` : ''} width="1100" height="630" alt="">`; }, phone = matchMedia('(max-width:760px)'), calm = matchMedia('(prefers-reduced-motion:reduce)');
 
   // A link may hold only plain letters, digits and hyphens after the #.
   const pack = o => 'list-' + btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/=+$/, '').replace(/\+/g, '-p').replace(/\//g, '-s');
@@ -42,7 +42,7 @@ ${guest ? `${guest.fav === c.id ? `<p class="vote"><b>${esc(who(guest.name))}</b
     $('lead').textContent = guest ? 'Pick the one you’d choose, then send it back.' : votes.length ? votes.map(g => `${who(g.n)} would pick the ${BY[g.id].s}.`).join(' ') : `${count(n)}, saved on this device only.`;
     $('go').innerHTML = `<a class="btn main" href="#send" id="toSend">${guest ? 'Send your pick' : 'Send the list'}</a>${n > 1 && n < 4 ? `<a class="btn" href="../showroom.html#${l.cars.map(c => c.id).join('--')}">See them in 3D</a>` : ''}${trial ? '<button type="button" class="btn" id="home">Back to my list</button>' : ''}`;
     const one = n === 1 && !guest, wide = l.cars.map(c => BY[c.id].e[1] - BY[c.id].e[0]);
-    $('cars').style.cssText = `--n:${one ? 2 : n};--f:${Math.max(...wide, one ? .62 : 0).toFixed(3)}`; $('cars').innerHTML = l.cars.map(stand).join('') + (one ? slot(l) : ''); stood = l.cars.map(c => c.id); wall.hang();
+    $('cars').style.cssText = `--n:${one ? 2 : n};--f:${Math.max(...wide, one ? .62 : 0).toFixed(3)}`; $('cars').innerHTML = l.cars.map(stand).join('') + (one ? slot(l) : ''); sharpen($('cars')); stood = l.cars.map(c => c.id); wall.hang();
     if (n > 1) figures(l); near(l); panel(l);
   }
 
@@ -57,7 +57,7 @@ ${guest ? `${guest.fav === c.id ? `<p class="vote"><b>${esc(who(guest.name))}</b
   }
   function near(l) {
     const more = guest || l.cars.length < 2 || l.cars.length >= S.MAX ? [] : close(l); $('near').hidden = !more.length;
-    $('near').innerHTML = more.length ? `<h3>Close to the ${esc(BY[base(l).id].s)}</h3><ul>${more.map(id => { const o = BY[id], url = `../cars/${id}/`; return `<li><a href="${url}"><i>${img(o)}</i><b>${esc(o.n)}</b></a><p>From ${esc(o.v.price[1])}</p>${S.button(id, o.n, true)}</li>`; }).join('')}</ul>` : ''; S.paint($('near'));
+    $('near').innerHTML = more.length ? `<h3>Close to the ${esc(BY[base(l).id].s)}</h3><ul>${more.map(id => { const o = BY[id], url = `../cars/${id}/`; return `<li><a href="${url}"><i>${img(o).replace(/ data-sharp="[^"]*"/, '')}</i><b>${esc(o.n)}</b></a><p>From ${esc(o.v.price[1])}</p>${S.button(id, o.n, true)}</li>`; }).join('')}</ul>` : ''; S.paint($('near'));
   }
 
   // The part that sends: a name, the message as it will read, and what the other person gets.

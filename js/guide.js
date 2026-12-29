@@ -2,14 +2,14 @@
 {
   const $ = i => document.getElementById(i), { id, root, cars, pairs } = JSON.parse($('data').textContent), g = Best.guide(id), BY = Object.fromEntries(cars.map(c => [c.id, c])), { name, whole } = Facts, { FEW } = Best, calm = matchMedia('(prefers-reduced-motion:reduce)').matches, EASE = 'cubic-bezier(.23,1,.32,1)';
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]), x = { dial: g.dial.at, off: [...(g.off || [])], road: false }, dial = $('dial');
-  const img = (c, sizes) => { const at = `${root}pictures/cars/`; return `<img src="${at}${c.id}.webp"${c.big ? ` srcset="${at}${c.id}.webp 1100w, ${at}big/${c.id}.webp 2200w" sizes="${sizes}"` : ''} width="1100" height="630" alt="${esc(name(c))}">`; }, small = c => img(c, '(max-width:899px) 70vw, 28vw');
+  const img = (c, sizes) => { const at = `${root}pictures/cars/`; return `<img src="${at}${c.id}.webp"${c.big ? ` srcset="${at}${c.id}.webp 1100w, ${at}big/${c.id}.webp 2200w" ${fitted(sizes)}` : ''} width="1100" height="630" alt="${esc(name(c))}">`; }, small = c => img(c, '(max-width:899px) 70vw, 28vw');
 
   // The car in front. When another one takes its place, it drives off and the new one comes in behind it.
   function front(r) {
     const box = $('pods'), c = r.picks[0]?.c, was = [...box.children].find(e => !e.dataset.gone);
     if (was?.dataset.id !== c?.id) {
       if (was) { was.dataset.r = 0; was.dataset.gone = 1; setTimeout(() => was.remove(), 700); }
-      if (c) { const e = Object.assign(document.createElement('a'), { className: 'pod', tabIndex: -1, innerHTML: img(c, '(max-width:899px) 128vw, 62vw') }); e.setAttribute('aria-hidden', 'true'); e.style = Best.ends(c); e.dataset.id = c.id; e.dataset.r = 4; box.append(e); e.getBoundingClientRect(); e.dataset.r = 1; }
+      if (c) { const e = Object.assign(document.createElement('a'), { className: 'pod', tabIndex: -1, innerHTML: img(c, '(max-width:899px) 128vw, 62vw') }); e.setAttribute('aria-hidden', 'true'); e.style = Best.ends(c); e.dataset.id = c.id; e.dataset.r = 4; box.append(e); sharpen(e); e.getBoundingClientRect(); e.dataset.r = 1; }
     }
     $('front').style.setProperty('--sky', c?.sky || '#dde0e1'); if (c) box.lastChild.href = Best.page(c, root); $('one').innerHTML = whole(Best.first(r, root, pairs));
   }

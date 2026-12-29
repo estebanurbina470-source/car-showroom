@@ -125,7 +125,7 @@ globalThis.Help = (() => {
 if (typeof document !== 'undefined' && document.getElementById('talk')) {
   const $ = i => document.getElementById(i), H = Help, F = Facts, { usd, name, short } = F, { cars, brands, some, scenes } = JSON.parse($('data').textContent), root = '../', BY = Object.fromEntries(cars.map(c => [c.id, c])), NAMES = brands.map(b => b.name), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]), dot = s => /[.?!]$/.test(s) ? s : s + '.', near$ = n => usd(Math.round(n / 100) * 100), the = c => `the ${short(c)}`;
-  const img = (c, sizes, lazy) => { const at = `${root}pictures/cars/`; return `<img src="${at}${c.id}.webp"${c.big ? ` srcset="${at}${c.id}.webp 1100w, ${at}big/${c.id}.webp 2200w" sizes="${sizes}"` : ''} width="1100" height="630" alt="${esc(name(c))}"${lazy ? ' loading="lazy"' : ''}>`; };
+  const img = (c, sizes, lazy) => { const at = `${root}pictures/cars/`; return `<img src="${at}${c.id}.webp"${c.big ? ` srcset="${at}${c.id}.webp 1100w, ${at}big/${c.id}.webp 2200w" ${fitted(sizes)}` : ''} width="1100" height="630" alt="${esc(name(c))}"${lazy ? ' loading="lazy"' : ''}>`; };
 
   // The needs live in the address too, in plain letters, digits and hyphens, so a result can be saved or sent: #who-kids--max-35000--use-snow-bags
   const slug = b => b.replace(/[^A-Za-z0-9]/g, ''), LISTS = ['use', 'want', 'brand', 'not', 'off', 'done'];
@@ -170,7 +170,7 @@ if (typeof document !== 'undefined' && document.getElementById('talk')) {
   function matches() {
     const two = r.picks.slice(0, 3), s = H.sorted(n), life = p => H.own(p.c, p.v, n), cost = p => { const v = life(p); return v == null ? 'We can’t add up its five-year cost yet, because a figure is missing.' : `About ${near$(v)} to own for five years, our estimate.`; };
     picked = two.map(p => p.c.id); $('picks').hidden = $('rules').hidden = false; $('first').hidden = !two.length; $('lot').hidden = !!two.length;
-    if (two.length) { const p = two[0]; $('first').href = `${root}cars/${p.c.id}/`; $('first').innerHTML = img(p.c, '(max-width:899px) 130vw, 66vw'); }
+    if (two.length) { const p = two[0]; $('first').href = `${root}cars/${p.c.id}/`; $('first').innerHTML = img(p.c, '(max-width:899px) 130vw, 66vw'); sharpen($('first')); }
     $('picksH').textContent = two.length ? r.picks.length === 1 ? 'One car fits' : `${r.picks.length} cars fit` : 'Nothing fits all of that'; $('picksP').textContent = two.length > 1 ? `${H.SORT[s]} first.` : two.length ? 'Here is what it has.' : 'Something has to give.';
     $('sort').hidden = two.length < 2; $('sort').innerHTML = Object.entries(H.SORT).map(([k, t]) => `<button type="button" data-sort="${k}" aria-pressed="${k === s}">${t}</button>`).join('');
     $('list').innerHTML = two.map((p, i) => {

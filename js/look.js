@@ -22,6 +22,16 @@
     addEventListener('scroll', place, { passive: true }); addEventListener('resize', place); document.addEventListener('look', place); place();
   }
 
+  // Photographs that are wider than a phone's screen. A phone gets the small file first, which is there in half the time, and the sharp one takes its place once the page stands and the picture is in view.
+  // On a slow connection, or where data is to be saved, the small one stays. `fitted` writes both sizes into a picture that a script makes, `sharpen` looks after the ones in a part of the page.
+  // A picture that came inside the page itself (data-set, in the private copies) is exchanged on every screen.
+  const net = navigator.connection, poor = net && (net.saveData || /2g|3g/.test(net.effectiveType || ''));
+  async function better(im) { const s = im.dataset.sharp, set = im.dataset.set || im.srcset, x = new Image(); if (!s) return; delete im.dataset.sharp; try { await im.decode(); x.sizes = s; x.srcset = set; await x.decode(); } catch { return; } im.sizes = s; if (im.dataset.set) { im.srcset = set; delete im.dataset.set; } }
+  const near = new IntersectionObserver(l => l.forEach(e => { if (e.isIntersecting) { near.unobserve(e.target); if (getComputedStyle(e.target).visibility !== 'hidden') better(e.target); } })); // the cars waiting beside the one on the front page's stage are hidden, and are asked for when their turn comes
+  self.fitted = s => { const w = +(/(?:^|\) )(\d+)vw/.exec(s) || [])[1]; return `sizes="${w > 94 ? '(max-width:440px) 83vw, ' : ''}${s}"${w > 105 ? ` data-sharp="${s}"` : ''}`; };
+  self.sharpen = part => { if (!poor && document.readyState === 'complete') for (const im of (part || document).querySelectorAll('img[data-sharp]')) if (innerWidth <= 440 || im.dataset.set) near.observe(im); };
+  addEventListener('load', () => setTimeout(self.sharpen, 400));
+
   // On a phone a page's own bar is one line: the part you are in, a tap for the others, and the page's one action (.go). The list also has the parts that a wide bar leaves out (data-more).
   if (bar?.matches('.jump')) {
     const box = document.createElement('div'), pick = document.createElement('select'), parts = () => [...bar.querySelectorAll(':scope>:is(a[href^="#"],[data-go]):not([hidden])')]; let was = '';

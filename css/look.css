@@ -1,13 +1,13 @@
 /* What every page shares: lettering, colors, the header and footer, buttons, tabs, rows, the shortlist's heart and its note.
    One left edge for everything: --g. On screens wider than 1680 px it grows, so header, pictures and text stay in line. */
-@font-face{font-family:"Mona Sans";src:url(../vendor/mona-sans/mona-sans.woff2) format("woff2");font-weight:200 900;font-stretch:75% 125%;font-display:swap}
+@font-face{font-family:"GM Sans";src:url(../vendor/gm-sans/gm-sans.woff2) format("woff2");font-weight:300 700;font-stretch:100% 112%;font-display:swap}
 @property --sky{syntax:"<color>";inherits:true;initial-value:#dde0e1}@property --sky2{syntax:"<color>";inherits:true;initial-value:#dde0e1}
 /* --sky is the light behind a car, a hint of its paint where a page names one (`sky` in tools/build-pages.mjs), and --veil lets it fade into the page. Two cars side by side have one each. */
 :root{--sky:#dde0e1;--sky2:#dde0e1;--veil:linear-gradient(#f7f8f800,#f7f8f876 46%,#f7f8f8c4 70%,#f7f8f8);--dock:0px;--full:calc(100svh - var(--dock));--ink:#0e1112;--text:#33393b;--soft:#565e61;--lose:#747d80;--line:#d9dcdd;--paper:#f7f8f8;--tint:#eceeee;--night:#0b0c0d;--go:#0a6b50;--r:6px;--g:max(clamp(20px,4.45vw,84px),50vw - 756px);--gap:clamp(72px,8.8vw,152px);--ease:cubic-bezier(.23,1,.32,1);color-scheme:light}
 .night{--ink:#fff;--text:#d5dadb;--soft:#b9c0c2;--lose:#99a1a4;--line:#ffffff24;--paper:#0b0c0d;--tint:#17191a;color-scheme:dark;background:var(--paper);color:var(--ink)}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:88px;-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.55 "Mona Sans",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.55 "GM Sans",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 h1,h2,h3,p,dl,dd,ul,ol,figure{margin:0;padding:0}
 h1,h2,.big{font-weight:430;font-stretch:112%;letter-spacing:-.022em;line-height:1.06;text-wrap:balance}
 h1,h1+.sub{font-size:clamp(36px,4.2vw,76px)}h2,.sub{font-size:clamp(29px,3.1vw,54px)}h3{font-size:clamp(21px,1.75vw,28px);font-weight:450;font-stretch:108%;letter-spacing:-.02em;line-height:1.15;text-wrap:balance}
