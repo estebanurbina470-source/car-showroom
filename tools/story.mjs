@@ -50,7 +50,7 @@ export function storyPart(kit, c, root) {
   const feats = S.sorted(d).filter(f => S.kind(f) === 'safety' && V.sale(d).every(t => (f.trims[t.id] ?? f.trims.all) === 'standard')), seen = WATCH.map(k => [k, feats.find(f => Signs.of(f.name)[0] === k)]).filter(x => x[1]).slice(0, 4).map(([k, f]) => [k, S.plain(f)]);
   const prize = award && `It also earned the insurance institute’s ${award}${later ? ` if it was built after ${later}` : ''}.`, helps = seen.length > 1 ? `Every version has ${list(seen.slice(0, 2).map(([, t]) => low(t)))}.` : '';
   // A bad result belongs in the large line, beside the stars: someone who watches for a minute would only take away "safe".
-  const but = poor.length === 1 && /back/.test(poor[0]) ? ', but Poor in back' : poor.length ? `, and ${{ 1: 'one bad result', 2: 'two bad results', 3: 'three bad results' }[poor.length]}` : '';
+  const but = F.but(tests);
   if (c.stars) add('safe', 'How safe is it?', `${c.stars} of 5 stars${but || ' in crash tests'}`, but ? `The stars come from the government. ${weak}` : weak || prize || helps);
   else if (award) add('safe', 'How safe is it?', award, `That is the insurance institute’s ${/\+$/.test(award) ? 'best' : 'second best'} award${later ? `, for those built after ${later}` : ''}. The government hasn’t rated it yet.`);
   else add('safe', 'How safe is it?', but ? `No overall rating yet${but}` : 'No overall crash rating yet', crash.length ? `So far it has ${list(crash.map(([t, n]) => `${n} of 5 stars for the ${t}${t === 'rollover' ? '' : ' crash'}`))}.${weak ? ` ${weak}` : ''}` : `The government hasn’t tested the ${c.year} ${me} yet.${weak ? ` ${weak}` : ''}`);

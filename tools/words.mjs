@@ -146,7 +146,7 @@ export function facts(kit) {
 // The example of a word, for the list on learn/.
 export const example = (k, [, , , o]) => o.eg?.(k) || '';
 
-// learn/words.json, what the question box answers with. Short names, because it travels: i id, n name, a the question, r how people write it, q: held against the whole question, w: the words it holds against each other, u: how many of them are enough,
+// learn/words.json, what the question box answers with. Short names, because it travels: i id, n name, a the question, r how people write it, q: held against the whole question, w: the words it holds against each other, y: how many of them are enough,
 // h the answer (a new line where it pauses), p the rest, c the car, k the picture of the glass car where it isn't the one of c, e where it begins and ends in its picture (left, right, top, bottom), g the parts of its picture that glow ([x, y, width, height, from x, from y]), t their names ([name, x, y of the part, y of the name]), d and u what is drawn over the car and on the road, l its outline and v the piece of the plane to show (all four from tools/shows.mjs), m the main way on, o a second one, x what to ask next, s: only another name for that id.
 export function terms(kit) {
   const k = facts(kit), { works, short } = kit, say = x => typeof x === 'function' ? x(k) : x;
@@ -159,7 +159,7 @@ export function terms(kit) {
   };
   const word = ([name, text, place, o]) => { const id = slug(name), plain = name.replace(/ \(.*/, ''); if (o.mute) return { i: id, r: o.re, z: 1 }; const [h, rest = ''] = text.split(/(?<=\.) (.*)/s); return entry({ id, glass: o.glass, name: plain, ask: o.ask || `What does ${/^[A-Z][a-z]/.test(plain) && !/^Apple/.test(plain) ? plain[0].toLowerCase() + plain.slice(1) : plain} mean?`, h, p: `${rest} ${o.eg?.(k) || ''}`, place, car: o.car, lit: o.lit, tags: o.tags, next: o.next, also: o.also, main: o.main, more: { r: o.re } }); };
   const aid = ([key, name, h, does, still, file, re]) => { const id = slug(name); return entry({ id, name, ask: `What does ${{ blind: 'a blind spot monitor', behind: 'rear cross-traffic alert' }[key] || name.toLowerCase()} do?`, h, p: `${does} ${still}`, place: `helpers/${key}`, car: 'subaru-crosstrek', also: ['What a Crosstrek has', 'cars/subaru-crosstrek/#watch'], next: AIDS.map(a => slug(a[1])).filter(x => x !== id).slice(0, 3).join(' '), more: { r: re } }); };
-  const pair = ([id, words, ask, h, p, place, car, lit, next, how]) => entry({ id, name: SHORT[id], ask, h, p: say(p), place, car, lit, next, more: { w: words.split(' '), u: how === 'one' ? 1 : 2 } });
+  const pair = ([id, words, ask, h, p, place, car, lit, next, how]) => entry({ id, name: SHORT[id], ask, h, p: say(p), place, car, lit, next, more: { w: words.split(' '), y: how === 'one' ? 1 : 2 } });
   const whole = ([id, re, ask, h, p, place, car, lit, next, also, tags]) => ask !== 'as' ? entry({ id, name: SHORT[id], ask, h: say(h), p: say(p), place, car, lit, next, also: also || undefined, tags, more: { r: re, q: 1 } }) : { i: `as-${id}`, r: re, q: 1, s: h };
   // Longer names first, so that "plug-in hybrid" is never read as a hybrid, nor "kWh per 100 miles" as the size of a battery.
   const FIRST = ['kwh-per-100-miles', 'l-100-km', 'mpge', 'plug-in-hybrid', 'mild-hybrid', 'e-cvt', 'dual-clutch-automatic', 'warranty', 'tongue-weight', 'payload', 'range', 'emergency-braking', 'lane-keeping', 'lane-centering', 'blind-spot-monitor', 'rear-cross-traffic', 'level-2-charging', 'fast-charging'], rank = t => (FIRST.indexOf(t.i) + 1 || 99);

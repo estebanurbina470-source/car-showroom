@@ -184,7 +184,7 @@
       const at = `cars/${a.id}/`, sold = deep(a.id) ? Versions.sale(deep(a.id)) : [], on = a.version ? `/${a.version}` : '', [k] = ks, award = a.iihs?.replace(/ if .*/, '');
       l = [['Should you buy it?', SAY[a.id].v, `${at}#verdict`], sold.length > 1 && ['Which trim?', `${sold.length} trims, from ${usd(sold[0].price)} to ${usd(sold.at(-1).price)}.${SAY[a.id].p}`, `${at}#which${on}`],
         ['What does it cost to own?', k ? `About ${near$(k.all)} ${over}.` : `About ${usd(cost(a).pay)} a month for the loan.`, `${at}#cost${on}`],
-        ['How safe is it?', a.stars ? `${a.stars} of 5 stars from the US government${award ? `, and the ${award} award` : ''}.` : award ? `The ${award} award. No overall government rating yet.` : 'No overall government rating yet.', `${at}#safety`], ['What do owners report?', SAY[a.id].o, `${at}#owners`]].filter(Boolean);
+        ['How safe is it?', F.but(a.tests?.ratings) ? `${a.stars ? `${a.stars} of 5 stars` : 'No overall rating yet'}${F.but(a.tests.ratings)}.` : a.stars ? `${a.stars} of 5 stars from the US government${award ? `, and the ${award} award` : ''}.` : award ? `The ${award} award. No overall government rating yet.` : 'No overall government rating yet.', `${at}#safety`], ['What do owners report?', SAY[a.id].o, `${at}#owners`]].filter(Boolean);
     }
     $('afterH').textContent = cs.length < 2 ? `Before you buy the ${short(a)}` : 'Before you pick one'; $('leads').innerHTML = l.map(([q, s, to]) => `<li><a href="${to}"><b>${esc(q)}</b><span>${F.whole(esc(s))}</span></a></li>`).join('');
     // Beside the trims of the features part: the ticks that find the cheapest one.

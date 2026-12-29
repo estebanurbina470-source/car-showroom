@@ -88,7 +88,7 @@ globalThis.Ask = (cars, brands, pay) => {
     const s = clean(q), asks = ASKING.test(s), or = VERSUS.test(s); if (!lone && WISHES.test(s)) return null;
     let rest = s; const hit = []; for (const t of list) if (!t.q && !t.w) { const re = new RegExp(`(?<![a-z0-9])(?:${t.r})(?![a-z0-9])`, 'g'), at = rest.search(re); if (at >= 0) { hit.push({ t, at }); rest = rest.replace(re, m => ' '.repeat(m.length)); } }
     const ids = hit.map(h => h.t.i), left = rest.split(/[^a-z0-9]+/).filter(w => w && !PLAIN.has(w) && !(JUDGING.test(s) && JUDGE.has(w))).length;
-    const two = ids.length && list.find(t => t.w && ids.every(i => t.w.includes(i)) && ids.length >= t.u && (asks || or)), whole = list.find(t => t.q && new RegExp(t.r).test(s)), one = (asks || lone) && hit.sort((a, b) => a.at - b.at).find(h => !h.t.z)?.t;
+    const two = ids.length && list.find(t => t.w && ids.every(i => t.w.includes(i)) && ids.length >= t.y && (asks || or)), whole = list.find(t => t.q && new RegExp(t.r).test(s)), one = (asks || lone) && hit.sort((a, b) => a.at - b.at).find(h => !h.t.z)?.t;
     if (two && ids.length > 1 && !left) return two; if (whole) return whole.s ? list.find(t => t.i === whole.s) : whole; return left > (lone ? 1 : 0) ? null : two || one || null;
   }
 

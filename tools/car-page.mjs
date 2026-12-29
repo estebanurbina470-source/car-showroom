@@ -21,7 +21,7 @@ export function carPage(kit, c) {
   // The first screen: the car, what we think of it in one line, what it costs.
   const miles = ev ? ['Range', and(c.range, U.dist)] : ['Gas mileage', c.mpg ? U.mpg(c.mpg) : '<span class="none">Not published yet</span>'];
   // Three figures say enough here: the first three that are published.
-  const keys = [miles, ['Back seat', and(c.legR, v => U.len(v))], c.type === 'Truck' ? ['Tows up to', and(c.tow, U.lb)] : ['Trunk', and(c.cargo, U.vol)], ['Crash rating', c.stars ? `${c.stars} of 5` : '<span class="none">Not rated yet</span>'], own ? ['Five years to own, about', near$(own.all)] : ['Power', `${c.hp} hp`]].filter(([, n]) => !/class="(none|soft)"/.test(n)).slice(0, 3);
+  const keys = [miles, ['Back seat', and(c.legR, v => U.len(v))], c.type === 'Truck' ? ['Tows up to', and(c.tow, U.lb)] : ['Trunk', and(c.cargo, U.vol)], [`Crash rating${F.weak(c.tests?.ratings) && `<br>${F.weak(c.tests.ratings)}`}`, c.stars ? `${c.stars} of 5` : '<span class="none">Not rated yet</span>'], own ? ['Five years to own, about', near$(own.all)] : ['Power', `${c.hp} hp`]].filter(([, n]) => !/class="(none|soft)"/.test(n)).slice(0, 3);
   const story = storyPart(kit, c, root); // the car in one minute
   // The same car from behind, where we have a photograph of it: as large as from the front, on the same spot. On a computer it takes the place of the front while what's good about the car passes by (js/sheet.js), on smaller screens it stands above that.
   const V2 = MEDIA[c.id]?.views, rear = V2?.back?.cut && kit.backs[c.id], round = rear && (() => {

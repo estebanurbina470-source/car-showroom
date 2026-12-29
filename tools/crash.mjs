@@ -71,7 +71,7 @@ export function row(l, first) {
 
 export function crashPart(kit, c, root, stars, more) {
   if (!c.tests?.parts || !kit.crashView?.[c.id]) return '';
-  const { F, esc } = kit, { l, first, html } = stage(kit, c, root), bad = l.filter(t => t.n === 1).length, but = bad === 1 && l.find(t => t.n === 1).key === 'front' ? ', but Poor in back' : bad ? `, and ${['', 'one bad result', 'two bad results', 'three bad results'][bad]}` : '', note = [
+  const { F, esc } = kit, { l, first, html } = stage(kit, c, root), but = F.but(c.tests.ratings), note = [
     // Five stars beside a poor result look like a mistake. The two test different things (https://www.nhtsa.gov/ratings, read 2026-12-28).
     c.crash?.frontal >= 4 && l.some(t => t.key === 'front' && t.n < 3) && 'The government’s front crash has nobody in the back seat, so its stars say nothing about people there.'].filter(Boolean).join(' '), own = Object.values(OWN[c.id] || {}).includes(c.tests.note) ? '' : c.tests.note;
   // What a hybrid takes over from its gas model: everything but the tests that the institute says don't count for it. js/crash.js reads it where the hybrid stands beside another car.
