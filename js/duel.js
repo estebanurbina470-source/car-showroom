@@ -16,7 +16,7 @@ globalThis.Duel = (() => {
   }
 
   // A small picture, cut to the car itself. `ends` is where its nose and tail are in the full picture; `scale` brings the cars of one row to the same scale.
-  const mini = (ends, k, src) => `<i class="mini" style="--n:${ends[0]};--k:${k}"><img src="${src}" width="1100" height="630" alt=""></i>`, scale = l => +(1 / Math.max(...l.map(e => e[1] - e[0]))).toFixed(3);
+  const mini = (ends, k, src) => `<i class="mini" style="--n:${ends[0]};--k:${k}"><img src="${src}" width="1100" height="630" alt=""></i>`, /* both cars at one scale: the longer one fills the box, and the taller one keeps its roof in it (e[2]: its height, as a share of the photo's) */ scale = l => +Math.min(1 / Math.max(...l.map(e => e[1] - e[0])), .55 / Math.max(...l.map(e => (e[2] || 0) * .573 + .027))).toFixed(3);
 
   // The words and lines for one pair, as text for the page. `say(c, i, why)` is what stands under a car, `more` adds the lines marked 1.
   function table({ cars, pairs, lead, root = '', more, say }) {

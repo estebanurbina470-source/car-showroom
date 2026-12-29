@@ -127,8 +127,8 @@ globalThis.Best = (() => {
   }
   const axis = s => s.lines.map(t => `<i style="--x:${s.at(t).toFixed(4)}"><b>${usd(t)}</b></i>`).join('');
   // Where a car's nose and tail are in its picture, for the styles: it stands with its nose at its name, or at its amount.
-  const ends = c => `--a:${c.ends[0]};--z:${c.ends[1]}`;
-  // Every car stands with its nose at its amount. `ends` are its nose and tail in the picture.
+  const ends = c => `--a:${c.ends[0]};--z:${c.ends[1]};--q:${c.high || .5}`;
+  // Every car stands with its nose at its amount. `ends` are its nose and tail in the picture, `high` how much of the picture's height it fills.
   const road = (c, v, s, url, pic) => `<a class="road" href="${url}" tabindex="-1" aria-hidden="true" style="--x:${s.at(v).toFixed(4)};${ends(c)}"><i>${pic}</i><b>${usd(v)}</b></a>`;
   // One car in the ranking. `pic` draws its picture and `save` its button, which differ between the builder and the browser.
   function row(i, r, s, { root, pic, save = () => '' }) {

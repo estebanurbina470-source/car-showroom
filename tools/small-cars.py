@@ -41,6 +41,12 @@ for i, name in enumerate(cars + coming):
     tall[name] = [round(solid[1] / car.height, 3), round(solid[3] / car.height, 3)]
     if i >= len(cars):
         continue
+    # A car that stands higher in its photo than the cut is drawn a little smaller, from the ground up, so that its roof stays on.
+    fit = min(1, (solid[3] - CUT[1] - 2) / (solid[3] - solid[1]))
+    if fit < 1:
+        less = car.resize((round(car.width * fit), round(car.height * fit)), Image.LANCZOS)
+        car = Image.new('RGBA', car.size)
+        car.paste(less, (round((solid[0] + solid[2]) / 2 * (1 - fit)), round(solid[3] * (1 - fit))))
     cell = car.crop(CUT).resize((W, H), Image.LANCZOS)
     cell.putalpha(ImageChops.multiply(cell.getchannel('A'), fade))
     sheet.paste(cell, (i % COLS * W, i // COLS * H))

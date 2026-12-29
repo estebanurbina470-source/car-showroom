@@ -31,7 +31,7 @@
 
 /* The three matches */
 .h-picks{list-style:none;margin-top:clamp(28px,3.4vw,56px)}.h-picks>li{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,4fr) minmax(0,4.4fr);gap:20px clamp(28px,3.6vw,64px);align-items:start;padding:clamp(26px,2.6vw,44px) 0;border-top:1px solid #0e111224}.h-picks>.none{display:block}.h-picks .none p{max-width:34ch;font-size:clamp(20px,1.75vw,28px);line-height:1.36;letter-spacing:-.012em}
-.h-pic{overflow:hidden}.h-pic img{width:126%;max-width:none;margin:-9% 0 -10% -15%;-webkit-mask:linear-gradient(#000 73.4%,#0000 85%);mask:linear-gradient(#000 73.4%,#0000 85%)}
+.h-pic{overflow:hidden}.h-pic img{width:126%;max-width:none;margin:-4.5% 0 -10% -13%/* no roof above the box, no truck beyond its side */;-webkit-mask:linear-gradient(#000 73.4%,#0000 85%);mask:linear-gradient(#000 73.4%,#0000 85%)}
 .h-picks h3{display:flex;align-items:center;gap:8px}.h-picks h3 a{text-decoration:none}@media(hover:hover){.h-picks h3 a:hover{text-decoration:underline 1px;text-underline-offset:6px}}.h-picks p{margin-top:10px;color:var(--text);text-wrap:pretty}.h-picks .h-cash{margin-top:2px;color:var(--soft)}.h-cash b{font-weight:560;color:var(--ink)}.h-tell{font-size:19px;line-height:1.4;color:var(--ink)!important}.h-picks b{font-weight:560;color:var(--ink)}
 .h-ticks{list-style:none}.h-ticks li{position:relative;padding:3px 0 3px 28px;line-height:1.45}.h-ticks li::before{content:"";position:absolute;left:3px;top:.62em;width:12px;height:6px;border:solid var(--go);border-width:0 0 2px 2px;transform:rotate(-45deg)}
 #picks>.acts{padding-top:clamp(20px,2vw,32px);border-top:1px solid #0e111224}#near{margin-top:clamp(40px,4.4vw,72px)}
