@@ -69,10 +69,11 @@ const Works = (() => {
     return { pick, hint, names, get on() { return on; } };
   }
 
-  // Where the words stand below the car, the answer to a tap can lie under the edge of the screen. Then the page moves up: just as far as it takes, and never so far that `top`, the first thing to tap, leaves it. back: where `top` has left it already, the page comes back to it.
+  // Where the words stand below the car, the answer to a tap can lie under the edge of the screen. Then the page moves up: just as far as it takes, and never so far that `top`, the first thing to tap, leaves it. back: where `top` has left it already, the page comes back to it. Where all of it is in view, nothing moves. The bar at the bottom of a phone goes away when it would cover the answer, and this move doesn't bring it back (js/look.js).
   const bring = (top, bottom, back) => {
-    const dock = document.querySelector('.dock:not(.off)')?.offsetHeight || 0, bar = document.querySelector('.jump,.e-bar,.site-head').offsetHeight + 8, under = bottom + 18 - innerHeight, by = Math.min(top - bar, under > 24 ? under : under + dock);
-    if (by > 6 || (back && by < -6)) scrollBy({ top: by, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'instant' : 'smooth' });
+    const dock = document.querySelector('.dock'), left = top - document.querySelector('.jump,.e-bar,.site-head').offsetHeight - 8, under = bottom + 18 - innerHeight, by = back && left < -6 ? left : Math.max(0, Math.min(left, under));
+    if (dock?.offsetHeight) { dock.led = performance.now() + 1200; if (under - by > -dock.offsetHeight) dock.classList.add('off'); }
+    if (Math.abs(by) > 6) scrollBy({ top: by, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'instant' : 'smooth' });
   };
 
   // A photograph that is larger than its frame moves, so that the chosen part comes to the middle of the space that is free in it: [left, top, right, bottom], in pixels of the frame. It always fills that space.

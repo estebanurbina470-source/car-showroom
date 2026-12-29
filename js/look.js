@@ -15,7 +15,7 @@
   if (dock) {
     let last = scrollY, run = 0; const dark = () => [...[...nights].filter(n => !n.classList.contains('dawn')), foot].filter(Boolean);
     const place = () => {
-      const y = scrollY, by = y - last, line = innerHeight - dock.offsetHeight - 2; last = y; run = by * run > 0 ? run + by : by;
+      const y = scrollY, by = y - last, line = innerHeight - dock.offsetHeight - 2; last = y; run = dock.led > performance.now() ? 0 : by * run > 0 ? run + by : by;
       if (y < 80 || run < -8 || document.documentElement.scrollHeight - innerHeight - y < 90) dock.classList.remove('off'); else if (run > 24) dock.classList.add('off');
       dock.classList.toggle('dark', dark().some(n => { const r = n.getBoundingClientRect(); return r.top <= line && r.bottom > line; }));
     };
