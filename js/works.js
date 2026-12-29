@@ -30,22 +30,56 @@ const Works = (() => {
     return { pick, hint, names, get on() { return on; } };
   }
 
+  // The photograph of a cabin (tools/cabin.mjs). The same idea, but here the rest goes dark and a ring stands around the part. boxes and told as above.
+  function sit(boxes, told) {
+    const see = boxes[0].querySelector('.q-see'), svg = see.querySelector('svg'), every = s => boxes.flatMap(b => [...b.querySelectorAll(s)]), names = every('button[data-i][aria-pressed]'), rings = [...svg.querySelectorAll('g')], dots = [...svg.querySelectorAll('circle')].map(o => ({ id: o.dataset.i, x: +o.getAttribute('cx'), y: +o.getAttribute('cy') })), { width: W, height: H } = svg.viewBox.baseVal; let on = 'all', from = null;
+    const paint = () => { for (const b of boxes) b.classList.toggle('one', on !== 'all'); for (const el of every('[data-i]')) el.classList.toggle('on', el.dataset.i === on); for (const b of names) b.setAttribute('aria-pressed', b.dataset.i === on); };
+    const pick = id => { on = dots.some(o => o.id === id) ? id : 'all'; paint(); told?.(on); }, hint = id => { for (const el of every('[data-i]')) el.classList.toggle('hint', el.dataset.i === id && id !== on); };
+    // The part under the finger is the smallest one around it, or else the one whose dot is close by.
+    const under = (e, reach) => { const r = svg.getBoundingClientRect(), p = svg.createSVGPoint(); p.x = (e.clientX - r.left) / r.width * W; p.y = (e.clientY - r.top) / r.height * H; const in$ = rings.find(g => g.lastElementChild.isPointInFill(p)); if (in$) return in$.dataset.i; const far = o => Math.hypot(o.x - p.x, o.y - p.y) * r.width / W, [near] = [...dots].sort((a, b) => far(a) - far(b)); return far(near) < reach ? near.id : ''; };
+
+    for (const b of boxes) b.classList.add('live'); paint(); see.addEventListener('pointerdown', e => { from = e.clientX; });
+    const tap = e => {
+      if (!see.isConnected) { e.currentTarget.removeEventListener('click', tap); return; }
+      const n = e.target.closest('button[data-i]'); if (!n && (!e.target.closest('.q-see') || Math.abs(e.clientX - (from ?? e.clientX)) > 12)) return; const id = n ? n.dataset.i : under(e, 40); hint(); pick(id === on ? 'all' : id);
+    }; for (const b of boxes) b.addEventListener('click', tap);
+    see.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; const id = under(e, 18); see.classList.toggle('i-over', !!id); hint(id); }); see.addEventListener('pointerleave', () => hint());
+    for (const b of names) { b.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') hint(b.dataset.i); }); b.addEventListener('pointerleave', () => hint()); }
+    return { pick, hint, names, get on() { return on; } };
+  }
+
   // Where the words stand below the car, the answer to a tap can lie under the edge of the screen. Then the page moves up: just as far as it takes, and never so far that `top`, the first thing to tap, leaves it.
   const bring = (top, bottom) => {
     const dock = document.querySelector('.dock:not(.off)')?.offsetHeight || 0, bar = document.querySelector('.jump,.e-bar,.site-head').offsetHeight + 8, under = bottom + 18 - innerHeight, by = Math.min(top - bar, under > 24 ? under : under + dock);
     if (by > 6) scrollBy({ top: by, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'instant' : 'smooth' });
   };
 
+  // A photograph that is larger than its frame moves, so that the chosen part comes to the middle of the space that is free in it: [left, top, right, bottom], in pixels of the frame. It always fills that space.
+  const glide = (see, id, [l, t, r, b]) => {
+    const o = see.querySelector(`circle[data-i=${id}]`), { width: W, height: H } = see.querySelector('svg').viewBox.baseVal, [x, y, w, h] = ['Left', 'Top', 'Width', 'Height'].map(k => see[`offset${k}`]), by = (want, low, high) => Math.round(Math.max(Math.min(low, 0), Math.min(Math.max(high, 0), want)));
+    see.style.translate = o ? `${by((l + r) / 2 - x - o.getAttribute('cx') / W * w, r - x - w, l - x)}px ${by((t + b) / 2 - y - o.getAttribute('cy') / H * h, b - y - h, t - y)}px` : '';
+  };
+
   // The same car for another page. It comes from the car's own page, so it is drawn and explained only once. id: a car, or `<car>-hybrid`. root: the way from here to the front page.
   const kept = {}, home = (id, root = '') => `${root}cars/${id.replace(/-hybrid$/, '')}/`, at$ = (id, root, part) => `${home(id, root)}#works${/-hybrid$/.test(id) ? '/hybrid' : ''}${part && part !== 'all' ? `/${part}` : ''}`;
+  async function piece(id, root, find) {
+    const page = home(id, root), is = (await (kept[page] ||= fetch(page).then(r => { if (!r.ok) throw new Error(`${page} ${r.status}`); return r.text(); }).then(t => new DOMParser().parseFromString(t, 'text/html')).catch(e => { delete kept[page]; throw e; }))).querySelector(find); if (!is) return null;
+    const it = document.importNode(is, true), here = u => u.replace(/^(\.\.\/)+/, root); for (const a of it.querySelectorAll('a')) { const h = a.getAttribute('href'); a.setAttribute('href', h[0] === '#' ? page + h : here(h)); }
+    const img = it.querySelector('img'); img.loading = 'eager'; img.setAttribute('src', here(img.getAttribute('src'))); return it;
+  }
+  // The first sentence stands alone, so that a small screen can leave the rest out and lead to it.
+  const brief = (o, to) => { const p = o.querySelector(':scope>p'), t = p.textContent, end = t.search(/[.?!] /) + 1 || t.length, rest = Object.assign(document.createElement('span'), { className: 'i-rest', textContent: t.slice(end) }), more = Object.assign(document.createElement('a'), { className: 'i-on', textContent: 'More about it' }); more.href = to; p.replaceChildren(t.slice(0, end), rest, ' ', more); };
   async function part(id, root = '') {
-    const page = home(id, root), is = (await (kept[page] ||= fetch(page).then(r => { if (!r.ok) throw new Error(`${page} ${r.status}`); return r.text(); }).then(t => new DOMParser().parseFromString(t, 'text/html')).catch(e => { delete kept[page]; throw e; }))).querySelector(`.i-works[data-id="${id}"]`), it = document.importNode(is, true), here = u => u.replace(/^(\.\.\/)+/, root);
-    for (const a of it.querySelectorAll('a')) { const h = a.getAttribute('href'); a.setAttribute('href', h[0] === '#' ? page + h : here(h)); }
-    const img = it.querySelector('.i-pic img'); img.loading = 'eager'; img.setAttribute('src', here(img.getAttribute('src')));
+    const it = await piece(id, root, `.i-works[data-id="${id}"]`);
     const all = Object.assign(document.createElement('button'), { type: 'button', textContent: 'Power' }); all.dataset.i = 'all'; all.setAttribute('aria-pressed', true);
-    // The first sentence stands alone, so that a small screen can leave the rest out and lead to it.
-    for (const o of it.querySelectorAll('.i-say>*')) { const p = o.querySelector(':scope>p'), t = p.textContent, end = t.search(/[.?!] /) + 1 || t.length, rest = Object.assign(document.createElement('span'), { className: 'i-rest', textContent: t.slice(end) }), more = Object.assign(document.createElement('a'), { className: 'i-on', textContent: 'More about it' }); more.href = at$(id, root, o.dataset.i); p.replaceChildren(t.slice(0, end), rest, ' ', more); o.querySelector('button')?.remove(); if (o.querySelector('.acts:empty')) o.querySelector('.acts').remove(); }
+    for (const o of it.querySelectorAll('.i-say>*')) { brief(o, at$(id, root, o.dataset.i)); o.querySelector('button')?.remove(); if (o.querySelector('.acts:empty')) o.querySelector('.acts').remove(); }
     return { see: it.querySelector('.i-see'), names: [all, ...it.querySelectorAll('.i-see button')], say: it.querySelector('.i-say'), none: it.querySelector('template').content.children };
+  }
+
+  // The cabin of a car for another page, or nothing where we have no photograph of it. The answers look like those of the glass car there.
+  async function cabin(id, root = '') {
+    const it = await piece(id, root, '.q-in'); if (!it) return null; for (const o of it.querySelectorAll('.q-one')) { o.classList.add('i-one'); brief(o, `${home(id, root)}#cabin/${o.dataset.i}`); }
+    return { see: it.querySelector('.q-see'), names: [...it.querySelectorAll('.q-names button')], say: it.querySelector('.q-say'), by: it.querySelector('.q-by') };
   }
 
   // On a page of its own: a car's, or "How cars work". An address such as #works/engine opens with that part lit, and #works/hybrid/battery with the hybrid.
@@ -67,5 +101,11 @@ const Works = (() => {
   }
   // Where the names stand in one row that is wider than the screen, the chosen one comes to its middle.
   const middle = (row, b) => { const r = b.getBoundingClientRect(), o = row.getBoundingClientRect(); row.scrollBy({ left: r.left + r.width / 2 - o.left - o.width / 2, behavior: 'smooth' }); };
-  return { open, part, middle, bring, at: at$ };
+  const room = document.getElementById('cabin');
+  if (room?.matches('.q-in')) {
+    const [see, row] = ['.q-see', '.q-names'].map(s => room.querySelector(s)), edge = o => o.getBoundingClientRect(), it = sit([room], id => { const b = row.querySelector(`[data-i=${id}]`); if (b && row.scrollWidth > row.clientWidth) middle(row, b); });
+    room.addEventListener('click', e => { if (!e.target.closest('button,.q-see')) return; const say = edge(room.querySelector('.q-one.on')); if (say.top > edge(see).bottom) bring(edge(see).top, say.bottom); });
+    const go = () => { const [name, id] = location.hash.slice(1).split('/'); if (name !== 'cabin' || !id) return; it.pick(id); room.scrollIntoView(); }; go(); addEventListener('hashchange', go);
+  }
+  return { open, sit, part, cabin, glide, middle, bring, at: at$ };
 })();

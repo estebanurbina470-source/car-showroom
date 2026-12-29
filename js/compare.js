@@ -25,15 +25,38 @@
     return (x, called) => { ids = x; if (called) sides.forEach((el, i) => { el.querySelector('.i-who span').textContent = called[i]; el.querySelector(':scope>.acts a').textContent = `How the ${called[i]} works`; }); if (near) draw(); };
   };
 
-  const { cars, pairs, lead, two, costs, pics, names = cars.map(c => [c.id, Duel.full(c)]) } = JSON.parse(document.getElementById('data').textContent), KEY = 'goodmile.two', $ = i => document.getElementById(i), root = cars ? '../' : '../../', own = x => pairs.find(p => x.every(id => p.includes(id)));
+  // "Sit inside both" (tools/cabin.mjs): the two cabins as photographs. One row of names lights the same part in both, and each photograph moves until that part is in the middle. A part that only one of them shows gets no name. sits: the cars we have a cabin of, where any two can stand here.
+  const cabins = (box, root, sits) => {
+    const row = box.querySelector('.q-names'), sides = [...box.querySelectorAll('.q-side')], room = [], ORDER = ['all', 'screen', 'cluster', 'wheel', 'climate', 'gear', 'four', 'tray', 'seats', 'mirror']; let ids = [], near = !('IntersectionObserver' in window), at = 'all', busy = false;
+    const edge = o => o.getBoundingClientRect(), move = () => room.forEach((r, i) => { const o = sides[i].querySelector('.q-room'); Works.glide(r.see, at, [0, 0, o.clientWidth, o.clientHeight]); }), settle = () => Works.bring(edge(row).top, Math.max(...sides.map(s => edge(s.querySelector('.q-one.on h3')).bottom)));
+    const light = id => {
+      at = [...row.children].some(b => b.dataset.of === id) ? id : 'all'; busy = true; room.forEach(r => r.all.pick(at)); busy = false; move(); const said = sides.map(s => s.querySelector('.q-one.on>p')); box.classList.toggle('q-same', said[0].firstChild.data + said[0].children[0].textContent === said[1].firstChild.data + said[1].children[0].textContent);
+      for (const b of row.children) { b.setAttribute('aria-pressed', b.dataset.of === at); if (b.dataset.of === at && row.scrollWidth > row.clientWidth) Works.middle(row, b); }
+    };
+    async function fill(i) {
+      const id = ids[i], el = sides[i], g = await Works.cabin(id, root); if (ids[i] !== id) return; el.dataset.car = id; el.querySelector('.q-room').replaceChildren(g.see); el.querySelector('.q-say').replaceChildren(...g.say.children); el.querySelector('.q-by')?.remove(); el.append(g.by);
+      for (const o of el.querySelectorAll('.q-one')) for (const x of o.querySelectorAll('p:not(.acts),dl')) x.dataset.who = el.querySelector('.i-who span').textContent;
+      room[i] = { id, see: g.see, names: g.names.map(b => [b.dataset.i, b.textContent]), all: Works.sit([el], part => { if (!busy) { light(part); settle(); } }) };
+    }
+    async function draw() {
+      const want = ids.join(); try { await Promise.all(ids.map((id, i) => room[i]?.id === id || fill(i))); } catch { if (want === ids.join()) { row.innerHTML = '<p>That didn’t load. Check your connection and <button type="button" class="btn">try again</button></p>'; row.querySelector('button').onclick = draw; } return; }
+      if (want !== ids.join()) return; const [a, b] = room.map(r => new Map(r.names)); row.replaceChildren(...ORDER.filter(k => a.has(k) && b.has(k)).map(k => { const n = Object.assign(document.createElement('button'), { type: 'button', textContent: a.get(k) }); n.dataset.of = k; return n; })); light(at);
+    }
+    row.addEventListener('click', e => { const id = e.target.dataset.of; if (id) { light(id === at ? 'all' : id); settle(); } }); new ResizeObserver(() => { if (room.length === 2) move(); }).observe(box.querySelector('.q-pair'));
+    for (const [on, off] of [['pointerover', false], ['pointerout', true]]) row.addEventListener(on, e => { if (e.pointerType === 'mouse' && e.target.dataset.of) room.forEach(r => r.all.hint(off ? undefined : e.target.dataset.of)); });
+    if (!near) { const o = new IntersectionObserver(l => { if (l.some(e => e.isIntersecting)) { o.disconnect(); near = true; draw(); } }, { rootMargin: '700px 0px' }); o.observe(box); }
+    return (x, called) => { ids = x; box.hidden = !!sits && !x.every(id => sits.includes(id.replace(/-hybrid$/, ''))); if (called) sides.forEach((el, i) => { el.querySelector('.i-who span').textContent = called[i]; }); if (near && !box.hidden) draw(); };
+  };
+
+  const { cars, pairs, lead, two, costs, pics, sits, names = cars.map(c => [c.id, Duel.full(c)]) } = JSON.parse(document.getElementById('data').textContent), KEY = 'goodmile.two', $ = i => document.getElementById(i), root = cars ? '../' : '../../', own = x => pairs.find(p => x.every(id => p.includes(id)));
   const title = Duel.names([...document.querySelectorAll('h1 .swap')], names.sort((a, b) => a[1].localeCompare(b[1])), cars ? x => show(x, true) : x => { const p = own(x); location.href = p ? `${root}compare/${p.join('-vs-')}/` : `${root}compare/#${x.join('--')}`; });
-  let now = two; title(two); const glass = $('inside') && inside($('inside'), root); glass?.(two);
+  let now = two; title(two); const glass = $('inside') && inside($('inside'), root), seats = $('cabins') && cabins($('cabins'), root, sits); glass?.(two); seats?.(two);
 
   const BY = Object.fromEntries((cars || []).map(c => [c.id, c])), table = cars && Duel.table({ cars, pairs, lead, root, more: 1, say: Duel.said(root, Shortlist.button) }), put = () => { Duel.put(table(...now)); Shortlist.paint(); };
   const still = (c, sizes, alt = '') => { const src = `${root}pictures/cars/`, pic = Duel.of(c); return `<img src="${src}${pic}.webp"${c.big ? ` srcset="${src}${pic}.webp 1100w, ${src}big/${pic}.webp 2200w" sizes="${sizes}"` : ''} width="1100" height="630" alt="${alt}">`; };
   // Only the car that changed gets a new picture; the other one stays as it is.
   function show(x, chosen) {
-    if (x.join() === now.join()) return; const box = $('pair'), was = Object.fromEntries(now.map((id, i) => [id, box.children[i]])); title(x); now = x; put(); sums.draw(); glass?.(x, x.map(id => Facts.whole(Facts.short({ make: BY[id].b, model: BY[id].n }))));
+    if (x.join() === now.join()) return; const box = $('pair'), was = Object.fromEntries(now.map((id, i) => [id, box.children[i]])); const called = x.map(id => Facts.whole(Facts.short({ make: BY[id].b, model: BY[id].n }))); title(x); now = x; put(); sums.draw(); glass?.(x, called); seats?.(x, called);
     box.replaceChildren(...x.map(id => { if (was[id]) return was[id]; const c = BY[id], a = document.createElement('a'); a.href = root + Duel.page(c); a.setAttribute('aria-label', Duel.full(c)); a.innerHTML = still(c, '(max-width:760px) 64vw, 66vw', Duel.full(c)); if (chosen) a.firstChild.className = 'in'; return a; }));
     x.forEach((id, i) => $('top').style.setProperty(i ? '--sky2' : '--sky', BY[id].sky || '#dde0e1')); box.classList.toggle('tall', x.some(id => BY[id].t === 'Truck')); document.dispatchEvent(new Event('look'));
     if (chosen) { try { localStorage.setItem(KEY, x.join('--')); } catch {} history.replaceState(null, '', '#' + x.join('--')); }

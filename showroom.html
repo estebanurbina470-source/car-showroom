@@ -11,11 +11,11 @@
 <main>
 <div class="hall night dawn" id="hall" data-first="toyota-rav4" data-clear>
  <div id="stage" tabindex="0" role="application" aria-label="3D view of the car on display. Drag or use the arrow keys to turn it."><div id="face"></div><script>{ let s = {}; try { s = JSON.parse(localStorage.getItem('car-showroom-v2')) || {}; } catch {} const all = location.hash.slice(1).split('/')[0] || (s.cars?.length ? s.cars : ['toyota-rav4']).join('--'), id = all.split('.')[0], root = document.documentElement; if (all !== 'toyota-rav4' || s.chose?.[all]) root.classList.add('other');
-  self.stands = {}; self.older = {}; const at = stands[id], box = document.getElementById('face'), pic = 'pictures/cars/';
+  self.stands = {}; self.older = {}; self.sits = []; const at = stands[id], box = document.getElementById('face'), pic = 'pictures/cars/';
   if (at && !all.includes('--')) { ['--n', '--t', '--a', '--z'].forEach((k, i) => box.style.setProperty(k, at[i])); root.classList.add('shot'); box.innerHTML = `<figure class="on" data-face="front" data-car="${id}"><img fetchpriority="high" src="${pic}${id}.webp" srcset="${pic}${id}.webp 1100w, ${pic}big/${id}.webp 2200w" sizes="(max-width:760px) 165vw, 99vw" width="1100" height="630" alt=""></figure>`; } }</script><div id="dots"></div></div>
  <p id="shown"></p>
  <div class="strip" id="strip">
-  <div class="say"><div><h1 id="hi">Toyota RAV4</h1><p id="lead"></p></div><div><div class="paints" id="swatches" role="group" aria-label="Color"></div><p class="acts"><button type="button" id="versusHim" class="btn main" data-duel="">Compare</button><span id="keepIt"></span></p><div class="i-works live" id="glass"><div class="i-names" role="group" aria-label="Its parts"></div><div class="i-say" aria-live="polite"></div></div></div></div>
+  <div class="say"><div><h1 id="hi">Toyota RAV4</h1><p id="lead"></p></div><div><div class="paints" id="swatches" role="group" aria-label="Color"></div><p class="acts"><button type="button" id="versusHim" class="btn main" data-duel="">Compare</button><span id="keepIt"></span></p><div class="i-works live" id="glass"><div class="i-names" role="group" aria-label="Its parts"></div><div class="i-say" aria-live="polite"></div></div><div class="i-works live" id="seat"><div class="i-names" role="group" aria-label="What is in it"></div><div class="i-say" aria-live="polite"></div></div></div></div>
   <section class="card" id="card" aria-live="polite"></section>
   <div class="foot" id="foot"></div>
  </div>
