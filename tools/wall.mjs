@@ -19,26 +19,26 @@ const SAY = {
     gear: ['Gear selector', 'Lever, stalk or dial?', l => `${of(l, 'lever')} have a lever.`, 'A stalk behind the wheel or a dial leaves more room between the seats.', { lever: 'A lever between the seats', stalk: 'A stalk behind the wheel', other: 'A dial or the screen' }],
     tray: ['Phone tray', 'Charging without a cable', l => from(l, 'Only for extra money.'), 'Lay the phone down, and it charges. The price is the cheapest version that does it.'] } },
   glass: { to: 'works', others: 'These come without a hitch in our drawings.', other: 'It comes without a hitch in our drawing.', gone: 'Not confirmed', none: { engine: 'No engine', gearbox: 'No gearbox', range: 'No official mileage yet', hitch: 'Not made to tow, or no limit published' }, note: 'These are our own drawings. They show roughly where things sit.', parts: {
-    all: ['Power', 'Every car, see-through', () => 'Orange is gas, blue is electric.', 'Pick a part, and it lights up in every car.'],
+    all: ['Power', 'Every car as glass', () => 'Orange is gas, blue is electric.', 'Pick a part, and it lights up in every car.'],
     engine: ['Engine', 'Every engine', l => span(l, 'hp'), 'In the cheapest version of each car. More of it helps with a load, a trailer or a hill.'],
     gearbox: ['Gearbox', 'Gears or no gears?', l => `${of(l, 'slide')} have no fixed gears.`, 'Without steps the engine stays where it burns the least. With gears the car feels more direct.', { slide: 'No fixed gears', step: 'Shifts by itself' }],
     wheels: ['Wheels', 'Which wheels pull?', l => `All four are standard on ${of(l, 'four')}.`, 'Two are enough on dry roads. All four get you going in snow and mud. They don’t help you stop.', { front: 'The front wheels', rear: 'The back wheels', four: 'All four' }],
     range: ['Range', 'How far do they go?', l => span(l, 'miles'), 'On one tank or one full battery, in a mix of city and highway.'],
-    gap: ['Clearance', 'How high do they sit?', l => span(l, 'inches'), 'The room between the road and the lowest part of the car. It counts on snow and dirt roads.'],
+    gap: ['Clearance', 'Room under the car', l => span(l, 'inches'), 'The room between the road and the lowest part of the car. It counts on snow and dirt roads.'],
     hitch: ['Towing', 'What can they pull?', l => span(l, 'pounds'), 'The highest limit we could confirm for each car. The right engine and equipment can raise it.'] } }
 };
 // The crash tests: the cars stand in the order of their results. l has every car of a kind, also those that nobody has tested (without `at`); they count in no sentence and stand at the end, by name.
-const GRADES = { G: 'Good', A: 'Acceptable', M: 'Marginal', P: 'Poor' }, some = (n, all, what) => n === all ? `${n > 2 ? `All ${n}` : 'Both'} ${what} get` : n ? `${n} of ${all} ${what} ${n > 1 ? 'get' : 'gets'}` : `None of ${all} ${what} gets`, graded = (more = '') => (l, cars) => { const t = l.filter(f => f.at), what = `${t.length < l.length ? 'tested ' : ''}${cars}`, of = g => t.filter(f => f.group === g).length, poor = of('P'); return !t.length ? 'None of these was tested.' : t.length < 2 ? `The only one we have a result for got ${GRADES[t[0].group]}.` : `${some(of('G'), t.length, what)} Good${more}${poor ? `, ${poor} Poor` : ''}.`; }, GLOW = 'What glows could be safer.';
+const GRADES = { G: 'Good', A: 'Acceptable', M: 'Marginal', P: 'Poor' }, some = (n, all, what) => n === all ? `${n > 2 ? `All ${n}` : 'Both'} ${what} get` : n ? `${n} of ${all} ${what} ${n > 1 ? 'get' : 'gets'}` : `None of ${all} ${what} gets`, graded = (l, cars) => { const t = l.filter(f => f.at), what = `${t.length < l.length ? 'tested ' : ''}${cars}`, of = g => t.filter(f => f.group === g).length, poor = of('P'); return !t.length ? 'None of these was tested.' : t.length < 2 ? `The only one tested got ${GRADES[t[0].group]}.` : `${some(of('G'), t.length, what)} Good${poor ? `, ${poor} Poor` : ''}.`; }, GLOW = 'What glows could be safer.';
 SAY.safety = { to: 'safety', first: ['front', 'suvs'], others: 'There is no result for these.', other: 'There is no result for it.', gone: 'No result', none: {}, parts: {
   all: ['All eight', 'Which {cars} win the safety award?', (l, what) => { const t = l.filter(f => f.at), n = t.filter(f => f.group === 'plus').length; return n ? `${n} of ${t.length} ${n > 1 ? 'win' : 'wins'} the highest one.` : t.some(f => f.group === 'pick') ? 'None of these wins the highest one.' : 'None of these does.'; }, 'The highest one takes Good in all three crashes and in braking for people.', { plus: 'Top Safety Pick+', pick: 'Top Safety Pick', none: 'No award' }],
-  front: ['In back', 'How safe is the back seat?', graded(), `40 mph into a barrier with someone in back. ${GLOW}`, GRADES],
-  corner: ['One corner', 'What if only one corner hits?', graded(), `40 mph into a hard wall with a quarter of the front, like hitting a tree. ${GLOW}`, GRADES],
-  side: ['From the side', 'What if someone hits the side?', graded(), `A block of 4,200 pounds hits the driver’s side at 37 mph. ${GLOW}`, GRADES],
-  cars: ['Cars ahead', 'Do they brake by themselves?', graded(), 'They come up behind a car, a motorcycle and a trailer, at up to 43 mph, and have to brake in time.', GRADES],
-  people: ['People', 'Do they brake for people?', graded(), 'A child runs out by day, an adult crosses in the dark. The car has to see them and brake.', GRADES],
-  night: ['At night', 'How good are the headlights?', graded(' on every trim'), 'How far they light the road, and how little they blind the people coming the other way.', GRADES],
-  belts: ['Seat belts', 'Do they ask you to buckle up?', graded(), 'Clearly enough and long enough, for everyone in front and in back.', GRADES],
-  child: ['Child seats', 'Easy to fit a child seat?', graded(), 'Can you find and reach the anchors that hold it? Good+ means in extra seats too.', GRADES] } };
+  front: ['In back', 'How safe is the back seat?', graded, `40 mph into a barrier with someone in back. ${GLOW}`, GRADES],
+  corner: ['One corner', 'What if only one corner hits?', graded, `40 mph into a hard wall with a quarter of the front, like hitting a tree. ${GLOW}`, GRADES],
+  side: ['From the side', 'What if someone hits the side?', graded, `A block of 4,200 pounds hits the driver’s side at 37 mph. ${GLOW}`, GRADES],
+  cars: ['Cars ahead', 'Do they brake by themselves?', graded, 'They come up behind a car, a motorcycle and a trailer, at up to 43 mph, and have to brake in time.', GRADES],
+  people: ['People', 'Do they brake for people?', graded, 'A child runs out by day, an adult crosses in the dark. The car has to see them and brake.', GRADES],
+  night: ['At night', 'Good lights on every trim?', graded, 'How far they light the road, and how little they blind the people coming the other way.', GRADES],
+  belts: ['Seat belts', 'Do they ask you to buckle up?', graded, 'Clearly enough and long enough, for everyone in front and in back.', GRADES],
+  child: ['Child seats', 'Easy to fit a child seat?', graded, 'Can you find and reach the anchors that hold it? Good+ means in extra seats too.', GRADES] } };
 const GONE = { 'chevrolet-silverado-1500': 'Only the older 2026 truck was tested', 'gmc-sierra-1500': 'Only the older 2026 truck was tested', 'jeep-grand-cherokee': { front: 'The institute’s own pages disagree' } };
 const GAS = ['engine', 'gearbox', 'motors', 'battery', 'motor', 'wheels', 'tank'];
 export function wall(kit, root) {

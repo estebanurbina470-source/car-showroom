@@ -56,18 +56,25 @@
     }
   }
   const HEAD = [$('top').textContent, $('under').textContent], sect = $('grid').closest('section'), sort = $('sort').closest('label'), kinds = $('kinds').closest('label');
+  // The question and its answer take two lines or four. The longest of a way gives them all the same room, so that the row of parts below never moves while someone goes through it.
+  const block = $('top').parentElement, rooms = {}, ask = set => { const now = kind === tabs[0] ? '' : word(kind); $('top').textContent = set.head.replace('{cars}', WAYS[way].called?.[now]); $('under').textContent = set.sums[now] || 'None of these.'; };
+  function level() {
+    block.style.minHeight = ''; const parts = WAYS[way]?.parts; if (!parts) return;
+    const most = rooms[[way, tabs.indexOf(kind), innerWidth]] ??= Math.max(...Object.values(parts).map(set => { ask(set); return block.offsetHeight; })); block.style.minHeight = `${most}px`;
+  }
+  const again = () => { if (!WAYS[way]) return; level(); ask(WAYS[way].parts[part]); }; let wide = innerWidth; addEventListener('resize', () => { if (innerWidth !== wide) { wide = innerWidth; again(); } }); document.fonts?.ready.then(() => { for (const k in rooms) delete rooms[k]; again(); });
   function draw(move, up) {
     const was = move === 'glide' && spots(), by = $('sort').value, { t, f = '' } = kind.dataset, fits = items.filter(c => (!t || c.t === t) && c.f.includes(f)); for (const h of $('grid').querySelectorAll('.x-set,.x-heads')) h.remove();
     let show = fits; const wall = WAYS[way], set = wall?.parts[part], order = () => [...$('grid').children].filter(e => !e.hidden).map(e => e.dataset.n).join(), old = order();
     if (!wall) {
       const known = c => by === 'name' || c.v[by] != null; show.sort((a, b) => by === 'name' ? a.n.localeCompare(b.n) : known(b) - known(a) || b.v[by] - a.v[by] || b.v.price - a.v.price);
       for (const c of items) c.fact.innerHTML = SAY[by] ? c.v[by] == null ? 'Figure not published' : SAY[by](c.v[by], c) : c.usual;
-      $('top').textContent = HEAD[0]; $('under').textContent = HEAD[1]; $('found').textContent = `${show.length} ${show.length === 1 ? 'car' : 'cars'}. Sorted by: ${$('sort').selectedOptions[0].text.toLowerCase()}.`;
+      $('top').textContent = HEAD[0]; $('under').textContent = HEAD[1]; level(); $('found').textContent = `${show.length} ${show.length === 1 ? 'car' : 'cars'}. Sorted by: ${$('sort').selectedOptions[0].text.toLowerCase()}.`;
     } else {
       for (const c of fits) c[way] ??= tile(c, way) || false;
       // First the cars whose picture shows the part, then the others with what we know about them, then the ones we know nothing about.
       const sets = Object.keys(set.sets || {}), known = fits.filter(mine).sort((a, b) => sets.indexOf(mine(a).group) - sets.indexOf(mine(b).group) || mine(a).by - mine(b).by || b.v.sold - a.v.sold), rest = known.filter(c => !mine(c).at), gone = fits.filter(c => !mine(c)); show = known.filter(c => mine(c).at);
-      const now = kind === tabs[0] ? '' : word(kind); $('top').textContent = set.head.replace('{cars}', wall.called?.[now]); $('under').textContent = known.length ? set.sums[now] : 'None of these.'; $('say').textContent = known.length ? set.say : '';
+      level(); ask(set); $('say').textContent = known.length ? set.say : '';
       $('rest').hidden = !rest.length; $('rest').innerHTML = `<h2>${rest.length > 1 ? 'The others' : 'One more'} <span>${rest.length > 1 ? wall.others : wall.other}</span></h2><ul>${rest.map(() => '<li><a><b></b> <span></span></a></li>').join('')}</ul>`; [...$('rest').querySelectorAll('a')].forEach((a, i) => { a.href = rest[i].el.querySelector('a').getAttribute('href'); a.firstChild.textContent = rest[i].n; a.lastChild.textContent = mine(rest[i]).text; });
       $('without').textContent = `${gone.length ? `${(part === 'all' ? '' : wall.none[part]) || wall.gone}: ${gone.map(c => c.n).join(', ')}. ` : ''}${wall.note || ''}`; $('without').hidden = !$('without').textContent;
     }
@@ -90,8 +97,11 @@
   const back = () => { const top = $('say').getBoundingClientRect().top - document.querySelector('.e-bar').offsetHeight - 14; if (top < 0) scrollBy({ top, behavior: 'instant' }); };
   const middle = (b, behavior = 'instant') => { if (!b) return; const row = b.parentElement, r = b.getBoundingClientRect(), o = row.getBoundingClientRect(); if (row.scrollWidth > row.clientWidth) row.scrollBy({ left: r.left + r.width / 2 - o.left - o.width / 2, behavior }); };
 
-  // A heading with a line more or less pushes what stands below it. The button you just pressed stays under your finger.
-  const hold = (b, act) => { const y = b.getBoundingClientRect().top; act(); scrollBy({ top: b.getBoundingClientRect().top - y, behavior: 'instant' }); };
+  // A heading with a line more or less pushes what stands below it. The button you just pressed stays under your finger, as long as that doesn't push the question it answers under the menu.
+  const hold = (b, act) => {
+    const at = e => e.getBoundingClientRect().top, edge = () => document.querySelector('.site-head').getBoundingClientRect().bottom, y = at(b), seen = at($('top')) >= edge() - 2; act();
+    scrollBy({ top: at(b) - y, behavior: 'instant' }); const under = edge() + 18 - at($('top')); if (seen && under > 0) scrollBy({ top: -under, behavior: 'instant' });
+  };
 
   $('types').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b === kind) return; kind = b; lent = false; write(); draw('glide'); });
   $('kinds').addEventListener('change', () => { kind = tabs[$('kinds').value]; lent = false; write(); hold($('kinds'), () => draw('glide', true)); }); $('sort').addEventListener('change', () => draw('glide'));
