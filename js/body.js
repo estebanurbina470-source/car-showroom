@@ -152,15 +152,15 @@ const CarBody = (() => {
 
   // `sharp` is the width of the drawn surface in pixels: less for a car that is only seen through.
   function build(car, paint, sharp) {
-    const kind = shapeOf(car), S = { ...SHAPES[kind] }, L = car.len * IN, W = car.wid * IN, H = car.hgt * IN, root = new T.Group();
+    const kind = shapeOf(car), S = { ...SHAPES[kind], ...car.own }, L = car.len * IN, W = car.wid * IN, H = car.hgt * IN, root = new T.Group();
     const R = S.wheel, wb = car.wb ? car.wb * IN : (S.ax[1] - S.ax[0]) * L, nose = (L - wb) * S.ax[0] / (1 - S.ax[1] + S.ax[0]), axles = [nose, nose + wb], arch = R + .045, ev = car.fuel === 'Electric';
     // A steady number per car picks its wheels, grille and roof, so cars of one type don't look alike.
     const pick = [...(car.id || car.model)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7), of = (n, k) => (pick >>> k) % n;
     let doorsPerSide = 2;
     if (S.bed) { // The cab keeps its real-world length and the bed takes the rest.
-      const long = /regular cab/i.test(car.trim) ? 1.5 : /xtra|quad|super ?cab|extended|double cab access/i.test(car.trim) ? 2 : 2.34, a = nose + .42, spot = k => (a + long * k) / L;
-      if (long === 1.5) doorsPerSide = 1;
-      S.g = [spot(0), spot(.28 * 2.34 / long), spot(.6), spot(1 - .075 * 2.34 / long), spot(1)]; S.d = S.g[3]; S.bed = [S.g[4] + .013, .978];
+      const long = car.own?.cab || (/regular cab/i.test(car.trim) ? 1.5 : /xtra|quad|super ?cab|extended|double cab access/i.test(car.trim) ? 2 : 2.34), a = nose + .42, spot = k => (a + long * k) / L;
+      if (long < 1.8) doorsPerSide = 1;
+      S.g = [spot(0), spot(.28 * 2.34 / long), spot(.6), spot(1 - (car.own ? .035 : .075) * 2.34 / long), spot(1)]; S.d = S.g[3]; S.bed = [S.g[4] + .013, .978];
       S.hi = [[0, .6], [.02, .625], [S.g[0] * .5, .655], [S.g[0], .667], [.6, .655], [1, .65]];
     }
     const hiF = curve(S.hi), gA = S.g.map(g => g * L), top = x => hiF(x / L) * H, frontIn = curve(S.front), rearIn = curve(S.rear);

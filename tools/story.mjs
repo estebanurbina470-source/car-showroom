@@ -67,7 +67,7 @@ export function storyPart(kit, c, root) {
 
   // Its own trunk with a family's things, and the back seat.
   const load = kit.loaded.say(c), leg = c.legR ? ` The back seat has ${U.len(c.legR)} of legroom.`.replace(' in ', ' inches ') : '';
-  if (!/tell/.test(load.head)) add('room', 'A stroller, two suitcases and a carry-on', load.head, `${upTo(load.more, 90)}${leg}`, { note: MEDIA[c.id]?.views?.back ? `${credit(c, undefined, MEDIA[c.id].views.back)}. The things are drawn.` : '', to: '#size', go: 'See how it fits' });
+  if (!/tell/.test(load.head)) add('room', 'A stroller, two suitcases and a carry-on', load.head, `${upTo(load.more, 90)}${leg}`, { note: MEDIA[c.id]?.views?.back ? `${credit(c, undefined, MEDIA[c.id].views.back)}. The things are drawn.` : '', to: '#size/trunk', go: `See its ${c.type === 'Truck' ? 'bed' : 'trunk'}` });
 
   // What it costs, in the visitor's own numbers: js/story.js reads them from the page.
   add('cost', 'What it costs', '', '', { to: '#cost', go: 'Change the numbers' });

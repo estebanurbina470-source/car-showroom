@@ -75,6 +75,11 @@ globalThis.Facts = (() => {
   const shipping = c => c.make === 'Tesla' ? 'Tesla’s delivery charge plus its $250 order fee. Every buyer pays both.' : 'What the maker charges to ship the car to the dealer. Every buyer pays it.';
   // Several cars: a part that one of them has no figure for is left out of every total, so the totals compare fairly.
   function costs(cs, a = BASE) { const skip = [cs.some(c => c.dest == null) && 'dest', cs.some(c => fuelCost(c, a) == null) && 'fuel'].filter(Boolean); return cs.map(c => cost(c, a, cs.length > 1 ? skip : [])); }
+  // What a car may pull, in words. Not every maker gives a number: Honda says the Civic isn't made for it, and Tesla asks for its own package (`towSays`, from tools/import-towing.mjs). → { lb, big, say } with a number, { no, big, say } where the maker says no, else { big, say }
+  const tows = (c, U = units(false)) => {
+    const s = c.towSays || {}, out = s.not && new RegExp(`\\b${s.not[0]}\\b`).test(c.trim || ''), lb = c.tow || (!out && s.lb) || 0;
+    return lb ? { lb, big: U.lb(lb), say: c.tow ? '' : `${s.say}${s.light ? ` Without brakes on the trailer it is ${U.lb(s.light)}.` : ''}` } : s.no || out ? { no: true, big: 'Not made to tow', say: out ? s.not[1] : s.say } : { big: 'Not confirmed', say: s.say || '' };
+  };
   const absent = (c, k, key) => k.skip.includes(key) && (key === 'dest' ? c.dest != null : fuelCost(c) != null) ? 'Left out, so totals compare' : 'No figure found';
 
   // Plain-language differences: against each other, or one car against the average of its type.
@@ -165,5 +170,5 @@ globalThis.Facts = (() => {
   const beside = (a, b, pairs) => { const l = [a, b].map(key), p = pairs.find(p => l.every(k => p.includes(k))); return p ? `compare/${p.join('-vs-')}/` : `compare/#${l.join('--')}`; };
   // The same two in the showroom, each in the version meant where the model has a hybrid too.
   const hall = (a, b) => `showroom.html#${[a, b].map(c => c.id + (c.version && (c.kin || c.also) ? `.${c.version}` : '')).join('--')}`;
-  return { usd, name, short, DRIVE, KINDS, BASE, SPAN, mine, keep, forCar, changed, held, km, far, pump, units, cost, costs, perMile, apart, KEEP, why, GUESSED, cents: cents1, absent, fuelCost, cargoKind, cargoRow, hasFuel, mates, LEAD, gaps, rivals, MIRRORS, GARAGES, fit, TESTS, UNSAID, asHybrid, grade, graded, weak, but, bars, crashed, owned, key, line, beside, hall, shows, whole, recallLine, day, shipping };
+  return { usd, name, short, DRIVE, KINDS, BASE, SPAN, mine, keep, forCar, changed, held, km, far, pump, units, cost, costs, perMile, apart, KEEP, why, GUESSED, cents: cents1, absent, tows, fuelCost, cargoKind, cargoRow, hasFuel, mates, LEAD, gaps, rivals, MIRRORS, GARAGES, fit, TESTS, UNSAID, asHybrid, grade, graded, weak, but, bars, crashed, owned, key, line, beside, hall, shows, whole, recallLine, day, shipping };
 })();

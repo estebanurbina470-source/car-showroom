@@ -1,5 +1,5 @@
 // The parts of one car as pictures to swipe: the outside, then the inside. Each has its picture, one large figure, one sentence, and the way to everything else we know about it.
-// Real photos come from data/media.json (`parts`). A car without them shows our drawings, made from its own figures. A car with wide photos of its cabin (`around`) shows its inside
+// Real photos come from data/media.json (`parts`). A car without them has no such rows: its numbers stand on the car itself (js/size.js). A car with wide photos of its cabin (`around`) shows its inside
 // as one view you turn in (js/cabin.js), with the same words under it.
 const Reel = (() => {
   const SETS = { outside: ['fuel', 'power', 'lights', 'wheels', 'underneath', 'towing'], inside: ['front-seats', 'screen', 'rear-seats'] };
@@ -25,10 +25,10 @@ const Reel = (() => {
       const c = x.car(), photos = x.photos(c);
       for (const s of sets) {
         s.room = room(s, c); s.rail.hidden = !!s.room; if (s.room) { const r = s.room; s.box.hidden = false; s.box.classList.remove('fits'); s.step.forEach(b => { b.disabled = false; }); if (s.key !== c.id) { s.key = c.id; s.now = -1; s.rail.replaceChildren(); s.tabs.innerHTML = r.a.places.map(p => `<button type="button">${esc(p.name)}</button>`).join(''); } r.fill(); continue; }
-        const l = parts(s.id, c).map(id => [id, x.facts(id), photos?.[id]]).filter(([, f, p]) => f && (photos ? p : f.picture)), key = c.id + l.map(t => t[0]); s.box.hidden = !l.length;
-        if (s.key === key && photos) { l.forEach(([id, f, p], i) => { s.rail.children[i].lastElementChild.innerHTML = words(id, f, p); s.rail.children[i].dataset.side = 'up'; }); continue; } // Another trim changes the figures, not the pictures
-        const same = s.key === key, left = s.rail.scrollLeft; s.key = key; s.now = -1; s.rail.classList.toggle('drawn', !photos); s.tabs.innerHTML = l.map(([id, f]) => `<button type="button" data-slide="${id}" aria-pressed="false">${esc(f.name)}</button>`).join('');
-        s.rail.innerHTML = l.map(([id, f, p]) => `<article data-slide-of="${id}" data-side="up" aria-label="${esc(f.name)}">${p ? picture(p) : `<div class="tile">${f.picture}</div>`}<div class="says">${words(id, f, p)}</div></article>`).join(''); s.rail.scrollLeft = same ? left : 0; mark(s);
+        const l = parts(s.id, c).map(id => [id, x.facts(id), photos?.[id]]).filter(([, f, p]) => f && p), key = c.id + l.map(t => t[0]); s.box.hidden = !l.length;
+        if (s.key === key) { l.forEach(([id, f, p], i) => { s.rail.children[i].lastElementChild.innerHTML = words(id, f, p); s.rail.children[i].dataset.side = 'up'; }); continue; } // Another trim changes the figures, not the pictures
+        s.key = key; s.now = -1; s.tabs.innerHTML = l.map(([id, f]) => `<button type="button" data-slide="${id}" aria-pressed="false">${esc(f.name)}</button>`).join('');
+        s.rail.innerHTML = l.map(([id, f, p]) => `<article data-slide-of="${id}" data-side="up" aria-label="${esc(f.name)}">${picture(p)}<div class="says">${words(id, f, p)}</div></article>`).join(''); s.rail.scrollLeft = 0; mark(s);
       }
     }
     // The picture in view is the one that stands at the left edge, or the last one once the row has reached its end.

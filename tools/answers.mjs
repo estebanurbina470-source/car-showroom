@@ -45,7 +45,10 @@ export function answers(c, { cars, recalls, deep, said }) {
 
   const pull = Math.max(0, ...all.map(t => t.tow || 0));
   const most = first(t => t.tow === pull), weighed = all.filter(t => t.tow).length;
-  if (pull && !V.pulls(deep)) add('tow', `At least ${U.lb(pull)}, on the ${V.called(most)}.`, `We have confirmed a limit for ${weighed} of the ${all.length} trims so far. The right engine and equipment can raise it.`, 'versions');
+  const may = F.tows(c), told = c.tow ? '' : may.say;
+  if (may.no) add('tow', 'It isn’t made to tow.', told);
+  else if (!pull && may.lb) add('tow', `Up to ${U.lb(may.lb)}.`, told);
+  else if (pull && !V.pulls(deep)) add('tow', `At least ${U.lb(pull)}, on the ${V.called(most)}.`, `We have confirmed a limit for ${weighed} of the ${all.length} trims so far. ${told || 'The right engine and equipment can raise it.'}`, 'versions');
   else if (pull > (c.tow || 0)) add('tow', `Up to ${U.lb(pull)}, from the ${at(first(t => t.tow === pull))}.`, c.tow ? `The cheapest one, the ${v}, tows ${U.lb(c.tow)}.` : '', 'versions');
   else if (c.tow) add('tow', `Up to ${U.lb(c.tow)}.`, say(note(/towing/i) || `For the ${v}.`, among(o => o.tow, 'a higher limit'))); else add('tow', ...none('a towing limit for it', 'Check the owner’s manual before you tow anything.'));
   const same = o => F.cargoRow(o) === F.cargoRow(c), bed = /(\d[\d.]*) ft bed|(\d)'(\d+)" bed/.exec(v), mid = !c.cargoMid && /(\d+) cu ft behind the second/.exec(c.note || '');

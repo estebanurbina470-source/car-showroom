@@ -3,7 +3,7 @@
 // Nothing is drawn twice: the photographs, the cabins, the glass cars, the crash tests and the costs come from the cars' own pages, as they do for the parts further down.
 globalThis.Both = (() => {
   const F = Facts, { usd } = F, n1 = v => +v.toFixed(1), cap = s => s[0].toUpperCase() + s.slice(1), gap = (v, f) => v.every(c => f(c) != null) ? f(v[0]) - f(v[1]) : 0, lead = (d, kind) => Math.abs(d) >= F.LEAD[kind], ten = (c, a) => { const year = F.fuelCost(c, a); return year ? 10 * a.miles / year : 0; };
-  const PARK = 216, WHEELS = { Front: 'front wheels', Rear: 'back wheels', All: 'all four wheels', Four: 'two or four wheels' };
+  const PARK = 216, NUM = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'], WHEELS = { Front: 'front wheels', Rear: 'back wheels', All: 'all four wheels', Four: 'two or four wheels' };
   // How the heat is worked, from what a finger can feel to what the eye has to find, and what moves the car into drive
   const HEAT = { knobs: ['Knobs', 'by feel'], toggles: ['Switches', 'by feel'], buttons: ['Buttons', 'by feel'], fan: ['Buttons and a knob', 'by feel'], split: ['Buttons and the screen', 'half by feel'], sides: ['Arrows by the screen', 'half by feel'], mix: ['Buttons and a small screen', 'half by feel'], both: ['Knobs it shares with the music', 'half by feel'], touch: ['A smooth panel', 'by looking'], screen: ['The touch screen', 'by looking'] };
   const GEAR = { lever: ['A lever', 'between the seats'], push: ['A short lever', 'between the seats'], toggle: ['A switch', 'between the seats'], stalk: ['A stalk', 'behind the wheel'], dial: ['A dial', 'between the seats'] };
@@ -37,13 +37,23 @@ globalThis.Both = (() => {
       // Where both work the same way there is something to see, but nothing to choose by.
       return q.every(o => o.heat) ? { worth: 1, part: 'climate', who: quote('heat', HEAT), ...{ 'by feel': { h: 'Both let you set the heat by feel', p: 'You can do it without taking your eyes off the road.' }, 'half by feel': { h: 'Both need a look at the screen', p: 'You set some of the heat by feel, and for the rest you look at a screen.' }, 'by looking': { h: 'Both make you look to set the heat', p: 'There is no knob to feel for in either.' } }[HEAT[q[0].heat][1]] } : null;
     },
-    // Both from above, in two parking spaces, and what each does with its length
+    // What differs most in size. Where the back seat or the trunk clearly does, both are seen from the side, with that number drawn in them. Otherwise it is the length, seen from above in two parking spaces.
     size(v, N, a) {
-      const U = F.units(a.metric), long = n => a.metric ? U.len(n) : n >= 24 ? U.room(n) : `${n1(n)}\u00a0inch${n1(n) === 1 ? '' : 'es'}`, d = v[0].len - v[1].len, i = d > 0 ? 0 : 1, leg = gap(v, c => c.l), bag = (v[0].t === 'Truck') === (v[1].t === 'Truck') ? gap(v, c => c.c) : 0, hold = v[0].t === 'Truck' ? 'space in the bed' : 'trunk space', longer = lead(d, 'len'), out = Math.round(v[i].len - PARK), same = Math.abs(d) < .5 ? 'The same length' : 'Nearly the same length';
-      const more = [lead(leg, 'leg') && [leg > 0 ? 0 : 1, `${long(Math.abs(leg))} more legroom in back`], lead(bag, 'cargo') && [bag > 0 ? 0 : 1, `${U.vol(n1(Math.abs(bag))).replace('cu ft', 'cubic feet')} more ${hold}`]].filter(Boolean), one = more.length && more.every(m => m[0] === more[0][0]) ? more[0][0] : -1; if (!longer && !more.length) return null;
-      // "It has ... and ...", "Still, the RAV4 has ...", or one thing for each
-      const tell = one >= 0 ? `${longer ? one === i ? 'It also' : `Still, the ${N[one]}` : `The ${N[one]}`} has ${more.map(m => m[1]).join(' and ')}.` : more.length ? `${longer && more[0][0] === i ? 'It' : `The ${N[more[0][0]]}`} has ${more[0][1]}, and the ${N[more[1][0]]} ${more[1][1]}.` : 'Both give people in back about the same legroom.';
-      return { worth: Math.abs(d) >= 8 || Math.abs(leg) >= 3 ? 8 : 5, lens: v.map(c => U.len(c.len)), ...(longer && { long: i, by: long(n1(Math.abs(d))) }), h: longer ? `The ${N[i]} is ${long(n1(Math.abs(d)))} longer` : one >= 0 ? `${same}, more room in the ${N[one]}` : `${same}, but not the same inside`, p: `${tell}${out > 4 ? ` ${longer ? tell.startsWith('Still') || one < 0 ? `The ${N[i]}` : 'It' : 'Both'} stick${longer ? 's' : ''} ${long(out)} out of ${a.metric ? 'a 5.5-meter' : 'an 18-foot'} parking space.` : ''}` };
+      const U = F.units(a.metric), long = n => a.metric ? U.len(n) : n >= 24 ? U.room(n) : `${n1(n)}\u00a0inch${n1(n) === 1 ? '' : 'es'}`, room = n => U.vol(n1(n)).replace('cu ft', 'cubic feet').replace(/\bL$/, 'liters'), beds = v.map(c => c.t === 'Truck'), d = v[0].len - v[1].len, leg = gap(v, c => c.l), bag = beds[0] === beds[1] ? gap(v, c => c.c) : 0, side = n => n > 0 ? 0 : 1, i = side(d), longer = lead(d, 'len'), size = Math.abs(d);
+      const facts = [longer && ['len', i, 'is', `${long(n1(size))} longer`], lead(leg, 'leg') && ['leg', side(leg), 'has', `${long(Math.abs(leg))} more legroom in back`], lead(bag, 'cargo') && ['bag', side(bag), 'has', `${room(Math.abs(bag))} more ${beds[0] ? 'space in the bed' : 'trunk space'}`]].filter(Boolean); if (!facts.length) return null;
+      // One sentence for what the heading leaves out: what else the same car has more of, or else the length. w: the car that the heading is about
+      const rest = (but, w) => { const all = facts.filter(f => f[0] !== but), own = all.filter(f => f[1] === w), l = own.length > 1 || all.length < 2 ? all : all.slice(0, 1); return l.length ? ` The ${N[l[0][1]]} ${l[0][1] !== w ? l[0][2] : l[0][2] === 'is' ? 'is also' : 'also has'} ${l[0][3]}${l[1] ? ` and ${l[0][2] === l[1][2] ? '' : `${l[1][2]} `}${l[1][3]}` : ''}.` : ''; };
+      // How clear each difference is: two inches for the knees, or about two suitcases. Four feet of length say more than either.
+      const legs = Math.abs(leg) / 2, bags = beds[0] ? 0 : Math.abs(bag) / 6, worth = size >= 8 || Math.abs(leg) >= 3 || bags >= 1.6 ? 8 : 5;
+      if (size < 24 && Math.max(legs, bags) >= 1) {
+        const pic = legs >= bags ? 'seat' : 'trunk', w = side(pic === 'seat' ? leg : bag), o = 1 - w, fit = v.map(c => c.l >= 38 ? 2 : c.l >= 35 ? 1 : 0), many = v.map(c => NUM[c.bg] || c.bg);
+        if (pic === 'seat') return { worth, pic, small: 'The back seat', who: v.map(c => U.len(c.l)), h: `The ${N[w]} has ${long(Math.abs(leg))} more legroom in back`, p: `${!fit[o] ? `The ${N[o]}’s back seat is best for children or short trips.` : fit[w] === fit[o] ? ['', 'Both are fine for most adults, and tight for tall ones.', 'Adults sit comfortably in either.'][fit[w]] : `Tall adults will find the ${N[o]} tighter.`}${rest('leg', w)}`, note: `The passengers are ${a.metric ? '1.75 m' : '5 ft 9 in'} tall` };
+        return { worth, pic, small: 'The trunk', who: v.map(c => U.vol(c.c)), h: `The ${N[w]}’s trunk holds ${room(Math.abs(bag))} more`, p: `${v[w].bg !== v[o].bg ? `It takes about ${many[w]} large suitcases, and the ${N[o]} takes ${many[o]}.` : `Both take about ${many[w]} large suitcases.`}${rest('bag', w)}`, note: `How many suitcases fit is our estimate${v.every(c => c.s > 6) ? '. Both have the third row folded' : v.map((c, k) => c.s > 6 ? `. The ${N[k]}’s third row is folded` : '').join('')}${v.map((c, k) => c.hood ? `. The ${N[k]}’s number includes ${U.vol(c.hood)} under the hood` : '').join('')}` };
+      }
+      const out = Math.round(v[i].len - PARK), same = size < .5 ? 'The same length' : 'Nearly the same length', more = facts.filter(f => f[0] !== 'len'), one = more.length && more.every(m => m[1] === more[0][1]) ? more[0][1] : -1;
+      // "It also has ... and ...", "Still, the RAV4 has ...", or one thing for each
+      const tell = one >= 0 ? `${longer ? one === i ? 'It also' : `Still, the ${N[one]}` : `The ${N[one]}`} has ${more.map(m => m[3]).join(' and ')}.` : more.length ? `${longer && more[0][1] === i ? 'It' : `The ${N[more[0][1]]}`} has ${more[0][3]}, and the ${N[more[1][1]]} ${more[1][3]}.` : 'Both give people in back about the same legroom.';
+      return { worth, pic: 'park', lens: v.map(c => U.len(c.len)), ...(longer && { long: i, by: long(n1(size)) }), h: longer ? `The ${N[i]} is ${long(n1(size))} longer` : one >= 0 ? `${same}, more room in the ${N[one]}` : `${same}, but not the same inside`, p: `${tell}${out > 4 ? ` ${longer ? tell.startsWith('Still') || one < 0 ? `The ${N[i]}` : 'It' : 'Both'} stick${longer ? 's' : ''} ${long(out)} out of ${a.metric ? 'a 5.5-meter' : 'an 18-foot'} parking space.` : ''}` };
     },
     // How they did in the insurance institute's tests: the one that matters most plays on both cars at once.
     safe(v, N) {
@@ -110,8 +120,10 @@ globalThis.Both = (() => {
       s.lay = () => { const g = parseFloat(getComputedStyle($('.j-say', film)).paddingLeft) || 20, wide = lim(s.w * .15, Math.min(84, s.w * .22), 176), from = g + wide, way = s.w - g - from - 2, lane = lim(s.h * .36, 60, 190); css(el, { '--car': `${wide}px`, '--from': `${from}px`, '--way': `${way}px`, '--lane': `${lane}px` }); s.go = each(i => way * far.far[i] / most); each(i => css(el.querySelectorAll('.j-lane')[i], { '--go': `${s.go[i]}px` })); };
     }
 
+    // The back seats or the trunks from the side, at one scale, on one ground and beginning at one line (js/size.js)
+    const size = card('size'), rooms = [], pic = size?.pic; if (size && pic !== 'park') each(i => { const el = make('div', 'j-room'), s = shot(`room${i}`, el, { look: 'room', half: i, fill: true, keep: true, who: size.who[i] }); s.ready = Size.take(ids[i], root, { legR: v[i].l, cargo: v[i].c }, v[1 - i].l, F.units(F.mine().metric)).then(it => { el.append(it.see); rooms[i] = it; return it.load(); }); s.lay = () => { if (rooms[0] && rooms[1]) Size.level(rooms, pic); }; });
     // Two parking spaces of 9 by 18 feet from above, noses on one line. What one is longer shows at its tail.
-    const size = card('size'); if (size) {
+    if (pic === 'park') {
       const el = make('div', 'j-park', `<div class="j-lot">${each(i => `<div class="j-bay"><span class="j-run"></span>${tag(i, size.lens[i])}</div>`).join('')}${size.by ? `<p class="j-more"><b>${size.by}</b></p>` : ''}</div>`), cars = each(i => above(i)), bays = [...el.querySelectorAll('.j-bay')], by = $('.j-more b', el), s = shot('park', el, { fill: true, ready: Promise.all(cars.map(loaded)) }); cars.forEach((img, i) => $('.j-run', bays[i]).append(img));
       // The names stand above the spaces or beside them, whichever makes the cars larger.
       s.lay = () => {
@@ -141,6 +153,7 @@ globalThis.Both = (() => {
         show(['cabin0', 'cabin1']); both('cabin').forEach((s, i) => { const at = $(`circle[data-i=${c.part}]`, s.el), p = at ? [at.getAttribute('cx') / 1500, at.getAttribute('cy') / 1000] : [.5, .5], ring = s.el.querySelector(`g[data-i=${c.part}] .q-ring`)?.getBBox(), low = ring ? (ring.y + ring.height) / 1000 : 0, lit = on => { for (const g of s.el.querySelectorAll('g,circle')) g.classList.toggle('on', on && g.dataset.i === c.part); s.el.classList.toggle('j-lit', on); }; lit(false); cam(s, look(s, 1.32, p, [0, 0], low), T * .5, SOFT, look(s, 1, [.4, .5])); cue(T * .2, () => lit(true)); });
       },
       size(c, T) {
+        if (pic !== 'park') { show(['room0', 'room1']); both('room').forEach(s => cam(s, look(s), 0)); every(t => { for (const o of rooms) o.seek(calm.matches ? 9 : (t - 1100) / 1000, pic); }); return; }
         const s = shots.park; show('park', true); cam(s, look(s), 0); s.el.querySelectorAll('.j-run').forEach((o, i) => run(o, [{ transform: `translateX(${s.w}px)` }, { transform: 'none' }], { duration: 1900, delay: 150 + i * 260, easing: 'cubic-bezier(.16,.84,.3,1)' })); s.el.querySelectorAll('.j-is').forEach((o, i) => run(o, [{ opacity: 0 }, { opacity: 1 }], { duration: 350, delay: 1500 + i * 260 })); const more = $('.j-more', s.el); if (more) run(more, [{ opacity: 0 }, { opacity: 1 }], { duration: 400, delay: 2500 });
       },
       safe(c, T) { show(['crash0', 'crash1']); both('crash').forEach(s => cam(s, look(s), 0)); for (const o of stages) o.show(c.test, false); every(t => { for (const o of stages) o.seek(calm.matches ? o.end : lim((t - 500) / 1000, 0, o.end)); }); },
@@ -150,7 +163,7 @@ globalThis.Both = (() => {
       },
       pick(c, T) { show(['front0', 'front1'], true); both('front').forEach((s, i) => cam(s, look(s), 1400, OUT, look(s, .94))); },
     };
-    const PIC = { power: 'glass', inside: 'cabin', safe: 'crash', far: 'road', size: 'park', cost: 'cost' }, drives = f => { for (const g of glass) f(g?.drive); };
+    const PIC = { power: 'glass', inside: 'cabin', safe: 'crash', far: 'road', size: pic === 'park' ? 'park' : 'room', cost: 'cost' }, drives = f => { for (const g of glass) f(g?.drive); };
     return { PLAY, needs: c => { const n = PIC[c.k] || 'front'; return shots[n] ? [shots[n]] : both(n); }, hold: on => drives(d => d?.hold(on)), off: () => drives(d => d?.off()), car: () => glass[0] };
   }
   return { words, open };

@@ -6,7 +6,7 @@ export function helpPage(kit) {
   const got = (d, re, t) => { const l = (d.features || []).filter(f => re.test(f.name)).map(f => at(f.trims, t.id)); return l.includes('standard') ? 's' : l.length && l.every(Boolean) ? 'n' : '?'; };
   // `x` are the wishes a version has as standard, `q` the ones nobody has confirmed.
   function versions(c) {
-    const d = DEEP[c.id], base = c.base || c, own = d && V.match(d, base), row = (o, t, more) => ({ i: t?.id || '', n: t ? V.called(t) : c.trim, p: o.price, a: t?.drive ? KINDS[t.drive] || 0 : /Four/.test(o.drive) ? 4 : /All/.test(o.drive) ? 1 : 0, f: o.fuel, m: o.mpg, k: o.kwh, r: o.range, w: o.tow, s: o.seats, l: o.legR, g: o.clear, x: [], q: [], ...more });
+    const d = DEEP[c.id], base = c.base || c, own = d && V.match(d, base), row = (o, t, more) => ({ i: t?.id || '', n: t ? V.called(t) : c.trim, p: o.price, a: t?.drive ? KINDS[t.drive] || 0 : /Four/.test(o.drive) ? 4 : /All/.test(o.drive) ? 1 : 0, f: o.fuel, m: o.mpg, k: o.kwh, r: o.range, w: o.tow ?? (F.tows(o).no ? 0 : null), s: o.seats, l: o.legR, g: o.clear, x: [], q: [], ...more });
     const wishes = t => { const x = [], q = [], put = (k, s) => s === 's' ? x.push(k) : s === '?' && q.push(k); for (const k of WISH) put(k, { standard: 's', option: 'n', none: 'n' }[V.WISHES[k][2](d, t)] || '?'); put('blind', got(d, /^Blind spot monitor/, t)); put('cruise', got(d, /^Adaptive cruise/, t)); return { x, q }; }, unsure = { q: [...WISH, 'blind', 'cruise'] };
     if (!d) return [row(c, null, unsure)];
     // A pickup whose file prices a smaller cab stands for its four-door versions only, the ones the builder knows a price for.

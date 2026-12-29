@@ -8,7 +8,7 @@
   const TOOLS = ['measure', 'overlay'], VIEWS = { front: [.72, .085], side: [0, .05], back: [-.72, .085] };
   // A car's picture, in the size the screen needs.
   const still = (c, sizes) => `<img src="pictures/cars/${c.id}.webp"${MEDIA[c.id]?.big ? ` srcset="pictures/cars/${c.id}.webp 1100w, pictures/cars/big/${c.id}.webp 2200w" sizes="${sizes}"` : ''} width="1100" height="630" alt="${esc(name(c))}">`;
-  let CARS = [], MEDIA = {}, RECALLS = null, OWN = null, PAIRS = [], hall = null, bay = null, stand = null, reel = null, gets = null, tags = [], photo = null, dim = false, face = null, due = false;
+  let CARS = [], MEDIA = {}, RECALLS = null, OWN = null, PAIRS = [], hall = null, bay = null, stand = null, reel = null, sized = null, gets = null, tags = [], photo = null, dim = false, face = null, due = false;
   let st = { cars: [], slot: 0, paint: {}, chose: {}, version: {}, seat: {}, on: {}, rival: '', topic: '', garage: { ...F.GARAGES[1][1] }, both: false };
 
   // Deep files hold every version, color and spec of a car. The version on display takes the car's place in CARS, so every sum follows it.
@@ -122,7 +122,7 @@
     { t: 'Seats', get: c => c.seats, f: String, best: 'high', field: 'seats' },
     { t: 'Rear legroom', get: c => c.legR, f: n => U.len(n), best: 'high', field: 'legR' },
     { t: 'Cargo with seats up', get: c => c.cargo, f: n => U.vol(n), best: 'high', sub: F.cargoKind, field: 'cargo', show: c => c.cargo, none: c => c.type === 'Truck' ? 'Open bed, volume not listed' : 'Not listed' },
-    { t: 'Towing, up to', get: c => c.tow, f: n => U.lb(n), best: 'high', field: 'tow' },
+    { t: 'Towing, up to', get: c => F.tows(c).lb || null, f: n => U.lb(n), best: 'high', sub: c => !c.tow && F.tows(c).lb ? 'With an extra package' : '', none: c => F.tows(c).no ? 'Not made to tow' : 'Not listed', field: 'tow' },
     { t: 'Ground clearance', get: c => c.clearance ?? c.clear, f: n => U.len(n), best: 'high', field: 'clear' },
     { t: 'Length', get: c => c.len, f: n => U.len(n), sub: c => `${U.len(c.wid)} wide, ${U.len(c.hgt)} tall`, field: 'len' },
     { t: 'Basic warranty', get: c => c.warrantyBasic, f: String, show: c => c.warrantyBasic, field: 'warrantyBasic' },
@@ -315,7 +315,7 @@
     $('pickFor').textContent = add ? `Compare the ${short(c)} with` : 'Choose a car'; $('pickFrom').innerHTML = add ? list('Closest rivals', near) + list('All other cars', rest) : [['SUVs', 'SUV'], ['Sedans', 'Sedan'], ['Pickups', 'Truck']].map(([t, k]) => list(t, rest.filter(o => o.type === k))).join(''); $('picker').showModal(); $('picker').scrollTop = 0;
   }
 
-  function all(fresh) { st.cars = clean(st.cars); st.slot = Math.min(st.slot, st.cars.length - 1); dress(); setHash(); units(); slots(); hello(); card(fresh); numbers(); glance(); garage(); versus(); leads(); gets?.draw(); save(); const on = byId(st.cars[st.slot]), two = st.cars.length > 1; $('facts').href = $('factsGo').href = `cars/${on.id}/`; $('factsGo').textContent = two ? `${short(on)} facts` : 'All its facts'; $('facts').hidden = two; reel?.draw(); tabs.forEach(t => { const s = $(t.dataset.go); if (s) t.hidden = s.hidden; }); }
+  function all(fresh) { st.cars = clean(st.cars); st.slot = Math.min(st.slot, st.cars.length - 1); dress(); setHash(); units(); slots(); hello(); card(fresh); numbers(); glance(); garage(); versus(); leads(); gets?.draw(); save(); const on = byId(st.cars[st.slot]), two = st.cars.length > 1; $('facts').href = $('factsGo').href = `cars/${on.id}/`; $('factsGo').textContent = two ? `${short(on)} facts` : 'All its facts'; $('facts').hidden = two; reel?.draw(); sized?.draw(); tabs.forEach(t => { const s = $(t.dataset.go); if (s) t.hidden = s.hidden; }); }
   // Another version of a car takes its place everywhere on the page.
   function wear(id, v) { const from = document.activeElement?.id; if (byId(id).version === v) { gets.draw(); save(); return; } version(id, v); all(); display(); ex.draw(); $(from)?.focus({ preventScroll: true }); }
   // A car that isn't in the version asked for yet.
@@ -327,6 +327,7 @@
     const dlg = e.target.closest('dialog'); if (dlg) { const r = dlg.getBoundingClientRect(); if (e.target.closest('[data-close]') || e.target === dlg && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) { dlg.close(); return; } }
     const b = e.target.closest('button'); if (!b) return; const d = b.dataset, id = b.id, smooth = calm.matches ? 'auto' : 'smooth';
     if (d.row != null) { receipt(b); return; }
+    if (d.wear) { wear(st.cars[st.slot], d.wear); return; }
     if (d.part) { explore(d.part); return; }
     if (d.duel != null) { if (d.duel) rival(d.duel); $('compare').scrollIntoView({ behavior: smooth }); return; }
     if (d.topic) { st.topic = d.topic; versus(true); $(id)?.focus({ preventScroll: true }); save(); return; }
@@ -362,7 +363,7 @@
 
   // The section bar marks where you are.
   const tabs = [...document.querySelectorAll('.jump [data-go]')], spy = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) tabs.forEach(t => { const on = t.dataset.go === (e.target.id === 'hall' ? 'top' : e.target.id); on ? t.setAttribute('aria-current', 'true') : t.removeAttribute('aria-current'); if (on) { const bar = t.parentNode; bar.scrollTo({ left: t.offsetLeft - bar.clientWidth / 2 + t.offsetWidth / 2, behavior: calm.matches ? 'auto' : 'smooth' }); } }); }, { rootMargin: '-45% 0px -54%' });
-  for (const id of ['hall', 'outside', 'inside', 'features', 'garage', 'compare', 'after']) spy.observe($(id));
+  for (const id of ['hall', 'outside', 'inside', 'numbers', 'features', 'garage', 'compare', 'after']) spy.observe($(id));
 
   // `#toyota-rav4/garage` opens that part of the page.
   // `#toyota-rav4/features/us-xse` puts that trim on, and one more word shows a single feature on it.
@@ -372,7 +373,7 @@
     if (first) version(id, t?.id || st.version[id]); else wear(id, t?.id || byId(id).version);
   }
   // `#toyota-rav4/cargo` shows that picture.
-  const toSection = id => { const box = reel.to(id, 'instant') || ['outside', 'inside', 'features', 'garage', 'compare'].includes(id) && $(id); if (!box || box.hidden) return false; box.scrollIntoView({ behavior: 'instant' }); return true; };
+  const toSection = id => { const box = reel.to(id, 'instant') || sized.part(id) || ['outside', 'inside', 'numbers', 'features', 'garage', 'compare'].includes(id) && $(id); if (!box || box.hidden) return false; box.scrollIntoView({ behavior: 'instant' }); return true; };
 
   // The sheet tells about one car, so with several on display the others step out. The picture behind it follows, so both show the same part when it closes.
   async function explore(id) { if (st.cars.length > 1) await change([st.cars[st.slot]], 0); ex.go(id); }
@@ -390,16 +391,19 @@
     if (!face.on) { enter(); if (!hall) document.documentElement.classList.add('flat'); }
     bay = Garage.open($('gStage'), { stage(...a) { if (due) { build(); return null; } return hall?.stage(...a); } }, gLabels);
     ex = Explore.open({ $, esc, hall: () => hall, car: () => byId(st.cars[st.slot]), cars: () => CARS, deep, units: () => U, fuel: fuelCost, mile: perMile, years: () => mine.years, recalls: c => F.recallLine(c, RECALLS), photo: id => MEDIA[st.cars[st.slot]]?.parts?.[id], paints: paintsOf, seats: seatsOf, seat: c => st.seat[c.id] || 0, pickSeat(i) { const id = st.cars[0]; st.seat[id] = i; save(); display(); ex.draw(); $('seat' + i)?.focus({ preventScroll: true }); },
-      trim: v => wear(st.cars[st.slot], v), moved(id) { setHash(); if (id) reel.to(id, 'instant'); } });
+      trim: v => wear(st.cars[st.slot], v), moved(id) { setHash(); if (id) reel.to(id, 'instant') || sized.part(id); } });
     stand = Podium.open({ $, calm, hall: () => hall, car: () => byId(st.cars[0]), solo: () => st.cars.length === 1 && !photo && !face.on });
     reel = Reel.open({ $, esc, calm, car: () => byId(st.cars[st.slot]), facts: id => ex.brief(id), photos: c => MEDIA[c.id]?.parts, around: c => MEDIA[c.id]?.around, spec: key => ex.figure(key) });
+    // The car's numbers on the car itself, for the version that is on show (js/size.js)
+    sized = Size.hall({ box: $('numbers'), get: () => get('cars/sizes.json'), cars: () => st.cars.map(byId), car: () => byId(st.cars[st.slot]), deep, units: () => U, gas: () => mine.gas, power: () => mine.power, parts: () => ['power', 'lights', 'wheels', 'front-seats', 'screen', 'safety'].map(id => ex.brief(id)).filter(Boolean).map(p => [p.id, p.name]) });
+    $('numbersPick').addEventListener('change', e => wear(st.cars[st.slot], e.target.value));
     gets = Gets.open({ $, esc, calm, deep, car: () => st.cars.map(byId).find(c => deep(c.id)), units: () => U, use: wear, top, ready(c, sizes) { const own = c && !MEDIA[c.id]?.top && sizes[c.id]; return own?.open && Promise.race([mix(c, own).catch(() => {}), new Promise(r => setTimeout(r, 2500))]); } });
     all(true); document.documentElement.classList.add('set'); if (hp === 'features' && hx) gets.show(hx);
     try { await Promise.race([document.fonts.load('600 100px "GM Sans"'), new Promise(r => setTimeout(r, 1500))]); } catch {}
     if (hp === 'xray') face.go('xray'); const shown = display(true); hall?.start(true); shown.then(() => { if (hp && hp !== 'xray' && !toSection(hp)) explore(hp); }); ex.draw();
     // The line that says how to move goes away once you have.
     const moved = () => { $('hall').classList.add('touched'); for (const [on, n] of [[$('stage'), 'pointerdown'], [$('stage'), 'keydown'], [window, 'scroll']]) on.removeEventListener(n, seen); }, seen = e => { if (e.type !== 'scroll' || scrollY > 80) moved(); }; for (const [on, n] of [[$('stage'), 'pointerdown'], [$('stage'), 'keydown'], [window, 'scroll']]) on.addEventListener(n, seen, { passive: true });
-    window.carSite = { picture, get hall() { return hall; }, stand, reel, show: (ids, paint = {}) => { st.paint = { ...paint }; change(ids, 0); }, still: (id, y, p, w, h) => { const c = Object.assign(document.createElement('canvas'), { width: w, height: h }); hall.still(id, y, p, c); return c; }, ready: ids => !!hall && ids.every(byId) && !hall.busy() }; // For tools/make-pictures.mjs
+    window.carSite = { picture, get hall() { return hall; }, stand, reel, sized, show: (ids, paint = {}) => { st.paint = { ...paint }; change(ids, 0); }, still: (id, y, p, w, h) => { const c = Object.assign(document.createElement('canvas'), { width: w, height: h }); hall.still(id, y, p, c); return c; }, ready: ids => !!hall && ids.every(byId) && !hall.busy() }; // For tools/make-pictures.mjs
   }
   window.claude?.hot?.snapshot?.(() => st);
   window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data);

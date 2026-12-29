@@ -19,6 +19,7 @@ import { wall, quartet } from './wall.mjs';
 import { pairPage } from './pair-page.mjs';
 import { comparePage } from './compare-page.mjs';
 import { pairData } from './both.mjs';
+import { sizes, scale } from './size.mjs';
 import { trimsPage } from './trims-page.mjs';
 import { listPage } from './list-page.mjs';
 import { bestPage } from './best-page.mjs';
@@ -169,6 +170,7 @@ const open$ = d => (d.gaps || []).flatMap(g => /^Canadian prices of/.test(g) ? [
 const KIT = { F, V, T, day: F.day, or: a => a.join(', ').replace(/, ([^,]*)$/, ' or $1'), MEDIA, open$, S: globalThis.Steps, Signs: globalThis.Signs, U, M, CARS, ALSO, OWN, SITE, PAIRS, ADDR, esc, usd, name, short, list, cap, and, src, link, finds, still, scene, SCENES, scenic: LIT && AI, tapped: LIT && ['who', 'use'].every(n => has(`pictures/scenes/${n}.webp`)) && AI, // the two sheets with the answers of Help me choose
   heart, credit, notes, photo, sky, skies, solid, versus, pairPath, crash, about, page, picture, top: above, tall: SMALL.tall, backs: SMALL.back || {}, verdicts: VERDICTS, spoken, deep: DEEP, places: TOPS, recallData: RECALLS, crashData: CRASH, owners: OWNERS, parts: load('data/parts.json'), works: has('data/works.json') ? load('data/works.json') : {}, crashView: has('data/crash-view.json') ? load('data/crash-view.json') : {}, idle: load('data/stop-start.json') };
 const TRUNKS = load('data/trunks.json');
+writeFileSync(new URL('cars/sizes.json', top), JSON.stringify(sizes(KIT))); // for the showroom (js/size.js)
 KIT.coming = coming(KIT, NEW); KIT.loaded = loader(KIT, TRUNKS, CRASH);
 for (const c of CARS) out(`cars/${c.id}/`, carPage(KIT, c));
 
@@ -250,9 +252,9 @@ const TOLD = Object.fromEntries(CARS.map(c => { const v = spoken(c), p = v?.pick
 // What js/app.js asks for first travels beside the scripts, so that a car's name, price and paints don't wait for them.
 const SOONER = ['cars', 'media', 'recalls', 'ownership', 'pairs', 'crash', 'deep/index'].map(f => `<link rel="preload" as="fetch" crossorigin href="data/${f}.json">`).join('');
 writeFileSync(new URL('showroom.html', top), page({ path: 'showroom.html', early: MOVED, title: `The ${SITE.name} showroom: explore a car part by part`, about: 'Walk around a car in 3D and tap any part for its facts: size, engine, seats, trunk, safety and what it costs to own.', styles: ['look', 'parts', 'works', 'hall', 'floor', 'gets'], more: icons('') + SOONER, main: false,
-  body: `<main>\n${fill(readFileSync(new URL('pages/showroom.html', top), 'utf8'), { first: esc(name(FIRST)), car: FIRST.id, stay: STAY, called: `<script>if (self.called) { const h = document.getElementById('hi'); h.textContent = called; h.style.setProperty('--long', called.length); }</script>`, seat: SEAT,
+  body: `<main>\n${fill(readFileSync(new URL('pages/showroom.html', top), 'utf8'), { first: esc(name(FIRST)), car: FIRST.id, stay: STAY, called: `<script>if (self.called) { const h = document.getElementById('hi'); h.textContent = called; h.style.setProperty('--long', called.length); }</script>`, seat: SEAT, tall: globalThis.Size.tall, scale: scale(KIT, 'The car’s'),
     model: solid(rav) ? `<p>The ${esc(name(rav))} is measured from photos of the real car and turns in 3D. ${esc(MEDIA[rav.id].credit)}. Its right side is a mirror image of its left side.</p>` : '' }).replace(/(<dialog[^]*)$/, '</main>\n' + end('', 'showroom.html') + '\n' + dock('', 'showroom.html') + '\n$1')}`,
-  scripts: `<script type="application/json" id="told">${JSON.stringify(TOLD).replace(/</g, '\\u003c')}</script>` + ['vendor/three.min', 'vendor/Reflector', 'vendor/GLTFLoader', 'js/facts', 'js/body', 'js/showroom', 'js/solid', 'js/studio', 'js/garage', 'js/card', 'js/panels', 'js/explore', 'js/signs', 'js/versions', 'js/steps', 'js/inside', 'js/extras', 'js/scenes', 'js/tags', 'js/pick', 'js/coat', ...(SEAT ? ['js/seat'] : []), 'js/gets', 'js/podium', 'js/cabin', 'js/reel', 'js/drive', 'js/works', 'js/face', 'js/app'].map(f => `<script src="${f}.js"></script>`).join('') }));
+  scripts: `<script type="application/json" id="told">${JSON.stringify(TOLD).replace(/</g, '\\u003c')}</script>` + ['vendor/three.min', 'vendor/Reflector', 'vendor/GLTFLoader', 'js/facts', 'js/body', 'js/showroom', 'js/solid', 'js/studio', 'js/garage', 'js/card', 'js/panels', 'js/explore', 'js/signs', 'js/versions', 'js/steps', 'js/inside', 'js/extras', 'js/scenes', 'js/tags', 'js/pick', 'js/coat', ...(SEAT ? ['js/seat'] : []), 'js/gets', 'js/podium', 'js/cabin', 'js/reel', 'js/drive', 'js/works', 'js/face', 'js/size', 'js/app'].map(f => `<script src="${f}.js"></script>`).join('') }));
 const app = new URL('manifest.webmanifest', top); writeFileSync(app, JSON.stringify({ ...JSON.parse(readFileSync(app, 'utf8')), name: SITE.name, short_name: SITE.name }, null, 2) + '\n');
 const paths = ['', 'learn/', 'help/', 'fit/', 'best/', ...BEST.GUIDES.map(g => `best/${g.id}/`), 'compare/', 'cars/', 'coming/', ...COMPANY.map(l => l[1]), 'showroom.html', ...CARS.map(c => `cars/${c.id}/`), ...PAIRS.map(pairPath)];
 if (url) writeFileSync(new URL('sitemap.xml', top), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${paths.map(p => `<url><loc>${esc(`${url}/${p}`)}</loc></url>`).join('\n')}\n</urlset>\n`); else rmSync(new URL('sitemap.xml', top), { force: true });

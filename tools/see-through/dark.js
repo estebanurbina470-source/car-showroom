@@ -19,7 +19,7 @@ See.dark = async (things, w, h) => {
   const SKIN = `uniform sampler2D tM, tW; uniform vec4 arch; uniform vec3 belt; uniform float skin; varying vec2 vUv; varying vec3 vN, vE, vO, vB; varying float vD;
     void main(){ float paint = 1., pane = 0.; vec3 w = vec3(0.); if (skin > .5) { if (skin < 1.5 && abs(vO.z) > belt.z - .28 && min(distance(vO.xy, arch.xz), distance(vO.xy, arch.yz)) < arch.w) discard; // the floor of a pickup's bed runs through between its wheel wells
       paint = texture2D(tM, vUv).b; w = texture2D(tW, vUv).rgb; }
-      vec3 b = normalize(vB); if (skin < 1.5 && b.y > .25 && vO.x > belt.x && vO.x < belt.y && abs(vO.z) < belt.z) discard; // the body goes on under the windows, where nobody can see it in a real car
+      vec3 b = normalize(vB); if (skin < 1.5 && b.y > .25 && vO.y > .78 && vO.x > belt.x && vO.x < belt.y && abs(vO.z) < belt.z) discard; // the body goes on under the windows, where nobody can see it in a real car
       vec3 n = normalize(vN), e = normalize(vE), r = reflect(-e, n); float f = 1. - abs(dot(n, e)), rim = pow(f, 2.8) * mix(.35, 1., smoothstep(-.75, .05, b.y)), soft = pow(f, 1.2), glass = skin > 1.5 ? smoothstep(.4, .6, w.r) : 0., line = (1. - max(paint, glass)) * (1. - w.b) * (1. - .62 * step(.9, b.y)), sky = smoothstep(.55, .98, r.y) * .075 + smoothstep(.74, .82, r.y) * smoothstep(-.5, .1, r.x) * .05, lamp = skin < 1.5 ? w.r : 0.; rim *= 1. - .62 * glass;
       gl_FragColor = vec4(vec3(.62, .75, .84) * (rim * 1.05 + soft * .03 + sky + line * (.075 + rim * .3) + w.b * (.16 + sky * 2.)) + vec3(.82, .93, 1.) * lamp * .95 + vec3(1., .10, .05) * w.g * .6, 1.); }`;
   // A pool of light on the floor that is gone before the floor ends
@@ -69,8 +69,9 @@ See.dark = async (things, w, h) => {
   const soft = (px, W, H, r) => { const c = canvas(W, H), g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, W, H); g.filter = `blur(${r}px)`; g.drawImage(picture(px, W, H), 0, 0); return g.getImageData(0, 0, W, H).data; };
 
   // The dark car on a floor that mirrors it a little: less sharp the higher a thing is, and fading away from the car
-  function dark(n, cut = [0, 0, w, h]) {
-    const [X, Y, wide, high] = cut, size = wide * high, px = take(n, cut), swap = [], hide = []; scene.traverse(o => { if (o.isMesh && o !== pool) { if (skins.includes(o)) { hide.push(o); o.visible = false; } else { swap.push([o, o.material]); o.material = black; } } }); const m = pool.material; pool.material = white; const free = take(4, cut); pool.material = m; pool.visible = false; hide.forEach(o => { o.visible = true; }); swap.forEach(([o, m]) => { o.material = m; });
+  // `absent`: what is only seen in the floor, because it is a picture of its own
+  function dark(n, cut = [0, 0, w, h], absent = []) {
+    const [X, Y, wide, high] = cut, size = wide * high; absent.forEach(o => { o.visible = false; }); const px = take(n, cut), swap = [], hide = []; absent.forEach(o => { o.visible = true; }); scene.traverse(o => { if (o.isMesh && o !== pool) { if (skins.includes(o)) { hide.push(o); o.visible = false; } else { swap.push([o, o.material]); o.material = black; } } }); const m = pool.material; pool.material = white; const free = take(4, cut); pool.material = m; pool.visible = false; hide.forEach(o => { o.visible = true; }); swap.forEach(([o, m]) => { o.material = m; });
     mirror = true; const im = take(n, cut); mirror = false; car.rotation.set(0, 0, 0); car.scale.y = 1; pool.visible = true; scene.updateMatrixWorld(true);
     const s = soft(im, wide, high, w / 900), L = body.L / 2 * .94, W = body.W / 2 * .94, feet = [[-L, -W], [L, -W], [L, W], [-L, W]].map(([x, z]) => at(V(x, 0, z)));
     const off = (x, y) => { let d = 1e9, inside = true, sign = 0; for (let i = 0; i < 4; i++) { const [ax, ay] = feet[i], [bx, by] = feet[(i + 1) % 4], ux = bx - ax, uy = by - ay, k = clamp(((x - ax) * ux + (y - ay) * uy) / (ux * ux + uy * uy), 0, 1), c = Math.sign(ux * (y - ay) - uy * (x - ax)); d = Math.min(d, Math.hypot(x - ax - ux * k, y - ay - uy * k)); if (sign && c && c !== sign) inside = false; sign ||= c; } return inside ? 0 : d; };
