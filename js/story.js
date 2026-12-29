@@ -31,7 +31,7 @@ const Story = (() => {
     let car = null; // the glass car, once it is on the screen (js/works.js)
 
     // What its helpers watch and the part owners write about are drawn for the light see-through car. `map` lays them on the glass one.
-    const [sx, sy, dx, dy] = D.map, safe = card('safe'), said = card('said'), fans = $('#safety .w-car svg'), svg = 'http://www.w3.org/2000/svg';
+    const [sx, sy, dx, dy] = D.map, safe = card('safe'), said = card('said'), fans = $('.w-two .w-car svg'), svg = 'http://www.w3.org/2000/svg';
     if (fans && safe.watch?.length) { const o = document.createElementNS(svg, 'svg'), g = document.createElementNS(svg, 'g'); o.setAttribute('viewBox', '0 0 1680 1000'); o.setAttribute('class', 'j-fans'); g.setAttribute('transform', `matrix(${sx} 0 0 ${sy} ${dx} ${dy})`); for (const [k] of safe.watch) { const a = fans.querySelector(`[data-w=${k}]`)?.cloneNode(true); if (a) { a.setAttribute('class', ''); g.append(a); } } o.append(g); see.append(o); }
     if (said?.lit) { const [x, y, w, h, X, Y] = said.lit, img = new Image(), red = make('canvas', 'j-red'); img.src = $('.w-car img, .o-car img')?.src || `${root}pictures/parts/${D.id}.webp`; red.style.cssText = `left:${(x * sx + dx) / 16.8}%;top:${(y * sy + dy) / 10}%;width:${w * sx / 16.8}%;height:${h * sy / 10}%`; see.append(red); shots.glass.red = loaded(img).then(() => { const k = img.naturalWidth / 1680; red.width = w * k; red.height = h * k; red.getContext('2d').drawImage(img, X * k, Y * k, w * k, h * k, 0, 0, red.width, red.height); }); }
 

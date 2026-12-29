@@ -86,7 +86,7 @@ const Works = (() => {
   async function piece(id, root, find) {
     const page = home(id, root), is = (await (kept[page] ||= fetch(page).then(r => { if (!r.ok) throw new Error(`${page} ${r.status}`); return r.text(); }).then(t => new DOMParser().parseFromString(t, 'text/html')).catch(e => { delete kept[page]; throw e; }))).querySelector(find); if (!is) return null;
     const it = document.importNode(is, true), here = u => u.replace(/^(\.\.\/)+/, root); for (const a of it.querySelectorAll('a')) { const h = a.getAttribute('href'); a.setAttribute('href', h[0] === '#' ? page + h : here(h)); }
-    const img = it.querySelector('img'); img.loading = 'eager'; img.setAttribute('src', here(img.getAttribute('src'))); return it;
+    const img = it.querySelector('img[src]'); if (img) { img.loading = 'eager'; img.setAttribute('src', here(img.getAttribute('src'))); } return it;
   }
   // The first sentence stands alone, so that a small screen can leave the rest out and lead to it.
   const brief = (o, to) => { const p = o.querySelector(':scope>p'), t = p.textContent, end = t.search(/[.?!] /) + 1 || t.length, rest = Object.assign(document.createElement('span'), { className: 'i-rest', textContent: t.slice(end) }), more = Object.assign(document.createElement('a'), { className: 'i-on', textContent: 'More about it' }); more.href = to; p.replaceChildren(t.slice(0, end), rest, ' ', more); };
@@ -128,5 +128,5 @@ const Works = (() => {
     room.addEventListener('click', e => { if (!e.target.closest('button,.q-see')) return; const say = edge(room.querySelector('.q-one.on')); if (say.top > edge(see).bottom) bring(edge(see).top, say.bottom); });
     const go = () => { const [name, id] = location.hash.slice(1).split('/'); if (name !== 'cabin' || !id) return; it.pick(id); landOn(room); }; go(); addEventListener('hashchange', go);
   }
-  return { open, road, sit, part, cabin, glide, middle, bring, at: at$ };
+  return { open, road, sit, part, cabin, piece, glide, middle, bring, at: at$ };
 })();

@@ -2,6 +2,7 @@ import { pieces } from './pieces.mjs';
 import { costPart, slim } from './cost.mjs';
 import { insidePart } from './works.mjs';
 import { cabinArt, cabinsPart } from './cabin.mjs';
+import { duoPart } from './crash.mjs';
 
 // Any two cars, side by side: the names in the title are choosers, and the words, prices, numbers and costs follow. Below, the close matches that have a page of their own.
 // js/compare.js changes the pair in place with the words and lines of js/duel.js. The first pair is written out here, so the page is whole before a script runs.
@@ -16,8 +17,9 @@ export function comparePage(kit) {
 ${insidePart(kit, two, root)}
 ${cabinsPart(kit, two, root, true)}
 <section class="sec" id="numbers"><h2 data-rise>Line by line</h2><div class="duels" id="lines" role="table" aria-label="The numbers side by side">${first.lines}</div><p class="note">Cheapest version of each, before delivery. A figure nobody has published is left out. The cost of five years is our estimate. ${some.replace('{{root}}', root)}</p></section>
+${duoPart(kit, two, root)}
 ${costPart(kit, two, root, { tint: true })}
 <section class="sec" id="pairs"><div class="open"><h2 data-rise>${PAIRS.length} close matches</h2><p class="sub">With costs, safety and garage fit.</p></div><ul class="d-pairs">${PAIRS.slice(0, 8).map(match).join('')}</ul>${PAIRS.length > 8 ? `<div data-fold><h3 class="tap" data-head>${PAIRS.length - 8} more</h3><div class="rest"><ul class="d-pairs">${PAIRS.slice(8).map(match).join('')}</ul></div></div>` : ''}</section>`;
   return page({ path: 'compare/', title: 'Compare any two new cars side by side', about: `Pick any two of ${CARS.length} new cars and see who each one is for: price, five-year cost, gas mileage, room, power and towing, line by line, with sources behind every number on ${SITE.name}.`, styles: ['look', 'parts', 'sheet', 'works'], body,
-    scripts: `<script type="application/json" id="data">${JSON.stringify({ cars, pairs, lead: F.LEAD, two: pairs[0], sits: CARS.filter(c => cabinArt(kit, c)).map(c => c.id), costs: Object.fromEntries([...CARS, ...ALSO].map(c => [F.key(c), slim(c)])), pics: Object.fromEntries(CARS.map(c => [c.id, [...kit.tall[c.id], ...(kit.top[c.id].src ? [kit.top[c.id].src] : [])]])) }).replace(/</g, '\\u003c')}</script>${['facts', 'sums', 'duel', 'drive', 'works', 'compare'].map(f => `<script src="${root}js/${f}.js"></script>`).join('')}` });
+    scripts: `<script type="application/json" id="data">${JSON.stringify({ cars, pairs, lead: F.LEAD, two: pairs[0], sits: CARS.filter(c => cabinArt(kit, c)).map(c => c.id), costs: Object.fromEntries([...CARS, ...ALSO].map(c => [F.key(c), slim(c)])), pics: Object.fromEntries(CARS.map(c => [c.id, [...kit.tall[c.id], ...(kit.top[c.id].src ? [kit.top[c.id].src] : [])]])) }).replace(/</g, '\\u003c')}</script>${['facts', 'sums', 'duel', 'drive', 'works', 'crash', 'compare'].map(f => `<script src="${root}js/${f}.js"></script>`).join('')}` });
 }

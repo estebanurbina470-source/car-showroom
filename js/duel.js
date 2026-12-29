@@ -39,5 +39,12 @@ globalThis.Duel = (() => {
   const list = l => l.length ? `if ${l.join(', ').replace(/, ([^,]*)$/, l.length > 2 ? ', or $1' : ' or $1')}.` : 'if you simply like it more. It doesn’t win on these figures.';
   // The words under a car on compare/: who it is for, its price, and the way to its own page. `heart(id, name, word)` writes the button that saves it.
   const said = (root, heart) => (c, i, why) => `<div><h2><i class="dot${i ? ' b' : ''}"></i>${short(c)}</h2><p>Choose it ${list(why.slice(0, 3))}</p><p class="d-cash"><b>${usd(c.p)}</b> <span>${c.v}, ${c.y}</span></p><p class="acts"><a class="btn" href="${root}${page(c)}">All about it</a>${heart(of(c), full(c).replace(c.i ? / Hybrid$/ : /$^/, ''), true)}</p></div>`;
-  return { names, table, page, of, put, list, said, mini, scale, usd, full, short };
+  // The institute compares front crashes only between cars of similar weight. How much heavier one of two cars is, in pounds and with a minus where it is the second one: 0 where that's close enough. Where we don't know a weight, a pickup beside another kind of car counts as heavier. two: for each [weight, kind]
+  const heavier = ([[a, x], [b, y]]) => a && b ? (Math.abs(a - b) > 500 ? a - b : 0) : (x === 'Truck') === (y === 'Truck') ? 0 : x === 'Truck' ? 1 : -1;
+  // How two cars did in the insurance institute's tests, in one line: a bad result first, then who did better in how many of them. grades: for each car the tests with 1 for Poor to 4 for Good.
+  const safer = (names, grades, apart) => {
+    const of = grades.map(g => Object.keys(g)), both = of[0].filter(k => grades[1][k] && !(apart && /^(?:front|corner)$/.test(k))), new$ = of.findIndex(l => !l.length), bad = grades.map(g => Object.keys(g).filter(k => g[k] === 1)), N = ['', 'one bad result', 'two bad results', 'three bad results'], won = [0, 1].map(i => both.filter(k => grades[i][k] > grades[1 - i][k]).length);
+    return bad[0].length && bad[1].length ? bad.map(String)[0] === String(bad[1]) && bad[0].length === 1 ? 'Both did badly in the same test' : 'Both have a bad result' : bad[0].length || bad[1].length ? `The ${names[bad[0].length ? 0 : 1]} has ${N[Math.max(bad[0].length, bad[1].length)]}` : new$ >= 0 ? `The ${names[new$]} has no results yet` : !won[0] && !won[1] ? `The same in all ${both.length} tests` : won[0] === won[1] ? `Each wins ${won[0]} of ${both.length} tests` : won[0] && won[1] ? `${names[won[0] > won[1] ? 0 : 1]} wins ${Math.max(...won)} tests, ${names[won[0] > won[1] ? 1 : 0]} ${Math.min(...won)}` : `The ${names[won[0] ? 0 : 1]} wins ${won[0] || won[1]} of ${both.length} tests`;
+  };
+  return { names, table, safer, heavier, page, of, put, list, said, mini, scale, usd, full, short };
 })();

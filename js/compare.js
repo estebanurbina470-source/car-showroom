@@ -52,13 +52,13 @@
 
   const { cars, pairs, lead, two, costs, pics, sits, names = cars.map(c => [c.id, Duel.full(c)]) } = JSON.parse(document.getElementById('data').textContent), KEY = 'goodmile.two', $ = i => document.getElementById(i), root = cars ? '../' : '../../', own = x => pairs.find(p => x.every(id => p.includes(id)));
   const title = Duel.names([...document.querySelectorAll('h1 .swap')], names.sort((a, b) => a[1].localeCompare(b[1])), cars ? x => show(x, true) : x => { const p = own(x); location.href = p ? `${root}compare/${p.join('-vs-')}/` : `${root}compare/#${x.join('--')}`; });
-  let now = two; title(two); const glass = $('inside') && inside($('inside'), root), seats = $('cabins') && cabins($('cabins'), root, sits); glass?.(two); seats?.(two);
+  let now = two; title(two); const glass = $('inside') && inside($('inside'), root), seats = $('cabins') && cabins($('cabins'), root, sits), crash = document.querySelector('.a-duo') && Crash.duo($('safety'), root); glass?.(two); seats?.(two); crash?.(two);
 
   const BY = Object.fromEntries((cars || []).map(c => [c.id, c])), table = cars && Duel.table({ cars, pairs, lead, root, more: 1, say: Duel.said(root, Shortlist.button) }), put = () => { Duel.put(table(...now)); Shortlist.paint(); };
   const still = (c, sizes, alt = '') => { const src = `${root}pictures/cars/`, pic = Duel.of(c); return `<img src="${src}${pic}.webp"${c.big ? ` srcset="${src}${pic}.webp 1100w, ${src}big/${pic}.webp 2200w" sizes="${sizes}"` : ''} width="1100" height="630" alt="${alt}">`; };
   // Only the car that changed gets a new picture; the other one stays as it is.
   function show(x, chosen) {
-    if (x.join() === now.join()) return; const box = $('pair'), was = Object.fromEntries(now.map((id, i) => [id, box.children[i]])); const called = x.map(id => Facts.whole(Facts.short({ make: BY[id].b, model: BY[id].n }))); title(x); now = x; put(); sums.draw(); glass?.(x, called); seats?.(x, called);
+    if (x.join() === now.join()) return; const box = $('pair'), was = Object.fromEntries(now.map((id, i) => [id, box.children[i]])); const called = x.map(id => Facts.whole(Facts.short({ make: BY[id].b, model: BY[id].n }))); title(x); now = x; put(); sums.draw(); glass?.(x, called); seats?.(x, called); crash?.(x, called);
     box.replaceChildren(...x.map(id => { if (was[id]) return was[id]; const c = BY[id], a = document.createElement('a'); a.href = root + Duel.page(c); a.setAttribute('aria-label', Duel.full(c)); a.innerHTML = still(c, '(max-width:760px) 64vw, 66vw', Duel.full(c)); if (chosen) a.firstChild.className = 'in'; return a; }));
     x.forEach((id, i) => $('top').style.setProperty(i ? '--sky2' : '--sky', BY[id].sky || '#dde0e1')); box.classList.toggle('tall', x.some(id => BY[id].t === 'Truck')); document.dispatchEvent(new Event('look'));
     if (chosen) { try { localStorage.setItem(KEY, x.join('--')); } catch {} history.replaceState(null, '', '#' + x.join('--')); }

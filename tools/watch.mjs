@@ -54,11 +54,12 @@ export function watching(id, see) {
 // `lists` holds [name for the fold, title, features]. `where` says in a few words which trims have a feature, and `to` is its page in the showroom, where it plays from above.
 const CALLED = { blind: 'a blind spot warning', behind: 'a warning for traffic behind you', cruise: 'cruise control that keeps its distance' };
 // `unsure` are the features most people look for that no source has confirmed yet. Left out without a word, they would read as "doesn't have it".
-export function watchPart({ Signs, S, esc, short }, { text }, c, root, art, lists, where, to, unsure = []) {
+export function watchPart({ Signs, S, esc, short }, { text }, c, root, art, lists, where, to, unsure = [], h) {
   const all = lists.flatMap(l => l[2]), key = f => Signs.of(f.name)[0], w = watching('w', art.see), V = stage(art.see), keys = [...new Set(all.map(key))].filter(w.has), pct = (n, of) => +(n / of * 100).toFixed(3), P = 1000, first = 0; let n = 0;
   const row = (f, few) => { const i = n++; return `<li${few ? '' : ' class="rest"'}><button type="button" data-i="${i}" data-w="${key(f)}" aria-pressed="${i === first}">${Signs.icon(key(f))}<span>${text(S.plain(f))}</span></button></li>`; };
   const list = ([fold, title, l]) => { const long = l.length > 8; return `<div${long ? ` class="s-six" data-fold="${fold}"` : ''}><h4>${title}</h4><ul class="signs">${l.map((f, i) => row(f, !long || i < 6)).join('')}</ul>${long ? `<p class="tap" data-head><span class="when-shut">${l.length - 6} more</span><span class="when-open">Show fewer</span></p>` : ''}</div>`; };
-  return `<h3>What it watches for you</h3>
+  const title = h === 'h2' ? `<h2 data-rise>What it watches for you${lists[0][0] === 'every-one' && lists[0][2].length > 2 ? `<span class="sub">${lists[0][2].length} helpers on every ${text(short(c))}</span>` : ''}</h2>` : '<h3>What it watches for you</h3>';
+  return `${title}
 <div class="w-two"><div class="w-see"><div class="w-car"><div style="left:${pct(-V.x, V.w)}%;top:${pct(-V.y, V.h)}%;width:${pct(art.w, V.w)}%;aspect-ratio:${art.w}/${P}"><img src="${root}pictures/parts/${c.id}.webp" width="${art.w}" height="${art.tall}" loading="lazy" alt="${esc(`The ${short(c)} drawn see-through, with the area that the chosen feature watches`)}"></div>
 <svg viewBox="${V.x} ${V.y} ${V.w} ${V.h}" aria-hidden="true">${w.off}${keys.map(k => w.draw(k).replace('<g ', k === key(all[first]) ? '<g class="on" ' : '<g ')).join('\n')}</svg></div>
 <div class="w-say" aria-live="polite">${all.map((f, i) => `<div data-i="${i}"${i === first ? ' class="on"' : ''}><h4>${text(S.plain(f))}</h4><p>${text(f.plain)}</p><p class="w-at">${where(f)} <a href="${to(f)}">Watch it work</a></p></div>`).join('')}</div></div>
