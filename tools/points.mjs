@@ -12,4 +12,12 @@ const ABOUT = [[/^(?:\S+ ){0,5}owners?\b/i, 'said'], [/recall/i, 'fix'], [/^insu
   [/\bmpg\b|mileage|fuel use/i, 'fuel'], [/miles of range|\brange falls/i, 'charge'], [/third-row|three-row/i, 'third'], [/legroom/i, 'seat'], [/cargo|trunk|cubic f/i, 'case'], [/heated|power (?:front |driver )?seat/i, 'warm'], [/screen|mirroring|navigation|controls/i, 'display'], [/(?:all|four|front)-wheel/i, 'drive'], [/clearance/i, 'height'],
   [/blind spot/i, 'blind'], [/adaptive cruise/i, 'cruise'], [/\blanes?\b/i, 'center'], [/automatic braking/i, 'brake'], [/leather/i, 'leather'], [/horsepower/i, 'power'], [/\$|\bprices?\b|\bcosts?\b/i, 'tag'], [/engine/i, 'power']];
 const topic = (s, bad) => { const seen = ABOUT.map(([re, k], i) => [s.search(re), i, k]).filter(x => x[0] >= 0).sort((a, b) => a[0] - b[0] || a[1] - b[1])[0]; return seen && (seen[2] === 'safe' && bad ? 'risk' : seen[2] === 'worth' && !bad ? 'holds' : seen[2]); };
-export const point = (Signs, s, bad) => { const k = topic(s, bad); return !k ? '' : ART[k] ? `<svg class="sign" viewBox="0 0 24 24" aria-hidden="true">${ART[k]}</svg>` : Signs.icon(k); };
+const drawn = (Signs, k) => ART[k] ? `<svg class="sign" viewBox="0 0 24 24" aria-hidden="true">${ART[k]}</svg>` : Signs.icon(k);
+export const point = (Signs, s, bad) => { const k = topic(s, bad); return k ? drawn(Signs, k) : ''; };
+
+// The reasons to choose one of two cars, in the words of `GAPS` in js/facts.js. A new reason there needs its icon here, or the builder stops.
+const REASON = { 'the lower price matters most': 'tag', 'you want smaller fuel bills': 'fuel', 'you want smaller charging bills': 'charge', 'you want more power': 'power', 'you need more seats': 'captain', 'adults ride in the back': 'seat', 'you carry a lot': 'case', 'you tow a trailer': 'tow', 'you park in tight spaces': 'park' };
+export const reason = (Signs, why) => { const k = REASON[why]; if (!k) throw new Error(`No icon for the reason “${why}” (tools/points.mjs)`); return drawn(Signs, k); };
+// Which of them only puts a number to what the verdict's sentence has just said: “space for people and bags” is about the legroom and the trunk.
+const SAID = { 'the lower price matters most': /low(?:est)? price|little money/, 'you want smaller fuel bills': /(?<!than )fuel (?:bills|use)|drive a lot|cheap to run/, 'you want smaller charging bills': /cheap to run/, 'you want more power': /\bpower|\bpush\b/, 'you need more seats': /third row|three rows/, 'adults ride in the back': /\badults\b|space for people|family space/, 'you carry a lot': /\bbags\b|\btrunk\b|family space/, 'you tow a trailer': /\btow/, 'you park in tight spaces': /\bpark/ };
+export const proves = (why, sentence) => !!sentence && SAID[why].test(sentence);

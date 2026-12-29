@@ -64,19 +64,26 @@
   const still = (c, sizes, alt = '') => { const src = `${root}pictures/cars/`, pic = Duel.of(c); return `<img src="${src}${pic}.webp"${c.big ? ` srcset="${src}${pic}.webp 1100w, ${src}big/${pic}.webp 2200w" sizes="${sizes}"` : ''} width="1100" height="630" alt="${alt}">`; };
   // Only the car that changed gets a new picture; the other one stays as it is.
   function show(x, chosen) {
-    if (x.join() === now.join()) return; const box = $('pair'), was = Object.fromEntries(now.map((id, i) => [id, box.children[i]])); const called = x.map(id => Facts.whole(Facts.short({ make: BY[id].b, model: BY[id].n }))); title(x); now = x; put(); sums.draw(); glass?.(x, called); seats?.(x, called); crash?.(x, called);
+    if (x.join() === now.join()) return; const box = $('pair'), was = Object.fromEntries(now.map((id, i) => [id, box.children[i]])); const called = x.map(id => Facts.whole(Facts.short({ make: BY[id].b, model: BY[id].n }))); title(x); now = x; put(); sums.draw(); watch?.setAttribute('aria-label', `${called.join(' or ')} in one minute`); glass?.(x, called); seats?.(x, called); crash?.(x, called);
     box.replaceChildren(...x.map(id => { if (was[id]) return was[id]; const c = BY[id], a = document.createElement('a'); a.href = root + Duel.page(c); a.setAttribute('aria-label', Duel.full(c)); a.innerHTML = still(c, '(max-width:760px) 64vw, 66vw', Duel.full(c)); if (chosen) a.firstChild.className = 'in'; return a; }));
     x.forEach((id, i) => $('top').style.setProperty(i ? '--sky2' : '--sky', BY[id].sky || '#dde0e1')); box.classList.toggle('tall', x.some(id => BY[id].t === 'Truck')); document.dispatchEvent(new Event('look'));
     if (chosen) { try { localStorage.setItem(KEY, x.join('--')); } catch {} history.replaceState(null, '', '#' + x.join('--')); }
   }
   const sums = Sums.open({ cars: () => now.map(id => costs[id]), pics: ({ id }) => { const [roof, foot, top] = pics[id]; return { img: still(BY[id], '(max-width:760px) 290px, 600px'), tall: [roof, foot], ends: BY[id].e, top: root + (top || `pictures/top/${id}.webp`) }; } });
+
+  // "RAV4 or CR-V in one minute" (js/both.js): what sets the pair apart, in full-screen pictures. Each card leads to the part of this page that says more. On compare/ the pair stands in the address of the story too.
+  const watch = document.querySelector('[data-minute="two"]'), WAYS = { power: ['#inside', 'See how they work'], far: ['#cost', 'Change the numbers'], inside: ['#cabins', 'Look around both cabins'], size: cars ? ['#numbers', 'See every number'] : ['#size', 'See how they fit'], safe: ['#safety', 'See every test'], cost: ['#cost', 'Change the numbers'] }; let all = null, film;
+  const data = () => all ??= fetch(`${root}compare/two.json`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).catch(e => { all = null; throw e; }), years = () => now.map(id => { const c = costs[id], k = c && Facts.perMile(c, Facts.forCar(Facts.mine(), c)); return k ? Math.round(k.all) : null; });
+  const play = watch && (() => { const at = () => '#' + now.join('--'); return Film(watch, { files: ['both'], ahead: () => data().catch(() => {}), root, open: async (...x) => { const d = await data(); return Both.open(d, now, { root, years: years(), ways: Object.fromEntries(Object.entries(WAYS).filter(([, [to]]) => document.querySelector(`${to}:not([hidden])`))) }, ...x); }, ...(cars && { here: () => `${at()}/minute`, away: at, to: id => { history.pushState(null, '', `${at()}/${id.slice(1)}`); landOn(document.querySelector(id)); } }) }); });
   if (cars) {
     // The line about five years to own counts with the visitor's numbers too.
     const five = () => { const a = sums.numbers; let moved = false; for (const c of cars) { const k = Facts.perMile(costs[c.id], Facts.forCar(a, costs[c.id])), o = k ? Math.round(k.all) : null; if (o !== c.o) { c.o = o; moved = true; } } if (moved) put(); };
     five(); document.addEventListener('numbers', five);
     // The pair in the address comes first, then the one picked last on this device. `#a--b/cost` names a part of the page, or of the page the two have of their own. `honda-cr-v.us-sport-fwd` is a car in one trim: its hybrid where that is what the trim is.
     const car = t => BY[t] ? t : cars.find(c => c.i && `${c.i}.${c.u}` === t)?.id || t.split('.')[0], pair = t => { const l = String(t || '').split('--').map(car); return l.length === 2 && l[0] !== l[1] && l.every(id => BY[id]) ? l : null; };
-    const asked = () => { const [t, part] = location.hash.slice(1).split('/'), x = pair(t), p = x && part && own(x); if (p) location.replace(`${root}compare/${p.join('-vs-')}/#${part}`); else if (x) { show(x); if (part) landOn($(part) || $('numbers')); } return x; };
+    // Back and forward within this page keep the pair, so they never lead to its own page.
+    const asked = e => { const [t, part] = location.hash.slice(1).split('/'), x = pair(t), same = x && x.join() === now.join(), p = x && part && !(e && same) && own(x); if (p) location.replace(`${root}compare/${p.join('-vs-')}/#${part}`); else if (x) { show(x); if (part === 'minute') { if (!same) film?.(); } else if (part) landOn($(part) || $('numbers')); } return x; };
     let kept = null; try { kept = pair(localStorage.getItem(KEY)); } catch {} if (!asked() && kept) show(kept); addEventListener('hashchange', asked);
   }
+  film = play?.();
 }

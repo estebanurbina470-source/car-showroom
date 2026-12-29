@@ -93,12 +93,15 @@ globalThis.Facts = (() => {
     [c => c.tow, 1, LEAD.tow, (d, U) => U.lb(Math.round(d / 50) * 50), ['more towing', 'less towing'], 'you tow a trailer'],
     [c => c.len, -1, LEAD.len, (d, U) => U.len(+d.toFixed(1)), ['shorter to park', 'longer to park'], 'you park in tight spaces'],
   ];
+  // Two electric cars are charged, not fueled.
+  const VOLT = [['less for charging a\u00a0year', 'more for charging a year'], 'you want smaller charging bills'];
   const mates = (c, cars) => cars.filter(o => o.type === c.type && o !== c);
   function gaps(cs, cars, a = BASE, U = units(false)) {
-    const solo = cs.length === 1, others = solo ? mates(cs[0], cars) : [];
+    const solo = cs.length === 1, others = solo ? mates(cs[0], cars) : [], volt = !solo && cs.every(c => c.kwh);
     return cs.map(c => {
       const good = [], bad = [];
-      for (const [get, dir, min, f, words, why, ok] of GAPS) {
+      for (const [get, dir, min, f, says, whom, ok] of GAPS) {
+        const [words, why] = volt && min === LEAD.burns ? VOLT : [says, whom];
         const v = get(c, a); if (v == null) continue;
         const same = ok && solo ? others.filter(o => ok([c, o])) : others; if (ok && !solo && !ok(cs)) continue;
         let ref;

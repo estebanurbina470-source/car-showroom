@@ -1,6 +1,8 @@
 // What owners complain about (tools/owners.mjs): a number above the see-through car, its line, the part it lights and what owners say about it are always chosen together.
-for (const box of document.querySelectorAll('.o-two')) {
-  const list = box.querySelector('.o-list'), rows = [...list.children], car = box.querySelector('.o-car'), base = car.querySelector('img'), all = [...box.querySelectorAll('.o-see [data-i]')], slim = matchMedia('(max-width:899px)'), calm = matchMedia('(prefers-reduced-motion:reduce)').matches, tall = +car.dataset.tall / 100, lit = []; let on = 0, mine = false;
+// `.o-two` is the car's own page, `.o-half` one of the two cars on a page about a pair: there the text always stands under the lines, on a phone too.
+for (const box of document.querySelectorAll('.o-two,.o-half')) {
+  const list = box.querySelector('.o-list'); if (!list) continue; // too few reports to see a pattern: only the car
+  const rows = [...list.children], car = box.querySelector('.o-car'), base = car.querySelector('img'), all = [...box.querySelectorAll('.o-see [data-i]')], slim = box.matches('.o-half') ? { matches: false, addEventListener() {} } : matchMedia('(max-width:899px)'), calm = matchMedia('(prefers-reduced-motion:reduce)').matches, tall = +car.dataset.tall / 100, lit = []; let on = 0, mine = false;
   // Every lit part is the same picture once more, cut to where that part stands in it and moved onto the car.
   const light = () => rows.forEach((li, i) => {
     const [x, y, w, h, X, Y] = li.dataset.lit.split(' ').map(n => n / base.naturalWidth), p = n => `${(n * 100).toFixed(3)}%`, img = base.cloneNode(); img.removeAttribute('loading'); img.removeAttribute('data-near'); img.alt = ''; img.className = 'o-lit'; img.dataset.i = i;

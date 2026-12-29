@@ -1,7 +1,7 @@
 import { cabinSay, cabinArt, SINCE } from './cabin.mjs';
 
 // "The CR-V in one minute": the whole car in up to nine pictures with one idea each, for people who would rather watch than read. A picture without an answer is left out. A button on the first screen of a car's page starts it, or the address #minute.
-// The pictures are the ones the page already has: its photographs, its cabin, its glass car. js/story.js borrows them, moves the camera and keeps the time, and css/story.css is the look. Both load when someone asks for them.
+// The pictures are the ones the page already has: its photographs, its cabin, its glass car. js/minute.js borrows them and moves the camera, js/story.js keeps the time, and css/story.css is the look. Both load when someone asks for them.
 // This file writes the words, from the same data as the page below. Every card leads to the part of the page that says more.
 const MINUTE = 60, LAST = 7; // seconds, all cards together and the last one, which stays
 const WHEELS = { Front: 'the front wheels', Rear: 'the back wheels', All: 'all four wheels', Four: 'two or four wheels' };
@@ -50,7 +50,7 @@ export function storyPart(kit, c, root) {
   const feats = S.sorted(d).filter(f => S.kind(f) === 'safety' && V.sale(d).every(t => (f.trims[t.id] ?? f.trims.all) === 'standard')), seen = WATCH.map(k => [k, feats.find(f => Signs.of(f.name)[0] === k)]).filter(x => x[1]).slice(0, 4).map(([k, f]) => [k, S.plain(f)]);
   const prize = award && `It also earned the insurance institute’s ${award}${later ? ` if it was built after ${later}` : ''}.`, helps = seen.length > 1 ? `Every version has ${list(seen.slice(0, 2).map(([, t]) => low(t)))}.` : '';
   // A bad result belongs in the large line, beside the stars: someone who watches for a minute would only take away "safe".
-  const but = poor.length ? `, and ${{ 1: 'one bad result', 2: 'two bad results', 3: 'three bad results' }[poor.length]}` : '';
+  const but = poor.length === 1 && /back/.test(poor[0]) ? ', but Poor in back' : poor.length ? `, and ${{ 1: 'one bad result', 2: 'two bad results', 3: 'three bad results' }[poor.length]}` : '';
   if (c.stars) add('safe', 'How safe is it?', `${c.stars} of 5 stars${but || ' in crash tests'}`, but ? `The stars come from the government. ${weak}` : weak || prize || helps);
   else if (award) add('safe', 'How safe is it?', award, `That is the insurance institute’s ${/\+$/.test(award) ? 'best' : 'second best'} award${later ? `, for those built after ${later}` : ''}. The government hasn’t rated it yet.`);
   else add('safe', 'How safe is it?', but ? `No overall rating yet${but}` : 'No overall crash rating yet', crash.length ? `So far it has ${list(crash.map(([t, n]) => `${n} of 5 stars for the ${t}${t === 'rollover' ? '' : ' crash'}`))}.${weak ? ` ${weak}` : ''}` : `The government hasn’t tested the ${c.year} ${me} yet.${weak ? ` ${weak}` : ''}`);

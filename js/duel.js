@@ -32,6 +32,8 @@ globalThis.Duel = (() => {
       return { picks: v.map((c, i) => say(c, i, why[i])).join(''), lines: `<div class="h" role="row"><span role="columnheader"></span>${v.map(c => `<span role="columnheader">${mini(c.e, k, `${root}pictures/cars/${of(c)}.webp`)}<b>${short(c)}</b></span>`).join('')}<span role="columnheader"></span></div>${rows}${wrong}`, both: `${root}showroom.html#${v.map(c => c.i ? `${c.i}.${c.u}` : c.id).join('--')}`, own: own && `${root}compare/${own.join('-vs-')}/` };
     };
   }
+  // The reasons to pick each of two cars, the first ones first.
+  const why = (v, lead) => { const l = [[], []]; for (const [, get, dir, kind, , reason] of ROWS) { const [x, y] = v.map(get), d = (x - y) * dir; if (x != null && y != null && dir && Math.abs(d) >= lead[kind]) l[d > 0 ? 0 : 1].push(reason); } return l; };
   // The page of a car. The hybrid of a gas model (`i` is the model) has its part of the model's page.
   const page = c => `cars/${of(c)}/${c.i ? '#hybrid' : ''}`;
   function put(t) { for (const i of ['picks', 'lines']) $(i).innerHTML = t[i]; $('both').href = t.both; $('full').hidden = !t.own; if (t.own) $('full').href = t.own; }
@@ -57,5 +59,5 @@ globalThis.Duel = (() => {
     if (n[0] === n[1]) return same ? `${as}, and each wins ${n[0]}` : `Each wins ${n[0]} of ${fair.length} tests`;
     return fits([same && `${names[more]} wins ${n[more]}, ${names[1 - more]} ${n[1 - more]}, ${same} ${same > 1 ? 'are' : 'is'} the same`, `${names[more]} wins ${n[more]} tests, ${names[1 - more]} ${n[1 - more]}`].filter(Boolean));
   };
-  return { names, table, safer, heavier, page, of, put, list, said, mini, scale, usd, full, short };
+  return { names, table, why, where: WHERE, safer, heavier, page, of, put, list, said, mini, scale, usd, full, short };
 })();

@@ -34,11 +34,11 @@
   $('land').addEventListener('click', e => { const l = e.target.closest('[data-l]')?.dataset.l; if (l && l !== land) { choose(l); history.replaceState(null, '', l === 'ca' ? '#canada' : location.pathname); } });
   $('stage').addEventListener('keydown', e => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (!d || e.target.closest('.tabs')) return; e.preventDefault(); go(on + d); });
 
-  // The list: one kind of car at a time. "Details and sources" opens the car's row there.
+  // The list: one kind of car at a time. "Details and sources" opens the car there. (On a computer a car in the list has no box of its own, only its card has one.)
   let type = ''; const rows = [...document.querySelectorAll('.n-row')];
   function sort() { let n = 0; for (const r of rows) { const hit = !type || r.dataset.k.split(' ').includes(type); r.hidden = !hit; n += hit; } for (const w of document.querySelectorAll('.n-when')) w.hidden = !w.querySelector('.n-row:not([hidden])'); $('found').textContent = `${n} ${n === 1 ? 'car' : 'cars'}`; }
   $('types').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (!b) return; type = b.dataset.t; for (const x of $('types').children) x.setAttribute('aria-pressed', x === b); sort(); });
-  const open = id => { const r = $('about-' + id); if (!r) return; if (r.hidden) { type = ''; for (const x of $('types').children) x.setAttribute('aria-pressed', !x.dataset.t); sort(); } r.open = true; r.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' }); r.querySelector('summary').focus({ preventScroll: true }); };
+  const open = id => { const r = $('about-' + id); if (!r) return; if (r.hidden) { type = ''; for (const x of $('types').children) x.setAttribute('aria-pressed', !x.dataset.t); sort(); } r.open = true; const head = r.querySelector('summary'); head.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' }); head.focus({ preventScroll: true }); };
   document.addEventListener('click', e => { const a = e.target.closest('[data-more]'); if (a) { e.preventDefault(); open(a.dataset.more); } });
   // An unveiling that has passed is news no more.
   const d = new Date, today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; for (const li of document.querySelectorAll('#next li')) if (li.dataset.d < today) li.remove(); if ($('next') && !$('next').querySelector('li')) $('next').remove();

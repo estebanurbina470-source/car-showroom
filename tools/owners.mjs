@@ -1,7 +1,7 @@
 import { pieces } from './pieces.mjs';
 
 // What owners report to the US safety agency about a car (data/owners.json), next to a see-through drawing of it with the parts they mean (pictures/parts, data/parts.json).
-// tools/car-page.mjs puts it after the crash tests. js/owners.js lights the part a report is about. The look is css/sheet.css.
+// tools/car-page.mjs puts it after the crash tests, tools/pair-page.mjs shows two cars beside each other. js/owners.js lights the part a report is about. The look is css/sheet.css.
 // Nobody checks these reports, people only write when something goes wrong, and a car that sells more gets more of them. So no page ranks or compares cars by their number.
 const WHO = { family: 'What parents report', 'taxi-rideshare': 'What drivers for hire report', commuter: 'What commuters report', work: 'What people report who work with it' };
 const few = n => n.toLocaleString('en-US'), quote = s => s.replace(/"([^"]*)"/g, '‘$1’'), years = l => l.length > 2 ? `${l[0]} to ${l.at(-1)}` : l.join(' and ');
@@ -17,7 +17,7 @@ export function spread(at, gap, lo, hi) {
 const TOP = 110, LOW = 940;
 function drawing({ esc, short }, c, l, art, root) {
   const { w, tall, parts } = art, pct = (n, of) => +(n / of * 100).toFixed(3), x = l.map(p => pct(parts[p.part].at[0], w)), wide = spread(x, 8.2, 4, 96), slim = spread(x, 12, 7, 93), one = n => n.toFixed(2);
-  return `<div class="o-see"><div class="o-car" data-tall="${pct(tall, w)}" style="aspect-ratio:${w}/${LOW}"><img data-near src="${root}pictures/parts/${c.id}.webp" width="${w}" height="${tall}" loading="lazy" alt="${esc(`The ${short(c)} drawn see-through, with the parts that owners write about marked in red`)}">${l.map((p, i) => `<b data-i="${i}" style="left:${x[i]}%;top:${pct(TOP, LOW)}%;height:${pct(parts[p.part].at[1] - TOP, LOW)}%"></b>`).join('')}</div>
+  return `<div class="o-see"><div class="o-car" data-tall="${pct(tall, w)}" style="aspect-ratio:${w}/${LOW}"><img data-near src="${root}pictures/parts/${c.id}.webp" width="${w}" height="${tall}" loading="lazy" alt="${esc(`The ${short(c)} drawn see-through${l.length ? ', with the parts that owners write about marked in red' : ''}`)}">${l.map((p, i) => `<b data-i="${i}" style="left:${x[i]}%;top:${pct(TOP, LOW)}%;height:${pct(parts[p.part].at[1] - TOP, LOW)}%"></b>`).join('')}</div>
 <div class="o-nums" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none">${[['a', wide], ['b', slim]].map(([k, at]) => l.map((p, i) => `<path class="${k}" data-i="${i}" d="M${one(at[i])} 0L${one(x[i])} 100"/>`).join('')).join('')}</svg>${l.map((p, i) => `<button type="button" tabindex="-1" data-i="${i}" style="--a:${one(wide[i])}%;--b:${one(slim[i])}%">${i + 1}</button>`).join('')}</div></div>`;
 }
 
@@ -42,9 +42,13 @@ ${more}<div class="fine">${l.length ? `<div data-fold="by-notes"><h3 class="tap"
 }
 
 // Two cars side by side: the three most common complaints of each, never by how many. A longer list for one of them would look like a verdict.
+// Each car is drawn with its own three places. A tap on a number or a line lights the part and says what owners write about it, right below (js/owners.js).
 export function ownersBeside(kit, p, root) {
-  const { short, owners } = kit, { text } = pieces(kit), l = p.map(c => owners.cars[c.id]); if (!l.every(Boolean)) return '';
-  return `<section class="sec" id="owners"><div class="open"><h2 data-rise>What owners complain about</h2><p class="sub">The most common ones.</p></div><div class="v-two h-two">${p.map((c, i) => `<div data-fold="own${i}"><h3 data-head>${text(short(c))}<span class="gist">${text(l[i].problems.length ? l[i].problems.slice(0, 3).map(q => `${q.title}.`).join(' ') : l[i].sum)}</span></h3><div class="rest">${l[i].problems.length ? `<ul class="why">${l[i].problems.slice(0, 3).map(q => `<li>${text(q.title)}<span>${recalled(q) ? 'Recalled. ' : ''}${text(q.text)}</span></li>`).join('')}</ul>` : `<p class="v-then">${text(l[i].sum)}</p>`}<p class="acts"><a class="btn" href="${root}cars/${c.id}/#owners">${l[i].problems.length > 3 ? `See all ${WORD[l[i].problems.length] || l[i].problems.length} on the car` : l[i].problems.length ? 'See where on the car' : 'What we know so far'}</a></p></div></div>`).join('')}</div><p class="note">${EVEN}</p></section>`;
+  const { short, owners, parts } = kit, { text } = pieces(kit), l = p.map(c => owners.cars[c.id]); if (!l.every(Boolean)) return '';
+  const half = (c, k) => { const o = l[k], art = parts[c.id], seen = o.problems.filter(q => art.parts[q.part]).slice(0, 3), n = o.problems.length;
+    const row = (q, i) => { const tile = art.parts[q.part]; return `<li data-lit="${[...tile.box, ...tile.from].join(' ')}"${i ? '' : ' class="on"'}><h4><button type="button" aria-expanded="true" aria-controls="o-${k}-${i}"><span>${i + 1}</span><b>${text(q.title)}</b>${recalled(q) ? '<small>Recalled</small>' : ''}</button></h4><div class="o-say" id="o-${k}-${i}"><p>${text(q.text)}</p></div></li>`; };
+    return `<div data-fold="own${k}"><h3 data-head>${text(short(c))}<span class="gist">${text(n ? seen.map(q => `${q.title}.`).join(' ') : o.sum)}</span></h3><div class="rest"><div class="o-half">${drawing(kit, c, seen, art, root)}${n ? `<ol class="o-list">${seen.map(row).join('')}</ol>` : `<p class="v-then">${text(o.sum)}</p>`}</div><p class="acts"><a class="btn" href="${root}cars/${c.id}/#owners">${n > 3 ? `See all ${WORD[n] || n} on the car` : n ? 'Read what owners wrote' : 'What we know so far'}</a></p></div></div>`; };
+  return `<section class="sec" id="owners"><div class="open"><h2 data-rise>What owners complain about</h2><p class="sub">The most common ones.</p></div><div class="v-two h-two">${p.map(half).join('')}</div><p class="note">${EVEN} The see-through cars are our own drawings and show roughly where a part sits.</p></section>`;
 }
 
 // The cars of one ranking: what owners complain about most, and what this kind of buyer writes where we found it. The first six cars, then any others with such a line.

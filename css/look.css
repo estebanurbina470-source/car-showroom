@@ -13,7 +13,7 @@ h1,h2,.big{font-weight:430;font-stretch:112%;letter-spacing:-.022em;line-height:
 h1,h1+.sub{font-size:clamp(36px,4.2vw,76px)}h2,.sub{font-size:clamp(29px,3.1vw,54px)}h3{font-size:clamp(21px,1.75vw,28px);font-weight:450;font-stretch:108%;letter-spacing:-.02em;line-height:1.15;text-wrap:balance}
 button,input,select{font:inherit;color:inherit}button{border:0;background:none;padding:0;cursor:pointer}a{color:inherit}
 :focus-visible{outline:2px solid currentColor;outline-offset:4px;border-radius:3px}.tabs :focus-visible,.scroll :focus-visible,.jump :focus-visible{outline-offset:-3px}
-img,svg{display:block}img{max-width:100%;height:auto}[hidden]{display:none!important}
+img,svg{display:block}img{max-width:100%;height:auto}[hidden]{display:none!important}/* for ears only */.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
 /* The short sentence under a heading, 45 letters at most: same size, same weight, in grey, so the two read as one */
 .sub{display:block;margin-top:.1em;font-weight:430;font-stretch:112%;letter-spacing:-.022em;line-height:1.1;color:var(--lose);text-wrap:balance}h1+.sub{margin-top:.06em}
@@ -32,6 +32,7 @@ img,svg{display:block}img{max-width:100%;height:auto}[hidden]{display:none!impor
 
 /* One solid button per view. Everything else is a plain word with a line under it. */
 .btn{display:inline-flex;align-items:center;min-height:48px;font-weight:500;text-decoration:underline 1px color-mix(in srgb,currentColor 45%,#0000);text-underline-offset:7px;cursor:pointer}
+.btn[data-minute]{gap:10px}.btn[data-minute] svg{flex:none;width:30px;height:30px;padding:7px;border-radius:50%;background:var(--ink);fill:var(--paper);transition:transform .2s var(--ease)}@media(hover:hover){.btn[data-minute]:hover svg{transform:scale(1.08)}}
 .btn.main{min-height:54px;padding:0 30px;border-radius:var(--r);background:var(--ink);color:var(--paper);text-decoration:none;transition:background .2s,transform .16s var(--ease)}.btn.main:active{transform:scale(.98)}
 @media(hover:hover){.btn:not(.main):hover{text-decoration-color:currentColor}.btn.main:hover{background:color-mix(in srgb,var(--ink) 84%,var(--paper))}}
 .acts{display:flex;flex-wrap:wrap;align-items:center;gap:6px 28px}

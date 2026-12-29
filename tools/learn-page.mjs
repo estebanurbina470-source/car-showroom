@@ -8,6 +8,10 @@ import { AIDS as AID, GROUPS, LOADS, LOSS, NAME, STOP as stop, WORDS, slug, term
 // Every figure about a car is taken from the data when the page is built. What a source outside our car files says is named under the part it belongs to.
 // The drawings that move are in js/learn.js, the look is css/learn.css. A part's id is its address: learn/#drive.
 const L = globalThis.Learn, BLUE = '#2f7df6';
+// The list of questions under the first drawing: a word in quotes is a drawing of js/signs.js, the others are drawn here.
+const ASK = [['kinds', 'Which kind of car?', '<path d="M5 16.3H3.6v-3.5l2.5-.8 2-3.9a1.6 1.6 0 0 1 1.4-.9h4.9c.5 0 1 .2 1.3.6l3.3 4 1.6.5a1.2 1.2 0 0 1 .8 1.1v2.9H19M9.2 16.3h5.6M6.3 12h12.5"/><circle cx="7.1" cy="16.4" r="2.05"/><circle cx="16.9" cy="16.4" r="2.05"/>'], ['engine', 'Gas, hybrid or electric?', '<path d="M12 3c3.6 4.2 6 7.2 6 10.6a6 6 0 0 1-12 0C6 10.2 8.4 7.2 12 3ZM12.9 9.3l-2.7 4h3.6l-2.5 3.8"/>'], ['drive', 'Do I need all-wheel drive?', 'drive'],
+  ['gearbox', 'What is a CVT?', '<path d="M5.33 8.67 15.14 6.7a5.4 5.4 0 1 1 0 10.6L5.33 15.33a3.4 3.4 0 0 1 0-6.66Z"/><circle cx="6" cy="12" r=".7"/><circle cx="16.2" cy="12" r="2"/>'], ['power', 'Is it strong enough?', 'power'], ['towing', 'What can it pull?', 'tow'], ['helpers', 'What do driver aids do?', 'cruise'], ['charge', 'How do you charge one?', 'charge'],
+  ['cold', 'Does cold cut the range?', [0, 60, 120].map(a => `<path transform="rotate(${a} 12 12)" d="M12 3v18M9.8 4.7 12 6.8l2.2-2.1M9.8 19.3l2.2-2.1 2.2 2.1"/>`).join('')], ['words', 'What does this word mean?', '<path d="M12 6.3C10 4.9 7.2 4.5 3.8 4.7v13.5c3.4-.2 6.2.2 8.2 1.6 2-1.4 4.8-1.8 8.2-1.6V4.7C16.8 4.5 14 4.9 12 6.3ZM12 6.3v13.5"/>']];
 // How much of the energy moves the car, in percent, city and highway together. The electric car's counts what charging loses and what braking wins back.
 const ENERGY = { gas: [18, 25], hybrid: [24, 38], volt: [87, 91] };
 const SRC = {
@@ -70,7 +74,7 @@ export function learnPage(kit) {
   const part = (id, h, sub, control, body, tint) => `<section class="sec${tint ? ' tint' : ''}" id="${id}" data-fold="${id}"><div class="open"><h2 data-rise data-head>${h}<span class="sub">${sub}</span>${GIST[id] ? `<span class="gist">${GIST[id]}</span>` : ''}</h2>${control && `<div class="rest">${control}</div>`}</div><div class="rest">${body}</div></section>`;
 
   const first = `${lesson(kit, root, '#', 'h1', true)}
-<section class="sec l-first"><h2 class="vh">Nine questions</h2><nav class="l-list" aria-label="On this page">${[['kinds', 'Which kind of car?'], ['engine', 'Gas, hybrid or electric?'], ['drive', 'Do I need all-wheel drive?'], ['gearbox', 'What is a CVT?'], ['power', 'Is it strong enough?'], ['towing', 'What can it pull?'], ['helpers', 'What do driver aids do?'], ['charge', 'How do you charge one?'], ['cold', 'Does cold cut the range?'], ['words', 'What does this word mean?']].map(([id, t]) => `<a href="#${id}">${t}</a>`).join('')}</nav></section>`;
+<section class="sec l-first"><h2 class="vh">What do you want to know?</h2><nav class="l-list" aria-label="On this page">${ASK.map(([id, t, art]) => `<a href="#${id}"><svg viewBox="0 0 24 24" aria-hidden="true">${kit.Signs.ART[art] || art}</svg>${t}</a>`).join('')}</nav></section>`;
 
   // Kinds of cars.
   const big = c => c.type === 'SUV' && c.seats > 5, KIND = [

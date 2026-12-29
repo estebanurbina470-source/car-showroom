@@ -7,7 +7,7 @@
 
 .l-halt .open>h3{grid-area:1/1}.l-halt .open>.tabs{grid-area:1/2}.sec h3>.sub{font-size:1em;line-height:1.25;letter-spacing:-.012em;margin-top:3px}
 
-.l-first{padding-block:clamp(26px,3vw,54px) clamp(40px,4.4vw,76px)}.l-list{display:grid;grid-template-columns:repeat(2,1fr);gap:0 clamp(28px,4vw,72px)}.l-list a{display:flex;align-items:center;min-height:58px;border-top:1px solid #c9cdce;font-size:19px;font-weight:450;letter-spacing:-.01em;text-decoration:none}@media(hover:hover){.l-list a:hover{text-decoration:underline 1px;text-underline-offset:6px}}
+.l-first{padding-block:clamp(26px,3vw,54px) clamp(40px,4.4vw,76px)}.l-list{display:grid;grid-template-columns:repeat(2,1fr);gap:0 clamp(28px,4vw,72px)}.l-list a{display:flex;align-items:center;gap:16px;min-height:62px;border-top:1px solid #c9cdce;font-size:19px;font-weight:450;letter-spacing:-.01em;text-decoration:none}.l-list svg{flex:none;width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}@media(hover:hover){.l-list a:hover{text-decoration:underline 1px;text-underline-offset:6px}}
 
 /* Kinds of cars */
 .l-kind{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:0 clamp(32px,4vw,72px);align-items:center;margin-top:clamp(10px,1.6vw,28px)}.l-kind figure{margin-left:calc(var(--g)*-1);background:radial-gradient(52% 46% at 50% 52%,var(--sky),#0000)}.l-kind img{width:100%}.l-kind figcaption{padding-left:var(--g);font-size:14px;line-height:1.45;color:var(--soft)}.l-kind p{margin-top:10px;max-width:46ch;font-size:19px;line-height:1.45;color:var(--text);text-wrap:pretty}.l-kind .note{margin-top:26px;max-width:58ch;font-size:15px;color:var(--soft)}

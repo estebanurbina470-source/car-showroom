@@ -18,6 +18,7 @@ import { cabinArt, cabinAsk } from './cabin.mjs';
 import { wall, quartet } from './wall.mjs';
 import { pairPage } from './pair-page.mjs';
 import { comparePage } from './compare-page.mjs';
+import { pairData } from './both.mjs';
 import { trimsPage } from './trims-page.mjs';
 import { listPage } from './list-page.mjs';
 import { bestPage } from './best-page.mjs';
@@ -224,6 +225,8 @@ out('learn/', learnPage({ ...KIT, sold: load('data/sales.json').cars, sizes: TOP
 writeFileSync(new URL('learn/words.json', top), JSON.stringify(terms(KIT))); // what the question box answers about words
 for (const [path, html] of Object.entries(companyPages(KIT, { BEST, RECALLS, TRUNKS, INFO: load('data/company.json') }))) out(path, html);
 out('compare/', comparePage({ ...KIT, some }));
+// What the story about any two cars needs (js/both.js)
+writeFileSync(new URL('compare/two.json', top), JSON.stringify(pairData(KIT)));
 out('cars/', listPage({ ...KIT, SALES, some, loan, walls: WALLS }));
 
 // The road from the driver's seat, with and without a feature (js/seat.js), stands over the car from above where its pictures are there.

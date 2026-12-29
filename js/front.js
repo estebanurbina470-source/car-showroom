@@ -202,7 +202,7 @@
   document.addEventListener('pointerdown', e => { if (!say.contains(e.target)) trying(false); }); say.addEventListener('focusout', e => { if (e.relatedTarget && !say.contains(e.relatedTarget)) trying(false); }); say.addEventListener('keydown', e => { if (e.key === 'Escape') trying(false); });
 
   // Price finder, and the best sellers
-  const tile = (c, t, s) => `<a class="tile" href="cars/${c.id}/" data-id="${c.id}"><i>${img(c, '(max-width:440px) 83vw, 450px', 'loading="lazy"')}</i><b>${t}</b><span>${s}</span></a>`;
+  const tile = (c, t, s) => `<a class="tile" href="cars/${c.id}/" data-id="${c.id}"><i>${img(c, '(max-width:440px) 83vw, (max-width:1036px) 370px, 36vw', 'loading="lazy"')}</i><b>${t}</b><span>${s}</span></a>`;
   function cash() {
     const v = +$('cash').value, at = $('cash'); at.style.setProperty('--p', (v - at.min) / (at.max - at.min) * 100 + '%'); const l = ALL.filter(c => c.p <= v && (!kind || c.t === kind)); $('n').textContent = `${l.length} ${kind ? KIND[kind][l.length === 1 ? 0 : 1] : l.length === 1 ? 'car' : 'cars'}`; $('max').textContent = usd(v); document.querySelectorAll('#types button').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === kind));
     $('fits').innerHTML = l.reverse().map(c => tile(c, full(c), `<strong>${usd(c.p)}</strong> <small>${monthly(c)}</small>`)).join('') || '<p>None at this price. Slide to the right to see more.</p>'; $('fits').scrollLeft = 0;
@@ -230,7 +230,7 @@
   // Two cars, one plain answer at a time (js/duel.js). The numbers behind it are on compare/.
   const table = Duel.table({ cars: [...cars, ...also], pairs, lead, say: (c, i, why) => `<p><b>Choose the <span>${Duel.short(c)}</span></b> ${Duel.list(why)}</p>` }), title = Duel.names([...document.querySelectorAll('#duel .swap')], [...ALL, ...also].map(c => [c.id, full(c)]).sort((a, b) => a[1].localeCompare(b[1])), x => duel(...x));
   function duel(a, b) {
-    title([a, b]); const t = table(a, b); $('picks').innerHTML = t.picks; $('both').href = t.both; $('full').href = t.own || `compare/#${a}--${b}`; $('pair').innerHTML = [BY[a], BY[b]].map(c => `<a href="${Duel.page(c)}"${c.i ? '' : ` data-id="${c.id}"`} aria-label="See the ${full(c)}">${img(c, '(max-width:760px) 66vw, 62vw', 'loading="lazy"')}</a>`).join('');
+    title([a, b]); const t = table(a, b); $('picks').innerHTML = t.picks; $('brief').href = t.own ? `${t.own}#minute` : `compare/#${a}--${b}/minute`; $('brief').setAttribute('aria-label', `${Duel.short(BY[a])} or ${Duel.short(BY[b])} in one minute`); $('full').href = t.own || `compare/#${a}--${b}`; $('pair').innerHTML = [BY[a], BY[b]].map(c => `<a href="${Duel.page(c)}"${c.i ? '' : ` data-id="${c.id}"`} aria-label="See the ${full(c)}">${img(c, '(max-width:760px) 66vw, 62vw', 'loading="lazy"')}</a>`).join('');
     [...$('pairs').children].forEach((x, i) => x.setAttribute('aria-pressed', POP[i].join() === [a, b].join()));
   }
   $('pairs').innerHTML = POP.map(p => `<button type="button" aria-pressed="false">${BY[p[0]].n} or ${BY[p[1]].n}</button>`).join(''); $('pairs').addEventListener('click', e => { const b = e.target.closest('button'), i = [...$('pairs').children].indexOf(b); if (i >= 0) hold(b, () => duel(...POP[i])); });
