@@ -237,12 +237,12 @@ globalThis.Size = (() => {
     }
     const load = () => asked ||= x.get().then(j => { file = j; draw(); }, () => { box.hidden = true; asked = null; });
     new IntersectionObserver((l, o) => { if (l.some(e => e.isIntersecting)) { o.disconnect(); load(); } }, { rootMargin: '120% 0px' }).observe(box);
-    // On a phone the answer stands under the picture: a tap brings both onto the screen.
+    // On a phone the answer stands under the picture: a tap brings both onto the screen. Where they stand side by side, the picture comes back when its top has left the screen.
     box.addEventListener('click', e => e.target.closest('.sz-names button,.sz-tag') && both(box));
     // An address or the sheet asks for a part: the picture that shows it, if there is one
     return { draw, part(id) { const i = PART[id]; if (!i) return null; if (stage) { if (stage.on !== i) stage.go(i, true); } else { next = i; load(); } return box; } };
   }
-  const both = box => { const edge = s => box.querySelector(s).getBoundingClientRect(), see = edge('.sz-see'), say = edge('.sz-one.on'); if (say.top > see.bottom && typeof Works === 'object') Works.bring(see.top, say.bottom, true); };
+  const both = box => { const edge = s => box.querySelector(s).getBoundingClientRect(), see = edge('.sz-see'), say = edge('.sz-one.on'); if (typeof Works !== 'object') return; if (say.top > see.bottom) Works.bring(see.top, say.bottom, true); else if (see.top < 40) Works.bring(see.top, edge('.sz-names').bottom, true); };
 
   // On a car's page the words are there already (tools/size.mjs). An address such as #size/trunk opens with that number.
   const own = globalThis.document?.getElementById('size');
