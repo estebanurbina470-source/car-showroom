@@ -1,11 +1,11 @@
 // Shared by every page in the new look: the header's color over dark and light parts, and headings that come up softly.
 {
   const head = document.querySelector('.site-head'), foot = document.querySelector('.site-foot'), bar = document.querySelector('.jump,.e-bar,.b-dial'), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
-  // The header is white over a part marked .night and ink over the rest. It gets a background once something scrolls under it, and leaves the footer, a page's own bar and the head of a long table alone.
+  // The header is white over a part marked .night and ink over the rest. It gets a background once something scrolls under it, and leaves the footer, a page's own bar, the head of a long table and whatever needs the whole screen (.alone) to themselves.
   // Over a picture that stays in place while the page scrolls (data-clear="all") it needs none, until that picture starts to leave.
   const nights = document.getElementsByClassName('night'); let was = '';
   function look() {
-    const y = 36, over = [...nights].find(n => { const r = n.getBoundingClientRect(); return r.top <= y && r.bottom > y; }), now = [over && !over.classList.contains('dawn') ? '' : 'day', (over ? over.dataset.clear === 'all' ? over.getBoundingClientRect().bottom < innerHeight - 24 : over.dataset.clear == null || over.getBoundingClientRect().top < -24 : scrollY > 8) ? 'solid' : '', [foot, bar, document.querySelector('.tt-stuck.on'), document.querySelector('.duels>.h')].some(e => { const r = e?.getBoundingClientRect(); return r?.width && r.top < 72 && (r.height ? r.bottom > 0 || e.matches('.in') : r.top > -1); /* the stuck table head has no height of its own */ }) ? 'away' : ''].join(' ');
+    const y = 36, over = [...nights].find(n => { const r = n.getBoundingClientRect(); return r.top <= y && r.bottom > y; }), now = [over && !over.classList.contains('dawn') ? '' : 'day', (over ? over.dataset.clear === 'all' ? over.getBoundingClientRect().bottom < innerHeight - 24 : over.dataset.clear == null || over.getBoundingClientRect().top < -24 : scrollY > 8) ? 'solid' : '', [foot, bar, document.querySelector('.tt-stuck.on'), document.querySelector('.duels>.h'), document.querySelector('.alone')].some(e => { const r = e?.getBoundingClientRect(); return r?.width && r.top < 72 && (r.height ? r.bottom > 0 || e.matches('.in') : r.top > -1); /* the stuck table head has no height of its own */ }) ? 'away' : ''].join(' ');
     if (now !== was) { was = now; for (const c of ['day', 'solid', 'away']) head.classList.toggle(c, now.includes(c)); }
   }
   addEventListener('scroll', look, { passive: true }); addEventListener('resize', look); document.addEventListener('look', look); look();

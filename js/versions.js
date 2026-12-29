@@ -18,6 +18,8 @@ globalThis.Versions = (() => {
   const match = (d, c) => { const l = sale(d).filter(t => t.price === c.price); return l.find(t => c.trim.startsWith(t.name)) || l[0]; };
   // The same trim with a smaller cab, for a pickup whose row is priced with a bigger one than its file. The row stands for that trim and keeps its own price and sizes.
   const like = (d, c) => match(d, c) ? undefined : sale(d).find(t => c.trim.startsWith(t.name + ' '));
+  // The trim in a photograph ("2026 Explorer ST"), if it is one of those on sale: the longest name that stands there. -> { id, name, price: "from $54,675" }, or null where it is the one called `now`.
+  const seen = (d, shows, now) => { const s = ` ${String(shows || '').replace(/\u2060/g, '').replace(/[(),\u00a0]/g, ' ')} `, l = sale(d).map(t => [t, t.name.replace(/ (Sedan|Hatchback)$/, '')]).filter(([, n]) => s.includes(` ${n} `)), n = l.reduce((b, [, n]) => n.length > b.length ? n : b, ''), same = l.filter(x => x[1] === n).map(([t]) => t); return n && n !== now?.replace(/ (Sedan|Hatchback)$/, '') ? { id: same[0].id, name: n, price: `${same.length > 1 ? 'from ' : ''}$${same[0].price.toLocaleString('en-US')}` } : null; };
   // A pickup's trim comes with several cabs, so the cab is part of what it is called.
   const cab = t => /cab|crew/i.test(t.body || '') ? t.body : '';
   // The body a trim comes in, where a car has more than one: a pickup's cab, two or four doors, sedan or hatchback, or the long one with three rows that Jeep and Tesla call L.
@@ -90,5 +92,5 @@ globalThis.Versions = (() => {
   const and = l => l.length < 2 ? l[0] || '' : `${l.slice(0, -1).join(', ')} and ${l.at(-1)}`;
   const links = (d, src) => [...new Map((src || []).map(k => d.sources.find(s => s.id === k)?.url).filter(Boolean).map(u => [new URL(u).hostname.replace('www.', ''), u]))];
 
-  return { canada, north, sale, match, like, loose, spec, pulls, cab, shape, body, bare, long, called, line, table, split, gains, common, wishes, WISHES, rank, and, links };
+  return { canada, north, sale, seen, match, like, loose, spec, pulls, cab, shape, body, bare, long, called, line, table, split, gains, common, wishes, WISHES, rank, and, links };
 })();

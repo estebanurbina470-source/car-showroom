@@ -2,7 +2,7 @@
 // The file: { "a": the degrees of each picture (0 front, 90 left side, 180 back), "real": which of them are photographs, "f": the pictures, WebP in base64 }. The pictures are read while they come, so the car can turn a little as soon as the first ones are there.
 // Unpacked they need a lot of room. Only those near the one on the screen are kept, and they are unpacked just ahead of the turn.
 // Seen from the front a car is narrow, from the side it is long. `fit` has the middle and the size of the car for each direction, so that it stays in the middle and fills the same room; `floor`: how far down the picture it stands.
-// Turn.open(box, { src, fit, floor, still (a picture of the same car, there at once), at (degrees to begin with), sway (turn it a little once it can, to show that it turns), told (degrees, is it a photograph) }) → { to, key, hold (element, when it may), rest, wake, ready, stop, angle }
+// Turn.open(box, { src, fit, floor, still (a picture of the same car, there at once), at (degrees to begin with), sway (turn it a little once it can, to show that it turns), few (read only the pictures for that small turn, a fifth of them, until `more` is called), told (degrees, is it a photograph) }) → { to, key, more, hold (element, when it may), rest, wake, ready, stop, angle }
 const Turn = (() => {
   const KEEP = 44, mod = a => (a % 360 + 360) % 360, gap = (a, b) => mod(b - a + 180) - 180, bytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)), soft = t => t < .5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2;
 
@@ -16,7 +16,7 @@ const Turn = (() => {
     }
   }
 
-  function open(box, { src, fit, floor = .65, still, at = 34, sway = false, told = () => {} }) {
+  function open(box, { src, fit, floor = .65, still, at = 34, sway = false, few = false, told = () => {} }) {
     const cv = document.createElement('canvas'), cx = cv.getContext('2d'), calm = matchMedia('(prefers-reduced-motion:reduce)'), pics = [], kept = new Map(), busy = new Set();
     let a = null, real = [], ang = at, vel = 0, aim = null, on = -1, was = -1, dir = 1, raf = 0, last = 0, wish = null, over = false, full = false, held = false, first = 1e9; const here = () => full || pics.length > first; /* it stands still until the picture it stands there with has come */ cv.setAttribute('aria-hidden', 'true'); cv.style.transformOrigin = `50% ${floor * 100}%`; box.append(cv);
     const pose = v => { if (!fit) return; const n = fit.length, x = mod(v) / 360 * n, i = Math.floor(x), t = x - i, a = fit[i % n], b = fit[(i + 1) % n], z = a[1] + (b[1] - a[1]) * t; cv.style.transform = `translate(${((.5 - a[0] - (b[0] - a[0]) * t) * z * 100).toFixed(2)}%) scale(${z.toFixed(3)})`; };
@@ -56,13 +56,15 @@ const Turn = (() => {
       const all = [['pointerdown', down], ['pointermove', move], ['pointerup', up], ['pointercancel', up]]; for (const [n, f] of all) el.addEventListener(n, f); undo.push(() => { for (const [n, f] of all) el.removeEventListener(n, f); });
     }
     const undo = [], look = new ResizeObserver(size); look.observe(box);
-    const ready = read(src, () => over, j => { a = j.a; real = j.real; first = a.reduce((b, x, i) => Math.abs(gap(x, at)) < Math.abs(gap(a[b], at)) ? i : b, 0); }, s => {
-      pics.push(new Blob([bytes(s)], { type: 'image/webp' })); const n = pics.length; if (n === first + 1) { if (wish !== null) to(wish); size(); draw(); }
+    let less = few, reading = false; const enough = () => less && a && a[pics.length - 1] > at + 34;
+    const take = () => { let k = 0; reading = true; return read(src, () => over || enough(), j => { a = j.a; real = j.real; first = a.reduce((b, x, i) => Math.abs(gap(x, at)) < Math.abs(gap(a[b], at)) ? i : b, 0); }, s => {
+      if (k++ < pics.length) return; pics.push(new Blob([bytes(s)], { type: 'image/webp' })); const n = pics.length; if (n === first + 1) { if (wish !== null) to(wish); size(); draw(); }
       // Two thirds of the way to the side are there: a small turn and back again says that it can be turned.
       if (sway && !held && !calm.matches && a[n - 1] > at + 34 && a[n - 2] <= at + 34) send(1, 3400, k => 26 * Math.sin(Math.PI * soft(k)));
-    }).then(() => { if (over) return; if (!a || pics.length !== a.length) throw Error('part of it is missing'); full = true; size(); draw(); if (wish !== null) to(wish); });
+    }).then(() => { reading = false; if (over || enough()) return; if (!a || pics.length !== a.length) throw Error('part of it is missing'); full = true; size(); draw(); if (wish !== null) to(wish); }); };
+    let ready = take();
     if (still) { const m = new Image(); m.src = still; m.decode().then(() => { if (!over && on < 0) { size(); put(m); pose(at); box.classList.add('live'); } }).catch(() => {}); }
-    return { to, hold, ready, nudge() { if (here() && !calm.matches) send(1, 1500, k => 20 * Math.sin(Math.PI * soft(k))); }, rest() { vel = 0; aim = null; for (const [k, p] of kept) if (k !== on) { p.close?.(); kept.delete(k); } }, wake: draw, key(by) { if (!here()) return; held = true; aim = wish = null; vel = 0; dir = by < 0 ? -1 : 1; const n = pics.length, i = near(ang) + by; ang = a[full ? (i + a.length) % a.length : Math.max(0, Math.min(n - 1, i))]; draw(); }, get angle() { return ang; }, get shown() { return on; }, get count() { return pics.length; }, stop() { over = true; cancelAnimationFrame(raf); look.disconnect(); undo.forEach(f => f()); for (const p of kept.values()) p.close?.(); kept.clear(); cv.remove(); } };
+    return { to, hold, get ready() { return ready; }, more() { if (less) { less = false; if (!reading) ready = take(); } return ready; }, nudge() { if (here() && !calm.matches) send(1, 1500, k => 20 * Math.sin(Math.PI * soft(k))); }, rest() { vel = 0; aim = null; for (const [k, p] of kept) if (k !== on) { p.close?.(); kept.delete(k); } }, wake: draw, key(by) { if (!here()) return; held = true; aim = wish = null; vel = 0; dir = by < 0 ? -1 : 1; const n = pics.length, i = near(ang) + by; ang = a[full ? (i + a.length) % a.length : Math.max(0, Math.min(n - 1, i))]; draw(); }, get angle() { return ang; }, get shown() { return on; }, get count() { return pics.length; }, stop() { over = true; cancelAnimationFrame(raf); look.disconnect(); undo.forEach(f => f()); for (const p of kept.values()) p.close?.(); kept.clear(); cv.remove(); } };
   }
   return { open, gap };
 })();

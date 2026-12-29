@@ -84,5 +84,6 @@ export function storyPart(kit, c, root) {
   return { title: `The ${me} in one minute`, data };
 }
 // The button that starts it. It says what you get, and it is the only thing on the first screen that moves.
-export const storyButton = (s, { esc, F }) => s ? `<p class="c-min"><button type="button" data-minute><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6L19 12z"/></svg>${esc(F.whole(s.title))}</button></p>` : '';
+// `brief`: the switch between outside and inside stands in the same row on a phone, so there the button says it in three words.
+export const storyButton = (s, { esc, F }, brief) => s ? `<p class="c-min"><button type="button" data-minute${brief ? ` aria-label="${esc(s.title)}"` : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6L19 12z"/></svg>${brief ? `<span class="c-long">${esc(F.whole(s.title))}</span><span class="c-few">In one minute</span>` : esc(F.whole(s.title))}</button></p>` : '';
 export const storyData = s => s ? `<script type="application/json" id="minute">${JSON.stringify(s.data).replace(/</g, '\\u003c')}</script>` : '';
