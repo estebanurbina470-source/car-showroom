@@ -379,7 +379,7 @@
 
   async function start(saved) {
     if (self.moved(location.hash)) return; // On its way to the car's own page
-    try { [CARS, MEDIA] = await Promise.all([get('data/cars.json'), get('data/media.json').catch(() => ({}))]); let crash; [RECALLS, OWN, PAIRS, crash] = await Promise.all([get('data/recalls.json').catch(() => null), get('data/ownership.json').catch(() => null), get('data/pairs.json').catch(() => []), get('data/crash.json').catch(() => null)]); F.owned(CARS, OWN); F.crashed(CARS, crash); deepIds = await get('data/deep/index.json').catch(() => []); } catch { $('card').innerHTML = '<h2>The cars could not be loaded</h2><p>Check your connection and reload the page.</p>'; return; }
+    try { let crash; const or = (f, none) => get(`data/${f}.json`).catch(() => none); [CARS, MEDIA, RECALLS, OWN, PAIRS, crash, deepIds] = await Promise.all([get('data/cars.json'), or('media', {}), or('recalls', null), or('ownership', null), or('pairs', []), or('crash', null), or('deep/index', [])]); F.owned(CARS, OWN); F.crashed(CARS, crash); } catch { $('card').innerHTML = '<h2>The cars could not be loaded</h2><p>Check your connection and reload the page.</p>'; return; }
     let old = saved; if (!old?.cars) try { old = JSON.parse(localStorage.getItem(KEY)); } catch {}
     if (old?.cars) { for (const k in st) if (old[k] != null) st[k] = old[k]; st.garage = { ...F.GARAGES[1][1], ...Object.fromEntries(DIMS.map(([k, , lo, hi]) => [k, Math.min(hi, Math.max(lo, +st.garage?.[k] || F.GARAGES[1][1][k]))])) }; }
     const [hc, hp, hw, hx] = location.hash.slice(1).split('/'), h = named(hc); if (h.length) { st.cars = h; st.slot = 0; }

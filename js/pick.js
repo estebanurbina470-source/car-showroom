@@ -54,7 +54,7 @@ globalThis.Pick = (() => {
     box?.addEventListener('click', e => { const b = e.target.closest('button'), k = b?.dataset.want; if (k) { want = want.includes(k) ? want.filter(o => o !== k) : [...want, k]; const r = find(D, want); use((r.hit || r.near).t.i); } else if (b?.dataset.trim) use(b.dataset.trim); });
     document.addEventListener('numbers', draw);
     // `#which/awd.warm` ticks those wishes, `#which/us-ex-awd` and `#cost/us-ex-awd` name a trim. An address with a slash is no id on the page, so the page goes there itself.
-    function asked() { const [part, words] = location.hash.slice(1).split('/'), at = words && ['which', 'cost', 'trims'].includes(part) && $(part); if (!at) return; const t = told(D, words); want = t.want; if (t.id) id = t.id; draw(); sums?.draw(); at.scrollIntoView({ behavior: 'instant' }); }
+    function asked() { const [part, words] = location.hash.slice(1).split('/'), at = words && ['which', 'cost', 'trims'].includes(part) && $(part); if (!at) return; const t = told(D, words); want = t.want; if (t.id) id = t.id; draw(); sums?.draw(); landOn(at); }
     addEventListener('hashchange', asked); draw(); asked();
     return { use, get trim() { return now(); } };
   }

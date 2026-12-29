@@ -51,7 +51,7 @@ export function wall(kit, root) {
 
 // "Knobs or a screen?" on the front page: four cabins that answer it in four ways, and a row of parts to choose from. js/front.js moves them.
 const FOUR = ['honda-cr-v', 'jeep-wrangler', 'hyundai-ioniq-5', 'tesla-model-y'], PARTS = ['climate', 'screen', 'cluster', 'wheel', 'gear'];
-export function quartet(kit, seat, some) {
+export function quartet(kit, seat) {
   const { CARS, MEDIA, F, name } = kit, { text } = pieces(kit), cars = seat && FOUR.map(id => CARS.find(c => c.id === id)).filter(c => c && seat.cars[c.id]?.cut); if (cars?.length !== 4) return '';
   // The frame is a square, and the photograph is 3 wide and 2 high. It moves until the part fills most of the frame, and never so far that an edge shows.
   const view = (c, id) => { const { cut, few } = seat.cars[c.id], [x, y, w, h] = cut[few[id].at].map(n => n / 100), k = Math.max(1, Math.min(.8 / (1.5 * w), .56 / h, 2.1)), wide = 1 / (1.5 * k), high = 1 / k, left = Math.min(1 - wide, Math.max(0, x + w / 2 - wide / 2)), up = Math.min(1 - high, Math.max(0, y + h / 2 - high * .42)); return `--k:${k.toFixed(3)};--x:${(-left * 100).toFixed(2)}%;--y:${(-up * 100).toFixed(2)}%`; };
@@ -59,5 +59,5 @@ export function quartet(kit, seat, some) {
   const first = seat.parts[PARTS[0]];
   return `<section class="u-in" id="inside"><div class="open"><h2 data-rise>${first.head}</h2><p class="sub" role="status">${first.sums['']}</p><div class="tabs" role="group" aria-label="Which part">${PARTS.map((id, i) => `<button type="button" data-part="${id}" data-head="${seat.parts[id].head}" data-sum="${seat.parts[id].sums['']}" data-say="${text(seat.parts[id].say)}" aria-pressed="${!i}">${seat.parts[id].name}</button>`).join('')}</div></div>
 <div class="u-four">${cars.map(one).join('')}</div>
-<div class="u-more"><p>${text(first.say)}</p><a class="btn main" href="cars/#inside/${PARTS[0]}">See every cabin</a></div><p class="note">${some}</p></section>`;
+<div class="u-more"><p>${text(first.say)}</p><a class="btn main" href="cars/#inside/${PARTS[0]}">See every cabin</a></div></section>`;
 }

@@ -21,8 +21,11 @@ const SRC = {
 };
 // The glass car that opens this page and stands on the home page: gas, hybrid and electric in one place, and what each part is for, in general. A car's own page says what that car has there (tools/works.mjs).
 // ask: the way to the questions below, '#' on this page. tag: the heading's own. now: it is on the first screen.
+const THREE = kit => { const byId = id => kit.CARS.find(c => c.id === id), gas = byId('honda-cr-v'); return [gas, gas.also[0], byId('tesla-model-y')]; };
+// What the drawings show and where the figures come from: under the car on this page, and in the small print at the end of the home page.
+export const drawn = kit => `Our own drawings, of the ${kit.list(THREE(kit).map(c => kit.esc(kit.F.whole(kit.short(c)))))}. They show roughly where things sit, not exactly what they look like. The energy figures are from the <a href="${SRC.energy[1]}">US Department of Energy and EPA</a>, for city and highway together unless the text says otherwise.`;
 export function lesson(kit, root, ask, tag, now) {
-  const { F, V, CARS, U, usd, short, works, deep } = kit, byId = id => CARS.find(c => c.id === id), gas = byId('honda-cr-v'), hybrid = gas.also[0], volt = byId('tesla-model-y'), to = (id, t) => [`${ask}${id}`, t], span = l => [Math.min(...l), Math.max(...l)];
+  const { F, V, CARS, U, usd, short, works, deep } = kit, [gas, hybrid, volt] = THREE(kit), to = (id, t) => [`${ask}${id}`, t], span = l => [Math.min(...l), Math.max(...l)];
   const tank = c => { const d = deep[c.id], t = d && (d.trims.find(t => t.id === c.version) || V.match(d, c) || V.like(d, c)); return t && +V.spec(d, t, 'tank') || 0; }, far = c => Math.round(tank(c) * c.mpg / 10) * 10, reach = span(CARS.filter(c => /Gas/.test(c.fuel) && c.mpg && tank(c)).map(far)), room = kind => span(CARS.filter(c => c.type === kind && c.clear).map(c => c.clear));
   const [suv, sedan] = [room('SUV'), room('Sedan')], inches = n => +n.toFixed(1);
   const same = {
@@ -50,10 +53,9 @@ export function lesson(kit, root, ask, tag, now) {
   // Ten drops or ten sparks, as many of them lit as move the car.
   function ten(n, k) { const one = k === 'fuel' ? 'M12 3c4 5.500 7 9 7 13a7 7 0 0 1-14 0c0-4 3-7.500 7-13z' : 'M14 2 5 14h5.500L9 23l10-13h-6z'; return `<svg class="i-ten ${k}" viewBox="0 0 316 26" role="img" aria-label="${n} of 10">${Array.from({ length: 10 }, (_, i) => `<path${i < n ? ' class="on"' : ''} transform="translate(${i * 32 - 5})" d="${one}"/>`).join('')}</svg>`; }
   if (tank(hybrid) !== tank(gas)) throw new Error('The hybrid’s tank no longer holds as much as the gas car’s: its sentence in lesson() needs a look.');
-  const kinds = [['gas', 'Gas'], ['hybrid', 'Hybrid'], ['volt', 'Electric']], note = `Our own drawings, of the ${list3(kit, [gas, hybrid, volt])}. They show roughly where things sit, not exactly what they look like. The energy figures are from the <a href="${SRC.energy[1]}">US Department of Energy and EPA</a>, for city and highway together unless the text says otherwise.`;
+  const kinds = [['gas', 'Gas'], ['hybrid', 'Hybrid'], ['volt', 'Electric']], note = ask === '#' ? drawn(kit) : `Our own drawings. Energy: <a href="${SRC.energy[1]}">US Department of Energy and EPA</a>.`;
   return several([gas, hybrid, volt].map((c, i) => inside(kit, c, root, { say: SAY[kinds[i][0]], road: ask === '#' ? moments(kit, c, works[F.key(c)], root, { all: true }) : [], head: `<${tag}${tag === 'h2' ? ' data-rise' : ''}>How cars work<span class="sub">Tap any part.</span></${tag}>`, note, ways: ask !== '#' && `<a class="btn" href="${ask}kinds">All nine questions</a><a class="btn" href="${ask}words">Look up a word</a>`, kind: kinds[i][0], kinds, now: now && !i })), ` i-lesson${now ? ' first' : ''}`);
 }
-const list3 = (kit, l) => kit.list(l.map(c => kit.esc(kit.F.whole(kit.short(c)))));
 
 export function learnPage(kit) {
   const { F, V, CARS, U, M, esc, usd, name, short, list, link, still, credit, page, places, sky, deep: DEEP, top: TOP } = kit, { text } = pieces(kit), root = '../', byId = id => CARS.find(c => c.id === id);

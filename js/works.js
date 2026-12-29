@@ -118,7 +118,7 @@ const Works = (() => {
       if (!e.target.closest('button,.i-see')) return; const s = cars[at], edge = o => o.getBoundingClientRect(), see = s.querySelector('.i-see'), say = edge(s.querySelector('.i-one.on')), switched = e.target.closest('.tabs'), { top, bottom, height } = edge(see);
       const road = e.target.closest('.i-route'); if (say.top > bottom - 40 || (road && top < 0)) bring(switched ? edge(switched).top : road ? top + height * see.style.getPropertyValue('--y0') - 24 : Math.min(...each[at].names.map(b => edge(b).top)), say.bottom, road);
     });
-    const go = () => { const [name, ...rest] = location.hash.slice(1).split('/'), kind = more ? kinds.indexOf(rest[0]) : -1, id = rest[kind < 0 ? 0 : 1]; if (name !== 'works' || !rest.length) return; show(Math.max(kind, 0), id || 'all'); all.scrollIntoView(); }; go(); addEventListener('hashchange', go);
+    const go = () => { const [name, ...rest] = location.hash.slice(1).split('/'), kind = more ? kinds.indexOf(rest[0]) : -1, id = rest[kind < 0 ? 0 : 1]; if (name !== 'works' || !rest.length) return; show(Math.max(kind, 0), id || 'all'); landOn(all); }; go(); addEventListener('hashchange', go);
   }
   // Where the names stand in one row that is wider than the screen, the chosen one comes to its middle.
   const middle = (row, b) => { const r = b.getBoundingClientRect(), o = row.getBoundingClientRect(); row.scrollBy({ left: r.left + r.width / 2 - o.left - o.width / 2, behavior: 'smooth' }); };
@@ -126,7 +126,7 @@ const Works = (() => {
   if (room?.matches('.q-in')) {
     const [see, row] = ['.q-see', '.q-names'].map(s => room.querySelector(s)), edge = o => o.getBoundingClientRect(), it = sit([room], id => { const b = row.querySelector(`[data-i=${id}]`); if (b && row.scrollWidth > row.clientWidth) middle(row, b); });
     room.addEventListener('click', e => { if (!e.target.closest('button,.q-see')) return; const say = edge(room.querySelector('.q-one.on')); if (say.top > edge(see).bottom) bring(edge(see).top, say.bottom); });
-    const go = () => { const [name, id] = location.hash.slice(1).split('/'); if (name !== 'cabin' || !id) return; it.pick(id); room.scrollIntoView(); }; go(); addEventListener('hashchange', go);
+    const go = () => { const [name, id] = location.hash.slice(1).split('/'); if (name !== 'cabin' || !id) return; it.pick(id); landOn(room); }; go(); addEventListener('hashchange', go);
   }
   return { open, road, sit, part, cabin, glide, middle, bring, at: at$ };
 })();

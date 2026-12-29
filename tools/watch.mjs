@@ -63,5 +63,5 @@ export function watchPart({ Signs, S, esc, short }, { text }, c, root, art, list
 <svg viewBox="${V.x} ${V.y} ${V.w} ${V.h}" aria-hidden="true">${w.off}${keys.map(k => w.draw(k).replace('<g ', k === key(all[first]) ? '<g class="on" ' : '<g ')).join('\n')}</svg></div>
 <div class="w-say" aria-live="polite">${all.map((f, i) => `<div data-i="${i}"${i === first ? ' class="on"' : ''}><h4>${text(S.plain(f))}</h4><p>${text(f.plain)}</p><p class="w-at">${where(f)} <a href="${to(f)}">Watch it work</a></p></div>`).join('')}</div></div>
 <div class="w-list">${lists.map(list).join('')}<p class="note">We list only what we could confirm, so the ${text(short(c))} may have more.${unsure.length ? ` Not confirmed yet: ${text(and(unsure.map(n => { const k = Signs.of(n)[0]; return CALLED[k] || Signs.of(n)[1].toLowerCase(); })))}.` : ''}</p></div></div>
-<p class="note">The car and its areas are our own drawing. They show where a feature looks, not how far. <a href="${root}learn/#helpers">What these features can and can’t do</a></p>`;
+<p class="note">Our own drawing. It shows where each feature looks, not how far. <a href="${root}learn/#helpers">What they can and can’t do</a></p>`;
 }

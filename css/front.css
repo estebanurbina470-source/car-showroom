@@ -81,7 +81,7 @@
 .u-car{position:relative;aspect-ratio:1;overflow:hidden;background:#1b1f21;color:#fff;text-decoration:none}.u-car i{position:absolute;inset:0 auto 0 0;width:150%;overflow:hidden;transform:scale(var(--k)) translate(var(--x),var(--y));transform-origin:0 0;transition:transform .65s var(--ease)}
 .u-car img{position:absolute;inset:0 0 auto;width:100%;max-width:none;height:100%}.u-car img[data-half]{height:200%}.u-car img[data-half="1"]{top:-100%}.u-car svg{position:absolute;inset:0;width:100%;height:100%}.u-car path{fill:none;stroke:#fff;stroke-width:calc(2.5px/var(--k));vector-effect:non-scaling-stroke;animation:u-ring .3s .5s backwards}@keyframes u-ring{from{opacity:0}}
 .u-car span{position:absolute;inset:auto 0 0;display:flex;flex-direction:column;gap:3px;padding:clamp(40px,5vw,84px) clamp(12px,1.4vw,26px) clamp(11px,1.3vw,24px);background:linear-gradient(#0b0c0d00,#0b0c0db3 46%,#0b0c0de6);line-height:1.2;text-wrap:balance}.u-car b{font-size:clamp(14px,1.1vw,18px);font-weight:500;color:#ffffffc9}.u-car strong{font-size:clamp(17px,1.65vw,30px);font-weight:450;font-stretch:108%;letter-spacing:-.018em}
-@media(hover:hover){.u-car:hover strong{text-decoration:underline 1px;text-underline-offset:5px}}@media(max-width:1179px){.u-in .open{display:block}.u-in .open .tabs{margin:18px calc(var(--g)*-1) 0;padding-inline:var(--g)}}@media(max-width:760px){.u-four{grid-template-columns:repeat(2,minmax(0,1fr))}.u-more{display:block}.u-more .btn{margin-top:20px}}@media(prefers-reduced-motion:reduce){.u-car i{transition:none}.u-car path{animation-delay:0s}}
+@media(hover:hover){.u-car:hover strong{text-decoration:underline 1px;text-underline-offset:5px}}@media(max-width:1179px){.u-in .open{display:block}.u-in .open .tabs{margin:18px calc(var(--g)*-1) 0;padding-inline:var(--g)}}@media(max-width:760px){.u-four{grid-template-columns:repeat(2,minmax(0,1fr))}.u-car:is(:nth-child(2),:nth-child(3)){display:none}/* the first and the last: a knob and a screen */.u-more{display:block}.u-more .btn{margin-top:20px}}@media(prefers-reduced-motion:reduce){.u-car i{transition:none}.u-car path{animation-delay:0s}}
 
 /* Three ways in at the end: a strong picture of the car in the showroom, and beside it a trunk to load and what is coming */
 .ways{display:grid;grid-template:1fr 1fr/minmax(0,7fr) minmax(0,5fr);gap:2px;height:clamp(500px,45vw,860px);background:var(--paper)}
@@ -114,6 +114,10 @@
 .ways{grid-template:auto auto/minmax(0,1fr) minmax(0,1fr);height:auto}.way{min-height:max(62vw,268px);padding:22px 16px 20px 20px}.way.first{grid-area:1/1/auto/-1;min-height:min(112vw,500px);padding-top:34px}.way:not(.first) h2{font-size:clamp(21px,5.4vw,30px)}.way .btn{left:20px;bottom:8px}.way.first .btn{bottom:34px}.way.first small{right:auto;left:var(--g);bottom:12px}.way>img{right:-14%;bottom:42px;width:112%}.way.night>img{right:-20%;bottom:52px;width:128%}.way.first picture{inset:0;-webkit-mask:none;mask:none}.way.first picture img{object-position:50% 44%}
 }
 @media(max-width:599px){.way.drawn>img{right:-30%;bottom:58px;width:150%}}
+/* A phone has met the car twice by now, so it goes straight on to the other two ways. The showroom opens from the best sellers. */
+@media(max-width:760px){.way.first{display:none}}
+/* The small print of the whole page, in one closed line at its end */
+.u-end{padding-block:clamp(4px,1vw,16px) clamp(28px,3vw,52px)}.u-end .more{border-top:0}
 @media(min-width:600px) and (max-width:899px){.way.first{min-height:clamp(440px,64vw,576px)}.way.first picture{inset:8% 0 -4%;-webkit-mask:linear-gradient(#0000,#000 22%);mask:linear-gradient(#0000,#000 22%)}.way.first picture img{object-position:62% 50%}.way.drawn>img{right:-7%;bottom:-3%;width:96%}}
 /* On a narrow phone both buttons of an answer still stand in one row */
 @media(max-width:389px){.dark .info .acts{gap:4px 16px}.dark .info .btn.main{padding-inline:20px}}

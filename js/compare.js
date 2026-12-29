@@ -70,7 +70,7 @@
     five(); document.addEventListener('numbers', five);
     // The pair in the address comes first, then the one picked last on this device. `#a--b/cost` names a part of the page, or of the page the two have of their own. `honda-cr-v.us-sport-fwd` is a car in one trim: its hybrid where that is what the trim is.
     const car = t => BY[t] ? t : cars.find(c => c.i && `${c.i}.${c.u}` === t)?.id || t.split('.')[0], pair = t => { const l = String(t || '').split('--').map(car); return l.length === 2 && l[0] !== l[1] && l.every(id => BY[id]) ? l : null; };
-    const asked = () => { const [t, part] = location.hash.slice(1).split('/'), x = pair(t), p = x && part && own(x); if (p) location.replace(`${root}compare/${p.join('-vs-')}/#${part}`); else if (x) { show(x); if (part) ($(part) || $('numbers')).scrollIntoView({ behavior: 'instant' }); } return x; };
+    const asked = () => { const [t, part] = location.hash.slice(1).split('/'), x = pair(t), p = x && part && own(x); if (p) location.replace(`${root}compare/${p.join('-vs-')}/#${part}`); else if (x) { show(x); if (part) landOn($(part) || $('numbers')); } return x; };
     let kept = null; try { kept = pair(localStorage.getItem(KEY)); } catch {} if (!asked() && kept) show(kept); addEventListener('hashchange', asked);
   }
 }

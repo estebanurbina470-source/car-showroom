@@ -45,8 +45,14 @@ export function pieces(kit) {
   // Each of the institute's results as four small bars and its word, the one with a passenger in back first. `about` says what the results don't cover.
   const graded = v => `${F.bars(v)}<span>${esc(v)}</span>`;
   // The grades of all its tests in a few words: "5 good, 3 acceptable, 1 poor".
-  const tally = l => { const n = [4, 3, 2, 1].map(g => [l.filter(t => F.grade(t[1]) === g).length, ['poor', 'marginal', 'acceptable', 'good'][g - 1]]).filter(t => t[0]); return n.length > 1 || l.length < 2 ? n.map(t => t.join(' ')).join(', ') : `All ${l.length} ${n[0][1]}`; };
-  const institute = c => { const l = F.graded(c.tests?.ratings), more = `${c.tests?.note ? `${text(c.tests.note)} ` : ''}`; return l.length ? `<div class="s-inst" data-fold="tests"><h3 data-head>In the insurance institute’s tests<span class="gist">${tally(l)}</span></h3><div class="rest"><ul class="grades">${l.map(([t, v]) => `<li><span>${t}</span><b>${graded(v)}</b></li>`).join('')}</ul><p class="note">Good is the best result, then Acceptable, Marginal and Poor. ${more}Checked ${esc(F.day(kit.crashData.checked))}. ${kit.link('See the results', c.tests.src)}.</p></div></div>` : more ? `<p class="note">${more}${kit.link('See its results', c.tests.src)}.</p>` : ''; };
+  const tally = l => { const n = [4, 3, 2, 1].map(g => [l.filter(t => F.grade(t[1]) === g).length, ['poor', 'marginal', 'acceptable', 'good'][g - 1]]).filter(t => t[0]); return n.length > 1 || l.length < 2 ? n.map(t => t.join('\u00a0')).join(', ') : `All ${l.length} ${n[0][1]}`; };
+  const institute = c => { const l = F.graded(c.tests?.ratings), more = `${c.tests?.note ? `${text(c.tests.note)} ` : ''}`; return l.length ? `<div class="s-inst"><h3>In the insurance institute’s tests</h3><ul class="grades">${l.map(([t, v]) => `<li><span>${t}</span><b>${graded(v)}</b></li>`).join('')}</ul><p class="note">Good is the best result, then Acceptable, Marginal and Poor. ${more}Checked ${esc(F.day(kit.crashData.checked))}. ${kit.link('See the results', c.tests.src)}.</p></div>` : more ? `<p class="note">${more}${kit.link('See its results', c.tests.src)}.</p>` : ''; };
+  // Every single crash result of a car. On a phone all of them stand behind one line, which says how the car did. An award is news, so it always stands before them.
+  const crashes = c => {
+    const l = tests(c), g = F.graded(c.tests?.ratings), one = `${tested(c)}${c.iihs ? '' : award(c)}${institute(c)}`, few = l.map(([t, n]) => `${t.replace(' crash', '').toLowerCase()} ${n}`);
+    const did = [few.length && `${kit.cap(kit.list(few))} of 5 stars.`, g.length && `Insurance institute: ${tally(g).replace(/^A/, 'a')}.`].filter(Boolean).join(' ');
+    return `${c.iihs ? award(c) : ''}${did ? `<div class="s-by" data-fold="tests"><h3 class="tap" data-head>Crash by crash<span class="gist">${did}</span></h3><div class="rest">${one}</div></div>` : one}`;
+  };
   // Two of them as a page's title, each on a line of its own. The longer line sets the size of the letters.
   // Long names leave out the makes on a small phone (css/sheet.css), and `--m` is the longest line then.
   const versusTitle = ([a, b]) => { const [n, m] = [name, short].map(f => Math.max(f(a).length, f(b).length + 3)); return `<h1 style="--n:${n};--m:${m}"${n > 18 ? ' class="long"' : ''}>${swap(a, 'First car')} ${swap(b, 'Second car', 'or ')}</h1>`; };
@@ -56,5 +62,5 @@ export function pieces(kit) {
     return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(`The ${name(c)} from above: ${U.len(c.len)} long, ${U.len(c.wid)} wide without the mirrors.`)}"><image href="${root}${pic.src || `pictures/top/${c.id}.webp`}" x="${r1(x0 + c.len / 2 - pl / 2)}" y="${r1(mid - pw / 2)}" width="${r1(pl)}" height="${r1(pw)}"/><path d="M${r1(x0)} ${r1(low)}H${r1(x1)}${end(x0, low)}${end(x1, low)}M${r1(side)} ${r1(y0)}V${r1(y1)}${end(side, y0, 1)}${end(side, y1, 1)}"/><text x="${r1(x0 + c.len / 2)}" y="${r1(low + 15)}" text-anchor="middle">${U.len(c.len)}</text><text x="${r1(side + 7)}" y="${r1(mid + 4)}">${U.len(c.wid)}</text></svg>`;
   }
 
-  return { text, whole, swap, sized, versusTitle, icons, six, sign, near$, nth, num, star, linked, measures, scale, garage, recalls, calls, tests, rated, tested, award, graded, institute };
+  return { text, whole, swap, sized, versusTitle, icons, six, sign, near$, nth, num, star, linked, measures, scale, garage, recalls, calls, tests, rated, tested, award, graded, tally, crashes };
 }

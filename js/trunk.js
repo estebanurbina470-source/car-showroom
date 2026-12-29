@@ -24,12 +24,22 @@ const Trunk = (() => {
         gl_FragColor = vec4(k, A * show * (1. - smoothstep(far.x, far.y, vD)));
       }`,
   };
+  // A model as tools/pack-things.mjs wrote it. Every triangle shares an edge with one before it or starts anew (h), names its third corner by how long ago it was new (x, 0: now), and a new corner is a small step (p, u, a) from where the edge suggests it.
+  const unpack = m => {
+    const num = s => Uint16Array.from(s, c => (c = c.charCodeAt(0)) - (c > 92 ? 36 : 35)), step = v => v & 1 ? -(v + 1) / 2 : v / 2, [h, x, a] = [m.h, m.x, m.a].map(num), p = m.p.map(num), u = m.u.map(num), n = m.n, P = new Int32Array(n * 3), U = new Int32Array(n * 3), i = new Uint16Array(h.length * 3), pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), col = new Float32Array(n * 3); let hi = 0, r = 0;
+    const corner = (e0, e1, e2) => {
+      const v = x[r++]; if (v) return hi - v; const k = hi++ * 3, near = e0 >= 0, by = near ? e1 * 3 : k - 3;
+      for (let j = 0; j < 3; j++) { P[k + j] = step(p[j][k / 3]) + (near ? P[e0 * 3 + j] + P[e1 * 3 + j] - P[e2 * 3 + j] : k ? P[k - 3 + j] : 0); U[k + j] = step((j < 2 ? u[j] : a)[k / 3]) + (by >= 0 ? U[by + j] : 0); pos[k + j] = P[k + j] * m.s * IN; col[k + j] = 0; }
+      let s = U[k] / 63, t = U[k + 1] / 63; const z = 1 - Math.abs(s) - Math.abs(t); if (z < 0) [s, t] = [(1 - Math.abs(t)) * (s < 0 ? -1 : 1), (1 - Math.abs(s)) * (t < 0 ? -1 : 1)]; const l = Math.hypot(s, t, z) || 1; nor[k] = s / l; nor[k + 1] = t / l; nor[k + 2] = z / l; col.fill(.28 + .72 * Math.min(1, U[k + 2] / 31.75), k, k + 3); return k / 3;
+    };
+    h.forEach((how, t) => { const o = t * 3, e = how < 3 ? how : (how - 4) % 3, f = (t - 1 - (how < 3 ? 0 : (how - 4 - e) / 3)) * 3; if (how === 3) for (let j = 0; j < 3; j++) i[o + j] = corner(-1); else { i[o] = i[f + (e + 1) % 3]; i[o + 1] = i[f + e]; i[o + 2] = corner(i[o], i[o + 1], i[f + (e + 2) % 3]); } });
+    return { pos, nor, col, i };
+  };
   let files; const models = url => files ??= fetch(url).then(r => r.json()).then(d => {
     const mats = d.materials.map(([, r, g, b, rough, metal]) => { const m = new T.MeshStandardMaterial({ color: new T.Color(r, g, b), roughness: rough, metalness: metal, vertexColors: true, envMapIntensity: metal ? 1.15 : 1 }); return m; }), out = {};
     const at = Object.fromEntries(d.materials.map((m, i) => [m[0], mats[i]]));
     for (const [id, m] of Object.entries(d.models)) {
-      const b = Uint8Array.from(atob(m.b), c => c.charCodeAt(0)).buffer, n = m.n, p = new Int16Array(b, 0, n * 3), q = new Int8Array(b, n * 6, n * 4), i = new Uint16Array(b.slice(n * 10)), pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), col = new Float32Array(n * 3);
-      for (let k = 0; k < n; k++) { for (let j = 0; j < 3; j++) { pos[k * 3 + j] = p[k * 3 + j] * m.s * IN; nor[k * 3 + j] = q[k * 4 + j] / 127; } col[k * 3] = col[k * 3 + 1] = col[k * 3 + 2] = .28 + .72 * (q[k * 4 + 3] / 127); }
+      const { pos, nor, col, i } = unpack(m);
       const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setAttribute('normal', new T.BufferAttribute(nor, 3)); g.setAttribute('color', new T.BufferAttribute(col, 3)); g.setIndex(new T.BufferAttribute(i, 1)); m.g.forEach(([mat, a, c]) => g.addGroup(a, c, mat)); g.userData.keep = true; out[id] = g;
     }
     return { mats, at, geo: out };

@@ -90,7 +90,7 @@ globalThis.Learn = (() => {
     const [id, v] = decodeURIComponent(location.hash.slice(1)).split('/'), t = id && $(id); if (!t) return; const s = t.closest('.sec.fold:not(.open)'); if (s) lid(s).click();
     if (t.matches('details')) t.open = true; else if (!v) return;
     else if (id === 'power') { if (D.power.some(c => c[0] === v)) { state.power = v; power(); } } else if (id === 'towing') { $('load').value = v; tow(); } else [...t.querySelectorAll('[data-g]')].find(b => b.dataset.v === v)?.click();
-    t.scrollIntoView();
+    landOn(t);
   };
   addEventListener('hashchange', go); go();
   return api;
