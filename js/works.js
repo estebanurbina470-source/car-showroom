@@ -129,5 +129,32 @@ const Works = (() => {
     room.addEventListener('click', e => { if (!e.target.closest('button,.q-see')) return; const say = edge(room.querySelector('.q-one.on')); if (say.top > edge(see).bottom) bring(edge(see).top, say.bottom); });
     const go = () => { const [name, id] = location.hash.slice(1).split('/'); if (name !== 'cabin' || !id) return; it.pick(id); landOn(room); }; go(); addEventListener('hashchange', go);
   }
-  return { open, road, sit, part, cabin, piece, glide, middle, bring, at: at$ };
+  // A glass car for one word: the car, its parts that glow (g), what lies on the road (u, hidden where the car's outline l is), and what is drawn on it (d), all from learn/words.json. tools/shows.mjs says what the drawings are made of.
+  // ink: a canvas whose unit is one point of the picture. a: how strongly everything but the car glows. bare: without the car itself.
+  const lit = (ink, im, x, a = 1, bare) => {
+    const way = (c, l, X = 0) => { c.beginPath(); for (let i = 0; i < l.length; i += 2) c[i ? 'lineTo' : 'moveTo'](l[i] + X, l[i + 1]); }, rgba = (c, k) => c + Math.round(Math.max(0, Math.min(1, k)) * 255).toString(16).padStart(2, '0'), car = (c = ink) => c.drawImage(im, 0, 0, 1680, 1000, 0, 0, 1680, 1000);
+    // A part of the car, brighter and with a soft edge. Safari can't blur a canvas, so the edge is the shadow of a shape that stands outside.
+    const soft = l => { const o = Object.assign(document.createElement('canvas'), { width: 1680, height: 1000 }), c = o.getContext('2d'); c.shadowColor = '#fff'; c.shadowBlur = 70; c.shadowOffsetX = 4000; way(c, l, -4000); c.fill(); c.shadowColor = 'transparent'; c.globalCompositeOperation = 'source-in'; car(c); return o; };
+    const draw = {
+      line: (color, width, l, dash) => { way(ink, l); ink.strokeStyle = color; ink.lineWidth = width; ink.setLineDash(dash || []); ink.stroke(); },
+      area: (color, k, l, run, end) => { way(ink, l); let f = rgba(color, k); if (run) { f = ink.createLinearGradient(...run); f.addColorStop(0, rgba(color, k)); f.addColorStop(1, rgba(color, end)); } ink.fillStyle = f; ink.fill(); },
+      ink: (color, k, l) => { ink.globalCompositeOperation = 'source-over'; draw.area(color, k, l); },
+      glow: (color, k, X, Y, r) => { const f = ink.createRadialGradient(X, Y, 0, X, Y, r); f.addColorStop(0, rgba(color, k)); f.addColorStop(.35, rgba(color, k * .4)); f.addColorStop(1, rgba(color, 0)); ink.fillStyle = f; ink.fillRect(X - r, Y - r, r * 2, r * 2); },
+      spot: (k, l) => { const o = x.soft ||= soft(l); for (; k > 0; k--) { ink.globalAlpha = a * Math.min(1, k); ink.drawImage(o, 0, 0); } },
+      car: (k, size, X, Y) => { ink.save(); ink.translate(X, Y); ink.scale(size, size); ink.globalAlpha = a * k; car(); ink.restore(); },
+    }, all = l => { for (const [kind, ...s] of l || []) { ink.globalCompositeOperation = 'lighter'; ink.globalAlpha = a; draw[kind](...s); } ink.setLineDash([]); };
+    ink.lineJoin = ink.lineCap = 'round'; ink.globalCompositeOperation = 'source-over'; ink.globalAlpha = 1; if (!bare) car();
+    if (x.u) { ink.save(); if (x.l) { way(ink, x.l); ink.closePath(); ink.rect(-9e3, -9e3, 2e4, 2e4); ink.clip('evenodd'); } all(x.u); ink.restore(); }
+    ink.globalCompositeOperation = 'lighter'; ink.globalAlpha = a; for (const [X, Y, w, h, u, v] of x.g || []) ink.drawImage(im, u, v, w, h, X, Y, w, h);
+    all(x.d); ink.globalAlpha = 1; ink.globalCompositeOperation = 'source-over';
+  };
+  // The names of what a word shows, each with a line to its place. The box shows this piece of the picture: left, top, width, height. `within` moves names that would leave the box or the screen.
+  const tags = (x, [l, t, w, h]) => x.t.map(([n, X, Y, up]) => `<b${up > Y ? ' class="beneath"' : ''} style="left:${((X - l) / w * 100).toFixed(2)}%;top:${((Math.min(Y, up) - t) / h * 100).toFixed(2)}%;height:${(Math.abs(Y - up) / h * 100).toFixed(2)}%"><i>${n}</i></b>`).join('');
+  // Where two names stand in each other's way, they part, but each keeps its line.
+  const within = (box, l = 0, r = innerWidth) => {
+    const all = [...box.querySelectorAll('i')].map(i => { i.style.translate = ''; const { left, right, top, bottom, width } = i.getBoundingClientRect(); return { i, left, right, top, bottom, by: 0, most: width / 2 - 5 }; }).sort((p, q) => p.left + p.right - q.left - q.right), move = (p, d) => { p.by = Math.max(-p.most, Math.min(p.most, p.by + d)); };
+    for (let n = 0; n < 8; n++) all.forEach((p, k) => { for (const q of all.slice(k + 1)) { const on = p.right + p.by + 10 - q.left - q.by; if (on > 0 && p.top < q.bottom && q.top < p.bottom) { move(p, -on / 2); move(q, on / 2); } } });
+    for (const p of all) { p.by += Math.max(l + 10 - p.left - p.by, Math.min(0, r - 10 - p.right - p.by)); if (Math.abs(p.by) > .5) p.i.style.translate = `${Math.round(p.by)}px`; }
+  };
+  return { open, road, sit, part, cabin, piece, glide, middle, bring, lit, tags, within, at: at$ };
 })();
