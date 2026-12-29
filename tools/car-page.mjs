@@ -1,3 +1,4 @@
+import { pickWords } from './pick.mjs';
 import { pieces } from './pieces.mjs';
 import { hybridPart, payback } from './hybrid.mjs';
 import { ownersPart } from './owners.mjs';
@@ -40,16 +41,16 @@ ${look('')}
 
   // The trim to get, in each country we have one for.
   const land = (key, p) => {
-    const cad = key === 'CA' ? 'C' : '', t = d.trims.find(o => o.id === p.trim), base = all[0], got = key === 'US' && t ? (t === base ? { base: 1, add: S.step(d, t, null, U).add } : S.step(d, t, base, U)) : null, add = got ? [...got.add].sort((a, b) => a.rank - b.rank) : [], few = add.slice(0, 12), years = key === 'US' ? payback(kit, c, d, p.trim) : '';
+    const cad = key === 'CA' ? 'C' : '', t = d.trims.find(o => o.id === p.trim), got = key === 'US' && t ? pickWords(kit, d, t, p) : null, add = got ? got.add : [], few = add.slice(0, 12), years = key === 'US' ? payback(kit, c, d, p.trim) : '';
     const how = [p.cab, { FWD: 'Front-wheel drive', RWD: 'Rear-wheel drive', AWD: 'All-wheel drive', '4WD': 'Four-wheel drive' }[p.drive]].filter(Boolean).join('. ');
     // What this version adds, as pictures: a phone shows the six that matter most, and a tap brings the others.
-    const long = few.length > 8, gets = few.length ? `<div class="p-gets${long ? ' s-six" data-fold="gets' : ''}"><h3>${got.base ? `What every ${text(short(c))} comes with` : `What it has over the ${esc(S.called(d, base))}`}</h3>${icons(few, long ? 6 : few.length)}${add.length > few.length ? `<p class="note${long ? ' rest' : ''}">And ${add.length - few.length} more. <a href="${hall}/features/${esc(p.trim)}">See them all on the car</a>.</p>` : ''}${long ? `<p class="tap" data-head><span class="when-shut">${add.length - 6} more</span><span class="when-open">Show fewer</span></p>` : ''}</div>
+    const long = few.length > 8, gets = few.length ? `<div class="p-gets${long ? ' s-six" data-fold="gets' : ''}"><h3>${got.base ? `What every ${text(short(c))} comes with` : 'What that gets you'}</h3>${icons(few, long ? 6 : few.length)}${add.length > few.length ? `<p class="note${long ? ' rest' : ''}">And ${add.length - few.length} more. <a href="${hall}/features/${esc(p.trim)}">See them all on the car</a>.</p>` : ''}${long ? `<p class="tap" data-head><span class="when-shut">${add.length - 6} more</span><span class="when-open">Show fewer</span></p>` : ''}</div>
 ` : '';
     // The cheaper version and what four driven wheels cost, for the line that a phone shows of them
     const less = /(The [^.?]+?) (?:at|costs|starts at) (\$\d+(?:,\d{3})*(?: with delivery)?)/i.exec(p.saveInstead || ''), plus = /((?:all|four)-wheel drive)( adds| for| means the .+? at) (\$\d+(?:,\d{3})*)/i.exec(p.more || '');
     const brief = [less ? `${cap(less[1])} costs ${less[2]}.` : /already the lowest price/.test(p.saveInstead) && 'It’s already the cheapest one.', plus && `${cap(plus[1])} ${/means/.test(plus[2]) ? 'starts at' : 'adds'} ${plus[3]}.`].filter(Boolean).join(' ');
     return `<div class="p-land" data-land="${key}"${key === 'US' ? '' : ' hidden'}><div class="two"><div><h2>Get the <span>${esc(p.name)}</span></h2><p class="p-cash"><b>${cad}${usd(p.price)}</b><span>${how ? `${esc(how)}. ` : ''}${p.withDelivery ? `${cad}${usd(p.withDelivery)} with delivery${p.feesIncluded ? ' and fees' : ''}, before tax.` : 'Before delivery and tax.'}</span></p><p class="acts">${key === 'US' ? `<a class="btn main" href="${hall}/features/${esc(p.trim)}">See it on the car</a><a class="btn" href="trims/">All ${all.length} trims</a>` : `<a class="btn main" href="trims/#canada">Every Canadian trim</a>`}</p></div>
-<div><p class="p-why">${text(p.why)}</p></div></div>
+<div><p class="p-why">${text(got ? got.say : p.why)}</p></div></div>
 ${gets}${p.saveInstead || p.more || years ? `<div class="p-too" data-fold="also"><h3 class="tap" data-head>${p.saveInstead && p.more ? 'To spend less, or to add' : p.saveInstead ? 'To spend less' : p.more ? 'To add' : 'Over five years'}${brief ? `<span class="gist">${text(brief)}</span>` : ''}</h3><dl class="p-also rest">${years ? `<div><dt>Over five years</dt><dd>${text(years)} <a href="#hybrid">See the sums</a></dd></div>` : ''}${p.saveInstead ? `<div><dt>To spend less</dt><dd>${text(p.saveInstead.replace(/^Want to spend less\? /, ''))}</dd></div>` : ''}${p.more ? `<div><dt>To add</dt><dd>${text(p.more)}</dd></div>` : ''}</dl></div>` : ''}</div>`;
   };
   const lands = v && d ? ['US', 'CA'].filter(x => v.pick[x]) : [], pick = lands.length ? `<section class="sec" id="trims">${lands.length > 1 ? `<div class="tabs" role="group" aria-label="Country"><button type="button" data-to="US" aria-pressed="true">United States</button><button type="button" data-to="CA" aria-pressed="false">Canada</button></div>` : ''}${lands.map(x => land(x, v.pick[x])).join('')}</section>` : '';

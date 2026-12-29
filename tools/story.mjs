@@ -1,6 +1,6 @@
 import { cabinSay, cabinArt, SINCE } from './cabin.mjs';
 
-// "The CR-V in one minute": the whole car in up to nine pictures with one idea each, for people who would rather watch than read. A button on the first screen of a car's page starts it, or the address #minute.
+// "The CR-V in one minute": the whole car in up to nine pictures with one idea each, for people who would rather watch than read. A picture without an answer is left out. A button on the first screen of a car's page starts it, or the address #minute.
 // The pictures are the ones the page already has: its photographs, its cabin, its glass car. js/story.js borrows them, moves the camera and keeps the time, and css/story.css is the look. Both load when someone asks for them.
 // This file writes the words, from the same data as the page below. Every card leads to the part of the page that says more.
 const MINUTE = 60, LAST = 7; // seconds, all cards together and the last one, which stays
@@ -39,6 +39,8 @@ export function storyPart(kit, c, root) {
   const year = F.fuelCost(c), about = n => `about ${usd(Math.round(n / 10) * 10)}`, kin = c.also?.[0];
   if (ev) add('road', 'On the road', `${c.range} miles on a charge`, `Charging it at home costs ${about(year)} a year if you drive ${far}.`);
   else if (c.mpg) add('road', 'On the road', `${c.mpg} miles on a gallon`, `That’s ${about(year)} of gas a year if you drive ${far}.${!kin?.mpg ? '' : kin.mpg - c.mpg >= F.LEAD.mpg ? ` The hybrid gets ${kin.mpg}.` : kin.hp - c.hp > 50 ? ' The hybrid gets about the same, with more power.' : ''}`);
+  // Three pickups have no official mileage yet. What they pull is known, so the picture answers that and says what is missing.
+  else if (c.tow) add('road', 'On the road', `It tows up to ${c.tow.toLocaleString('en-US')} lb`, 'That’s the most with the standard engine. Its gas mileage isn’t out yet, so we can’t say what the gas costs.');
   else add('road', 'On the road', 'Its mileage isn’t out yet', `The government hasn’t published it for the ${c.year} ${me}, so we can’t say yet what its gas costs.`);
   Object.assign(cards.at(-1), { to: '#works/cruise', go: 'Watch it drive' });
 
@@ -55,7 +57,8 @@ export function storyPart(kit, c, root) {
   Object.assign(cards.at(-1), { watch: seen, every: `On every ${me}`, to: '#safety', go: 'See every test' });
 
   // What owners complain about most, with the part in red. Nobody checks these reports, so the card says so.
-  const o = owners.cars[c.id]; if (o) {
+  // With too few reports there is nothing to say in a minute. The page itself says that.
+  const o = owners.cars[c.id]; if (o && !/^Too few reports/.test(o.sum)) {
     const first = o.problems.find(p => parts[c.id]?.parts[p.part]), [, none, rest] = /^((?:No single fault|Too few reports)[^.]*)\. (.+)$/.exec(o.sum) || [], tile = first && parts[c.id].parts[first.part], span = o.years?.length > 2 ? `${o.years[0]} to ${o.years.at(-1)}` : o.years?.join(' and '), n = x => x.toLocaleString('en-US'), recall = first?.src.some(s => s.kind === 'recall');
     // A fault of the plug-in version only is said to be one.
     const plug = first && sentences(first.text).find(s => /plug-in/.test(s)), says = first && [upTo(first.text, 120)].map(s => plug && !s.includes(plug) ? `${s} ${plug}` : s)[0], more = recall && !/recalled/.test(says) ? ' Some were recalled for it.' : '';
@@ -64,7 +67,7 @@ export function storyPart(kit, c, root) {
 
   // Its own trunk with a family's things, and the back seat.
   const load = kit.loaded.say(c), leg = c.legR ? ` The back seat has ${U.len(c.legR)} of legroom.`.replace(' in ', ' inches ') : '';
-  add('room', 'A stroller, two suitcases and a carry-on', load.head, `${upTo(load.more, 90)}${leg}`, { note: MEDIA[c.id]?.views?.back ? `${credit(c, undefined, MEDIA[c.id].views.back)}. The things are drawn.` : '', to: '#size', go: 'See how it fits' });
+  if (!/tell/.test(load.head)) add('room', 'A stroller, two suitcases and a carry-on', load.head, `${upTo(load.more, 90)}${leg}`, { note: MEDIA[c.id]?.views?.back ? `${credit(c, undefined, MEDIA[c.id].views.back)}. The things are drawn.` : '', to: '#size', go: 'See how it fits' });
 
   // What it costs, in the visitor's own numbers: js/story.js reads them from the page.
   add('cost', 'What it costs', '', '', { to: '#cost', go: 'Change the numbers' });

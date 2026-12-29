@@ -2,8 +2,10 @@
 // Usage: node tools/import-verdicts.mjs path/to/verdicts
 import { readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs';
 const from = process.argv[2], top = new URL('..', import.meta.url), cars = JSON.parse(readFileSync(new URL('data/cars.json', top))), all = {}, odd = [];
+// A few words that can be read two ways. "That adds 278 horsepower instead of 228" sounds like 278 more.
+const plain = v => JSON.parse(JSON.stringify(v).replace(/That adds (?=\d+ horsepower instead of)/g, 'That gets you '));
 for (const f of readdirSync(from).filter(f => /-\d{4}\.json$/.test(f)).sort()) {
-  const v = JSON.parse(readFileSync(`${from}/${f}`)), id = v.id.replace(/-\d{4}$/, ''), file = new URL(`data/deep/${id}.json`, top); if (!cars.some(c => c.id === id) || v.status !== 'ready') { console.log(`${id}: left out`); continue; }
+  const v = plain(JSON.parse(readFileSync(`${from}/${f}`))), id = v.id.replace(/-\d{4}$/, ''), file = new URL(`data/deep/${id}.json`, top); if (!cars.some(c => c.id === id) || v.status !== 'ready') { console.log(`${id}: left out`); continue; }
   const trims = existsSync(file) ? JSON.parse(readFileSync(file)).trims : [], price = i => trims.find(t => t.id === i)?.price;
   for (const [land, p] of Object.entries(v.pick)) { const n = price(p.trim); if (n == null) odd.push(`${id}: its pick, ${p.trim}, is not one of its trims`); else if (!p.cab && land === 'US' && n !== p.price) odd.push(`${id}: its pick costs $${n}, not $${p.price}`); }
   for (const s of v.stepUps || []) if (price(s.trim) == null) odd.push(`${id}: a step up, ${s.trim}, is not one of its trims`);
