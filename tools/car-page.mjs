@@ -1,5 +1,6 @@
 import { pickWords } from './pick.mjs';
 import { pieces } from './pieces.mjs';
+import { point } from './points.mjs';
 import { hybridPart, payback } from './hybrid.mjs';
 import { ownersPart } from './owners.mjs';
 import { watchPart } from './watch.mjs';
@@ -36,8 +37,8 @@ ${look('')}
   const N = kit.coming, l = N.next(c), when = l && (l.arrival.us?.text || (l.arrival.ca ? `Canada: ${low(l.arrival.ca.text)}` : 'No date yet')).split(/(?<=\.) /)[0], soon = l ? `<div class="v-later" data-fold="later"><h3 class="tap" data-head>${text(N.says(l))}<span class="gist">${text(when)}</span></h3><div class="v-next rest"><img src="${root}${N.cover(N.shape(l))}" width="1100" height="630" alt="" loading="lazy"><div><h3>${text(N.says(l))}</h3><p>${text(l.new.slice(0, 2).join(' '))}</p><p class="acts"><a class="btn" href="${root}coming/#${l.id}">What we know about it</a></p></div><dl>${[['us', 'United States'], ['ca', 'Canada']].map(([k, t]) => `<div><dt>${t}</dt><dd>${text(l.arrival[k]?.text || 'No date yet')}</dd></div>`).join('')}</dl></div></div>` : '';
 
   // Should you buy it? Both answers get the same room.
-  const [skip, ...then] = v ? v.skip.split(/(?<=[.!?]) (?=[A-Z])/) : [], say = s => text(s).replace(/^(Buy it if|Skip it if)/, '<b>$1</b>'), rows = l => `<ul class="why">${l.map(s => `<li>${linked(c, s, root)}</li>`).join('')}</ul>`, first = (places[c.id] || []).slice().sort((a, b) => a[0] - b[0]);
-  const verdict = v ? `<section class="sec tint" id="verdict"><h2 data-rise>Should you buy it?</h2><div class="v-two"><div><p class="v-say">${say(v.for)}</p></div><div><p class="v-say">${say(skip)}</p>${then.length ? `<p class="v-then">${linked(c, then.join(' '), root)}</p>` : ''}</div>${round ? `<figure class="v-back" style="--f:${wide};--k:${((c.len / 190) ** .6).toFixed(3)};${round.style}">${round.img('src')}<figcaption>${round.say}</figcaption></figure>` : ''}<div id="good"><h3>What’s good</h3>${rows(v.best)}</div><div><h3>What’s not</h3>${rows(v.drawbacks)}</div></div>
+  const [skip, ...then] = v ? v.skip.split(/(?<=[.!?]) (?=[A-Z])/) : [], say = s => text(s).replace(/^(Buy it if|Skip it if)/, '<b>$1</b>'), rows = (l, bad) => `<ul class="why">${l.map(s => `<li>${point(Signs, s, bad)}<p>${linked(c, s, root)}</p></li>`).join('')}</ul>`, first = (places[c.id] || []).slice().sort((a, b) => a[0] - b[0]);
+  const verdict = v ? `<section class="sec tint" id="verdict"><h2 data-rise>Should you buy it?</h2><div class="v-two"><div><p class="v-say">${say(v.for)}</p></div><div><p class="v-say">${say(skip)}</p>${then.length ? `<p class="v-then">${linked(c, then.join(' '), root)}</p>` : ''}</div>${round ? `<figure class="v-back" style="--f:${wide};--k:${((c.len / 190) ** .6).toFixed(3)};${round.style}">${round.img('src')}<figcaption>${round.say}</figcaption></figure>` : ''}<div id="good"><h3>What’s good</h3>${rows(v.best)}</div><div><h3>What’s not</h3>${rows(v.drawbacks, true)}</div></div>
 <p class="note">${text(v.basis)} Checked ${esc(F.day(v.checked))}.${first.length ? ` On our lists it comes ${list(first.map(([i, g, e]) => `${['first', 'second', 'third'][i]} for <a href="${root}best/${g.id}/">${esc(g.by)}</a>${e.kin ? ' as a hybrid' : ''}`))}.` : ''}</p>${soon}</section>` : '';
 
   // The trim to get, in each country we have one for.

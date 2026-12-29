@@ -134,11 +134,11 @@ globalThis.Facts = (() => {
     return { level, rank, word: WORD[rank], checks, back, side, each, door: door - MIRRORS };
   }
   // How much a recall list can say: nothing here is a judgement on the car.
-  // What belongs together stays on one line: names such as CR-V and F-150, 3.5-liter and 18-inch (a word joiner after the hyphen), and in a sentence also a number with its unit, "a year", a date, and a name with its number, such as Silverado 1500. Tags stay as they are.
-  const JOIN = /(<[^>]*>)|\b([A-Z]{1,2}(?=-[A-Z0-9])|\d[\d.,]*(?=-[a-z]))-/g, PAIR = /(<[^>]*>)|(\d(?= (?:months?|years?|miles?|hp|mpg|lb|kWh|gallons?|cu ft)\b)|\.\d(?= in\b)|\bcu(?= ft\b)|\b(?:a|per)(?= (?:year|month|mile|gallon|week|day)\b)|\S(?= - )|\bCC(?= BY\b)|\bSA(?= \d)|©|\S (?:Silverado|Sierra)(?= 1500\b)|\S Model(?= [Y3]\b)|\b(?:January|February|March|April|May|June|July|August|September|October|November|December)(?= \d{1,2}\b)) /g;
+  // What belongs together stays on one line: names such as CR-V and F-150, 3.5-liter and 18-inch (a word joiner after the hyphen), and in a sentence also a number with its unit, 14 ft 9 in, "a year", a date, and a name with its number, such as Silverado 1500. Tags stay as they are.
+  const JOIN = /(<[^>]*>)|\b([A-Z]{1,2}(?=-[A-Z0-9])|\d[\d.,]*(?=-[a-z])|[Pp]lug(?=-in\b))-/g, FEET = /(\d) ft (\d{1,2}) in\b/g, PAIR = /(<[^>]*>)|(\d(?= (?:months?|years?|miles?|hp|mpg|lb|kWh|gallons?|cu ft)\b)|\.\d(?= in\b)|\bcu(?= ft\b)|\b(?:a|per)(?= (?:year|month|mile|gallon|week|day)\b)|\S(?= - )|\bCC(?= BY\b)|\bSA(?= \d)|©|\S (?:Silverado|Sierra)(?= 1500\b)|\S Model(?= [Y3]\b)|\b(?:January|February|March|April|May|June|July|August|September|October|November|December)(?= \d{1,2}\b)) /g;
   // What a photo shows, as the line under it: "2025 Model Y shown, European version". `then` is said last: that it is from before the new design.
   const shows = (p, then = p.then) => { const [what, ...more] = p.shows.replace(/,\s*$/, '').split(/,\s+/); return [`${what} shown`, ...more].join(', ') + (then || ''); };
-  const whole = s => s.replace(JOIN, (m, tag, l) => tag || `${l}-\u2060`).replace(PAIR, (m, tag, l) => tag || `${l}\u00a0`);
+  const whole = s => s.replace(JOIN, (m, tag, l) => tag || `${l}-\u2060`).replace(PAIR, (m, tag, l) => tag || `${l}\u00a0`).replace(FEET, '$1\u00a0ft\u00a0$2\u00a0in');
   const recallLine = (c, r) => { const l = r?.cars?.[c.id]; return !l ? 'Recalls not checked yet' : l.length ? `${l.length} ${l.length > 1 ? 'recalls cover' : 'recall covers'} some ${c.year} ${short(c)}s` : 'Recalls: none found, check your VIN'; };
   const day = s => { const [y, m, d] = String(s).split('-').map(Number); return y && m && d ? `${['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][m - 1]} ${d}, ${y}` : ''; };
 

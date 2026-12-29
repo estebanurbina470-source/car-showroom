@@ -101,7 +101,7 @@ const Works = (() => {
   // The cabin of a car for another page, or nothing where we have no photograph of it. The answers look like those of the glass car there.
   async function cabin(id, root = '') {
     const it = await piece(id, root, '.q-in'); if (!it) return null; for (const o of it.querySelectorAll('.q-one')) { o.classList.add('i-one'); brief(o, `${home(id, root)}#cabin/${o.dataset.i}`); }
-    return { see: it.querySelector('.q-see'), names: [...it.querySelectorAll('.q-names button')], say: it.querySelector('.q-say'), by: it.querySelector('.q-by') };
+    return { see: it.querySelector('.q-see'), names: [...it.querySelectorAll('.q-names button')], say: it.querySelector('.q-say'), by: it.querySelector('.q-by'), has: JSON.parse(it.dataset.has || '[]') };
   }
 
   // On a page of its own: a car's, or "How cars work". An address such as #works/engine opens with that part lit, and #works/hybrid/battery with the hybrid.

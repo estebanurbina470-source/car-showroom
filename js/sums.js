@@ -20,14 +20,17 @@ globalThis.Sums = (() => {
     const many = cars.length > 1, [c] = cars, mine = c => F.forCar(a, c), gas = fueled(cars, a), sum = (c, n) => F.perMile(c, n, n.years ?? 5, !gas), ks = cars.map(c => sum(c, mine(c))), ok = ks.every(Boolean), part = (k, key) => k.parts.find(p => p[0] === key), most = f => Math.max(...cars.map(f)), word = !gas ? null : many ? 'fuel' : c.fuel === 'Electric' ? 'charging' : 'gas';
     // How high a part stands is its share of what the dearer car would cost at our own miles, so a longer road makes the picture taller. `reach` is how tall it gets at the end of the slider.
     const unit = ok ? most(c => sum(c, { ...mine(c), miles: F.BASE.miles }).all) : 1, reach = ok ? most(c => sum(c, { ...F.BASE, miles: ROAD.max }).all) / most(c => sum(c, F.BASE).all) : 1, up = cars.map(() => 0);
+    // Where the car would stand at the end of the slider, as a mark in the room above its roof (phones and tablets). It goes when the car gets there, and when other numbers make the picture taller than its room.
+    const miles = a.metric ? KM.max / 1.609 : ROAD.max, end = ok ? cars.map(c => sum(c, { ...mine(c), miles: miles }).all) : [0], far = { at: Math.max(...end) / unit, sums: end.map(near$).join(' or '), text: `at ${F.far(miles, a.metric)} a year` };
     const parts = !ok ? [] : STACK.filter(key => ks.some(k => part(k, key))).map(key => {
       const sums = ks.map(k => part(k, key)?.[2] || 0), h = sums.map(n => n / unit), at = up.slice(), quote = key === 'insurance' && cars.some(c => mine(c).insurance != null); h.forEach((n, i) => up[i] += n);
       return { key, sums, h, a: at, mid: at.map((n, i) => n + h[i] / 2), name: NAME[key] || up1([...new Set(ks.map(k => part(k, key)?.[1]).filter(Boolean))].join(' or ')), note: quote ? 'your quote' : F.GUESSED.includes(key) ? 'estimated' : '', why: many ? null : F.why(c, ks[0], key, own, mine(c)) };
     });
+    const last = parts.reduce((y, p) => Math.max(Math.max(...p.mid), y + .19), -.1); far.off = !ok || !gas || far.at - Math.max(...up) < (many ? .22 : .43) || far.at - last < (many ? .15 : .18) || far.at > reach * 1.03; // `last`: how high the highest name stands
     const apart = ok && many ? ks[0].all - ks[1].all : 0, gap = cars.find((c, i) => !ks[i] || F.fuelCost(c, a) == null), miss = gap && (gap.dest == null ? 'delivery charge' : F.fuelCost(gap, a) == null ? 'fuel use' : 'resale value'), what = F.costs(cars, a), loan = what[0], dry = ok && !gas, same = Math.abs(apart) < F.LEAD.own, less = many && `the ${short(cars[apart < 0 ? 0 : 1])} costs about ${usd(F.apart(ks[0]?.all, ks[1]?.all))} less to own`, unlisted = gap && `${many ? `The ${short(gap)}’s` : 'Its'} ${miss} isn’t published yet.`;
     const LINES = [['Price before delivery', 'price'], ['Delivery charge', 'dest'], a.tax && ['Sales tax', 'tax'], ['Loan interest', 'interest'], [many ? 'Fuel or charging' : up1(F.hasFuel(c) === 'charging' ? 'charging' : 'gas'), 'fuel'], ['Total over the loan', 'total'], [loan.fuel == null ? 'Each month' : `Each month, loan and ${many ? 'fuel' : F.hasFuel(c)}`, 'monthly']].filter(l => l && (many || l[1] !== 'fuel' || loan.fuel != null));
     return {
-      ok, dry, many, fuel: up1(word || (F.hasFuel(c) === 'charging' ? 'charging' : 'gas')), parts, tops: up, top: Math.max(...up), reach, totals: ks.map(k => k?.all), names: cars.map(short),
+      ok, dry, many, fuel: up1(word || (F.hasFuel(c) === 'charging' ? 'charging' : 'gas')), parts, tops: up, top: Math.max(...up), reach, far, totals: ks.map(k => k?.all), names: cars.map(short),
       h: !ok ? many ? 'What each costs to own' : 'What it costs to own' : !many ? `About ${near$(ks[0].all)} to own it for ${YEARS[a.years]} years${dry ? ', before gas' : ''}` : dry ? same ? 'Before gas, they cost about the same to own' : `Before gas, ${less}` : same ? 'They cost about the same to own' : up1(less),
       p: !ok || dry ? unlisted : many ? `Over ${YEARS[a.years]} years.` : `${/^\d/.test(c.trim) ? 'This one' : `The ${c.trim}`}, at ${a.metric ? `${F.cents(ks[0].all / ks[0].driven / 1.609)} a kilometer` : `${ks[0].text} a mile`}.`,
       // Every form that the answer about two cars can take, for the room it needs.
@@ -52,7 +55,8 @@ globalThis.Sums = (() => {
   // A missing part has a place in the list, and no disc.
   const lines = v => `${v.dry && !v.many ? `<li class="none" style="--y:var(--y${v.parts.length});--m0:${at(v.top)}"><span>${v.fuel}</span><b>Not published yet</b></li>` : ''}${v.parts.map((p, n) => line(p, n, v)).reverse().join('')}`;
   const rows = v => v.parts.length + (v.dry && !v.many ? 1 : 0), shape = v => `--t:${at(v.top)};--reach:${at(v.reach)};--lines:${rows(v)}${v.parts.map((p, n) => `;--r${n}:${high(p)}`).join('')}${v.dry ? `;--r${v.parts.length}:${at(v.top)}` : ''}`;
-  const picture = (v, pics) => `<div class="m-in" style="${shape(v)};--rise:${at(Math.max(...pics.map(({ tall: [roof, foot], ends: [nose, tail] }) => (foot - roof - .048) * 630 / 1100 / (tail - nose))))}">${pics.map((p, i) => tower(v, i, p)).join('')}<ul>${lines(v)}</ul></div>`;
+  const mark = m => `<p class="m-far${m.off ? ' off' : ''}" style="--at:${at(m.at)}"><b>${m.sums}</b> <span>${m.text}</span></p>`;
+  const picture = (v, pics) => `<div class="m-in" style="${shape(v)};--rise:${at(Math.max(...pics.map(({ tall: [roof, foot], ends: [nose, tail] }) => (foot - roof - .048) * 630 / 1100 / (tail - nose))))}">${pics.map((p, i) => tower(v, i, p)).join('')}<ul>${lines(v)}</ul>${mark(v.far)}</div>`;
   // The slider is a road with the car seen from above on it, or both cars side by side.
   const road = (a, tops) => { const r = a.metric ? KM : ROAD, n = a.metric ? a.miles * 1.609 : a.miles, p = Math.min(1, Math.max(0, (n - r.min) / (r.max - r.min))); return `<div class="m-road${tops.length > 1 ? ' two' : ''}" id="ownR" style="--p:${at(p)}">${tops.map(src => `<span><img src="${esc(src)}" alt="" loading="lazy"></span>`).join('')}<input type="range" id="ownK" min="${r.min}" max="${r.max}" step="${r.step}" value="${n}"></div>`; };
 
@@ -95,7 +99,7 @@ globalThis.Sums = (() => {
         stand = null; held = null; lit();
       }
       if (v.ok) {
-        who = id; move(v, ms);
+        who = id; move(v, ms); const m = fig.querySelector('.m-far'); if (m) { m.classList.toggle('off', v.far.off); m.style.setProperty('--at', at(v.far.at)); m.firstChild.textContent = v.far.sums; m.lastChild.textContent = v.far.text; }
         for (const p of v.parts) { const li = fig.querySelector(`li[data-part=${p.key}]`), why = li.querySelector('p'); li.querySelectorAll('b').forEach((b, i) => b.lastChild.data = usd(p.sums[i])); fresh(li.querySelector('span:not(.vh)'), title(p, v)); if (why) fresh(why, reason(p)); }
         all('.m-car>p>b').forEach((b, i) => b.textContent = near$(v.totals[i])); wheel();
       } else $('loan').open = true;

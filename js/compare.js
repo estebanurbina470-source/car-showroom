@@ -38,11 +38,17 @@
     async function fill(i) {
       const id = ids[i], el = sides[i], g = await Works.cabin(id, root); if (ids[i] !== id) return; el.dataset.car = id; el.querySelector('.q-room').replaceChildren(g.see); el.querySelector('.q-say').replaceChildren(...g.say.children); el.querySelector('.q-by')?.remove(); el.append(g.by);
       for (const o of el.querySelectorAll('.q-one')) for (const x of o.querySelectorAll('p:not(.acts),dl')) x.dataset.who = el.querySelector('.i-who span').textContent;
-      room[i] = { id, see: g.see, names: g.names.map(b => [b.dataset.i, b.textContent]), all: Works.sit([el], part => { if (!busy) { light(part); settle(); } }) };
+      room[i] = { id, has: g.has, see: g.see, names: g.names.map(b => [b.dataset.i, b.textContent]), all: Works.sit([el], part => { if (!busy) { light(part); settle(); } }) };
+    }
+    // Before a part is chosen: one table for both, with what sets them apart. The same line stands at the same height on both sides.
+    function table() {
+      const say = l => l.slice(1).join(), none = l => /^(On no version|Not confirmed)$/.test(l[1]), rows = room[0].has.map((r, n) => [r, room[1].has[n]]).filter(([a, b]) => b && say(a) !== say(b) && !(none(a) && none(b)) && ![a, b].every(r => /^Every version but/.test(r[1]))), best = [...rows].sort((a, b) => a.some(none) - b.some(none)).slice(0, 4), lines = rows.filter(r => best.includes(r));
+      sides.forEach((s, i) => { const one = s.querySelector('.q-one[data-i=all]'); one.querySelector('dl')?.remove(); if (!lines.length) return; const dl = document.createElement('dl'); dl.className = 'q-even'; dl.dataset.who = s.querySelector('.i-who span').textContent;
+        for (const r of lines) { const div = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd'); [dt.textContent, dd.textContent] = r[i]; for (const m of r[i].slice(2)) dd.append(Object.assign(document.createElement('small'), { textContent: m })); div.append(dt, dd); dl.append(div); } one.querySelector('p').after(dl); });
     }
     async function draw() {
       const want = ids.join(); try { await Promise.all(ids.map((id, i) => room[i]?.id === id || fill(i))); } catch { if (want === ids.join()) { row.innerHTML = '<p>That didn’t load. Check your connection and <button type="button" class="btn">try again</button></p>'; row.querySelector('button').onclick = draw; } return; }
-      if (want !== ids.join()) return; const [a, b] = room.map(r => new Map(r.names)); row.replaceChildren(...ORDER.filter(k => a.has(k) && b.has(k)).map(k => { const n = Object.assign(document.createElement('button'), { type: 'button', textContent: a.get(k) }); n.dataset.of = k; return n; })); light(at);
+      if (want !== ids.join()) return; const [a, b] = room.map(r => new Map(r.names)); table(); row.replaceChildren(...ORDER.filter(k => a.has(k) && b.has(k)).map(k => { const n = Object.assign(document.createElement('button'), { type: 'button', textContent: a.get(k) }); n.dataset.of = k; return n; })); light(at);
     }
     row.addEventListener('click', e => { const id = e.target.dataset.of; if (id) { light(id === at ? 'all' : id); settle(); } }); new ResizeObserver(() => { if (room.length === 2) move(); }).observe(box.querySelector('.q-pair'));
     for (const [on, off] of [['pointerover', false], ['pointerout', true]]) row.addEventListener(on, e => { if (e.pointerType === 'mouse' && e.target.dataset.of) room.forEach(r => r.all.hint(off ? undefined : e.target.dataset.of)); });
