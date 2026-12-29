@@ -1,6 +1,7 @@
 import { LOADS, LOSS, edge as outline } from './words.mjs';
 import { four } from './means.mjs';
 import { engines } from './hybrid.mjs';
+import { moments, route, ground, ENERGY } from './road.mjs';
 
 // "How the CR-V works" on a car's page: the car as glass in the dark, with the way the power takes through it. A tap on a part lights it and says what this car has there.
 // The pictures are ours (pictures/works, data/works.json, drawn by tools/see-works.mjs). js/works.js lights the parts, the look is css/works.css, and tools/car-page.mjs puts it after the trims.
@@ -89,29 +90,30 @@ const TOP = (id, art) => ['engine', 'steering', 'frame', 'hitch', 'motor', 'port
 export function worksPart(kit, c, root) {
   const { F, works } = kit, h = c.also?.find(h => works[F.key(h)]); if (!works[c.id]) return '';
   // Gas or hybrid, the heading is the same, so that the switch below it stays where it is.
-  const one = (o, kind) => inside(kit, o, root, { say: answers(kit, o, works[F.key(o)], root), head: `<h2 data-rise>${kit.esc(F.whole(`How the ${kit.short(c)} works`))}<span class="sub">Tap any part.</span></h2>`, note: `Our own drawing of the ${kit.esc(F.whole(`${kit.short(o)} ${o.trim}`))}. It shows roughly where things sit, not exactly what they look like. <a href="${root}cars/#x-ray">See all ${kit.CARS.length} cars this way</a>.`, ...(h && { kind, kinds: [['gas', 'Gas'], ['hybrid', 'Hybrid']] }) });
+  const one = (o, kind) => inside(kit, o, root, { road: moments(kit, o, works[F.key(o)], root, { near: o.kin && engines(kit, c, kit.deep[c.id])?.g }), say: answers(kit, o, works[F.key(o)], root), head: `<h2 data-rise>${kit.esc(F.whole(`How the ${kit.short(c)} works`))}<span class="sub">Tap any part.</span></h2>`, note: `Our own drawing of the ${kit.esc(F.whole(`${kit.short(o)} ${o.trim}`))}. It shows roughly where things sit, not exactly what they look like. <a href="${root}cars/#x-ray">See all ${kit.CARS.length} cars this way</a>. What happens on the road: <a href="${ENERGY[1]}">${ENERGY[0]}</a>.`, ...(h && { kind, kinds: [['gas', 'Gas'], ['hybrid', 'Hybrid']] }) });
   return h ? several([one(c, 'gas'), one(h, 'hybrid')]) : one(c);
 }
 // More than one car in the same place, one behind the other. The switch in each of them goes from one to the next (js/works.js).
 export const several = (cars, more = '') => `<section class="i-kinds${more}" id="works">${cars.join('\n')}</section>`;
 // Where the car begins and ends in its picture, and how many inches of real car that is from left to right, for pages that place it themselves.
 export const ends = ({ line, w, h }) => { const [x, y] = [0, 1].map(i => line.filter((_, j) => j % 2 === i)), of = (n, all) => +(n / all).toFixed(3); return { x0: of(Math.min(...x), w), x1: of(Math.max(...x), w), y0: of(Math.min(...y), h), y1: of(Math.max(...y), h) }; }, size = c => Math.round(c.len * .852 + c.wid * .523);
-// One car with its names and answers (`say`: what each part is). `kind`: which one it is where several stand in one place, and `kinds` the words of their switch. `now`: the picture is on the first screen.
-export function inside(kit, c, root, { say, head, note, ways, kind, kinds, now }) {
+// One car with its names and answers (`say`: what each part is, `road`: what happens when it drives, from tools/road.mjs). `kind`: which one it is where several stand in one place, and `kinds` the words of their switch. `now`: the picture is on the first screen.
+export function inside(kit, c, root, { say, road = [], head, note, ways, kind, kinds, now }) {
   const { F, esc, short, works } = kit, art = works[F.key(c)], list = ORDER.filter(id => say[id] && art.parts[id]), { w, h, tall } = art, one = n => +n.toFixed(2);
   const wide = around(list, art, .43, 44, 38), slim = around(list, art, .238, 56, 23), zoom = w / (slim.hi - slim.lo + 24), up = Math.min(0, ...list.map(id => slim.at[id][1] - 84)), down = Math.max(h - 60, ...list.map(id => slim.at[id][1] + 84));
   const tone = id => id === 'all' ? '' : ` ${art.parts[id].kind}`, lead = (id, [x, y]) => { const [a, b] = art.parts[id].at; return `<path data-i="${id}" d="M${x} ${y}L${a} ${b}"/>`; };
-  const flow = art.flow.flatMap(([k, p]) => (k === 'both' ? ['fuel', 'volt late'] : [k]).map(k => `<path class="${k}" d="M${p.map(q => q.join(' ')).join('L')}"/>`)).join('');
+  const flow = art.flow.flatMap(([k, p, w]) => (k === 'both' ? ['fuel', 'volt late'] : [k]).map(k => `<path class="${k}" data-w="${w}" d="M${p.map(q => q.join(' ')).join('L')}"/>`)).join('');
   const { x0, x1, y0, y1 } = ends(art);
-  const picture = `<div class="i-see" style="--zoom:${one(zoom)};--lo:${one((slim.lo - 12) / w)};--up:${one(-up / w)};--down:${one((down - h) / w)};--x0:${x0};--x1:${x1};--y0:${y0};--y1:${y1};--size:${size(c)}"><div class="i-pic"><img src="${root}pictures/works/${F.key(c)}.webp" width="${w}" height="${tall}" ${now ? 'fetchpriority="high"' : 'loading="lazy"'} alt="${esc(`The ${short(c)} drawn as glass, with its ${!say.tank ? 'battery and motor' : say.battery ? 'engine, motors and battery' : 'engine, gearbox and tank'} inside`)}"></div>
+  const picture = `<div class="i-see" style="--zoom:${one(zoom)};--lo:${one((slim.lo - 12) / w)};--up:${one(-up / w)};--down:${one((down - h) / w)};--x0:${x0};--x1:${x1};--y0:${y0};--y1:${y1};--size:${size(c)}"${road.length ? ground(art) : ''}><div class="i-pic"><img src="${root}pictures/works/${F.key(c)}.webp" width="${w}" height="${tall}" ${now ? 'fetchpriority="high"' : 'loading="lazy"'} alt="${esc(`The ${short(c)} drawn as glass, with its ${!say.tank ? 'battery and motor' : say.battery ? 'engine, motors and battery' : 'engine, gearbox and tank'} inside`)}"></div>
 <svg class="i-flow" viewBox="0 0 ${w} ${h}" aria-hidden="true">${flow}</svg><svg class="i-lines" viewBox="0 0 ${w} ${h}" aria-hidden="true"><g class="flat">${list.map(id => lead(id, wide.at[id])).join('')}</g><g class="tall">${list.map(id => lead(id, slim.at[id])).join('')}</g>${list.map(id => `<circle data-i="${id}" cx="${art.parts[id].at[0]}" cy="${art.parts[id].at[1]}" r="8"/>`).join('')}</svg>
 ${list.map(id => { const [x, y] = wide.at[id], [X, Y] = slim.at[id]; return `<button type="button" data-i="${id}" aria-pressed="false" data-lit="${[...art.parts[id].box, ...art.parts[id].from].join(' ')}" style="--x:${one(x / w * 100)}%;--y:${one(y / h * 100)}%;--tx:${one(X / w * 100)}%;--ty:${one(Y / h * 100)}%">${NAME[id]}</button>`; }).join('')}</div>`;
   const not = (say.none || []).map(([id, [big, p]]) => `<div class="i-one" data-i="no-${id}"><h3>${esc(F.whole(big))}</h3><p>${esc(p)}</p></div>`).join('');
   const text = ['all', ...list].map(id => { const [small, big, p, link, art] = say[id]; return `<div class="i-one${tone(id)}${id === 'all' ? ' on' : ''}" data-i="${id}"><h3><small>${esc(small || NAME[id])}</small> ${esc(F.whole(big))}</h3>${art || ''}<p>${esc(p)}</p>${link || id !== 'all' ? `<p class="acts">${link ? `<a class="btn" href="${link[0]}">${esc(link[1])}</a>` : ''}${id !== 'all' ? '<button type="button" class="btn" data-i="all">Follow the power</button>' : ''}</p>` : ''}</div>`; }).join('');
+  const trip = road.map(({ id, text: [small, big, p, link], tone }) => `<div class="i-one ${tone}" data-i="${id}"><h3><small>${esc(small)}</small> ${esc(F.whole(big))}</h3><p>${esc(F.whole(p))}</p><p class="acts">${link ? `<a class="btn" href="${esc(link[0])}">${esc(link[1])}</a>` : ''}<button type="button" class="btn" data-i="all">Show its parts</button></p></div>`).join('');
   const tabs = kinds && `<div class="tabs" role="group" aria-label="Which engine">${kinds.map(([k, t]) => `<button type="button" data-kind="${k}" aria-pressed="${k === kind}">${t}</button>`).join('')}</div>`;
   return `<section class="i-works night"${kind ? ` data-kind="${kind}"` : ' id="works"'} data-id="${F.key(c)}"><div class="i-head">${head}${tabs || ''}</div>
 ${picture}
-<div class="i-say" aria-live="polite">${text}</div>${ways ? `<p class="acts i-ways">${ways}</p>` : ''}<p class="i-note">${note}</p>${not && `<template>${not}</template>`}</section>`;
+${road.length ? `${route(road, art)}\n` : ''}<div class="i-say" aria-live="polite">${text}${trip}</div>${ways ? `<p class="acts i-ways">${ways}</p>` : ''}<p class="i-note">${note}</p>${not && `<template>${not}</template>`}</section>`;
 }
 
 // Two cars as glass next to each other, on compare/ and on the pages about one pair, at the same scale. js/compare.js fetches each car from its own page once this part comes near, and one name lights the same part in both.
@@ -119,6 +121,6 @@ export function insidePart(kit, two, root) {
   const { esc, F, short, works } = kit; if (two.some(c => !works[F.key(c)])) return '';
   // The height the taller of them needs, as a share of the longer one's length, is kept free until they are there.
   const art = two.map(c => ({ ...works[F.key(c)], ...ends(works[F.key(c)]), size: size(c) })), most = Math.max(...art.map(a => a.size)), room = Math.max(...art.map(a => (a.y1 - a.y0) * a.h / ((a.x1 - a.x0) * a.w) * a.size / most)).toFixed(3);
-  return `<section class="i-both night" id="inside"><div class="i-top"><h2 data-rise>Look inside both<span class="sub">Tap a part.</span></h2><div class="i-names" role="group" aria-label="Their parts"></div></div>
+  return `<section class="i-both night" id="inside"><div class="i-top"><h2 data-rise>Look inside both<span class="sub">Tap a part.</span></h2><div class="i-tools"><div class="i-names" role="group" aria-label="Their parts"></div>${route()}</div></div>
 <div class="i-pair" style="--room:${room}">${two.map((c, i) => `<div class="i-side i-works" data-car="${F.key(c)}"><div class="i-room"></div><h3 class="i-who"><i class="dot${i ? ' b' : ''}"></i><span>${esc(F.whole(short(c)))}</span></h3><div class="i-say" aria-live="polite"></div><p class="acts"><a class="btn" href="${root}cars/${c.id}/#works${c.kin ? '/hybrid' : ''}">How the ${esc(F.whole(short(c)))} works</a></p></div>`).join('')}</div><p class="i-note">Our own drawings, at the same scale. They show roughly where things sit, not exactly what they look like.</p></section>`;
 }

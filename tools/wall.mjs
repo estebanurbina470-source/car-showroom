@@ -11,7 +11,7 @@ const near = l => l.map(f => Math.abs(f.by)).filter(n => n < 1e5), low = l => Ma
 const SAY = {
   seat: { to: 'cabin', others: 'It is not in our photos of these.', gone: 'No photo of the inside yet', none: { climate: 'No photo of it yet', gear: 'No photo of it yet', tray: 'Not confirmed' }, parts: {
     all: ['All', 'Every cabin', l => `${l.length} cars from the driver’s seat.`, 'Pick a part, and every cabin moves to it.'],
-    screen: ['Screen', 'How big is the screen?', l => span(l, 'inches'), 'Measured corner to corner, like a TV. This is the biggest one each car can have.'],
+    screen: ['Screen', 'How big is the screen?', l => span(l, 'inches'), 'Measured corner to corner, like a TV. Sorted by the biggest one each car can have.'],
     cluster: ['Driver display', 'Dials or a display?', l => `${of(l, 'dials')} have real dials.`, 'It sits behind the wheel and shows your speed, your range and warnings.', { dials: 'Real dials', screen: 'A display', none: 'Nothing behind the wheel' }],
     wheel: ['Steering wheel', 'A warm steering wheel', l => from(l, 'None of these has one.'), 'It warms your hands long before the heater does. The price is the cheapest version that has it.'],
     climate: ['Heat and air', 'Knobs or a screen?', l => `${of(l, 'feel')} work by feel.`, 'You find a knob while you watch the road. A smooth panel or a screen makes you look away.', { feel: 'By feel', half: 'A bit of both', look: 'Only by looking' }],

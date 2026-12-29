@@ -1,6 +1,7 @@
 import '../js/learn.js';
 import { pieces } from './pieces.mjs';
 import { inside, several } from './works.mjs';
+import { moments } from './road.mjs';
 import { AIDS as AID, LOADS, LOSS, STOP as stop, WORDS, example, facts as about, slug } from './words.mjs';
 
 // "How cars work" (learn/): what the words on a spec sheet mean, each as one question, one picture that answers to a tap or a slider, and one answer.
@@ -49,8 +50,8 @@ export function lesson(kit, root, ask, tag, now) {
   // Ten drops or ten sparks, as many of them lit as move the car.
   function ten(n, k) { const one = k === 'fuel' ? 'M12 3c4 5.500 7 9 7 13a7 7 0 0 1-14 0c0-4 3-7.500 7-13z' : 'M14 2 5 14h5.500L9 23l10-13h-6z'; return `<svg class="i-ten ${k}" viewBox="0 0 316 26" role="img" aria-label="${n} of 10">${Array.from({ length: 10 }, (_, i) => `<path${i < n ? ' class="on"' : ''} transform="translate(${i * 32 - 5})" d="${one}"/>`).join('')}</svg>`; }
   if (tank(hybrid) !== tank(gas)) throw new Error('The hybrid’s tank no longer holds as much as the gas car’s: its sentence in lesson() needs a look.');
-  const kinds = [['gas', 'Gas'], ['hybrid', 'Hybrid'], ['volt', 'Electric']], note = `Our own drawings, of the ${list3(kit, [gas, hybrid, volt])}. They show roughly where things sit, not exactly what they look like. The energy figures are for a mix of city and highway, from the <a href="${SRC.energy[1]}">US Department of Energy and EPA</a>.`;
-  return several([gas, hybrid, volt].map((c, i) => inside(kit, c, root, { say: SAY[kinds[i][0]], head: `<${tag}${tag === 'h2' ? ' data-rise' : ''}>How cars work<span class="sub">Tap any part.</span></${tag}>`, note, ways: ask !== '#' && `<a class="btn" href="${ask}kinds">All nine questions</a><a class="btn" href="${ask}words">Look up a word</a>`, kind: kinds[i][0], kinds, now: now && !i })), ` i-lesson${now ? ' first' : ''}`);
+  const kinds = [['gas', 'Gas'], ['hybrid', 'Hybrid'], ['volt', 'Electric']], note = `Our own drawings, of the ${list3(kit, [gas, hybrid, volt])}. They show roughly where things sit, not exactly what they look like. The energy figures are from the <a href="${SRC.energy[1]}">US Department of Energy and EPA</a>, for city and highway together unless the text says otherwise.`;
+  return several([gas, hybrid, volt].map((c, i) => inside(kit, c, root, { say: SAY[kinds[i][0]], road: ask === '#' ? moments(kit, c, works[F.key(c)], root, { all: true }) : [], head: `<${tag}${tag === 'h2' ? ' data-rise' : ''}>How cars work<span class="sub">Tap any part.</span></${tag}>`, note, ways: ask !== '#' && `<a class="btn" href="${ask}kinds">All nine questions</a><a class="btn" href="${ask}words">Look up a word</a>`, kind: kinds[i][0], kinds, now: now && !i })), ` i-lesson${now ? ' first' : ''}`);
 }
 const list3 = (kit, l) => kit.list(l.map(c => kit.esc(kit.F.whole(kit.short(c)))));
 
@@ -183,5 +184,5 @@ ${more('What does it cost?', `<p>At home, 100 miles in a ${esc(short(ev))} cost 
   // What the scenes need to know about the car they show.
   const car = byId('honda-cr-v'), [l, wd] = rav.size, own = kit.sizes[car.id], data = { start, power: plot, tow: T, all: CARS.length, car: { src: `${root}${rav.src || `pictures/top/${car.id}.webp`}`, shadow: `${root}pictures/top/shadow.webp`, size: [l, wd, l + 1.2, wd + 1.2], len: car.len * .0254, wid: car.wid * .0254, at: own?.at } };
   return page({ path: 'learn/', title: 'How cars work: hybrids, all-wheel drive, CVT and towing, shown', about: 'What the words on a spec sheet mean, in pictures you can move: hybrid or gas, all-wheel drive, CVT, horsepower, towing and driver aids, with the real figures of new cars.', styles: ['look', 'parts', 'works', 'gets', 'learn'],
-    body: first + kinds + engine + drive + boxes + power + towing + helpers + charge + cold + words, scripts: `<script type="application/json" id="learn">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>${['facts', 'signs', 'inside', 'extras', 'scenes', 'works', 'learn'].map(f => `<script src="${root}js/${f}.js"></script>`).join('')}` });
+    body: first + kinds + engine + drive + boxes + power + towing + helpers + charge + cold + words, scripts: `<script type="application/json" id="learn">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>${['facts', 'signs', 'inside', 'extras', 'scenes', 'drive', 'works', 'learn'].map(f => `<script src="${root}js/${f}.js"></script>`).join('')}` });
 }

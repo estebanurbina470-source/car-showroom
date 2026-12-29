@@ -43,6 +43,16 @@ See.dark = async (things, w, h) => {
     scene.updateMatrixWorld(true);
   }
   const at = v => { const p = v.clone().project(cam); return [Math.round((p.x + 1) / 2 * w), Math.round((1 - p.y) / 2 * h)]; };
+  // For the drive (js/drive.js). road: eight numbers that turn a place on the ground, in meters from the middle of the car (first toward its tail, then toward the side we see), into a place on the picture, and then the car's length and width. rims: the two wheels on that side, each as its middle and the two arrows from there to the edge of its rim, one along the car and one up. air: lines for the wind.
+  function ground() {
+    const e = new T.Matrix4().multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse).elements, H = [0, 8, 12].map(i => [(e[i] + e[i + 3]) / 2 * w, (e[i + 3] - e[i + 1]) / 2 * h, e[i + 3]]), n = H[2][2], five = v => +(v / n).toPrecision(6), px = v => { const p = v.clone().project(cam); return [(p.x + 1) / 2 * w, (1 - p.y) / 2 * h]; };
+    const rims = body.frame.wheels.filter(o => o.position.z > 0).sort((a, b) => a.position.x - b.position.x).map(o => { const list = []; o.traverse(m => { if (m.isMesh && m.parent !== o && m.material.metalness > .3) list.push(new T.Box3().setFromObject(m)); }); const b = list.sort((a, b) => b.max.y - b.min.y - a.max.y + a.min.y)[0], c = b.getCenter(V()), r = (b.max.y - b.min.y) / 2; c.z = b.max.z; const m = px(c), [u, v] = [V(r, 0, 0), V(0, r, 0)].map(d => { const p = px(d.add(c)); return [p[0] - m[0], p[1] - m[1]]; }); return [...m, ...u, ...v].map(v => +v.toFixed(1)); });
+    // The wind on the highway: over the hood and the roof in three lines, and one along the side we see. The air bends less sharply than the car does.
+    const f = body.frame, L = body.L / 2, W = body.W / 2, [c0, c1, , c3, c4] = f.cab, mix = (a, b, k) => a + (b - a) * clamp(k, 0, 1), skin = x => x < c0 || x > c4 ? f.top(x) : x < c1 ? mix(f.top(c0), f.roof(c1), (x - c0) / (c1 - c0)) : x > c3 ? mix(f.roof(c3), f.top(c4), (x - c3) / (c4 - c3)) : f.roof(x), calm = x => { let s = 0; for (let i = -5; i <= 5; i++) s += skin(clamp(x + i * .09, -L, L)); return Math.max(s / 11, x > c3 ? 0 : skin(clamp(x, -L, L))); };
+    const wind = (from, to, n, y, z) => new T.CatmullRomCurve3(Array.from({ length: n + 1 }, (_, i) => { const x = from + (to - from) * i / n; return V(x, y(x), z(x)); })).getPoints(34).flatMap(at), over = x => x < -L ? mix(calm(-L) + .1, .62, (-L - x) / 1.5) : x > L ? calm(L) + .16 - (x - L) * .1 : calm(x) + .07 + clamp((x - c3) / (L - c3), 0, 1) * .1, side = x => (W + .07) * mix(.34, 1, (x + L + .7) / 1.1) ** .8;
+    const air = [-.52, 0, .52].map(z => wind(-L - 1.3, L + 1.9, 15, over, () => z)).concat([wind(-L - 1.1, L + 1.6, 13, x => mix(.5, .74, (x + L + 1) / 1.6), side)]);
+    return { road: [...[0, 1, 2].map(i => H[i][0]), ...[0, 1, 2].map(i => H[i][1]), H[0][2], H[1][2]].map(five).concat([body.L, body.W].map(v => +v.toFixed(2))), rims, air };
+  }
   // The pieces of a part, by the names of draw.js. The rims of the wheels are `wheels-front` and `wheels-rear`.
   const meshes = names => { const l = []; for (const n of names) if (/^wheels-/.test(n)) body.frame.wheels.filter(o => (n === 'wheels-front') === o.position.x < 0).forEach(o => o.traverse(m => { if (m.isMesh && m.parent !== o && m.material.metalness > .3) l.push(m); })); else for (const g of P[n] || []) g.traverse(m => { if (m.isMesh && m.geometry.attributes.position && !See.WAVE.includes(m.material)) l.push(m); }); return l; };
   const middle = (...names) => { const b = new T.Box3(); for (const m of meshes(names)) b.expandByObject(m); return b.getCenter(V()); }, core = name => new T.Box3().setFromObject(meshes([name])[0]).getCenter(V()); // of the whole, and of its first and largest piece, without pipes and cables
@@ -96,21 +106,21 @@ See.dark = async (things, w, h) => {
     if (!ev) o.tank = [['tank'], 'fuel', core('tank')]; if (is.port) o.port = [['port'], 'volt', meshes(['port'])[1].getWorldPosition(V())]; if (P.frame) o.frame = [['frame'], 'plain', V(body.L * (q.type === 'Truck' ? .27 : .33), middle('frame').y, W * .235)]; if (P.hitch) o.hitch = [['hitch'], 'plain', V(body.L / 2 + .02, R + .05, 0)];
     o.steering = [['steering', 'wheel'], 'plain', P.wheel[0].getWorldPosition(V())]; if (is.gap) o.gap = [['gap'], 'plain', V((a0 + a1) / 2, is.gap / 2, W / 2 - .18)]; return o;
   }
-  // The way of the power through the car, as lines on the picture: gas from the tank, electricity from the battery, and what both make of it
+  // The way of the power through the car, as lines on the picture: gas from the tank, electricity from the battery, and what both make of it. Each says where it comes from: `tank`, `pack` (the battery), `engine`, `box` (a flat motor, on to the gears), `aft` (the battery, to a motor at the back), and `wheels` and `aft-wheels` for the way to those.
   function flow(is) {
-    const f = body.frame, [a0, a1, R] = [f.arch.x, f.arch.y, f.arch.z], s = f.sill, W = body.W, hub = (x, e) => V(x, R, e * (W / 2 - .12)), out = [], line = (k, ...p) => out.push([k, new T.CatmullRomCurve3(p, false, 'catmullrom', .22).getPoints(p.length * 7).map(at).filter((q, i, l) => !i || Math.hypot(q[0] - l[i - 1][0], q[1] - l[i - 1][1]) > 5)]), M = is.engine, both = is.mix ? 'both' : M === 'none' ? 'volt' : 'fuel';
-    const pair = (x, z, from) => { for (const e of [1, -1]) line(both, ...from, V(x, R, z), hub(x, e)); };
-    if (M === 'none') { const B = core('pack'), m = middle('motor'); line('volt', V(B.x - .7, s + .08, .1), V(B.x + .5, s + .08, .1), V(a1 - .3, R + .02, .1), m); pair(a1, .02, []); return out; }
-    const K = core('tank'), E = middle('engine'), G = middle('gearbox'), S = is.disc ? middle('stator') : G, D = V(a0, R, G.z); line('fuel', K, V(K.x - .5, s + .02, K.z * .7 + .1), V(a0 + .75, s + .04, .3), V(E.x + .3, E.y - .08, E.z + .12), E);
-    if (is.mix) { const B = core('pack'); line('volt', B, V(B.x - .4, s + .01, B.z * .8 + .06), V(a0 + .7, s + .04, .12), V(S.x + .2, S.y + .05, S.z), S); if (is.aft) { line('volt', B, V(B.x + .4, s + .03, .1), V(a1 - .3, R + .02, .1), middle('motor-rear')); for (const e of [1, -1]) line('volt', V(a1, R, .02), hub(a1, e)); } }
-    line(both === 'both' ? 'fuel' : both, E, S); if (is.disc) line(both, S, G); if (M === 'across') { pair(a0, G.z, [G]); if (is.four) pair(a1, 0, [D, V(a0 + .3, R, .02), V(a1 - .2, R, 0)]); }
+    const f = body.frame, [a0, a1, R] = [f.arch.x, f.arch.y, f.arch.z], s = f.sill, W = body.W, hub = (x, e) => V(x, R, e * (W / 2 - .12)), out = [], line = (k, name, ...p) => out.push([k, new T.CatmullRomCurve3(p, false, 'catmullrom', .22).getPoints(p.length * 7).map(at).filter((q, i, l) => !i || Math.hypot(q[0] - l[i - 1][0], q[1] - l[i - 1][1]) > 5), name]), M = is.engine, both = is.mix ? 'both' : M === 'none' ? 'volt' : 'fuel';
+    const pair = (x, z, from) => { for (const e of [1, -1]) line(both, 'wheels', ...from, V(x, R, z), hub(x, e)); };
+    if (M === 'none') { const B = core('pack'), m = middle('motor'); line('volt', 'pack', V(B.x - .7, s + .08, .1), V(B.x + .5, s + .08, .1), V(a1 - .3, R + .02, .1), m); pair(a1, .02, []); return out; }
+    const K = core('tank'), E = middle('engine'), G = middle('gearbox'), S = is.disc ? middle('stator') : G, D = V(a0, R, G.z); line('fuel', 'tank', K, V(K.x - .5, s + .02, K.z * .7 + .1), V(a0 + .75, s + .04, .3), V(E.x + .3, E.y - .08, E.z + .12), E);
+    if (is.mix) { const B = core('pack'); line('volt', 'pack', B, V(B.x - .4, s + .01, B.z * .8 + .06), V(a0 + .7, s + .04, .12), V(S.x + .2, S.y + .05, S.z), S); if (is.aft) { line('volt', 'aft', B, V(B.x + .4, s + .03, .1), V(a1 - .3, R + .02, .1), middle('motor-rear')); for (const e of [1, -1]) line('volt', 'aft-wheels', V(a1, R, .02), hub(a1, e)); } }
+    line(both === 'both' ? 'fuel' : both, 'engine', E, S); if (is.disc) line(both, 'box', S, G); if (M === 'across') { pair(a0, G.z, [G]); if (is.four) pair(a1, 0, [D, V(a0 + .3, R, .02), V(a1 - .2, R, 0)]); }
     else if (M === 'flat') { pair(a0, 0, [V(E.x + .2, E.y, 0)]); pair(a1, 0, [G, V(a1 - .2, R, 0)]); } else { pair(a1, 0, [G, V(a1 - .25, R + .01, 0)]); if (is.four) pair(a0, .12, [V(G.x + .25, G.y, .2), V(a0 + .25, R, .2)]); } return out;
   }
 
   // Where everything is, without a picture: the point each name's line leads to, the way of the power, and the car's outline as a list of corners.
   function places(is) {
     const swap = [], on = new Uint8Array(w * h), px = new Uint8Array(w * h * 4); scene.traverse(o => { if (o.isMesh && o !== pool) { swap.push([o, o.material]); o.material = white; } }); pool.visible = false; gl.render(scene, cam); ctx.readPixels(0, 0, w, h, ctx.RGBA, ctx.UNSIGNED_BYTE, px); pool.visible = true; swap.forEach(([o, m]) => { o.material = m; });
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) on[(h - 1 - y) * w + x] = px[(y * w + x) * 4] > 127; return { at: Object.fromEntries(Object.entries(parts(is)).map(([n, [, , v]]) => [n, at(v)])), flow: flow(is), line: See.trace(on, w, h) };
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) on[(h - 1 - y) * w + x] = px[(y * w + x) * 4] > 127; return { at: Object.fromEntries(Object.entries(parts(is)).map(([n, [, , v]]) => [n, at(v)])), flow: flow(is), line: See.trace(on, w, h), ...ground() };
   }
   const where = (shape, is) => (build(shape, is), places(is));
 

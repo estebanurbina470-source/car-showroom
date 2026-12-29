@@ -38,15 +38,17 @@ const file = 'data/works.json', all = existsSync(new URL(file, top)) ? JSON.pars
 for (const c of todo) { const w = !IS[c.id] ? ['no kind of machine yet'] : wrong(c, IS[c.id]); if (w.length) { console.error(`${c.id}: ${w.join(', ')}. Its line in IS (tools/see-works.mjs) needs a look.`); process.exitCode = 1; } }
 if (process.exitCode) process.exit(); mkdirSync(new URL('pictures/works/', top), { recursive: true });
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'], ...(process.env.CHROME && { executablePath: process.env.CHROME }) });
+// Where the red of the tail lights is in a picture, and how high it is
+const tail = async src => { const i = new Image(); i.src = src; await i.decode(); const w = i.naturalWidth, c = Object.assign(document.createElement('canvas'), { width: w, height: 1000 }), g = c.getContext('2d'); g.drawImage(i, 0, 0); const d = g.getImageData(0, 0, w, 1000).data; let n = 0, X = 0, Y = 0, lo = 1000, hi = 0; for (let y = 0; y < 1000; y++) for (let x = w * .7 | 0; x < w; x++) { const j = (y * w + x) * 4, r = d[j]; if (r > 70 && r > d[j + 1] * 1.55 && r > d[j + 2] * 1.45) { n++; X += x; Y += y; lo = Math.min(lo, y); hi = Math.max(hi, y); } } return [Math.round(X / n), Math.round(Y / n), hi - lo]; };
 async function studio() {
   const page = await browser.newPage({ viewport: { width: 800, height: 600 } }); page.setDefaultTimeout(6e5); page.on('pageerror', e => console.error(e.message)); await page.goto(new URL('fit/index.html', site).href);
   await page.addScriptTag({ content: ['draw', 'dark'].map(f => read(`tools/see-through/${f}.js`)).join('\n').replace('const See =', 'var See =') });
   await page.evaluate(async ([w, h]) => { window.studio = await See.dark('../pictures/things.json', w, h); window.shapes = Object.fromEntries(JSON.parse(document.getElementById('data').textContent).cars.map(c => [c.id, c.shape])); }, SIZE);
   for (let c; (c = todo.shift());) {
     const t = Date.now(), { pack, aft, rows } = IS[c.id], told = { ...(pack && { pack: pack === 'seat' && rows === 3 ? 'second' : pack }), ...(aft && { aft }) }, is = { ...IS[c.id], ...(c.clear && c.type !== 'Truck' && { gap: +(c.clear * .0254).toFixed(3) }) };
-    if (WHERE) { const o = all[c.id]; if (!o) continue; const { at, ...more } = await page.evaluate(([id, is]) => studio.where(shapes[id], is), [c.of || c.id, is]); for (const n in o.parts) o.parts[n].at = at[n]; Object.assign(o, more, told); save(); continue; }
+    if (WHERE) { const o = all[c.id]; if (!o) continue; const { at, ...more } = await page.evaluate(([id, is]) => studio.where(shapes[id], is), [c.of || c.id, is]); for (const n in o.parts) o.parts[n].at = at[n]; Object.assign(o, more, told, { tail: await page.evaluate(tail, new URL(`pictures/works/${c.id}.webp`, site).href) }); save(); continue; }
     const { data, ...o } = await page.evaluate(async ([id, is, n, q]) => { const { canvas, ...o } = studio.sheet(shapes[id], is, n), b = await new Promise(r => canvas.toBlob(r, 'image/webp', q)); return { ...o, data: await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(b); }) }; }, [c.of || c.id, is, SHOTS, Q]);
-    writeFileSync(new URL(`pictures/works/${c.id}.webp`, top), Buffer.from(data.split(',')[1], 'base64')); all[c.id] = { ...o, ...told }; save(); console.log(c.id, `${((Date.now() - t) / 1000).toFixed(0)} s`, `${Math.round(data.length * .75 / 1024)} KB`, `${o.w}x${o.tall}`);
+    writeFileSync(new URL(`pictures/works/${c.id}.webp`, top), Buffer.from(data.split(',')[1], 'base64')); all[c.id] = { ...o, ...told, tail: await page.evaluate(tail, data) }; save(); console.log(c.id, `${((Date.now() - t) / 1000).toFixed(0)} s`, `${Math.round(data.length * .75 / 1024)} KB`, `${o.w}x${o.tall}`);
   }
 }
 await Promise.all(Array.from({ length: +many }, studio)); await browser.close();

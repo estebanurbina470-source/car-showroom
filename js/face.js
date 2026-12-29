@@ -28,7 +28,9 @@ const Face = (() => {
       const [names, say] = told.children, page = Works.at(of); names.replaceChildren(); say.replaceChildren();
       try {
         const g = await Works.part(of); if (!f.isConnected || f.dataset.of !== of || x.car()?.id !== c.id) return;
-        names.replaceChildren(...g.names); say.replaceChildren(...g.say.children); f.append(g.see); await f.querySelector('img').decode().catch(() => {}); Works.open([f, told], i => { Works.middle(names, names.querySelector(`[data-i=${i}]`)); up(f); });
+        // The first name of the row lets the car drive, one moment after the other, and says which one it is.
+        const drive = Object.assign(document.createElement('button'), { type: 'button', className: 'i-drive', innerHTML: `${g.route.querySelector('.i-play').innerHTML}<span>Drive</span>` }), plays = on => drive.setAttribute('aria-pressed', on); plays(false); drive.onclick = () => it.play(); g.route.addEventListener('halt', () => plays(false));
+        names.replaceChildren(drive, ...g.names); say.replaceChildren(...g.say.children); f.append(g.see, g.route); await f.querySelector('img').decode().catch(() => {}); const it = Works.open([f, told], i => { const go = it.stops.find(b => b.dataset.i === i); drive.lastChild.textContent = go ? go.textContent : 'Drive'; if (go) plays(true); Works.middle(names, go ? drive : names.querySelector(`[data-i=${i}]`)); up(f); });
       } catch { say.innerHTML = `<div class="i-one on"><h3>That didn’t load</h3><p>Check your connection and try again, or see it on <a href="${page}">the car’s own page</a>.</p></div>`; told.classList.add('live'); f.remove(); }
       x.fit();
     }
