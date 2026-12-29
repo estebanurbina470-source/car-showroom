@@ -50,6 +50,7 @@ globalThis.Ask = (cars, brands, pay) => {
   // Questions about one car: the answer's name, the words, how a button calls it, how the question reads.
   const TOPICS = [
     ['own', /\b(?:costs?|price|expensive|cheap\w*)(?: \w+)? to (?:own|run|maintain|keep)\b|\b(?:total|real|true|running) costs?\b|\b(?:ownership|owning|own|upkeep|maintenance|maintain|servic\w+|repairs?)\b/, 'Cost to own', n => `What does the ${n} cost to own?`],
+    ['shift', /\b(?:gear|shift)[\s-]?(?:levers?|selectors?|shifters?|sticks?|knobs?)\b|\bshifters?\b|\b(?:column shift\w*|stalks?)\b/, 'Gear lever', n => `How do you choose the gear in the ${n}?`], ['knobs', /\b(?:knobs?|(?:real |physical |actual )?(?:buttons|switches)|(?:heat|heater|climate|temperature|ac) (?:controls?|buttons?|knobs?))\b/, 'Knobs or a screen?', n => `Does the ${n} have knobs?`], ['dials', /\b(?:dials?|gauges?|speedometers?|(?:instrument|gauge) clusters?|driver display)\b/], ['screen', /\b(?:touch[\s-]?)?screens?\b|\bdisplays?\b|\binfotainment\b/, 'Screen', n => `How big is the ${n}’s screen?`],
     ['delivery', /\b(?:delivery|destination|shipping|freight|fees?|tax|taxes|out[\s-]the[\s-]door|otd)\b/], ['when', /\b(?:release\w*|come out|comes out|coming out|available|availability|on sale)\b/], ['octane', /\b(?:premium|regular|octane|91|93)\b/], ['payload', /\bpayload\b/], ['leather', /\b(?:leather\w*|softex|vinyl|cloth|fabric|upholstery|suede)(?: seats?)?\b/],
     ['insure', /\binsur\w*/], ['charge', /\b(?:charg\w+|recharg\w*|charge)\b(?! range)/], ['month', /\b(?:month|months|monthly|payments?|financ\w*|loans?|afford)\b/], ['canada', /\b(?:canad\w+|cad)\b/],
     ['value', /\b(?:resale|resell|depreciat\w*|(?:hold|keep|lose)s? (?:its |their )?value|trade[\s-]?in|worth (?:in|after))\b/, 'Resale value', n => `Does the ${n} hold its value?`],
@@ -71,6 +72,10 @@ globalThis.Ask = (cars, brands, pay) => {
   const itThem = l => l.length === 1 && !/^an? /.test(l[0]) && /\b(?:seats|chairs|rails|plates|(?:head)?lights|shifters|tires|boards|beams|mirrors|wipers|sensors)\b/.test(l[0]) ? 'them' : 'it';
   // Words that say nothing beyond "show me this car".
   const JUST = /\b(?:a|an|the|new|show|me|tell|about|see|look|at|i|want|to|please|hi|hello|hey|car|suv|truck|sedan|pickup|info|information|details|specs|20\d\d)\b/g;
+
+  // Questions about one part of every car. The page with every car opens at that part: every screen, the biggest first (tools/wall.mjs). The first words that match win, so the narrow ones stand first.
+  const WALL = [['inside/gear', TOPICS.find(t => t[0] === 'shift')[1]], ['inside/climate', TOPICS.find(t => t[0] === 'knobs')[1]], ['inside/cluster', TOPICS.find(t => t[0] === 'dials')[1]], ['inside/screen', TOPICS.find(t => t[0] === 'screen')[1]], ['inside', /\b(?:interiors?|cabins?|dash(?:board)?s?|insides?)\b/], ['x-ray', /\bx[\s-]?rays?\b|\bsee[\s-]?through\b/]], GROUP = { SUV: 'suvs', Truck: 'pickups', Sedan: 'sedans', Hybrid: 'hybrids', Electric: 'electric' };
+  const wall = (q, r, ways) => { const s = clean(q), w = WALL.find(([at, re]) => ways.includes(at.split('/')[0]) && re.test(s)); return !w || r.cars.length || r.gone || r.brands.length || r.max || r.mo || r.seats || r.rows || r.awd || r.who || r.plug || r.cut || r.gear.length || r.needs.length || r.no.any ? null : `cars/index.html#${[w[0], GROUP[r.type || r.fuel]].filter(Boolean).join('/')}`; };
 
   const clean = q => ' ' + q.toLowerCase().replace(/[?!;:"“”()]|[.,](?!\d)/g, ' ').replace(/(\d),(\d{3})/g, '$1$2').replace(/['’](?=s\b)/g, '').replace(/['’]/g, '') + ' ';
   // A question about a word or about how cars work, and not about which car to buy: "What is a CVT?", "Do I need all-wheel drive?", "AWD or 4WD". `list` is learn/words.json, written by tools/words.mjs.
@@ -206,5 +211,5 @@ globalThis.Ask = (cars, brands, pay) => {
     if (part || wants.length) return say('We don’t know that yet.', V ? `Our list for the ${n} doesn’t say. Here is what we can tell you about it.` : `We don’t have the trims of the ${n} yet. Here is what we can tell you about it.`);
     return say('We can’t answer that one yet.', lost);
   }
-  return { read, term, wordy, about, NEED, full, usd, and, short, unpack: open, equipped, itThem };
+  return { read, term, wall, wordy, about, NEED, full, usd, and, short, unpack: open, equipped, itThem };
 };

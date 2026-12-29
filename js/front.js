@@ -2,7 +2,7 @@
 // Every figure comes from data/cars.json, handed over by tools/build-pages.mjs in #data.
 {
   const $ = i => document.getElementById(i), calm = matchMedia('(prefers-reduced-motion:reduce)').matches, touch = matchMedia('(hover:none)').matches, narrow = matchMedia('(max-width:559px),(max-width:760px) and (min-height:521px),(max-width:899px) and (orientation:portrait)');
-  const { brands, cars, also, best, loan, pairs, lead, logos, who } = JSON.parse($('data').textContent), BY = Object.fromEntries([...cars, ...also].map(c => [c.id, c])), // `also`: the hybrids of gas models, each a car of its own. `i` is then the model and `u` the version.
+  const { brands, cars, also, best, loan, pairs, lead, logos, who, walls: WALLS } = JSON.parse($('data').textContent), BY = Object.fromEntries([...cars, ...also].map(c => [c.id, c])), // `also`: the hybrids of gas models, each a car of its own. `i` is then the model and `u` the version.
     ALL = [...cars].sort((a, b) => a.p - b.p);
   const B = brands.map(b => ({ name: b.name, cars: (b.cars || []).map(id => BY[id]).filter(Boolean), soon: b.soon || [] }));
   const usd = n => '$' + n.toLocaleString('en-US'), full = Duel.full, of = Duel.of, pic = c => `pictures/cars/${of(c)}.webp`, img = (c, sizes, more = '') => `<img style="${c.at}" ${more} src="${pic(c)}"${c.big ? ` srcset="${pic(c)} 1100w, pictures/cars/big/${of(c)}.webp 2200w" sizes="${sizes}"` : ''} width="1100" height="630" alt="">`, slow = calm ? 'auto' : 'smooth', KIND = { SUV: ['SUV', 'SUVs'], Truck: ['truck', 'trucks'], Sedan: ['sedan', 'sedans'] };
@@ -108,7 +108,7 @@
   // The answer to a question about one car: large, with a line around it, where to read more, and what to ask next.
   const MORE = { canada: ['See its Canadian prices', c => `cars/${c.id}/trims/#canada`], safety: ['See its safety record', c => `cars/${c.id}/#safety`], owners: ['See where on the car', c => `cars/${c.id}/#owners`], early: ['What we know so far', c => `cars/${c.id}/#owners`], cost: ['See every cost', c => `cars/${c.id}/#cost`], facts: ['See all its facts', c => `cars/${c.id}/#facts`], hybrid: ['Try it with your miles', c => `cars/${c.id}/#hybrid`], garage: ['Try your own garage', c => `showroom.html#${c.id}/garage`], fit: ['Load it with your things', c => `fit/#${c.id}`], versions: ['Compare every trim', c => c.nt ? `cars/${c.id}/trims/` : `cars/${c.id}/`], room: ['See it in each color', c => `showroom.html#${c.id}`] };
   function reply(c, x) {
-    const [pair, other] = (x.to || '').split(':'), [label, to] = x.m || (x.load ? ['See it loaded', `fit/#${of(c)}/${x.load}`] : pair === 'best' ? ['See the whole list', `best/${other}/`] : other ? ['See both in 3D', `showroom.html#${c.id}--${other}`] : pair === 'trims' ? ['See both trims side by side', `cars/${c.id}/trims/#${x.picks.join('.')}`] : x.picks ? ['See what you get', `cars/${c.id}/#which/${x.picks.join('.')}`] : MORE[pair] ? [MORE[pair][0], MORE[pair][1](c)] : ['Explore it', room(c)]);
+    const [pair, other] = (x.to || '').split(':'), [label, to] = x.m || (x.load ? ['See it loaded', `fit/#${of(c)}/${x.load}`] : pair === 'best' ? ['See the whole list', `best/${other}/`] : pair === 'cabin' ? ['See it in the photo', `cars/${c.id}/#cabin/${other}`] : other ? ['See both in 3D', `showroom.html#${c.id}--${other}`] : pair === 'trims' ? ['See both trims side by side', `cars/${c.id}/trims/#${x.picks.join('.')}`] : x.picks ? ['See what you get', `cars/${c.id}/#which/${x.picks.join('.')}`] : MORE[pair] ? [MORE[pair][0], MORE[pair][1](c)] : ['Explore it', room(c)]);
     $('info').innerHTML = `<div><h2></h2><p class="from"></p></div><div class="acts"><a class="btn main" id="xp" href="${to}">${label}</a>${x.o ? `<a class="btn" href="${x.o[1]}">${x.o[0]}</a>` : '<button type="button" class="btn" id="vs">Compare</button>'}</div><div class="try follow" role="group" aria-label="Ask next">${x.next.map(([t, q]) => `<button type="button" data-q="${q}">${t}</button>`).join('')}</div>`;
     $('info').querySelector('h2').append(...x.h.split('\n').map(t => Object.assign(document.createElement('span'), { textContent: t }))); $('info').querySelector('.from').textContent = x.p; if (!x.o) $('vs').onclick = () => versus(c); $('pcar').hidden = $('ncar').hidden = true; note(c); if (set.glass) $('credit').innerHTML = `<span>Our own drawing of the ${short(c)}.</span> <span>It shows roughly where things sit.</span>`;
   }
@@ -124,7 +124,7 @@
   });
 
   // Ask box. js/ask.js reads the question: one car gets an answer, two stand side by side, anything else is a list of cars.
-  const { read, term, wordy, about, NEED, and, short, unpack, equipped, itThem } = Ask(cars, brands, pay), told = {}; let turn = 0;
+  const { read, term, wall: every, wordy, about, NEED, and, short, unpack, equipped, itThem } = Ask(cars, brands, pay), told = {}; let turn = 0;
   // The answers about all cars of a maker come in one file.
   const known = c => { const m = c.id.split('-')[0]; return (told[m] ??= fetch(`cars/answers-${m}.json`).then(r => r.ok ? r.json() : null).catch(() => null).then(a => { if (!a) delete told[m]; return a; })).then(a => a?.[c.id] || null); };
   // What you carry: the same rules as "Will it fit my life?", from the trunks in one file.
@@ -151,6 +151,8 @@
     const my = ++turn, unsure = /\b(?:reliab|dependab|complain)\w*|\b(?:problem|issue|fault)s?\b/i.test(q), bag = Carry.read(q), t = bag && !(bag.off && read(q).cars.length) && await trunks(), load = t && t.few(bag) ? bag : null, r = read(load ? load.rest : q), hint = t => { $('hint').textContent = t.trim(); $('hint').hidden = !t; }, more = r.part ? 'Add a car’s name to ask about features like that.' : unsure ? NEW : r.left?.length ? `We didn’t use “${r.left.join(' ')}”.` : ''; if (my !== turn) return; hint('');
     if (r.cars.length > 1) { const two = r.cars.slice(0, 2).map(c => r.mix?.includes(c) && also.find(h => h.i === c.id)?.id || c.id); duel(...two); $('duel').scrollIntoView({ behavior: slow }); return; }
     if (r.cars.length) { const c = r.cars[0], a = (!r.only || load) && await known(c), h = /\bhybrids?\b/.test(r.rest) && also.find(h => h.i === c.id), fits = load && t.answer(of(c), load); if (my !== turn) return; if (fits && h) fits.p += same(c, h); return a || load ? list({ cars: [c], title: q.trim(), told: { next: [], ...(a && about(c, r, a)), ...fits }, why: () => '' }) : open(c.id); }
+    // A question about one part of every car: "biggest screen", "which cars have real knobs".
+    const to = !load && every(q, r, WALLS); if (to) { location.href = to; return; }
     // A question about a word goes to the words. `lone`: no other rule made anything of it.
     const lone = ![load, r.type, r.fuel, r.max, r.mo, r.seats, r.rows, r.awd, r.who, r.part, r.cut, r.plug, r.no.any, r.needs.length, r.gear.length].some(Boolean);
     if (q.trim() && !load && !unsure && !r.gone && !r.brands.length && (lone || wordy(q))) { const l = await words(), x = l && term(q, l, lone); if (my !== turn) return; if (x) return explain(x, q, l); }
@@ -232,6 +234,14 @@
     [...$('pairs').children].forEach((x, i) => x.setAttribute('aria-pressed', POP[i].join() === [a, b].join()));
   }
   $('pairs').innerHTML = POP.map(p => `<button type="button" aria-pressed="false">${BY[p[0]].n} or ${BY[p[1]].n}</button>`).join(''); $('pairs').addEventListener('click', e => { const i = [...$('pairs').children].indexOf(e.target.closest('button')); if (i >= 0) duel(...POP[i]); });
+
+  // Four cabins, and one part of all of them at a time.
+  const cabins = $('inside'), named = cabins?.querySelector('.tabs'), point = (a, to) => a.setAttribute('href', a.getAttribute('href').replace(/#.*/, '#' + to)); named?.addEventListener('click', e => {
+    const b = e.target.closest('button'), { part, head, sum, say } = b?.dataset || {}; if (!part || b.getAttribute('aria-pressed') === 'true') return; const at = named.getBoundingClientRect().top;
+    for (const t of named.children) t.setAttribute('aria-pressed', t === b); if (named.scrollWidth > named.clientWidth + 20) named.scrollBy({ left: b.getBoundingClientRect().left + b.offsetWidth / 2 - innerWidth / 2, behavior: slow });
+    cabins.querySelector('h2').textContent = head; cabins.querySelector('.sub').textContent = sum; cabins.querySelector('.u-more p').textContent = say; point(cabins.querySelector('.u-more a'), `inside/${part}`); scrollBy({ top: named.getBoundingClientRect().top - at, behavior: 'instant' }); // a longer heading grows upward: what the finger is on stays there
+    for (const a of cabins.querySelectorAll('.u-car')) { const [says, to, move, d] = JSON.parse(a.dataset.at)[part]; point(a, `cabin/${to}`); a.querySelector('strong').textContent = says; a.querySelector('i').style.cssText = move; a.querySelector('svg').innerHTML = `<path d="${d}"/>`; }
+  });
 
   const at0 = () => location.hash.slice(1), start = BY[at0()]; show(); measure(); duel(...POP[0]); cash();
   if (location.hash === '#q') { auto(false); $('q').focus(); }

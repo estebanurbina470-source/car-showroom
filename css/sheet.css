@@ -159,7 +159,7 @@
 .every img{position:absolute;width:134%;max-width:none;left:50%;bottom:-13%;transform:translateX(-46.2%);-webkit-mask:linear-gradient(#000 76%,#0000 96%);mask:linear-gradient(#000 76%,#0000 96%);transition:transform .45s var(--ease)}
 .every b{display:block;padding-right:52px;font-size:clamp(21px,1.8vw,29px);font-weight:450;font-stretch:108%;letter-spacing:-.024em;line-height:1.16}.every .cash{display:block;margin-top:7px;font-size:18px;font-weight:500}.every small{margin-left:10px;font-size:15.5px;font-weight:400;color:var(--soft)}.every .say{display:block;max-width:36ch;margin-top:7px;line-height:1.42;color:var(--text);text-wrap:balance}
 .every img{pointer-events:none}.every .save{position:absolute;z-index:2;right:-10px;top:calc(57.5cqi - 9px)}.every .know{display:block;margin-top:7px;font-size:15.5px;color:var(--soft)}.every:not([data-by=price],[data-by=name],[data-by=sold]) .know{color:var(--ink);font-weight:500}
-@media(hover:hover){.every a:hover img{transform:translateX(calc(-46.2% - var(--fwd,1)*1.6%))}.every a:hover b{text-decoration:underline 1px;text-underline-offset:6px}}
+@media(hover:hover){.every:not([data-way]) a:hover img{transform:translateX(calc(-46.2% - var(--fwd,1)*1.6%))}.every:not([data-way]) a:hover b{text-decoration:underline 1px;text-underline-offset:6px}}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
 /* The photos we were allowed to use, with who took them */
