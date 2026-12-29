@@ -20,7 +20,7 @@ const PART = {
   feet: ['the feet and shins were a little less safe', 'the feet and shins were not safe enough', 'the feet and shins were badly protected'], cushion: ['the airbag didn’t cover the whole head', 'the airbag didn’t cover the head well', 'the airbag didn’t protect the head'],
 }, NAME = { belt: 'Belt', head: 'Head', chest: 'Chest', legs: 'Hips', hips: 'Hips', feet: 'Feet', cushion: 'Airbag', cage: 'Cabin' }, ORDER = ['belt', 'head', 'chest', 'hips', 'legs', 'feet', 'cushion'];
 // What only one car needs to say about a test
-const OWN = { 'jeep-wrangler': { people: 'It has no automatic braking for people on foot.' } };
+const OWN = { 'jeep-wrangler': { people: 'It has no automatic braking for people on foot.' }, 'kia-telluride': { night: 'Cars built after June 2026 light the road far enough, and hardly blind others. Earlier ones got Marginal.' } };
 
 const less = d => ORDER.filter(p => d?.[p] && d[p] !== 'G').map(p => [p, d[p]]), and = l => l.length < 2 ? l[0] : `${l.slice(0, -1).join(', ')} and ${l.at(-1)}`;
 // Two loads that were as high as each other share one sentence.
@@ -41,7 +41,7 @@ export function did(c, key) {
     const [s, t, S, T] = far ? [p, d, 'passenger’s', 'driver’s'] : [d, p, 'driver’s', 'passenger’s'], l = less(far ? p.passenger : d.driver), what = [l.length && tell(l).replace('hold them', far ? 'hold the front passenger' : 'hold the driver').replace(/^(the (?:feet and shins|head)) /, `$1 of the ${far ? 'front passenger' : 'driver'} `), gave(s) && 'the cabin gave way a little'].filter(Boolean); return `On the ${T} side it got ${WORD[t.overall]}, on the ${S} side ${WORD[s.overall]}, and the lower one counts.${what.length ? ` There, ${what.join(', and ')}.` : ''}`; }
   if (OWN[c.id]?.[key]) return OWN[c.id][key];
   const r = c.tests.ratings[TESTS.find(t => t.key === key).of], trim = /by trim/.test(r), n = rank(r);
-  if (key === 'night') return trim ? 'Not every trim has the same headlights, so ask which ones you get.' : ['', 'They light too little of the road, or blind others.', 'They light less of the road than they should, or blind others.', 'They light the road well in most of the tests.', 'They light the road far enough, and hardly blind others.'][n];
+  if (key === 'night') return trim ? c.tests.lights[0] : ['', 'They light too little of the road, or blind others.', 'They light less of the road than they should, or blind others.', 'They light the road well in most of the tests.', 'They light the road far enough, and hardly blind others.'][n];
   if (key === 'belts') return ['', 'It hardly reminds anyone to buckle up.', 'Some of its reminders are too short, too quiet or missing.', 'Its reminders work, but fall a little short of what the institute asks for.', 'It reminds everyone long enough and clearly enough.'][n];
   if (key === 'child') return r === 'Good+' ? 'More seats than needed have anchors that are easy to use.' : ['', 'The anchors are hard to find or to reach.', 'The anchors take some effort to find or to reach.', 'The anchors are a little harder to find or to reach than they should be.', 'Two seats have anchors that are easy to use.'][n];
   return `${['', 'It did badly in these tests.', 'It did not do well in many of these tests.', 'It did well in most of these tests.', 'It did very well in these tests.'][n]}${trim ? ' The result depends on the trim.' : ''}`;
@@ -61,14 +61,14 @@ const word = v => v.replace(/, by trim$/, ''), bars = n => `<span class="grade" 
 
 // One test of one car in a few words, for the page with every car (tools/wall.mjs): the parts that light up in its picture, each with its own result, or what the word alone doesn't say. `only`: which version it is about, where it isn't all of them. The long sentence is the car's own `note` (data/crash.json).
 const DOORS = { front: 'With four full doors', corner: 'With four full doors', side: 'With four full doors' }, ONLY = {
-  'toyota-rav4': { front: 'The plug-in got Marginal' }, 'honda-civic': { front: 'The hatchback got Good' }, 'toyota-corolla': { front: 'Doesn’t count for the hybrid' }, 'subaru-crosstrek': { front: 'If built after November 2026' }, 'kia-telluride': { night: 'Marginal only before June 2026' }, 'jeep-wrangler': { people: 'It has no such brakes' },
+  'toyota-rav4': { front: 'The plug-in got Marginal' }, 'honda-civic': { front: 'The hatchback got Good' }, 'toyota-corolla': { front: 'Doesn’t count for the hybrid' }, 'subaru-crosstrek': { front: 'If built after November 2026' }, 'kia-telluride': { night: 'Marginal if built before July 2026' }, 'jeep-wrangler': { people: 'It has no such brakes' },
   'chevrolet-trax': Object.fromEntries(TESTS.map(t => [t.key, 'Tested as the 2026 model'])), 'ford-f-150': DOORS, 'ram-1500': DOORS, 'toyota-tacoma': DOORS, 'toyota-tundra': DOORS,
 };
 export function brief(c, key) {
   const t = tested(c).find(t => t.key === key); if (!t) return null; const p = c.tests.parts, far = p?.corner?.decides === 'passenger side', half = p?.corner?.[far ? 'passenger side' : 'driver side'], r = { front: p?.front, side: p?.side, corner: half }[key], found = {};
   if (r) { const add = (q, g, who = '') => { const n = who + NAME[q].toLowerCase(); if (!found[n] || GRADE[g] < GRADE[found[n]]) found[n] = g; }; for (const [who, d] of key === 'corner' ? [['', far ? r.passenger : r.driver]] : [['', r.back], [key === 'front' ? 'driver’s ' : '', r.driver]]) for (const [q, g] of less(d)) add(q, g, who); if (r.cabin && r.cabin !== 'G') add('cage', r.cabin); }
   const glow = Object.entries(found).map(([n, g]) => [n, GRADE[g]]).sort((a, b) => a[1] - b[1]), best = String(t.got).split(' or ')[0], word = WORD['PMAG'[t.n - 1]];
-  return { n: t.n, got: t.got, ...(glow.length ? { glow } : { text: r ? t.n === 4 ? 'No weak spot' : word : /by trim/.test(t.got) ? `${best} on some trims` : t.got === 'Good+' ? t.got : word }), ...(ONLY[c.id]?.[key] && { only: ONLY[c.id][key] }) };
+  return { n: t.n, got: t.got, ...(glow.length ? { glow } : { text: r ? t.n === 4 ? 'No weak spot' : word : /by trim/.test(t.got) ? c.tests.lights?.[1] || `${best} on some trims` : t.got === 'Good+' ? t.got : word }), ...(ONLY[c.id]?.[key] && { only: ONLY[c.id][key] }) };
 }
 // The institute's award for the whole car, and from when on
 export const award = c => { const [, name, later] = /^(Top Safety Pick\+?)(?: if built after (.+))?$/.exec(c.tests?.award || '') || []; return name ? { name, ...(later && { only: `If built after ${later}` }) } : null; };

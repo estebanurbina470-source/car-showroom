@@ -5,6 +5,7 @@ import { hybridPart, payback } from './hybrid.mjs';
 import { ownersPart } from './owners.mjs';
 import { watchPart } from './watch.mjs';
 import { trimFacts, whichPart } from './which.mjs';
+import { photosPart } from './photos.mjs';
 import { costPart } from './cost.mjs';
 import { means } from './means.mjs';
 import { worksPart } from './works.mjs';
@@ -60,6 +61,8 @@ ${gets}${p.saveInstead || p.more || years ? `<div class="p-too" data-fold="also"
   // All trims in one list, with ticks for what you want, and what the one on show costs to own.
   const D = trimFacts(kit, c, d), table = d ? whichPart(kit, c, d, D, root, { first: !pick }) : '';
 
+  // Its trims in photographs, where we have some.
+  const shown = photosPart(kit, c, d, root);
   const mix = hybridPart(kit, c, root);
 
   // Every car of its kind as a mark on a scale.
@@ -117,15 +120,15 @@ ${every.length + partly.length + some.length ? watchPart(kit, pieces(kit), c, ro
   const cabin = cabinPart(kit, c, root);
 
   // The bar names seven parts at most. A phone's list has the others as well, and there the trim we would get and the tool that finds yours each have a name of their own.
-  const bar = [verdict && ['verdict', 'Verdict'], (pick || table) && [pick ? 'trims' : 'which', 'Trims', 0, pick && 'Our pick'], works && ['works', 'How it works'], cabin && ['cabin', 'Inside'], pick && table && ['which', 'Find your trim', 1], ['cost', 'Cost'], mix && ['hybrid', 'Gas or hybrid', 1], ['safety', 'Safety'], said && ['owners', 'Owners'], size && ['size', 'Numbers', works && 1], ['facts', 'Facts'], stands && ['stands', 'Ranking', 1], ['next', 'Other cars', 1]].filter(Boolean);
+  const bar = [verdict && ['verdict', 'Verdict'], (pick || table) && [pick ? 'trims' : 'which', 'Trims', 0, pick && 'Our pick'], works && ['works', 'How it works'], cabin && ['cabin', 'Inside'], shown && ['photos', 'Trims in photos', 1], pick && table && ['which', 'Find your trim', 1], ['cost', 'Cost'], mix && ['hybrid', 'Gas or hybrid', 1], ['safety', 'Safety'], said && ['owners', 'Owners'], size && ['size', 'Numbers', works && 1], ['facts', 'Facts'], stands && ['stands', 'Ranking', 1], ['next', 'Other cars', 1]].filter(Boolean);
   // Photographs from edge to edge between the parts, for a car that has them (`wide` in data/media.json: the part each one follows, both cuts and one short sentence).
   const shots = after => (MEDIA[c.id]?.wide || []).filter(w => w.after === after).map(w => `<section class="wide${w.at ? ` ${w.at}` : ''}"><picture><source media="(max-width:899px)" srcset="${root}${w.tall}"><img data-near src="${root}${w.wide}" width="2880" height="1620" loading="lazy" alt="${esc(w.alt)}"></picture><h2 data-rise>${esc(w.h)}<span class="sub">${esc(w.p)}</span></h2><p class="by-line">${credit(c)}</p></section>\n`).join('');
   // What to buy and what it costs come first, then how it is to live with, then the figures and the other cars. Tinted and plain parts take turns, whichever of them a car has.
   // On a phone the parts behind one line lie on the ground of the part or the line before them, so there the turns are others (`flip`).
-  const along = [mix, book, stands]; let turn = 0, phone = -1; const [should, get, ...rest] = [verdict, pick, shots('verdict'), works, cabin, table, cost, mix, crash, safety, shots('safety'), said, size, book, stands, next].map(s => /^<section class="sec\b/.test(s) ? s.replace(/class="sec( tint)?"/, () => { if (!along.includes(s)) phone++; const wide = turn++ % 2; return `class="sec${wide ? '' : ' tint'}${wide === phone % 2 ? '' : ' flip'}"`; }) : s);
+  const along = [mix, book, stands]; let turn = 0, phone = -1; const [should, get, ...rest] = [verdict, pick, shown, shots('verdict'), works, cabin, table, cost, mix, crash, safety, shots('safety'), said, size, book, stands, next].map(s => /^<section class="sec\b/.test(s) ? s.replace(/class="sec( tint)?"/, () => { if (!along.includes(s)) phone++; const wide = turn++ % 2; return `class="sec${wide ? '' : ' tint'}${wide === phone % 2 ? '' : ' flip'}"`; }) : s);
   const intro = `${full} ${c.trim}: ${usd(c.price)} before delivery, ${c.range ? `${c.range} miles of range` : c.mpg ? `${c.mpg} mpg combined` : `${c.hp} hp`}, ${c.seats} seats. ${v ? spoken(c).short : 'Real cost, size, garage fit, crash rating and recalls, with sources.'}`;
   return page({
-    path: `cars/${c.id}/`, title: `${full}: should you buy it?`, about: intro, share: picture('share', c.id), data: { '@context': 'https://schema.org', ...about(c) }, styles: ['look', 'parts', 'sheet', ...(works ? ['works'] : [])], scripts: `${storyData(story)}<script type="application/json" id="car">${JSON.stringify(D).replace(/</g, '\\u003c')}</script>${[...(story ? ['film'] : []), 'sheet', 'facts', 'sums', 'pick'].map(f => `<script src="${root}js/${f}.js"></script>`).join('')}<script>Pick.open(JSON.parse(document.getElementById('car').textContent), '${root}')</script>${mix ? `<script src="${root}js/even.js"></script>` : ''}${/o-two/.test(said) ? `<script src="${root}js/owners.js"></script>` : ''}${works ? `<script src="${root}js/drive.js"></script><script src="${root}js/works.js"></script>` : ''}${crash ? `<script src="${root}js/crash.js"></script>` : ''}`,
+    path: `cars/${c.id}/`, title: `${full}: should you buy it?`, about: intro, share: picture('share', c.id), data: { '@context': 'https://schema.org', ...about(c) }, styles: ['look', 'parts', 'sheet', ...(works ? ['works'] : [])], scripts: `${storyData(story)}<script type="application/json" id="car">${JSON.stringify(D).replace(/</g, '\\u003c')}</script>${[...(story ? ['film'] : []), 'sheet', 'facts', 'sums', 'pick'].map(f => `<script src="${root}js/${f}.js"></script>`).join('')}<script>Pick.open(JSON.parse(document.getElementById('car').textContent), '${root}')</script>${mix ? `<script src="${root}js/even.js"></script>` : ''}${/o-two/.test(said) ? `<script src="${root}js/owners.js"></script>` : ''}${works ? `<script src="${root}js/drive.js"></script><script src="${root}js/works.js"></script>` : ''}${crash ? `<script src="${root}js/crash.js"></script>` : ''}${shown ? `<script src="${root}js/photos.js"></script>` : ''}`,
     // On a computer the car stands on the right for as long as you read the first parts, which pass by on the left (css/sheet.css).
     body: `<div class="beside"${kit.sky(c) && ` style="--sky:${kit.sky(c)}"`}>${look(`${round ? round.img('data-src') : ''}<figcaption>${credit(c)}</figcaption>${round ? `<figcaption>${round.say}</figcaption>` : ''}`, round ? `${round.style};` : '')}${hero}\n<nav class="jump" aria-label="On this page"><a href="#top">${text(short(c))}</a>${bar.map(([to, t, more, name]) => `<a href="#${to}"${more ? ' data-more' : ''}${name ? ` data-name="${name}"` : ''}>${t}</a>`).join('')}<a class="go" href="${hall}">Walk around it</a></nav>\n${should}\n${get}</div>\n${rest.filter(Boolean).join('\n')}`,
   });
