@@ -10,6 +10,8 @@ globalThis.Monthly = (() => {
   const CREDIT = ['excellent', 'good', 'fair', 'poor', 'very poor'];
 
   // D: the page's data. cars: [{ id, make, model, dest, v: [[address, name, price, mpg, kWh, city mpg, weight, which of k]], k: [what the versions share: fuel, the figures of owning one, sources] }]
+  // The version a car starts with: the one on its cards all over the site, so the number is the same.
+  const usual = b => (b.v.find(r => r[0] === b.on) || b.v[0])[0];
   const car = (D, id, v) => { const b = D.cars.find(c => c.id === id) || D.cars[0], r = b.v.find(r => r[0] === v) || b.v[0]; return { ...b.k[r[7] || 0], id: b.id, make: b.make, model: b.model, dest: b.dest, destSrc: b.destSrc, version: r[0], trim: r[1], price: r[2], mpg: r[3] || undefined, kwh: r[4] || undefined, city: r[5], weight: r[6], b }; };
   const state = (D, name) => Object.values(D.states).find(s => s.n === name), called = c => `${c.make} ${c.model}`;
   // What someone's age and state do to the insurance, against a 40-year-old and the whole country. Between two ages of the table we take what lies between them.
@@ -85,7 +87,7 @@ globalThis.Monthly = (() => {
     const less = [...MILES].reverse().find(n => n <= a.miles - 2000); if (less) put('miles', `Drive ${F.far(less, a.metric)}, not ${F.far(a.miles, a.metric).split(' ')[0]}`, sum({ miles: less }) - m.all, `less ${w.fuel.toLowerCase()} and upkeep`, { miles: less });
     const known = v => { const o = car(D, b.id, v), x = F.month(o, { ...taxFor(D, a, o), insurance: o.own === c.own ? a.insurance : null }); return x.missing.length > m.missing.length ? null : [o, x]; }, first = b.v[0][0] !== c.version && known(b.v[0][0]); if (first) put('first', `Take the ${first[0].trim}`, first[1].all - m.all, `the one with the lowest price, ${usd(first[0].price)}`, { v: first[0].version });
     const twin = !/ybrid|lectric/.test(c.fuel) && b.v.map(r => car(D, b.id, r[0])).find(o => /ybrid/.test(o.fuel)), h = twin && known(twin.version); if (h) put('hybrid', `Take the hybrid, the ${h[0].trim}`, h[1].all - m.all, `${usd(h[0].price)}, ${h[0].mpg} mpg`, { v: h[0].version });
-    return out.sort((x, y) => x.d - y.d).slice(0, 5);
+    return out.sort((x, y) => (x.key === 'months') - (y.key === 'months') || x.d - y.d).slice(0, 5); // a longer loan lowers the month and raises what the car costs in all, so it stands last
   }
   const lowerHtml = l => l.length ? l.map(o => `<li><button type="button" data-do="${o.key}"><b>${say(o.t)}</b><span>${say(o.more)}</span><em>${signed(o.d)}</em></button></li>`).join('') : '<li class="none">This is about as low as it goes for this car.</li>';
 
@@ -93,7 +95,7 @@ globalThis.Monthly = (() => {
   function others(D, s, w) {
     const { c, b, a, m } = w, room = Math.max(12, m.all * .015), sum = (o, r) => { const x = car(D, o.id, r[0]); return F.month(x, { ...taxFor(D, a, x), apr: s.a.apr, insurance: null }); };
     if (m.missing.length) return [];
-    const kin = D.cars.filter(o => o !== b && o.kind === b.kind), more = kin.length > 3 ? [] : D.cars.filter(o => o !== b && !kin.includes(o) && o.type === b.type);
+    const kin = D.cars.filter(o => o !== b && o.kind === b.kind), more = kin.length > 2 ? [] : D.cars.filter(o => o !== b && !kin.includes(o) && o.type === b.type);
     return [...kin, ...more].map(o => { const l = o.v.map(r => [r, sum(o, r)]).filter(x => !x[1].missing.length), fits = l.filter(x => x[1].all <= m.all + room), best = fits.length ? fits.reduce((x, y) => y[0][2] > x[0][2] ? y : x) : l.sort((x, y) => x[1].all - y[1].all)[0]; return best && { o, r: best[0], n: best[1].all, d: best[1].all - m.all }; }).filter(Boolean).map((x, i) => { const far = Math.abs(x.d), like = !more.includes(x.o); return [x, far > m.all * (like ? .15 : .08) ? (like ? 20 : 40) + far : like ? far / m.all : 5 + i / 100]; }).sort((x, y) => x[1] - y[1]).slice(0, 4).map(x => x[0]);
   }
   const nearSay = (l, w) => l.every(x => Math.abs(x.d) <= w.m.all * .05) ? 'About the same each month' : 'Others like it';
@@ -115,7 +117,8 @@ globalThis.Monthly = (() => {
     const PLAN = 'goodmile.month', kept = () => { try { return JSON.parse(localStorage.getItem(PLAN)) || {}; } catch { return {}; } }, s = { id: '', v: '', a: F.mine(), ex: {}, when: ['now', 'soon', 'look'].includes(kept().when) ? kept().when : '' }, save = () => { try { localStorage.setItem(PLAN, JSON.stringify({ id: s.id, v: s.v, when: s.when })); } catch {} };
     let w = null, who = '', hush = 0;
     // The address names the car and its version. Without one it is the car someone looked at last, or else the one the page came with.
-    function read() { const [, id, v] = location.hash.match(/^#([a-z0-9-]+)(?:\/([a-z0-9-]+))?/) || [], b = D.cars.find(c => c.id === id), l = kept(), c = b || D.cars.find(c => c.id === l.id) || D.cars[0]; s.id = c.id; s.v = (c.v.find(r => r[0] === (b ? v : l.v)) || c.v[0])[0]; s.ex = {}; return !!b; }
+    let near_ = false; const planned = () => globalThis.Shortlist?.load().cars.find(c => c.id === s.id);
+    function read() { const [, id, v, to] = location.hash.match(/^#([a-z0-9-]+)(?:\/([a-z0-9-]+))?(\/exact)?/) || [], b = D.cars.find(c => c.id === id), l = kept(); near_ = !!to; const c = b || D.cars.find(c => c.id === l.id) || D.cars[0]; s.id = c.id; s.v = c.v.some(r => r[0] === (b ? v : l.v)) ? b ? v : l.v : usual(c); const p = planned(); s.ex = p?.v === s.v ? { ...p.x } : {}; return !!b; }
     const settle = () => { s.a.ix = risk(D, s.a); s.a.tax = taxFor(D, s.a, car(D, s.id, s.v)).tax; };
     function draw() {
       settle(); w = view(D, s); const { b, c } = w, key = `${s.id}/${s.v}`;
@@ -128,6 +131,7 @@ globalThis.Monthly = (() => {
       slide('moDown', s.a.down, usd(s.a.down)); if (c.kwh) slide('moPow', s.a.power, `${s.a.power}¢ a kWh`); else slide('moGas', s.a.gas, F.pump(s.a)); $('moGasL').hidden = !!c.kwh || w.dry; $('moPowL').hidden = !c.kwh; for (const b of $('moTerm').children) b.setAttribute('aria-pressed', +b.dataset.n === s.a.months);
       const o = offers(D, s, w); fresh('moInsL', o.ins); fresh('moLoanL', o.loan); put('moInsE', w.est == null ? 'Not known yet' : `${usd(w.est / 12)} a month`); put('moLoanE', `${s.a.apr}%`); field('moQ', w.quote == null ? '' : Math.round(w.quote / 12)); $('moQ').placeholder = w.est == null ? '' : Math.round(w.est / 12); field('moA', w.tier < 0 && !w.usual ? s.a.apr : ''); $('moA').placeholder = w.usual || w.tier >= 0 ? s.a.apr : D.average;
       const low = lower(D, s, w); s.low = low; fresh('moLow', lowerHtml(low)); const near = others(D, s, w); fresh('moNear', othersHtml(near, root)); put('moNearH', nearSay(near, w)); $('others').hidden = !near.length; for (const n of ['moKn']) put(n, w.n); put('moKv', w.whole); put('moKu', w.fake.length ? 'with an example' : w.only ? w.only.toLowerCase() : `a month${w.dry ? `, before ${w.fuel.toLowerCase()}` : ''}`);
+      const p = planned(), same = p?.v === s.v && ['ins', 'loan'].every(k => p.x?.[k] === s.ex[k]); $('moSave').hidden = same; $('moPlan').hidden = !same; put('moSave', p ? 'Update my plan' : 'Save to my plan');
       for (const b of $('moWhen').querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.when === s.when); order(); clearTimeout(hush); hush = setTimeout(() => put('moSay', `${w.whole}: ${w.short}.`), 700);
     }
     const slide = (id, v, t) => { const e = $(id); if (document.activeElement !== e || Math.abs(e.value - v) > (e.max - e.min) / 90) e.value = v; e.style.setProperty('--p', `${Math.min(100, Math.max(0, (v - e.min) / (e.max - e.min) * 100))}%`); e.setAttribute('aria-valuetext', t); put(`${id}O`, t); }, field = (id, v) => { const e = $(id); if (document.activeElement !== e) e.value = v; };
@@ -137,7 +141,7 @@ globalThis.Monthly = (() => {
     const go = id => { const e = $(id); if (!e) return; e.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); };
     addEventListener('change', e => {
       const v = e.target.value; switch (e.target.id) {
-        case 'moS-car': { const c = D.cars.find(c => c.id === v); s.id = v; s.v = c.v[0][0]; s.ex = {}; draw(); break; } case 'moS-ver': s.v = v; draw(); break;
+        case 'moS-car': { const c = D.cars.find(c => c.id === v); s.id = v; s.v = usual(c); s.ex = {}; draw(); break; } case 'moS-ver': s.v = v; draw(); break;
         case 'moS-age': change({ age: +v === 40 ? null : +v }); break; case 'moS-place': change({ place: v || null, tax: v ? s.a.tax : null }); break; case 'moS-credit': if (v !== 'own') { s.ex.loan = undefined; change({ apr: +v }); } break; case 'moS-miles': change({ miles: F.held(+v, 'miles') }); break;
       }
     });
@@ -149,15 +153,15 @@ globalThis.Monthly = (() => {
     });
     addEventListener('click', e => {
       const b = e.target.closest('button,a'); if (!b) return; const { n, ex, when } = b.dataset;
-      if (b.dataset.go) { e.preventDefault(); go(b.dataset.go); if (b.dataset.field) $(b.dataset.field).focus({ preventScroll: true }); } else if (b.closest('#moTerm')) change({ months: +n }); else if (ex) { const [k, i] = ex.split(':'); s.ex[k] = s.ex[k] === +i ? undefined : +i; draw(); } else if (when) { s.when = s.when === when ? '' : when; save(); draw(); }
+      if (b.id === 'moSave') { if (Shortlist.keep(s.id, called(w.b), s.v, s.ex)) { draw(); $('moPlan').focus({ preventScroll: true }); } } else if (b.dataset.go) { e.preventDefault(); go(b.dataset.go); if (b.dataset.field) $(b.dataset.field).focus({ preventScroll: true }); } else if (b.closest('#moTerm')) change({ months: +n }); else if (ex) { const [k, i] = ex.split(':'); s.ex[k] = s.ex[k] === +i ? undefined : +i; draw(); } else if (when) { s.when = s.when === when ? '' : when; save(); draw(); }
       else if (b.dataset.do) { const o = s.low.find(o => o.key === b.dataset.do); if (o?.to.v) { s.v = o.to.v; draw(); } else if (o) change(o.to); } else if (b.id === 'moTax') change({ tax: s.a.tax == null ? w.t.rate : null });
       else if (b.id === 'moBack') { const { years, metric, ins } = s.a; delete ins[F.key(w.c)]; s.ex = {}; Object.assign(s.a, BASE, { years, metric, ins }); change({}); } else if (b.closest('#moNear')) { e.preventDefault(); const [id, v] = b.hash.slice(1).split('/'); Object.assign(s, { id, v, ex: {} }); draw(); scrollTo({ top: 0, behavior: 'instant' }); $('moS-car').focus({ preventScroll: true }); }
     });
-    addEventListener('hashchange', () => { if (read()) draw(); }); addEventListener('pageshow', e => { if (e.persisted) { s.a = F.mine(); draw(); } });
+    const land = () => { if (near_) landOn($('exact')); }; addEventListener('hashchange', () => { if (read()) { draw(); land(); } }); addEventListener('pageshow', e => { if (e.persisted) { s.a = F.mine(); draw(); } });
     // The number goes along at the top of the screen once the large one has left it.
     const strip = $('moKeep'); new IntersectionObserver(l => { const e = l.at(-1), on = !e.isIntersecting && e.boundingClientRect.top < 0; if (strip.hidden === on) { strip.hidden = !on; document.dispatchEvent(new Event('look')); } }).observe($('moH'));
-    read(); who = ''; const was = $('moPic').dataset.car; if (s.id === was) who = `${was}/`; draw(); if (s.id !== was) { const b = D.cars.find(c => c.id === s.id); $('moPic').style.cssText = b.spot; $('moPic').innerHTML = pic(b, root, '(max-width:899px) 92vw, 52vw'); }
+    read(); who = ''; const was = $('moPic').dataset.car; if (s.id === was) who = `${was}/`; draw(); if (s.id !== was) { const b = D.cars.find(c => c.id === s.id); $('moPic').style.cssText = b.spot; $('moPic').innerHTML = pic(b, root, '(max-width:899px) 92vw, 52vw'); } land();
     return { state: s, draw, get view() { return w; } };
   }
-  return { car, state, risk, taxed, taxSay, view, answers, sentence, word, bar, lower, lowerHtml, others, othersHtml, nearSay, offers, pic, open, called, KEYS, TERMS, QUOTES, RATES, CREDIT, say, from };
+  return { car, state, risk, taxed, taxSay, view, answers, sentence, word, bar, lower, lowerHtml, others, othersHtml, nearSay, offers, pic, open, called, usual, KEYS, TERMS, QUOTES, RATES, CREDIT, say, from };
 })();
