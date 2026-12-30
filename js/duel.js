@@ -1,5 +1,5 @@
 // Two cars side by side: two names you can change, who each car is for, and the numbers line by line, each under a small picture of its car.
-// The home page (js/front.js) and compare/ (js/compare.js, tools/compare-page.mjs) draw their words and lines with it. The pages about one pair use only `names`.
+// compare/ (js/compare.js, tools/compare-page.mjs) draws its words and lines with it. The pages about one pair use only `names`.
 globalThis.Duel = (() => {
   const $ = i => document.getElementById(i), usd = n => '$' + n.toLocaleString('en-US'), near = n => Math.round(n / 100) * 100, near$ = n => usd(near(n)), lb = v => v.toLocaleString('en-US') + ' lb', one = d => +d.toFixed(1), full = c => `${c.b} ${c.n}`, of = c => c.i || c.id, short = c => /^\d/.test(c.n) ? full(c) : c.n; // "Ram 1500", because a number alone names no car
   // What it is, its value, whether lower or higher is better (0: neither), the kind of lead (Facts.LEAD says from when one counts), how it reads, the reason to pick the winner, how the gap reads (from the gap and the two values: totals are counted as they are shown, rounded). A last 1 keeps a line for the page of its own.

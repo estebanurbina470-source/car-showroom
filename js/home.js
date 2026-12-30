@@ -54,7 +54,7 @@
   }
 
   // index.html#q opens with the field in use, #q-suv-under-30000 with that question, #ask/cvt with that word explained. Parts that used to stand here lead to where they are now.
-  const MOVED = { inside: 'cars/#inside', works: 'learn/#works', best: 'cars/', find: 'cars/', duel: 'compare/', for: 'best/' };
+  const MOVED = { inside: 'learn/#knobs', works: 'learn/#works', best: 'cars/', find: 'cars/', duel: 'compare/', for: 'help/#for' };
   function read(still) {
     const h = decodeURIComponent(location.hash.slice(1)), word = h.match(/^ask\/([a-z0-9-]+)$/)?.[1], s = history.state; turn++;
     if (word) return ask(s?.word === word ? s.q : '', { word, still }); if (/^q-./.test(h)) return ask(s?.q || h.slice(2).replace(/-/g, ' '), { still }); if (top.classList.contains('asked')) back(); if (h === 'q') return q.focus();

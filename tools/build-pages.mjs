@@ -15,7 +15,7 @@ import '../js/duel.js';
 import '../js/load.js';
 import { carPage } from './car-page.mjs';
 import { cabinArt, cabinAsk } from './cabin.mjs';
-import { wall, quartet } from './wall.mjs';
+import { wall } from './wall.mjs';
 import { pairPage } from './pair-page.mjs';
 import { comparePage } from './compare-page.mjs';
 import { pairData } from './both.mjs';
@@ -29,7 +29,7 @@ import { keptPage } from './kept-page.mjs';
 import { companyPages, COMPANY } from './company-pages.mjs';
 import { homePage, ASKS, TALL } from './home-page.mjs';
 import { groupPages } from './group-page.mjs';
-import { drawn, learnPage, lesson } from './learn-page.mjs';
+import { learnPage } from './learn-page.mjs';
 import { terms } from './words.mjs';
 import { fitPage, band, loader, trunkData } from './fit-page.mjs';
 import { answers, range, gear } from './answers.mjs';
@@ -185,16 +185,16 @@ for (const p of PAIRS) out(pairPath(p), pairPage(KIT, p));
 // Best cars by type of buyer: one page each.
 for (const g of BEST.GUIDES) out(`best/${g.id}/`, bestPage(KIT, g));
 
-// The way in: a photograph for every kind of buyer, with the car that comes first for them (css/who.css). On best/ the first five are wide on a computer; on the front page all nine are small, so they fit one screen.
-const whole = t => esc(t).replace(/(\w)-(\w)/g, '$1-\u2060$2'), WHO = root => `<ul class="tiles${LIT ? '' : ' drawn'}">${BEST.GUIDES.map((g, i) => { const c = BEST.run(g, CARS).picks[0].c; return `<li><a href="${root}best/${g.id}/" data-car="${c.id}">${scene(g.id, c, root, !root ? '' : i < 2 ? '50vw' : i < 5 ? '34vw' : '', { lazy: !root || i > 1, more: root ? ` fetchpriority="${i ? 'low' : 'high'}"` : '' })}<span><b>${whole(g.who)}</b><small>${esc(name(c))}</small></span></a></li>`; }).join('')}</ul>`;
+// The way in: a photograph for every kind of buyer, with the car that comes first for them (css/who.css). On best/, where they open the page (top), the first five are wide on a computer; under the first question of Help me choose all nine are small, so they fit one screen, and the four that the question itself shows come last.
+const ASKED = ['families', 'three-kids', 'first-car', 'taxi-and-ride-share'], whole = t => esc(t).replace(/(\w)-(\w)/g, '$1-\u2060$2'), WHO = (root, top) => `<ul class="tiles${LIT ? '' : ' drawn'}">${(top ? BEST.GUIDES : [...BEST.GUIDES].sort((a, b) => ASKED.includes(a.id) - ASKED.includes(b.id))).map((g, i) => { const c = BEST.run(g, CARS).picks[0].c; return `<li><a href="${root}best/${g.id}/" data-car="${c.id}">${scene(g.id, c, root, !top ? '' : i < 2 ? '50vw' : i < 5 ? '34vw' : '', { lazy: !top || i > 1, more: top ? ` fetchpriority="${i ? 'low' : 'high'}"` : '' })}<span><b>${whole(g.who)}</b><small>${esc(name(c))}</small></span></a></li>`; }).join('')}</ul>`;
 out('best/', page({ path: 'best/', title: `Best new cars for every kind of buyer`, about: `The best new cars for families, first-time buyers, taxi drivers, long commutes, snow, towing and more, ranked by what they cost and how they measure.`, styles: ['look', 'who'],
   body: `<section class="who whole">${finds('../', 'best/')}<h1>Who’s it for?</h1><p class="sub">Pick one. We rank all ${CARS.length} cars for it.</p>
-${WHO('../')}${LIT ? `<p class="note">${AI}</p>` : ''}</section>${band('../')}` }));
+${WHO('../', true)}${LIT ? `<p class="note">${AI}</p>` : ''}</section>${band('../')}` }));
 
 // The shortlist: the page people send to each other. js/shortlist.js fills it with the cars saved on the device, or with the ones in the link.
 out('shortlist/', keptPage({ ...KIT, BEST, sold: load('data/best.json') }));
 
-// The front page. Its script (js/front.js) gets every figure from here, so nothing is written twice.
+// What the home page and the answers of its search field (js/answer.js, cars/ask.json) say about every car. They get every figure from here, so nothing is written twice.
 const some = PHOTOS.length ? `${PHOTOS.length < CARS.length ? 'Photos and drawings show' : 'Photos show'} the model, not always the version named. <a href="{{root}}credits/">Photo credits</a>.` : notes(CARS);
 const SALES = load('data/sales.json'), FRONT = 'manifest.webmanifest', LOAN = { down: F.BASE.down, months: F.BASE.months, apr: F.BASE.apr }, loan = `${usd(LOAN.down)} down, ${LOAN.months} months at ${LOAN.apr}%`, rav = byId('toyota-rav4');
 // All-wheel drive: 1 when it is standard, or the cheapest version that has it, where we know the versions.
@@ -216,17 +216,17 @@ const WALLS = wall({ ...KIT, has }, '../'); // every cabin and every glass car a
 writeFileSync(new URL('index.html', top), homePage({ ...KIT, SALES, BRANDS: load('data/brands.json'), LOGOS, some, loan, icons }));
 writeFileSync(new URL('cars/ask.json', top), JSON.stringify({ brands: load('data/brands.json'), cars: CARS.map(card), also: ALSO.map(card), loan: { ...LOAN, run: F.BASE.miles * F.BASE.gas / 12 }, terms: loan, alike: load('data/alike.json').groups.map(g => [g.ours, g.for]), asks: ASKS, pairs: ADDR, stands: Object.fromEntries(CARS.map(c => [c.id, [...SMALL.cars[c.id], ...SMALL.tall[c.id]]])), walls: Object.keys(WALLS).map(k => ({ seat: 'inside', glass: 'x-ray' })[k]), who: Object.fromEntries(BEST.GUIDES.map(g => { const r = BEST.run(g, CARS); return [g.id, { h: g.h, win: g.win, ...(!g.rank.sure && { unit: g.rank.unit }), l: r.picks.map(p => [F.key(p.c), Math.round(p.v), ...(g.ver ? [g.ver(p.c, r.x)] : [])]) }]; })) }));
 
-out('help/', helpPage({ ...KIT, some, brands: load('data/brands.json').map(b => ({ name: b.name, ...(b.soon && { soon: b.soon }) })) }));
+out('help/', helpPage({ ...KIT, some, who: WHO, brands: load('data/brands.json').map(b => ({ name: b.name, ...(b.soon && { soon: b.soon }) })) }));
 out('fit/', fitPage({ ...KIT, DATA: TRUNKS, CRASH })); writeFileSync(new URL('fit/data.json', top), JSON.stringify(trunkData(KIT, TRUNKS, CRASH)));
 out('coming/', soonPage(KIT, NEW));
 // Who we are, where the numbers come from, how we make money.
-out('learn/', learnPage({ ...KIT, sold: load('data/sales.json').cars, sizes: TOP }));
+out('learn/', learnPage({ ...KIT, seats: WALLS.seat, sold: load('data/sales.json').cars, sizes: TOP }));
 writeFileSync(new URL('learn/words.json', top), JSON.stringify(terms(KIT))); // what the question box answers about words
 for (const [path, html] of Object.entries(companyPages(KIT, { BEST, RECALLS, TRUNKS, INFO: load('data/company.json') }))) out(path, html);
 out('compare/', comparePage({ ...KIT, some }));
 // What the story about any two cars needs (js/both.js)
 writeFileSync(new URL('compare/two.json', top), JSON.stringify(pairData(KIT)));
-out('cars/', listPage({ ...KIT, SALES, some, loan, walls: WALLS }));
+out('cars/', listPage({ ...KIT, SALES, BRANDS: load('data/brands.json'), BEST, some, loan, walls: WALLS }));
 // A page for each brand and each body type, such as cars/toyota/ and cars/suvs/
 for (const [to, html] of groupPages({ ...KIT, SALES, BRANDS: load('data/brands.json'), LOGOS, TALL, BEST, some, loan })) out(`cars/${to}/`, html);
 

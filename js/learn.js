@@ -63,9 +63,12 @@ globalThis.Learn = (() => {
   let scenes = null; const aid = () => scenes?.show(state.aid);
   new IntersectionObserver((es, me) => { if (!es.some(e => e.isIntersecting)) return; me.disconnect(); scenes = Scenes.open($('aidRoad'), { calm }); scenes.car(D.car); aid(); }, { rootMargin: '600px 0px' }).observe($('aidRoad'));
 
+  // Four cabins: each photograph moves until the part you chose fills its frame (tools/wall.mjs).
+  const cabins = () => { for (const a of document.querySelectorAll('.u-car')) { const [says, to, move, d] = JSON.parse(a.dataset.at)[state.seat]; a.href = a.getAttribute('href').replace(/#.*/, `#cabin/${to}`); a.querySelector('strong').textContent = says; a.querySelector('i').style.cssText = move; a.querySelector('svg').innerHTML = `<path d="${d}"/>`; } $('seatTo').href = $('seatTo').getAttribute('href').replace(/#.*/, `#inside/${state.seat}`); };
+
   document.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return; const { g, v, lb } = b.dataset;
-    if (g) { state[g] = v; for (const o of document.querySelectorAll(`[data-g="${g}"]`)) o.setAttribute('aria-pressed', o.dataset.v === v); show(); if (g === 'gear') gear(); if (g === 'aid') aid(); if (b.scrollIntoView && b.parentNode.scrollWidth > b.parentNode.clientWidth) b.parentNode.scrollTo({ left: b.offsetLeft - b.parentNode.clientWidth / 2 + b.offsetWidth / 2, behavior: calm.matches ? 'instant' : 'smooth' }); }
+    if (g) { state[g] = v; for (const o of document.querySelectorAll(`[data-g="${g}"]`)) o.setAttribute('aria-pressed', o.dataset.v === v); show(); if (g === 'gear') gear(); if (g === 'aid') aid(); if (g === 'seat') cabins(); if (b.scrollIntoView && b.parentNode.scrollWidth > b.parentNode.clientWidth) b.parentNode.scrollTo({ left: b.offsetLeft - b.parentNode.clientWidth / 2 + b.offsetWidth / 2, behavior: calm.matches ? 'instant' : 'smooth' }); }
     else if (lb) { $('load').value = lb; tow(); }
     else if (b.id === 'aidPlay') { scenes?.play(!scenes.playing); b.setAttribute('aria-pressed', !!scenes?.playing); b.textContent = scenes?.playing ? 'Pause' : 'Play'; }
   });

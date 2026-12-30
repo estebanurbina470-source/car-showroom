@@ -1,6 +1,6 @@
 /* Who the car is for: a photograph from the life of each kind of buyer, set flush from edge to edge, with the car that comes first for them.
-   All nine on the front page (.who) and on best/ (.who.whole), the other eight at the end of a ranking (.tiles alone). Without the photographs the cars stand there instead (.drawn). */
-.who{padding-top:var(--gap);background:var(--paper);overflow-x:clip}.who>:is(h1,h2,.sub,.note,.open){margin-inline:var(--g)}.who>.finds{margin-inline:0;padding-inline:var(--g)}.who .tiles{margin-inline:0}
+   All nine under the first question of Help me choose (#for) and on best/ (.who.whole), the other eight at the end of a ranking (.tiles alone). Without the photographs the cars stand there instead (.drawn). */
+section.who{padding-top:var(--gap);background:var(--paper);overflow-x:clip}.who>:is(h1,h2,.sub,.note,.open){margin-inline:var(--g)}.who>.finds{margin-inline:0;padding-inline:var(--g)}.who .tiles{margin-inline:0}
 .tiles{list-style:none;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:2px;margin:clamp(36px,4.4vw,72px) calc(var(--g)*-1) 0}.tiles li{grid-column:span 3}
 .tiles a{position:relative;display:block;height:clamp(300px,27vw,500px);overflow:hidden;background:#17191a;color:#fff;text-decoration:none}.tiles img{width:100%;height:100%;object-fit:cover;transition:transform .6s var(--ease)}@media(hover:hover){.tiles a:hover img{transform:scale(1.025)}}
 .tiles a::after{content:"";position:absolute;inset:0;background:linear-gradient(#0b0c0d00 46%,#0b0c0dc4)}
@@ -8,7 +8,7 @@
 @media(min-width:900px){
  /* On best/ from large to small: two, three, four in a row */
  .whole li:nth-child(-n+2){grid-column:span 6}.whole li:nth-child(-n+2) a{height:clamp(380px,40vw,720px)}.whole li:nth-child(-n+2) b{font-size:clamp(24px,2.3vw,38px);line-height:1.12}.whole li:nth-child(n+3):nth-child(-n+5){grid-column:span 4}
- /* On the front page all nine in one screen: four, then five */
+ /* On Help me choose all nine in one screen: four, then five */
  #for .tiles{grid-template-columns:repeat(20,minmax(0,1fr));margin-top:clamp(28px,3vw,50px)}#for li{grid-column:span 4}#for li:nth-child(-n+4){grid-column:span 5}#for .tiles a{height:clamp(236px,20vw,360px)}#for li:nth-child(-n+4) a{height:clamp(264px,23vw,420px)}#for .tiles b{font-size:clamp(18px,1.42vw,24px)}
 }
 #for .note{margin-block:16px clamp(28px,3vw,48px)}
@@ -21,7 +21,7 @@
  /* One row to swipe through */
  .tiles,.who .tiles{display:flex;gap:10px;margin:28px calc(var(--g)*-1) 0;padding-inline:var(--g);overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-left:var(--g);scrollbar-width:none}.who .tiles{margin-inline:0}.tiles::-webkit-scrollbar{display:none}
  .tiles li{flex:none;width:min(80vw,400px);scroll-snap-align:start}.tiles a{height:auto;aspect-ratio:4/5}.tiles span{inset:auto 18px 18px}.tiles b{font-size:24px}
- .who{padding-bottom:var(--gap)}
+ section.who{padding-bottom:var(--gap)}
  /* On the front page the photographs come right under the heading, and the way to more help after them */
  #for{display:flex;flex-direction:column;align-items:flex-start;padding-top:56px}#for>.open{display:contents}#for :is(h2,.sub,.acts){margin-inline:var(--g)}#for .tiles{align-self:stretch;margin-top:24px}#for .tiles a{aspect-ratio:8/9}#for .acts{order:1;margin-top:24px}#for .note{order:2;margin-block:20px 0}
  /* On best/ all nine at once, the first one large */

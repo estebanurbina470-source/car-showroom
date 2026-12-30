@@ -1,11 +1,24 @@
-/* New and coming cars: a dark hall on top (its stage is the front page's, css/front.css), the list below. */
+/* New and coming cars: a dark hall on top, the list below. */
+/* The hall: a dark round room with the cars in a row, the one in the middle in the light. The screen is the width of the wall. */
+.stage{position:relative;height:var(--full);max-height:1180px;overflow:hidden;overflow:clip;isolation:isolate}
+.hall{--H:max(126svh,74vw,880px);--hz:52%;position:absolute;z-index:-2;left:50%;top:var(--hz);height:var(--H);aspect-ratio:1800/1050;margin-top:calc(var(--H)*-.567);transform:translateX(-50%);background:url(../pictures/room/studio-wide-night.webp) center/100% 100%}
+/* Lamps along the foot of the round wall, one picture repeated: they pass behind the cars as the room turns (js/wall.js) */
+#wall{position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:screen;opacity:0;transition:opacity .9s}#wall.on{opacity:.62}
+.stage::after{content:"";position:absolute;z-index:-1;inset:0;background:radial-gradient(64% 74% at 50% 50%,#0b0c0d00 22%,#0b0c0d8c 68%,#0b0c0de6 100%),linear-gradient(#0b0c0dcc,#0b0c0d00 24%,#0b0c0d00 58%,#0b0c0dd9)}
+.cars{position:absolute;z-index:4;inset:0}
+.rail{position:absolute;inset:0;padding-inline:calc(50% - var(--sw)/2);padding-bottom:calc(var(--need) + var(--foot) + var(--sw)*.05 + 10px);display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.rail::-webkit-scrollbar{display:none}
+.slide{flex:none;position:relative;width:var(--sw);scroll-snap-align:center;display:flex;align-items:flex-end;justify-content:center;transition:filter .5s,transform .6s var(--ease);filter:brightness(.34);transform:scale(.74);transform-origin:50% 92%}.slide.on{filter:none;transform:none}.slide:focus-visible{outline:0}.slide:focus-visible::after{content:"";position:absolute;left:34%;right:34%;bottom:-9%;height:2px;background:#fff}
+/* A car stands with its middle in front of the light. A long truck is drawn a little smaller, so that it keeps both ends on the screen. */
+.slide img{position:absolute;left:50%;bottom:0;width:146%;max-width:none;transform:translate(calc(-46.5% + var(--dx,0%)),24.5%) scale(var(--fit,1));transform-origin:46.5% 73.3%}
+.stage .ctl{width:46px;height:46px;border-radius:50%;color:inherit;transition:background .2s}.stage .ctl svg{width:22px;height:22px}@media(hover:hover){.stage .ctl:hover{background:#ffffff1a}}
+.side{position:absolute;z-index:4;top:calc((var(--hh) + var(--head) - var(--need) - var(--foot))/2 - 34px)}.side.l{left:calc(var(--g) - 12px)}.side.r{right:calc(var(--g) - 12px)}
+.credit{position:absolute;z-index:6;right:var(--g);bottom:9px;font-size:13px;line-height:1.3;color:#aab2b4}
 /* From top to bottom: the title and the choices (--head), the car, the words (--need, as tall as the car with the most to say needs them) and the line that says what is shown (--foot). js/soon.js measures all three, so no word stands on a car and the name keeps its place. */
 .n-hall{--hh:clamp(640px,var(--full),1180px);--head:190px;--need:240px;--foot:34px;--sw:min(56vw,980px,(var(--hh) - var(--head) - var(--need) - var(--foot) - 12px)*1.92);min-height:640px}.n-hall:focus{outline:0}
 .n-top{position:absolute;z-index:5;left:var(--g);right:var(--g);top:clamp(84px,11svh,112px);display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:clamp(4px,1.2svh,14px) 40px}
 .n-top h1{font-size:clamp(26px,min(2.6vw,4.8svh),42px);font-weight:450;font-stretch:110%;letter-spacing:-.022em}.n-top .tabs{margin:0 -9px;padding:0 9px}#times{grid-column:1/-1}#land .s{display:none}
-.n-hall[data-s] .rail{--sw:inherit;inset:0;padding-bottom:calc(var(--need) + var(--foot) + var(--sw)*.05 + 10px)}.n-hall .side{top:calc((var(--hh) + var(--head) - var(--need) - var(--foot))/2 - 34px)}
-.n-hall #info{bottom:var(--foot)}.n-hall .info{align-items:flex-start;min-height:var(--need);gap:20px clamp(40px,6vw,110px)}.n-hall .info>div:first-child{flex:1 1 0;container-type:inline-size}.n-hall .info.try{visibility:hidden;min-height:0}.n-hall .info .pos{margin-bottom:6px;font-size:17px;color:var(--text)}.n-hall .info h2{font-size:clamp(28px,min(4.1vw,7.4svh,100cqi/(var(--n)*.56)),70px)}.n-hall .info .from{max-width:66ch;margin-top:12px;font-size:17px;line-height:1.5;text-wrap:pretty}.n-hall .info .acts{margin-top:4px}
-.n-hall .key{gap:clamp(26px,3.2vw,56px);padding-top:29px}.n-hall .key>div{width:min(17vw,250px)}.n-hall .key dd{font-size:clamp(22px,min(2.5vw,4.6svh,min(17vw,250px)/(var(--l)*.56)),42px);line-height:1.15;white-space:normal;text-wrap:balance}.n-hall .key .s{margin-top:8px;font-size:15px;font-weight:400;font-stretch:100%;letter-spacing:0;line-height:1.4;color:var(--soft);text-wrap:pretty}
+.n-hall .info{position:absolute;z-index:4;left:var(--g);right:var(--g);bottom:var(--foot);display:flex;justify-content:space-between;align-items:flex-start;min-height:var(--need);gap:20px clamp(40px,6vw,110px)}.info:focus{outline:0}.n-hall .info>div:first-child{flex:1 1 0;container-type:inline-size}.n-hall .info.try{visibility:hidden;min-height:0}.n-hall .info .pos{margin-bottom:6px;font-size:17px;color:var(--text)}.n-hall .info h2{font-size:clamp(28px,min(4.1vw,7.4svh,100cqi/(var(--n)*.56)),70px)}.n-hall .info .from{max-width:66ch;margin-top:12px;font-size:17px;line-height:1.5;color:var(--text);text-wrap:pretty}.n-hall .info .acts{margin-top:4px}
+.n-hall .key{flex:none;display:flex;gap:clamp(26px,3.2vw,56px);padding-top:29px}.key dt{font-size:15px;color:var(--text)}.n-hall .key>div{width:min(17vw,250px)}.n-hall .key dd{font-size:clamp(22px,min(2.5vw,4.6svh,min(17vw,250px)/(var(--l)*.56)),42px);font-weight:450;font-stretch:112%;letter-spacing:-.03em;line-height:1.15;text-wrap:balance}.n-hall .key .s{margin-top:8px;font-size:15px;font-weight:400;font-stretch:100%;letter-spacing:0;line-height:1.4;color:var(--soft);text-wrap:pretty}
 
 /* The list */
 #all{padding-top:clamp(72px,8vw,136px)}#all>.tabs{margin-top:clamp(20px,2.4vw,38px)}
@@ -26,16 +39,17 @@
 @supports selector(::details-content){@media(min-width:761px){.n-row{display:contents}.n-row::details-content{grid-column:1/-1}.n-row:not([open])::details-content{display:none}}}
 @media(min-width:900px){.n-when,.n-next{grid-template-columns:clamp(200px,19vw,340px) minmax(0,1fr);gap:0 clamp(30px,3.6vw,72px)}}
 
+@media(max-width:559px),(max-width:760px) and (min-height:521px),(max-width:899px) and (orientation:portrait){.hall{--H:max(150svh,900px);--hz:41%;aspect-ratio:770/1330;background-image:url(../pictures/room/studio-tall-night.webp)}.stage::after{background:radial-gradient(120% 44% at 50% 40%,#0b0c0d00 20%,#0b0c0d99 78%,#0b0c0dd9 100%),linear-gradient(#0b0c0dcc,#0b0c0d00 24%,#0b0c0d00 46%,#0b0c0de0 74%)}.slide{transform:scale(.82)}.side{display:none}.n-hall .info .acts{column-gap:22px}.n-hall .info h2{padding-right:44px}.credit{bottom:7px}}
 @media(max-width:1100px){.n-hall .key{flex-direction:column;gap:18px}.n-hall .key>div{width:clamp(180px,25vw,260px)}.n-hall .key dd{font-size:clamp(22px,min(2.9vw,4.6svh),32px)}}
 /* On a small or low screen the first of the news is enough: the list below has them all */
 @media(max-width:1180px),(max-height:740px){.n-hall .from span+span,.n-hall .key .long{display:none}}
 /* A tablet held upright: when it comes and what it costs stand beside the name, above the bar */
-@media(min-width:761px) and (max-width:899px){.n-hall{--sw:min(76vw,(var(--hh) - var(--head) - var(--need) - var(--foot) - 12px)*1.92)}.n-hall .info{display:grid;grid-template-columns:minmax(0,1fr) clamp(190px,27vw,240px);gap:0 40px;align-items:start}.n-hall .key{gap:16px;padding:0}.n-hall .key>div{width:auto}.n-hall .from span+span{display:inline}.n-hall .credit span{display:inline}.n-when h3,.n-next h3{margin-bottom:20px}}
+@media(min-width:761px) and (max-width:899px){.n-hall{--sw:min(76vw,(var(--hh) - var(--head) - var(--need) - var(--foot) - 12px)*1.92)}.n-hall .info{display:grid;grid-template-columns:minmax(0,1fr) clamp(190px,27vw,240px);gap:0 40px;align-items:start}.n-hall .key{gap:16px;padding:0}.n-hall .key>div{width:auto}.n-hall .from span+span{display:inline}.n-when h3,.n-next h3{margin-bottom:20px}}
 @media(max-width:760px){
 .n-hall{--hh:max(var(--full),600px);--head:132px;--foot:52px;--sw:min(88vw,(var(--hh) - var(--head) - var(--need) - var(--foot) - 12px)*1.92);min-height:600px}.n-top{top:clamp(66px,9.4svh,80px);gap:0}.n-top h1{margin-bottom:clamp(0px,(var(--full) - 667px)*.06,10px);font-size:clamp(17px,(100vw - 2*var(--g) - 124px)/10.4,27px);white-space:nowrap}.n-top #times{margin:0 calc(var(--g)*-1);padding:0 var(--g)}.n-top #land{margin:0;padding:0;gap:18px}#land .f{display:none}#land .s{display:inline}.n-top .tabs button{min-height:42px;font-size:16px}
-.n-hall .hall{--hz:37%}.n-hall .slide{transform:none}
+.n-hall .slide{transform:none}.credit span{display:block}
 .n-hall .info{display:flex;flex-direction:column;align-items:stretch;gap:0;justify-content:flex-start}.n-hall .info>div:first-child{display:contents}.n-hall .info .pos{margin-bottom:4px;font-size:15px}.n-hall .info h2{padding:0;font-size:clamp(24px,min(8.6vw,(100vw - 2*var(--g))/(var(--m)*.56)),38px)}
-.n-hall .key{order:1;flex-direction:row;gap:20px;padding:12px 0 0;justify-content:flex-start}.n-hall .key>div,.n-hall .key div:nth-child(3){width:auto;flex:1 1 0}.n-hall .key dd{font-size:clamp(18px,min(5.9vw,(50vw - var(--g) - 10px)/(var(--l)*.57)),25px)}.n-hall .key .s{margin-top:4px;font-size:14px;line-height:1.35}
+.n-hall .key{order:1;flex-direction:row;gap:20px;padding:12px 0 0;justify-content:flex-start}.n-hall .key>div{width:auto;flex:1 1 0}.n-hall .key dd{font-size:clamp(18px,min(5.9vw,(50vw - var(--g) - 10px)/(var(--l)*.57)),25px)}.n-hall .key .s{margin-top:4px;font-size:14px;line-height:1.35}
 .n-hall .info .from{order:2;margin-top:12px;font-size:16px;line-height:1.45}.n-hall .info .acts{order:3;margin-top:2px}.n-hall .credit{left:var(--g);right:var(--g);bottom:12px}.n-hall .credit .c-ours{display:none}
 .n-when h3.stick{position:static}.n-next li{grid-template-columns:minmax(0,1fr)}.n-when h3,.n-next h3{margin-bottom:14px}
 .n-row summary{grid-template-columns:104px minmax(0,1fr) auto;gap:2px 14px;padding:10px 0;align-items:start}.n-row summary i{grid-row:1/3;align-self:center}.n-row .n{grid-column:2/4}.n-row .w{grid-column:2;font-size:15px}.n-row .c{min-width:0;font-size:15px}.n-row b{font-size:18px}.n-more{padding:4px 0 24px}
@@ -43,3 +57,11 @@
 /* A short phone: what the list below says too gives way, so the name doesn't stand on the car */
 @media(max-width:760px) and (max-height:700px){.n-hall .info .from{display:none}.n-hall .info h2{font-size:clamp(22px,min(7.4vw,(100vw - 2*var(--g))/(var(--m)*.56)),32px)}}
 @media(max-width:389px){.n-hall .credit{font-size:12px}}
+/* A phone held sideways: the words on the left and the car beside them, all on one low screen */
+@media(min-width:560px) and (max-height:520px) and (orientation:landscape){
+.n-hall{--hh:max(var(--full),330px);--sw:min(46vw,(var(--hh) - var(--head) - var(--foot) - 4px)*1.86);min-height:330px}.n-top{top:52px;gap:0 24px}.n-top h1{margin:0;font-size:20px}.n-top .tabs button{min-height:40px;font-size:16px}
+.rail{left:42%;padding-bottom:calc(var(--foot) + var(--sw)*.05 + 6px)}.slide{transform:scale(.86)}.n-hall .side{display:grid;top:calc((var(--hh) + var(--head) - var(--foot))/2 - 23px)}.side.l{left:42%}
+.n-hall .info{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:0;top:var(--head);bottom:calc(var(--foot) - 10px);right:auto;width:calc(42% - var(--g));min-height:0}.n-hall .info>div:first-child{display:contents}.n-hall .info .pos{margin-bottom:3px;font-size:15px;line-height:1.25}.n-hall .info h2{padding:0;font-size:clamp(21px,min(8svh,(42vw - var(--g))/(var(--m)*.56)),36px)}.n-hall .info .from,.n-hall .key .s{display:none}
+.n-hall .key{order:1;flex-direction:row;gap:22px;padding:10px 0 0}.n-hall .key>div{flex:none;width:auto}.n-hall .key dd{font-size:clamp(17px,min(5.6svh,(21vw - var(--g)/2 - 11px)/(var(--l)*.57)),24px)}.n-hall .info .acts{order:3;margin-top:4px}.n-hall .credit{left:auto;right:var(--g);bottom:6px;font-size:12px}.n-hall .credit span{display:inline}
+}
+@media(min-width:560px) and (max-height:350px) and (orientation:landscape){.n-hall .info .pos{display:none}}

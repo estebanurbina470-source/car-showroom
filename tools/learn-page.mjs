@@ -2,6 +2,7 @@ import '../js/learn.js';
 import { pieces } from './pieces.mjs';
 import { inside, several } from './works.mjs';
 import { moments } from './road.mjs';
+import { quartet } from './wall.mjs';
 import { AIDS as AID, GROUPS, LOADS, LOSS, NAME, STOP as stop, WORDS, slug, terms } from './words.mjs';
 
 // "How cars work" (learn/): what the words on a spec sheet mean, each as one question, one picture that answers to a tap or a slider, and one answer.
@@ -10,7 +11,7 @@ import { AIDS as AID, GROUPS, LOADS, LOSS, NAME, STOP as stop, WORDS, slug, term
 const L = globalThis.Learn, BLUE = '#2f7df6';
 // The list of questions under the first drawing: a word in quotes is a drawing of js/signs.js, the others are drawn here.
 const ASK = [['kinds', 'Which kind of car?', '<path d="M5 16.3H3.6v-3.5l2.5-.8 2-3.9a1.6 1.6 0 0 1 1.4-.9h4.9c.5 0 1 .2 1.3.6l3.3 4 1.6.5a1.2 1.2 0 0 1 .8 1.1v2.9H19M9.2 16.3h5.6M6.3 12h12.5"/><circle cx="7.1" cy="16.4" r="2.05"/><circle cx="16.9" cy="16.4" r="2.05"/>'], ['engine', 'Gas, hybrid or electric?', '<path d="M12 3c3.6 4.2 6 7.2 6 10.6a6 6 0 0 1-12 0C6 10.2 8.4 7.2 12 3ZM12.9 9.3l-2.7 4h3.6l-2.5 3.8"/>'], ['drive', 'Do I need all-wheel drive?', 'drive'],
-  ['gearbox', 'What is a CVT?', '<path d="M5.33 8.67 15.14 6.7a5.4 5.4 0 1 1 0 10.6L5.33 15.33a3.4 3.4 0 0 1 0-6.66Z"/><circle cx="6" cy="12" r=".7"/><circle cx="16.2" cy="12" r="2"/>'], ['power', 'Is it strong enough?', 'power'], ['towing', 'What can it pull?', 'tow'], ['helpers', 'What do driver aids do?', 'cruise'], ['charge', 'How do you charge one?', 'charge'],
+  ['gearbox', 'What is a CVT?', '<path d="M5.33 8.67 15.14 6.7a5.4 5.4 0 1 1 0 10.6L5.33 15.33a3.4 3.4 0 0 1 0-6.66Z"/><circle cx="6" cy="12" r=".7"/><circle cx="16.2" cy="12" r="2"/>'], ['power', 'Is it strong enough?', 'power'], ['towing', 'What can it pull?', 'tow'], ['helpers', 'What do driver aids do?', 'cruise'], ['knobs', 'Knobs or a screen?', '<circle cx="12" cy="12.6" r="5.4"/><path d="M12 12.6V8.4M5.3 19.2a9.4 9.4 0 1 1 13.4 0"/>'], ['charge', 'How do you charge one?', 'charge'],
   ['cold', 'Does cold cut the range?', [0, 60, 120].map(a => `<path transform="rotate(${a} 12 12)" d="M12 3v18M9.8 4.7 12 6.8l2.2-2.1M9.8 19.3l2.2-2.1 2.2 2.1"/>`).join('')], ['words', 'What does this word mean?', '<path d="M12 6.3C10 4.9 7.2 4.5 3.8 4.7v13.5c3.4-.2 6.2.2 8.2 1.6 2-1.4 4.8-1.8 8.2-1.6V4.7C16.8 4.5 14 4.9 12 6.3ZM12 6.3v13.5"/>']];
 // How much of the energy moves the car, in percent, city and highway together. The electric car's counts what charging loses and what braking wins back.
 const ENERGY = { gas: [18, 25], hybrid: [24, 38], volt: [87, 91] };
@@ -24,12 +25,11 @@ const SRC = {
   nhtsa: ['US safety agency NHTSA on driver aids', 'https://www.nhtsa.gov/vehicle-safety/driver-assistance-technologies'], cold: ['AAA temperature test of May 2026', 'https://newsroom.aaa.com/2026/05/aaa-study-reveals-temperature-impacts-on-ev-and-hybrid-performance-efficiency-and-costs'], size: ['Insurance Institute for Highway Safety on size and weight', 'https://www.iihs.org/topics/vehicle-size-and-weight'],
 };
 // The glass car that opens this page and stands on the home page: gas, hybrid and electric in one place, and what each part is for, in general. A car's own page says what that car has there (tools/works.mjs).
-// ask: the way to the questions below, '#' on this page. tag: the heading's own. now: it is on the first screen.
 const THREE = kit => { const byId = id => kit.CARS.find(c => c.id === id), gas = byId('honda-cr-v'); return [gas, gas.also[0], byId('tesla-model-y')]; };
-// What the drawings show and where the figures come from: under the car on this page, and in the small print at the end of the home page.
-export const drawn = kit => `Our own drawings, of the ${kit.list(THREE(kit).map(c => kit.esc(kit.F.whole(kit.short(c)))))}. They show roughly where things sit, not exactly what they look like. The energy figures are from the <a href="${SRC.energy[1]}">US Department of Energy and EPA</a>, for city and highway together unless the text says otherwise.`;
-export function lesson(kit, root, ask, tag, now) {
-  const { F, V, CARS, U, usd, short, works, deep } = kit, [gas, hybrid, volt] = THREE(kit), to = (id, t) => [`${ask}${id}`, t], span = l => [Math.min(...l), Math.max(...l)];
+// What the drawings show and where the figures come from.
+const drawn = kit => `Our own drawings, of the ${kit.list(THREE(kit).map(c => kit.esc(kit.F.whole(kit.short(c)))))}. They show roughly where things sit, not exactly what they look like. The energy figures are from the <a href="${SRC.energy[1]}">US Department of Energy and EPA</a>, for city and highway together unless the text says otherwise.`;
+function lesson(kit, root) {
+  const { F, V, CARS, U, usd, short, works, deep } = kit, [gas, hybrid, volt] = THREE(kit), to = (id, t) => [`#${id}`, t], span = l => [Math.min(...l), Math.max(...l)];
   const tank = c => { const d = deep[c.id], t = d && (d.trims.find(t => t.id === c.version) || V.match(d, c) || V.like(d, c)); return t && +V.spec(d, t, 'tank') || 0; }, far = c => Math.round(tank(c) * c.mpg / 10) * 10, reach = span(CARS.filter(c => /Gas/.test(c.fuel) && c.mpg && tank(c)).map(far)), room = kind => span(CARS.filter(c => c.type === kind && c.clear).map(c => c.clear));
   const [suv, sedan] = [room('SUV'), room('Sedan')], inches = n => +n.toFixed(1);
   const same = {
@@ -57,24 +57,24 @@ export function lesson(kit, root, ask, tag, now) {
   // Ten drops or ten sparks, as many of them lit as move the car.
   function ten(n, k) { const one = k === 'fuel' ? 'M12 3c4 5.500 7 9 7 13a7 7 0 0 1-14 0c0-4 3-7.500 7-13z' : 'M14 2 5 14h5.500L9 23l10-13h-6z'; return `<svg class="i-ten ${k}" viewBox="0 0 316 26" role="img" aria-label="${n} of 10">${Array.from({ length: 10 }, (_, i) => `<path${i < n ? ' class="on"' : ''} transform="translate(${i * 32 - 5})" d="${one}"/>`).join('')}</svg>`; }
   if (tank(hybrid) !== tank(gas)) throw new Error('The hybrid’s tank no longer holds as much as the gas car’s: its sentence in lesson() needs a look.');
-  const kinds = [['gas', 'Gas'], ['hybrid', 'Hybrid'], ['volt', 'Electric']], note = ask === '#' ? drawn(kit) : `Our own drawings. Energy: <a href="${SRC.energy[1]}">US Department of Energy and EPA</a>.`;
-  return several([gas, hybrid, volt].map((c, i) => inside(kit, c, root, { say: SAY[kinds[i][0]], road: ask === '#' ? moments(kit, c, works[F.key(c)], root, { all: true }) : [], head: `<${tag}${tag === 'h2' ? ' data-rise' : ''}>How cars work<span class="sub">Tap any part.</span></${tag}>`, note, ways: ask !== '#' && `<a class="btn" href="${ask}kinds">All nine questions</a><a class="btn" href="${ask}words">Look up a word</a>`, kind: kinds[i][0], kinds, now: now && !i })), ` i-lesson${now ? ' first' : ''}`);
+  const kinds = [['gas', 'Gas'], ['hybrid', 'Hybrid'], ['volt', 'Electric']];
+  return several([gas, hybrid, volt].map((c, i) => inside(kit, c, root, { say: SAY[kinds[i][0]], road: moments(kit, c, works[F.key(c)], root, { all: true }), head: '<h1>How cars work<span class="sub">Tap any part.</span></h1>', note: drawn(kit), kind: kinds[i][0], kinds, now: !i })), ' i-lesson first');
 }
 
 export function learnPage(kit) {
   const { F, V, CARS, U, M, esc, usd, name, short, list, link, still, credit, page, places, sky, deep: DEEP, top: TOP } = kit, { text } = pieces(kit), root = '../', byId = id => CARS.find(c => c.id === id);
-  const start = { kind: 'sedan', engine: 'hybrid', moment: 'start', drive: 'front', tires: 'all', gear: 'cvt', power: 'honda-cr-v', aid: 'brake', plug: 'home', temp: 'mild' };
+  const start = { kind: 'sedan', engine: 'hybrid', moment: 'start', drive: 'front', tires: 'all', gear: 'cvt', power: 'honda-cr-v', aid: 'brake', seat: 'climate', plug: 'home', temp: 'mild' };
   const when = s => `data-when="${s}"${s.split(' ').every(w => { const [k, v] = w.split(':'); return v.split(',').includes(start[k]); }) ? '' : ' hidden'}`;
   const tabs = (g, label, l) => `<div class="tabs" role="group" aria-label="${label}">${l.map(([v, t]) => `<button type="button" data-g="${g}" data-v="${v}" aria-pressed="${v === start[g]}">${t}</button>`).join('')}</div>`;
   const from = (...k) => `Source${k.length > 1 ? 's' : ''}: ${list(k.map(k => link(...SRC[k])))}.`, cars = l => list(l.map(c => `<a href="${root}cars/${c.id}/">${esc(short(c))}</a>`)), n = (l, w = 'car') => `${l.length} ${w}${l.length === 1 ? '' : 's'}`;
   const mid = l => { const s = [...l].sort((a, b) => a - b), i = s.length >> 1; return s.length % 2 ? s[i] : (s[i - 1] + s[i]) / 2; }, low = l => Math.min(...l), high = l => Math.max(...l), span = (l, f = x => x) => low(l) === high(l) ? f(low(l)) : `${f(low(l))} to ${f(high(l))}`;
   const more = (t, body) => `<details class="more"><summary>${t}</summary><div class="l-more">${body}</div></details>`, facts = l => `<dl class="l-facts">${l.map(([t, d]) => `<div><dt>${t}</dt><dd class="fig">${d}</dd></div>`).join('')}</dl>`;
   // On a phone a part is one closed line until someone taps it (data-fold, js/look.js). Its sentence stands in that line. Where the sentence only says what to do, GIST has the answer instead.
-  const GIST = { kinds: 'A sedan costs the least to run. An SUV is easier to load.', engine: 'A hybrid saves gas, most of all in the city.', gearbox: 'An automatic that never shifts.' };
+  const GIST = { kinds: 'A sedan costs the least to run. An SUV is easier to load.', engine: 'A hybrid saves gas, most of all in the city.', gearbox: 'An automatic that never shifts.', knobs: 'Knobs work by feel. A screen makes you look.' };
   const part = (id, h, sub, control, body, tint) => `<section class="sec${tint ? ' tint' : ''}" id="${id}" data-fold="${id}"><div class="open"><h2 data-rise data-head>${h}<span class="sub">${sub}</span>${GIST[id] ? `<span class="gist">${GIST[id]}</span>` : ''}</h2>${control && `<div class="rest">${control}</div>`}</div><div class="rest">${body}</div></section>`;
 
-  const first = `${lesson(kit, root, '#', 'h1', true)}
-<section class="sec l-first"><h2 class="vh">What do you want to know?</h2><nav class="l-list" aria-label="On this page">${ASK.map(([id, t, art]) => `<a href="#${id}"><svg viewBox="0 0 24 24" aria-hidden="true">${kit.Signs.ART[art] || art}</svg>${t}</a>`).join('')}</nav></section>`;
+  const four = quartet(kit, kit.seats, root), first = knobs => `${lesson(kit, root)}
+<section class="sec l-first"><h2 class="vh">What do you want to know?</h2><nav class="l-list" aria-label="On this page">${ASK.filter(a => a[0] !== 'knobs' || knobs).map(([id, t, art]) => `<a href="#${id}"><svg viewBox="0 0 24 24" aria-hidden="true">${kit.Signs.ART[art] || art}</svg>${t}</a>`).join('')}</nav></section>`;
 
   // Kinds of cars.
   const big = c => c.type === 'SUV' && c.seats > 5, KIND = [
@@ -160,6 +160,10 @@ ${more('Why you should not plan for the maximum', `<p>The limit usually counts o
 <div class="l-under"><div class="l-say" aria-live="polite">${AID.map(([k, , h, does, still, f]) => { const l = base(f); return `<div ${when(`aid:${k}`)}><h3>${h}</h3><p>${does}</p><p class="who"><b>Your part</b> ${still}</p><p class="soft">${l.length === CARS.length ? `Every car we cover has it, even in the cheapest trim.` : `${l.length} of our ${CARS.length} cars have it in the cheapest trim.${l.length < 9 ? ` They are the ${cars(l)}.` : ''}`}</p></div>`; }).join('')}</div></div>
 <p class="note">Makers give these features their own names, so look for what one does, not what it is called. We use the same plain name for all of them. Dirt, snow or glare on a camera can switch them off. The colored areas show where a feature looks, not how far. ${from('nhtsa')} Every feature a car can have, drawn like this: <a href="${root}showroom.html#toyota-rav4/features">open the showroom</a>.</p>`);
 
+  // Inside: the same part in four real cabins, side by side (tools/wall.mjs). Without the photographs this part is left out, and the tints below change places so that they still take turns.
+  const knobs = four ? part('knobs', 'Knobs or a screen?', 'Four cabins, four answers.', tabs('seat', 'Which part', four.parts),
+    `${four.cars}<div class="l-under"><div class="l-say" aria-live="polite">${four.says.map(([k, h, sum, say]) => `<div ${when(`seat:${k}`)}><h3>${h}<span class="sub">${sum}</span></h3><p>${text(say)}</p></div>`).join('')}</div></div><p class="acts"><a class="btn" id="seatTo" href="${root}cars/#inside/${four.parts[0][0]}">See every cabin</a></p>`, true) : '';
+
   // Charging. The electric car from above with its nose to the left: how much of its battery fills up in one night at home, or in half an hour on the road.
   const NIGHT = 10, RATE = { wall: 5, home: 25 }, FAST = [100, 200], [evL, evW] = TOP[ev.id].size.map(n => n * 100), fill = (miles, soft) => `<rect class="pack l-fill${soft ? ' l-soft' : ''}" style="--k:${(miles / ev.range).toFixed(3)}" x="-104" y="-50" width="200" height="100" rx="9"/>`, wire = (x, y) => `M${x} ${y}C${x - 52} ${y} 250 84 192 80`;
   const PLUG = {
@@ -174,7 +178,7 @@ ${more('Why you should not plan for the maximum', `<p>The limit usually counts o
 ${more('Which plug does it need?', `<p>More and more electric cars come with the plug that Tesla designed. It is a standard now, called NACS or J3400, and fits home and fast chargers alike. ${nacs.length ? `Of the ones we cover, the ${list(nacs.map(c => esc(short(c))))} ${nacs.length > 1 ? 'have' : 'has'} it.` : ''}${silent.length ? ` For the ${list(silent.map(c => esc(short(c))))} our file has no answer yet.` : ''}</p><p>A car with the older plug, CCS, needs an adapter at Tesla’s fast chargers.</p>`)}
 ${more('Does a hybrid need charging?', `<p>No. A hybrid fills its battery by itself, and has no socket. Only a plug-in hybrid has one.${plugs.length ? ` The ${list(plugs.map(c => esc(short(c))))} ${plugs.length > 1 ? 'come' : 'comes'} as one too.` : ''} <a href="#engine/plug">See how that works</a></p>`)}
 ${more('What does it cost?', `<p>At home, 100 miles in a ${esc(short(ev))} cost about <span data-kwh="${ev.kwh}">$${(ev.kwh * F.BASE.power / 100).toFixed(2)}</span>, with electricity at <span data-rate="power">${F.BASE.power}¢</span> per kWh. <a href="#engine">Compare that with gas</a></p>`)}
-<p class="note">The battery is a ${esc(short(ev))}’s, which takes it ${ev.range} miles. A night is ten hours here. How fast a car charges depends on the car, the charger and the weather. ${from('home', 'plugs', 'charge')}</p>`, true);
+<p class="note">The battery is a ${esc(short(ev))}’s, which takes it ${ev.range} miles. A night is ten hours here. How fast a car charges depends on the car, the charger and the weather. ${from('home', 'plugs', 'charge')}</p>`, !four);
 
   // Cold and heat: AAA's average loss, on the official range of the electric cars and the mileage of the hybrids.
   const TEMP = { mild: ['Mild, 75°F', 0, 0, 'At 75°F you get about what the label says.'], cold: ['Freezing, 20°F', ...LOSS.cold, 'In hard frost more than a third of an electric car’s range is gone, mostly for heating. Hybrids lose too, but you fill up in minutes.'], hot: ['Hot, 95°F', ...LOSS.hot, 'Heat costs much less than frost. Here hybrids lose a little more than electric cars.'] }, far = high(evs.map(c => c.range)), hy = [...CARS.filter(hyb), ...CARS.flatMap(c => c.also || [])].filter(c => c.mpg && ['Camry', 'RAV4', 'CR-V Hybrid'].includes(c.model)), topM = high(hy.map(c => c.mpg)), ten = v => Math.round(v / 5) * 5;
@@ -182,7 +186,7 @@ ${more('What does it cost?', `<p>At home, 100 miles in a ${esc(short(ev))} cost 
   const cold = part('cold', 'Does cold cut the range?', 'Yes, most of all in an electric car.', tabs('temp', 'Outside temperature', Object.entries(TEMP).map(([k, t]) => [k, t[0]])),
     `<div class="l-say l-wide" aria-live="polite">${Object.entries(TEMP).map(([k, t]) => `<p ${when(`temp:${k}`)}>${t[3]}</p>`).join('')}</div><div class="l-cold"><div><h3>Range of electric cars</h3>${lines(evs, c => c.range, far, 'miles', 1)}</div><div><h3>Mileage of hybrids</h3>${lines(hy, c => c.mpg, topM, 'mpg', 2)}</div></div>
 <p class="acts"><a class="btn" href="${root}best/long-commutes/">Cars for long commutes</a><a class="btn" href="${root}best/snow-and-dirt-roads/">Cars for snow</a></p>
-<p class="note">Estimates for frost and heat: AAA drove other electric cars and hybrids in a lab with the cabin set to 72°F, and we apply its average loss to these cars. The numbers for mild weather are the ratings on each car’s page. ${from('cold')}</p>`);
+<p class="note">Estimates for frost and heat: AAA drove other electric cars and hybrids in a lab with the cabin set to 72°F, and we apply its average loss to these cars. The numbers for mild weather are the ratings on each car’s page. ${from('cold')}</p>`, !!four);
 
   // The words: a plain list with the texts of learn/words.json. js/words.js turns it into one picture, one answer and an index.
   const know = Object.fromEntries(terms(kit).map(w => [w.i, w])), left = [...WORDS.map(w => slug(w[0])), ...Object.values(know).filter(w => w.n && !w.q && !w.w).map(w => w.i)].find(id => !GROUPS.some(g => g[1].includes(id))); if (left) throw Error(`tools/words.mjs: ${left} is in none of the GROUPS of the dictionary`);
@@ -195,5 +199,5 @@ ${more('What does it cost?', `<p>At home, 100 miles in a ${esc(short(ev))} cost 
   // What the scenes need to know about the car they show.
   const car = byId('honda-cr-v'), [l, wd] = rav.size, own = kit.sizes[car.id], data = { start, power: plot, tow: T, all: CARS.length, car: { src: `${root}${rav.src || `pictures/top/${car.id}.webp`}`, shadow: `${root}pictures/top/shadow.webp`, size: [l, wd, l + 1.2, wd + 1.2], len: car.len * .0254, wid: car.wid * .0254, at: own?.at } };
   return page({ path: 'learn/', title: 'How cars work: hybrids, all-wheel drive, CVT and towing, shown', about: 'What the words on a spec sheet mean, in pictures you can move: hybrid or gas, all-wheel drive, CVT, horsepower, towing and driver aids, with the real figures of new cars.', styles: ['look', 'parts', 'works', 'gets', 'learn'],
-    body: first + kinds + engine + drive + boxes + power + towing + helpers + charge + cold + words, scripts: `<script type="application/json" id="learn">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>${['facts', 'signs', 'inside', 'extras', 'scenes', 'drive', 'works', 'words', 'learn'].map(f => `<script src="${root}js/${f}.js"></script>`).join('')}` });
+    body: first(knobs) + kinds + engine + drive + boxes + power + towing + helpers + knobs + charge + cold + words, scripts: `<script type="application/json" id="learn">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>${['facts', 'signs', 'inside', 'extras', 'scenes', 'drive', 'works', 'words', 'learn'].map(f => `<script src="${root}js/${f}.js"></script>`).join('')}` });
 }

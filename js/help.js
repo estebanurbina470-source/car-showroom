@@ -214,7 +214,8 @@ if (typeof document !== 'undefined' && document.getElementById('talk')) {
   }
 
   function draw(moved) {
-    r = H.run(n, cars); if (!n.done.length) over = false; const s = asked = find(), last = n.done.at(-1); over ||= !s; document.body.classList.toggle('h-done', !s); answers(); lot();
+    r = H.run(n, cars); if (!n.done.length) over = false; $('for').hidden = !!n.done.length; // the kinds of buyer are another way to start
+    const s = asked = find(), last = n.done.at(-1); over ||= !s; document.body.classList.toggle('h-done', !s); answers(); lot();
     if (s) {
       $('picks').hidden = $('rules').hidden = $('first').hidden = true; $('lot').hidden = false; const has = k => s.many ? n.use.includes(k) : n.done.includes(s.id) && String(n[s.id] || '') === String(k || '');
       $('say').textContent = told?.h || (last ? nod(last) || 'Got it.' : 'Let’s find your car.'); $('ask').textContent = s.q; $('opts').setAttribute('aria-labelledby', 'ask'); $('opts').innerHTML = choices(s, has);
@@ -224,7 +225,7 @@ if (typeof document !== 'undefined' && document.getElementById('talk')) {
     // After the first answer the question is the large line and what we say back stands small above it. A reply to something typed stays large.
     $('talk').className = !s ? '' : told?.p && !told.soft ? 'reply' : last || told ? 'next' : ''; $('ai').hidden = !(s && scenes && s.pics); $('ask').hidden = !$('ask').textContent; $('more').hidden = !told?.p; $('more').textContent = told?.p || ''; if (told?.to) { const a = document.createElement('a'); a.href = told.to[1]; a.textContent = told.to[0]; $('more').hidden = false; $('more').append(' ', a); }
     $('textL').textContent = s ? 'Or say it in your own words' : 'Ask about a car, or change your mind'; $('text').placeholder = s ? 'Two kids, a dog, snow, under $40,000' : r.picks[0] ? `How big is the ${short(r.picks[0].c)}’s trunk?` : 'No limit on price'; $('why').textContent = 'Tap a car to see if it still fits.'; $('why').classList.remove('on'); for (const b of $('cars').querySelectorAll('[aria-pressed]')) b.removeAttribute('aria-pressed');
-    const at = pack(n); try { history.replaceState(null, '', at ? '#' + at : location.pathname + location.search); } catch {}
+    const at = pack(n) || (location.hash === '#for' && !n.done.length ? 'for' : ''); try { history.replaceState(null, '', at ? '#' + at : location.pathname + location.search); } catch {}
     if (moved) { if (!calm) $('talk').animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.23,1,.32,1)' }), $('opts').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: 'ease-out' }); if ($('top').getBoundingClientRect().top < -80) scrollTo({ top: 0, behavior: calm ? 'instant' : 'smooth' }); }
     document.dispatchEvent(new Event('look'));
   }
@@ -289,6 +290,7 @@ Needs right now: ${JSON.stringify({ who: n.who, max_price: n.max, max_month: n.m
     if (d.drop) return set(H.without(n, d.drop));
     if (d.do === 'less') { o.max = Math.max(24000, Math.floor(((o.max && o.max < r.picks[0].v.p + 5000 ? o.max : r.picks[0].v.p) - 1000) / 1000) * 1000); o.mo = 0; done(o, 'max'); } if (d.do === 'hybrid') { o.fuel = 'Hybrid'; done(o, 'fuel'); } if (d.do === 'awd' || d.do === 'warm') o.want.push(d.do); set(o);
   });
-  addEventListener('hashchange', () => { if (location.hash.slice(1) !== pack(n)) set(unpack(location.hash)); });
-  draw(); mind.catch(() => {});
+  const land = () => { if (location.hash === '#for') landOn($('for')); }; // the kinds of buyer below the first question (help/#for)
+  addEventListener('hashchange', () => { if (location.hash === '#for') { if (n.done.length) { n = unpack(''); told = open = null; draw(); } land(); } else if (location.hash.slice(1) !== pack(n)) set(unpack(location.hash)); });
+  draw(); land(); mind.catch(() => {});
 }
