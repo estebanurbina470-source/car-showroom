@@ -22,17 +22,17 @@ globalThis.Shortlist = (() => {
   function paint(root = document) {
     const l = load(), n = l.cars.length;
     for (const b of root.querySelectorAll('[data-save]')) { const on = l.cars.some(c => c.id === b.dataset.save), w = b.querySelector('span'); b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', `${on ? 'Saved' : 'Save'} the ${b.dataset.name}`); if (w) w.textContent = on ? 'Saved' : 'Save'; }
-    for (const a of document.querySelectorAll('.kept')) { const b = a.querySelector('b'); b.hidden = !n; b.textContent = n; a.setAttribute('aria-label', n ? `Shortlist, ${n} ${n === 1 ? 'car' : 'cars'}` : 'Shortlist'); }
+    for (const a of document.querySelectorAll('.kept')) { const b = a.querySelector('b'); b.hidden = !n; b.textContent = n; if (n) a.setAttribute('aria-label', `My plan, ${n} ${n === 1 ? 'car' : 'cars'}`); else a.removeAttribute('aria-label'); }
   }
   let note = null, timer = 0;
   function tell(words, act, link) {
-    note ??= document.body.appendChild(Object.assign(document.createElement('div'), { className: 'toast', role: 'status' })); note.innerHTML = `<p>${esc(words)}</p>${link ? `<a href="${esc(document.querySelector('.kept')?.getAttribute('href') || 'shortlist/')}">See your shortlist</a>` : act ? `<button type="button">${esc(act[0])}</button>` : ''}`;
+    note ??= document.body.appendChild(Object.assign(document.createElement('div'), { className: 'toast', role: 'status' })); note.innerHTML = `<p>${esc(words)}</p>${link ? `<a href="${esc(document.querySelector('.kept')?.getAttribute('href') || 'shortlist/')}">See my plan</a>` : act ? `<button type="button">${esc(act[0])}</button>` : ''}`;
     if (act) note.querySelector('button').onclick = () => { act[1](); note.classList.remove('on'); }; note.getBoundingClientRect(); note.classList.add('on'); clearTimeout(timer); timer = setTimeout(() => note.classList.remove('on'), 6000);
   }
   function toggle(id, name) {
     const l = load(), i = l.cars.findIndex(c => c.id === id);
     if (i >= 0) { const was = clean(l); l.cars.splice(i, 1); if (l.fav === id) l.fav = ''; save(l); tell(`${name} removed.`, ['Undo', () => { save(was); document.dispatchEvent(new Event('shortlist')); }]); }
-    else if (l.cars.length >= MAX) return tell(`Your shortlist holds ${MAX} cars. Remove one to add another.`, null, true);
+    else if (l.cars.length >= MAX) return tell(`Your plan holds ${MAX} cars. Remove one to add another.`, null, true);
     else { l.cars.push({ id, w: '' }); const kept = save(l); tell(kept ? `${name} saved.` : `${name} saved until you close this page.`, null, true); }
     document.dispatchEvent(new Event('shortlist'));
   }

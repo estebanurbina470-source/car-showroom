@@ -93,7 +93,7 @@ globalThis.Ask = (cars, brands, pay) => {
   }
 
   function read(q) {
-    let s = clean(q); const r = { cars: [], needs: [], brands: [] }, take = (re, f) => { let m; while ((m = s.match(re))) { s = s.replace(re, ' '); f(m); } }, where = c => q.toLowerCase().replace(/\W/g, '').indexOf(c.n.toLowerCase().replace(/\W/g, '').slice(0, 4));
+    let s = clean(q); const r = { cars: [], needs: [], brands: [] }, take = (re, f) => { let m; while ((m = s.match(re))) { s = s.replace(re, ' '); f(m); } }, whole = s, where = c => Math.min(1e3, ...NAMES.filter(x => x[0] === c).map(x => whole.search(x[1])).filter(i => i >= 0));
     const said = NAMES.filter(([, re]) => new RegExp(re.source.replace(/\(\?=\$\|\\s\)$/, '') + '\\s+hybrids?\\b').test(s)).map(x => x[0]);
     for (const [c, re] of NAMES) take(re, () => r.cars.includes(c) || r.cars.push(c)); r.cars.sort((a, b) => where(a) - where(b)); if (r.cars.length > 1 && /\bhybrids?\b/.test(s)) r.mix = said.length ? said : r.cars;
     for (const [n, re] of GONE) if (!r.gone && re.test(s)) { r.gone = n; s = s.replace(re, ' '); }

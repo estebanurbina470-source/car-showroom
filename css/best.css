@@ -46,7 +46,7 @@
 
 @media(max-width:1240px){.b-bar{flex-wrap:wrap}.b-rules{flex:0 1 auto}.b-top{--bar:124px}}
 /* The photograph starts where the menu does not reach it, and its logo stays white */
-@media(min-width:900px){.site-head:not(.day,.solid):has(+main .b-scene) :is(nav,.kept){color:#0e1112}}
+@media(min-width:900px){.site-head:not(.day,.solid):has(~main .b-scene) nav{color:#0e1112}}
 @media(max-width:899px){
  /* The dial stands between the photograph and the car it picks, and stays in view to the end of the list */
  .b-all{display:flex;flex-direction:column}.b-top,.b-bar{display:contents}.b-win{order:2}.b-needs{order:3}.b-race{order:4}

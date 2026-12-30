@@ -10,7 +10,7 @@
     // The chosen name stands in sight in its row, which slides sideways on a phone; the page itself doesn't move.
     const middle = b => { const r = b?.parentElement; if (r && r.scrollWidth > r.clientWidth) r.scrollTo({ left: b.offsetLeft - r.offsetLeft - (r.clientWidth - b.offsetWidth) / 2, behavior: 'smooth' }); };
     // On a phone the sentence about a part can lie under the edge of the screen. Then the page moves up, never so far that the trims leave it.
-    const follow = () => { const dock = document.querySelector('.dock'), low = $('#phSay').getBoundingClientRect().bottom + 16 - innerHeight + (dock && !dock.classList.contains('off') ? dock.offsetHeight : 0), top = first.getBoundingClientRect().top - head(), by = Math.min(top, low); if (small.matches && by > 6) { if (dock) dock.led = performance.now() + 900; scrollBy({ top: by, behavior: calm.matches ? 'instant' : 'smooth' }); } };
+    const follow = () => { const low = $('#phSay').getBoundingClientRect().bottom + 16 - innerHeight, top = first.getBoundingClientRect().top - head(), by = Math.min(top, low); if (small.matches && by > 6) scrollBy({ top: by, behavior: calm.matches ? 'instant' : 'smooth' }); };
     async function show(keep) {
       const t = D.trims[on]; if (!t.views.includes(view)) view = 'front'; const mine = ++turn;
       for (const b of all('[data-ph]')) b.setAttribute('aria-pressed', +b.dataset.ph === on); for (const b of all('[data-view]')) { b.hidden = !t.views.includes(b.dataset.view); b.setAttribute('aria-pressed', b.dataset.view === view); } for (const b of all('[aria-pressed=true]')) middle(b);

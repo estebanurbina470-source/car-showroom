@@ -62,7 +62,7 @@ const Face = (() => {
         const [kept] = await Promise.all([words(c.id), reach()]); if (!f.isConnected || seat.of !== f) return;
         const it = JSON.parse(kept.dataset.walk), part = document.importNode(kept.content, true), see = part.querySelector('.wk-see'); names.replaceChildren(...part.querySelector('.wk-names').children); say.replaceChildren(...part.querySelector('.wk-say').children); for (const o of say.children) o.classList.add('i-one'); f.append(see);
         const spot = ([a, b]) => { const i = Math.max(0, it.places.findIndex(p => p.id === a)); return [i, it.places[i].dots.findIndex(d => d.id === b)]; }, [i, k] = spot(want || []); want = null;
-        f.room = Walk.open({ see, names, say }, it, { start: i, told: () => up(f), over: () => document.querySelector('.site-head .seek') }); if (k >= 0) f.room.look(i, k); f.room.find = l => { const [i, k] = spot(l); f.room.go(i); if (k >= 0) f.room.look(i, k); };
+        f.room = Walk.open({ see, names, say }, it, { start: i, told: () => up(f), over: () => document.querySelector('.site-head .brand') }); if (k >= 0) f.room.look(i, k); f.room.find = l => { const [i, k] = spot(l); f.room.go(i); if (k >= 0) f.room.look(i, k); };
       } catch { say.innerHTML = `<div class="i-one on"><h3>That didn’t load</h3><p>Check your connection and try again, or see it on <a href="cars/${c.id}/#inside">the car’s own page</a>.</p></div>`; seat.of = null; f.remove(); }
       x.fit();
     }

@@ -299,7 +299,7 @@
   let mark; const logo = () => mark ??= new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = 'icons/logo-on-dark.svg'; });
   async function picture(ids = st.cars) {
     if (due) await build(); const cs = ids.map(byId), c = Object.assign(document.createElement('canvas'), { width: 1200, height: 630 });
-    try { await Promise.all([document.fonts.load('600 60px "GM Sans"'), document.fonts.load('500 24px "GM Sans"')]); } catch {}
+    try { await Promise.all([document.fonts.load('450 44px "GM Sans"'), document.fonts.load('420 24px "GM Sans"')]); } catch {}
     ShareCard.draw(c, cs, { site: document.documentElement.dataset.site, logo: await logo(), gaps: F.gaps(cs, CARS), still: (car, w, h, scale) => { const x = Object.assign(document.createElement('canvas'), { width: w, height: h }); hall?.still(car.id, .78, .1, x, scale); return x; } }); return c;
   }
   async function share() {

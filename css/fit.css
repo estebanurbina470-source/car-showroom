@@ -78,6 +78,6 @@ html{overflow-anchor:none} /* js/fit.js keeps the tapped picture in place itself
 /* A phone held sideways: the car on one side, the things on the other */
 @media(max-width:959px) and (max-height:480px) and (orientation:landscape){
  .l-top{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding-right:var(--g)}.l-head{padding:var(--finds) 0 0}.l-head h1,.l-head .sub{font-size:26px}.l-load{padding:0}.l-sets{margin-top:10px}
- .l-stage{top:0;height:calc(100svh - var(--dock));margin:0;padding-top:60px;box-shadow:none}.l-view{inset:52px 0 0}.l-view canvas{--m:linear-gradient(#0000,#000 34px)}.l-turn{display:none}.l-says{position:absolute;right:16px;bottom:6px}.l-car,#says{position:static}.l-car select{font-size:17px}.l-head2{font-size:19px}.l-more{font-size:14px}
+ .l-stage{top:0;height:100svh;margin:0;padding-top:60px;box-shadow:none}.l-view{inset:52px 0 0}.l-view canvas{--m:linear-gradient(#0000,#000 34px)}.l-turn{display:none}.l-says{position:absolute;right:16px;bottom:6px}.l-car,#says{position:static}.l-car select{font-size:17px}.l-head2{font-size:19px}.l-more{font-size:14px}
  .l-who{flex-wrap:wrap}.l-sets{gap:8px}.l-sets b{padding-inline:7px;font-size:15px}.l-things{grid-template-columns:repeat(auto-fill,minmax(122px,1fr))}
 }

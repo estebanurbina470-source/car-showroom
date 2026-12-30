@@ -1,17 +1,18 @@
-// The list of every car. It filters by type and power source and sorts by one figure; the cars are already on the page, so it works without this too.
+// The list of every car. It filters by kind and by brand and sorts by one figure; the cars are already on the page, so it works without this too.
 // The same cars also stand on a wall, from the driver's seat ("Inside"), as glass ("X-ray") or in a crash test ("Safety"). There one part is chosen for all of them at once (tools/wall.mjs): every cabin moves to its screen, every engine lights up, every car goes through the same test. All eight tests together are a board, with a car in each row.
 {
-  const $ = i => document.getElementById(i), items = [...$('grid').children].map(el => ({ el, id: el.querySelector('a').getAttribute('href').replace(/\/(index\.html)?$/, ''), t: el.dataset.t, f: el.dataset.f, n: el.dataset.n, v: JSON.parse(el.dataset.v), all: el.dataset.all, rough: 'rough' in el.dataset, fact: el.querySelector('.know'), usual: el.querySelector('.know').innerHTML })), tabs = [...$('types').querySelectorAll('button')], calm = matchMedia('(prefers-reduced-motion:reduce)');
+  const $ = i => document.getElementById(i), items = [...$('grid').children].map(el => ({ el, id: el.querySelector('a').getAttribute('href').replace(/\/(index\.html)?$/, ''), k: el.dataset.k.split(' '), b: el.dataset.b, n: el.dataset.n, v: JSON.parse(el.dataset.v), all: el.dataset.all, rough: 'rough' in el.dataset, fact: el.querySelector('.know'), usual: el.querySelector('.know').innerHTML })), tabs = [...$('types').querySelectorAll('button')], calm = matchMedia('(prefers-reduced-motion:reduce)');
   const SAY = { sold: (v, c) => `${c.rough ? 'About ' : ''}${v.toLocaleString('en-US')} sold<span> in 2025</span>${c.all ? `, ${c.all}` : ''}`, leg: v => `${v} in of back seat legroom`, cargo: v => `${v} cu ft of trunk space`, hp: v => `${v} hp`, tow: v => `Tows up to ${v.toLocaleString('en-US')} lb`, clear: v => `${v} in off the ground`, own: v => `About $${(-v).toLocaleString('en-US')} to own for five years` };
 
   // The wall: for each way the cars with their pictures and short facts, and for each part its name, heading, sentence and groups. All of it comes from tools/wall.mjs.
   const DATA = JSON.parse($('wall').textContent), WAYS = { inside: DATA.seat, 'x-ray': DATA.glass, safety: DATA.safety }, mine = c => WAYS[way]?.cars[c.id]?.few[part];
 
-  // Each kind has its own link, such as cars/#suvs, and so has each part of the wall: cars/#inside/screen, cars/#x-ray/engine/suvs, cars/#safety/side/sedans.
+  // Each kind and each brand has its own link, such as cars/#suvs, cars/#toyota or cars/#suvs/toyota, and so has each part of the wall: cars/#inside/screen, cars/#x-ray/engine/suvs, cars/#safety/side/sedans.
   // The crash tests open with one kind of car, because a front crash says nothing about two cars of different weight. `lent`: nobody has asked for that kind, so it goes again with the crash tests.
-  const word = b => b.textContent.toLowerCase().replace(/\W+/g, '-'), start = w => WAYS[w]?.first || ['all', word(tabs[0])], named = k => tabs.find(b => word(b) === k); let kind = tabs[0], way = '', part = 'all', lent = false;
-  const read = () => { const l = location.hash.slice(1).split('/'); way = WAYS[l[0]] && $('ways') ? l.shift() : ''; part = way && WAYS[way].parts[l[0]] ? l.shift() : start(way)[0]; const asked = tabs.find(b => l.includes(word(b))); kind = asked || named(start(way)[1]); lent = !asked && kind !== tabs[0]; };
-  const write = () => { const [p, k] = start(way), l = [way, way && part !== p && part, word(kind) !== k && word(kind)].filter(Boolean).join('/'); history.replaceState(null, '', l ? '#' + l : location.pathname); };
+  const word = b => b.textContent.toLowerCase().replace(/\W+/g, '-'), start = w => WAYS[w]?.first || ['all', word(tabs[0])], named = k => tabs.find(b => word(b) === k), makes = $('brand'), called = b => [...makes.options].find(o => o.value === b).text, fit = (k, b) => items.filter(c => (k === tabs[0] || c.k.includes(word(k))) && (!b || c.b === b)); let kind = tabs[0], brand = '', way = '', part = 'all', lent = false;
+  const lend = () => { const k = named(start(way)[1]); return k === tabs[0] ? k : [k, ...tabs.slice(1, 4)].find(b => fit(b, brand).length) || tabs[0]; };
+  const read = () => { const l = location.hash.slice(1).split('/').map(k => k === 'pickups' ? 'trucks' : k); way = WAYS[l[0]] && $('ways') ? l.shift() : ''; part = way && WAYS[way].parts[l[0]] ? l.shift() : start(way)[0]; brand = [...makes.options].slice(1).map(o => o.value).find(b => l.includes(b)) || ''; const asked = tabs.find(b => l.includes(word(b)) && fit(b, brand).length); kind = asked || lend(); lent = !asked && kind !== tabs[0]; };
+  const write = () => { const p = start(way)[0], l = [way, way && part !== p && part, kind !== lend() && word(kind), brand].filter(Boolean).join('/'); history.replaceState(null, '', l ? '#' + l : location.pathname); };
 
   // The pictures of the wall come when a car is about to be seen. In a copy that may only hold so many files, all of them travel in one.
   const packs = {}, picture = (at, id) => !/\.json$/.test(at) ? Promise.resolve(`${at}${id}.webp`) : (packs[at] ||= fetch(at).then(r => r.json()).then(all => { for (const k in all) { const [head, b] = all[k].split(','), a = atob(b), u = new Uint8Array(a.length); for (let i = 0; i < a.length; i++) u[i] = a.charCodeAt(i); all[k] = URL.createObjectURL(new Blob([u], { type: head.slice(5, head.indexOf(';')) })); } return all; })).then(all => all[id]);
@@ -55,21 +56,25 @@
       else if (!o && near) c.el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease-out' });
     }
   }
-  const HEAD = [$('top').textContent, $('under').textContent], sect = $('grid').closest('section'), sort = $('sort').closest('label'), kinds = $('kinds').closest('label');
+  const sect = $('grid').closest('section'), sort = $('sort').closest('label'), kinds = $('kinds').closest('label');
   // The question and its answer take two lines or four. The longest of a way gives them all the same room, so that the row of parts below never moves while someone goes through it.
-  const block = $('top').parentElement, rooms = {}, ask = set => { const now = kind === tabs[0] ? '' : word(kind); $('top').textContent = set.head.replace('{cars}', WAYS[way].called?.[now]); $('under').textContent = set.sums[now] || 'None of these.'; };
+  // How much of the bar stays at the top while the page scrolls, and how much the header takes above it on a phone (.over, js/look.js).
+  const bar = document.querySelector('.e-bar'), stays = () => bar.offsetHeight - (parseFloat(getComputedStyle(bar).getPropertyValue('--tuck')) || 0), over = () => document.documentElement.classList.contains('over') ? document.querySelector('.site-head').offsetHeight : 0;
+  const block = $('top').parentElement, rooms = {}, ask = set => { const now = kind === tabs[0] ? '' : word(kind); $('top').textContent = set.head.replace('{cars}', WAYS[way].called?.[now]); $('under').textContent = brand ? `${fit(kind, brand).length} from ${called(brand)}.` : set.sums[now] || 'None of these.'; };
+  // What stands over the plain list: the brand, or the kind of car, and how many there are.
+  const TITLE = { electric: 'Electric cars' }, title = () => brand ? kind === tabs[0] ? called(brand) : `${called(brand)} ${word(kind) === 'suvs' ? 'SUVs' : (TITLE[word(kind)] || kind.textContent).toLowerCase()}` : TITLE[word(kind)] || kind.textContent;
   function level() {
     block.style.minHeight = ''; const parts = WAYS[way]?.parts; if (!parts) return;
     const most = rooms[[way, tabs.indexOf(kind), innerWidth]] ??= Math.max(...Object.values(parts).map(set => { ask(set); return block.offsetHeight; })); block.style.minHeight = `${most}px`;
   }
   const again = () => { if (!WAYS[way]) return; level(); ask(WAYS[way].parts[part]); }; let wide = innerWidth; addEventListener('resize', () => { if (innerWidth !== wide) { wide = innerWidth; again(); } }); document.fonts?.ready.then(() => { for (const k in rooms) delete rooms[k]; again(); });
   function draw(move, up) {
-    const was = move === 'glide' && spots(), by = $('sort').value, { t, f = '' } = kind.dataset, fits = items.filter(c => (!t || c.t === t) && c.f.includes(f)); for (const h of $('grid').querySelectorAll('.x-set,.x-heads')) h.remove();
+    const was = move === 'glide' && spots(), by = $('sort').value, fits = fit(kind, brand); for (const h of $('grid').querySelectorAll('.x-set,.x-heads')) h.remove();
     let show = fits; const wall = WAYS[way], set = wall?.parts[part], order = () => [...$('grid').children].filter(e => !e.hidden).map(e => e.dataset.n).join(), old = order();
     if (!wall) {
       const known = c => by === 'name' || c.v[by] != null; show.sort((a, b) => by === 'name' ? a.n.localeCompare(b.n) : known(b) - known(a) || b.v[by] - a.v[by] || b.v.price - a.v.price);
       for (const c of items) c.fact.innerHTML = SAY[by] ? c.v[by] == null ? 'Figure not published' : SAY[by](c.v[by], c) : c.usual;
-      $('top').textContent = HEAD[0]; $('under').textContent = HEAD[1]; level(); $('found').textContent = `${show.length} ${show.length === 1 ? 'car' : 'cars'}. Sorted by: ${$('sort').selectedOptions[0].text.toLowerCase()}.`;
+      $('top').textContent = title(); $('under').textContent = show.length > 1 ? `${show.length} cars at one scale.` : '1 car so far.'; level(); $('found').textContent = `${show.length} ${show.length === 1 ? 'car' : 'cars'}. Sorted by: ${$('sort').selectedOptions[0].text.toLowerCase()}.`;
     } else {
       for (const c of fits) c[way] ??= tile(c, way) || false;
       // First the cars whose picture shows the part, then the others with what we know about them, then the ones we know nothing about.
@@ -79,9 +84,9 @@
       $('without').textContent = `${gone.length ? `${(part === 'all' ? '' : wall.none[part]) || wall.gone}: ${gone.map(c => c.n).join(', ')}. ` : ''}${wall.note || ''}`; $('without').hidden = !$('without').textContent;
     }
     if ($('next')) { $('next').innerHTML = way === 'safety' ? tabs.slice(1, 4).filter(b => b !== kind).map(b => `<button type="button" class="btn" data-kind="${word(b)}">${b.textContent}</button>`).join('') : ''; $('next').hidden = way !== 'safety'; }
-    for (const c of items) c.el.hidden = !show.includes(c); $('grid').append(...show.map(c => c.el)); $('grid').dataset.by = by; tabs.forEach(b => b.setAttribute('aria-pressed', b === kind)); $('kinds').value = tabs.indexOf(kind);
+    for (const c of items) c.el.hidden = !show.includes(c); $('grid').append(...show.map(c => c.el)); $('grid').dataset.by = by; tabs.forEach(b => b.setAttribute('aria-pressed', b === kind)); $('kinds').value = tabs.indexOf(kind); makes.value = brand;
     if (set?.sets) for (const [g, title] of Object.entries(set.sets)) { const l = show.filter(c => mine(c).group === g); if (l.length) { const h = document.createElement('li'); h.className = l[0] === show[0] ? 'x-set x-one' : 'x-set'; h.innerHTML = '<h2></h2><span></span>'; h.firstChild.textContent = title; if (way === 'safety' && part !== 'all') h.firstChild.insertAdjacentHTML('afterbegin', bars(mine(l[0]).n)); h.lastChild.textContent = l.length; l[0].el.before(h); } }
-    if (way === 'safety' && part === 'all' && show.length) { const h = make('li', 'x-heads', `<p>${[4, 3, 2, 1].map(n => `<span>${bars(n)}${GRADE[n]}</span>`).join('')}</p>${Object.entries(wall.parts).filter(([k]) => k !== 'all').map(([k, { name }]) => `<button type="button" data-part="${k}"><svg viewBox="0 0 32 32" aria-hidden="true">${wall.icons[k]}</svg><b>${name}</b></button>`).join('')}`); h.style.setProperty('--bar', `${document.querySelector('.e-bar').offsetHeight}px`); $('grid').prepend(h); }
+    if (way === 'safety' && part === 'all' && show.length) { const h = make('li', 'x-heads', `<p>${[4, 3, 2, 1].map(n => `<span>${bars(n)}${GRADE[n]}</span>`).join('')}</p>${Object.entries(wall.parts).filter(([k]) => k !== 'all').map(([k, { name }]) => `<button type="button" data-part="${k}"><svg viewBox="0 0 32 32" aria-hidden="true">${wall.icons[k]}</svg><b>${name}</b></button>`).join('')}`); h.style.setProperty('--bar', `${stays()}px`); $('grid').prepend(h); }
     const anew = order() !== old; if (up) back(); if (move === 'glide' && !wall) glide(was); else if (move && anew && !calm.matches) $('grid').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: 'ease-out' });
     // Now that each car stands in its place, its picture moves to the part, or the part lights up, one car after the other.
     if (wall) { $('grid').offsetWidth; show.forEach((c, i) => { c[way].el.style.setProperty('--n', Math.min(i, 24)); c[way].show(part); }); }
@@ -94,7 +99,7 @@
     for (const b of $('parts').children) b.setAttribute('aria-pressed', b.dataset.part === part);
   }
   // Further down the page, a new part starts again from the first car.
-  const back = () => { const top = $('say').getBoundingClientRect().top - document.querySelector('.e-bar').offsetHeight - 14; if (top < 0) scrollBy({ top, behavior: 'instant' }); };
+  const back = () => { const top = $('say').getBoundingClientRect().top - stays() - over() - 14; if (top < 0) scrollBy({ top, behavior: 'instant' }); };
   const middle = (b, behavior = 'instant') => { if (!b) return; const row = b.parentElement, r = b.getBoundingClientRect(), o = row.getBoundingClientRect(); if (row.scrollWidth > row.clientWidth) row.scrollBy({ left: r.left + r.width / 2 - o.left - o.width / 2, behavior }); };
 
   // A heading with a line more or less pushes what stands below it. The button you just pressed stays under your finger, as long as that doesn't push the question it answers under the menu.
@@ -103,13 +108,16 @@
     scrollBy({ top: at(b) - y, behavior: 'instant' }); const under = edge() + 18 - at($('top')); if (seen && under > 0) scrollBy({ top: -under, behavior: 'instant' });
   };
 
-  $('types').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b === kind) return; kind = b; lent = false; write(); draw('glide'); });
-  $('kinds').addEventListener('change', () => { kind = tabs[$('kinds').value]; lent = false; write(); hold($('kinds'), () => draw('glide', true)); }); $('sort').addEventListener('change', () => draw('glide'));
-  if ($('ways')) { $('ways').hidden = false; $('ways').addEventListener('click', e => { const b = e.target.closest('button'), to = b?.dataset.way === 'front' ? '' : b?.dataset.way; if (!b || to === way) return; if (lent) kind = tabs[0]; lent = false; way = to; part = start(way)[0]; if (kind === tabs[0] && start(way)[1] !== word(kind)) { kind = named(start(way)[1]); lent = true; } write(); hold(b, () => { dress(); draw('fade'); }); }); }
+  // The last choice counts: a kind the brand doesn't build brings back every brand, and the other way round.
+  const choice = (k, b) => { const none = !fit(k, b).length; if (none && k !== kind) b = ''; else if (none) k = tabs[0]; kind = k; brand = b; lent = false; };
+  makes.addEventListener('change', () => { choice(kind, makes.value); write(); hold(makes, () => draw('glide', !!way)); });
+  $('types').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b === kind) return; choice(b, brand); write(); draw('glide'); });
+  $('kinds').addEventListener('change', () => { choice(tabs[$('kinds').value], brand); write(); hold($('kinds'), () => draw('glide', true)); }); $('sort').addEventListener('change', () => draw('glide'));
+  if ($('ways')) { $('ways').hidden = false; $('ways').addEventListener('click', e => { const b = e.target.closest('button'), to = b?.dataset.way === 'front' ? '' : b?.dataset.way; if (!b || to === way) return; if (lent) kind = tabs[0]; lent = false; way = to; part = start(way)[0]; if (kind === tabs[0] && start(way)[1] !== word(kind)) { kind = lend(); lent = true; } write(); hold(b, () => { dress(); draw('fade'); }); }); }
   const choose = (p, b) => { part = p; write(); hold(b, () => { dress(); draw('glide', true); }); middle([...$('parts').children].find(o => o.dataset.part === p), 'smooth'); };
   $('parts').addEventListener('click', e => { const b = e.target.closest('button'); if (b && b.dataset.part !== part) choose(b.dataset.part, b); });
   // On the board the name of a test leads to all cars in that test, and below the last car the other kinds are one tap away.
-  $('grid').addEventListener('click', e => { const b = e.target.closest('.x-heads button'); if (b) choose(b.dataset.part, $('parts')); }); $('next')?.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; kind = named(b.dataset.kind); lent = false; write(); draw('fade', true); });
-  const now = () => middle($('parts').querySelector('[aria-pressed=true]'));
-  addEventListener('hashchange', () => { read(); dress(); now(); draw('fade'); }); read(); dress(); now(); draw();
+  $('grid').addEventListener('click', e => { const b = e.target.closest('.x-heads button'); if (b) choose(b.dataset.part, $('parts')); }); $('next')?.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; choice(named(b.dataset.kind), brand); write(); draw('fade', true); });
+  const now = () => { for (const row of ['types', 'parts']) middle($(row).querySelector('[aria-pressed=true]')); };
+  addEventListener('hashchange', () => { read(); dress(); draw('fade'); now(); }); read(); dress(); draw(); now();
 }

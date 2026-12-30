@@ -1,26 +1,26 @@
-// Shared by every page in the new look: the header's color over dark and light parts, and headings that come up softly.
+// Shared by every page in the new look: the header's color over dark and light parts, the phone's menu, and headings that come up softly.
 {
-  const head = document.querySelector('.site-head'), foot = document.querySelector('.site-foot'), bar = document.querySelector('.jump,.e-bar,.b-dial'), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
-  // The header is white over a part marked .night and ink over the rest. It gets a background once something scrolls under it, and leaves the footer, a page's own bar, the head of a long table and whatever needs the whole screen (.alone) to themselves.
+  const head = document.querySelector('.site-head'), bar = document.querySelector('.jump,.e-bar,.b-dial'), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  // The header is white with ink letters over light parts, and clear with white letters over a part marked .night. Over a night that is as bright as day (.dawn) it stays clear with ink letters. It gets a ground once something scrolls under it, and leaves a page's own bar, the head of a long table and whatever needs the whole screen (.alone) to themselves.
   // Over a picture that stays in place while the page scrolls (data-clear="all") it needs none, until that picture starts to leave.
-  const nights = document.getElementsByClassName('night'); let was = '';
+  // On a small screen a page's own bar takes the header's place only while you read on. Scrolling up by hand brings the header back above it (.over).
+  const nights = document.getElementsByClassName('night'), root = document.documentElement, small = matchMedia('(max-width:899px)'), stuck = (e, more = 0) => { const r = e?.getBoundingClientRect(); return !!r?.width && r.top < 72 + more && (r.height ? r.bottom > 0 || e.matches('.in') : r.top > -1); /* the stuck table head has no height of its own */ }; let was = '', last = scrollY, run = 0, up = false, hand = 0;
   function look() {
-    const y = 36, over = [...nights].find(n => { const r = n.getBoundingClientRect(); return r.top <= y && r.bottom > y; }), now = [over && !over.classList.contains('dawn') ? '' : 'day', (over ? over.dataset.clear === 'all' ? over.getBoundingClientRect().bottom < innerHeight - 24 : over.dataset.clear == null || over.getBoundingClientRect().top < -24 : scrollY > 8) ? 'solid' : '', [foot, bar, document.querySelector('.tt-stuck.on'), document.querySelector('.duels>.h'), document.querySelector('.alone')].some(e => { const r = e?.getBoundingClientRect(); return r?.width && r.top < 72 && (r.height ? r.bottom > 0 || e.matches('.in') : r.top > -1); /* the stuck table head has no height of its own */ }) ? 'away' : ''].join(' ');
-    if (now !== was) { was = now; for (const c of ['day', 'solid', 'away']) head.classList.toggle(c, now.includes(c)); }
+    const y = 36, by = scrollY - last, over = [...nights].find(n => { const r = n.getBoundingClientRect(); return r.top <= y && r.bottom > y; }), own = stuck(bar, up ? 72 : 0), gone = ['.tt-stuck.on', '.duels>.h', '.alone'].some(q => stuck(document.querySelector(q))); last = scrollY;
+    if (by) { run = by * run > 0 ? run + by : by; if (run < -20 && performance.now() - hand < 1500) up = true; else if (run > 6) up = false; } if (!small.matches || !own || gone) up = false;
+    const now = [over && !up && !over.classList.contains('dawn') ? '' : 'day', !over || up ? 'white' : (over.dataset.clear === 'all' ? over.getBoundingClientRect().bottom < innerHeight - 24 : over.dataset.clear == null || over.getBoundingClientRect().top < -24) ? 'solid' : '', (own || gone) && !up ? 'away' : ''].join(' ');
+    if (now !== was) { was = now; for (const c of ['day', 'white', 'solid', 'away']) head.classList.toggle(c, now.includes(c)); } root.classList.toggle('over', up);
   }
+  for (const k of ['touchmove', 'wheel']) addEventListener(k, () => { hand = performance.now(); }, { passive: true }); addEventListener('click', () => { hand = 0; }, true);
   addEventListener('scroll', look, { passive: true }); addEventListener('resize', look); document.addEventListener('look', look); look();
 
-  // The bar at the bottom steps aside while you read on, and is back once you scroll up, at the top and at the end. It takes the color of what stands right above it.
-  const dock = document.querySelector('.dock');
-  if (dock) {
-    let last = scrollY, run = 0; const dark = () => [...[...nights].filter(n => !n.classList.contains('dawn')), foot].filter(Boolean);
-    const place = () => {
-      const y = scrollY, by = y - last, line = innerHeight - dock.offsetHeight - 2; last = y; run = dock.led > performance.now() ? 0 : by * run > 0 ? run + by : by;
-      if (y < 80 || run < -8 || document.documentElement.scrollHeight - innerHeight - y < 90) dock.classList.remove('off'); else if (run > 24) dock.classList.add('off');
-      dock.classList.toggle('dark', dark().some(n => { const r = n.getBoundingClientRect(); return r.top <= line && r.bottom > line; }));
-    };
-    addEventListener('scroll', place, { passive: true }); addEventListener('resize', place); document.addEventListener('look', place); place();
-  }
+  // On a phone the word Menu opens the four places and the smaller ones below them, over the whole page. What lies under it rests until it is closed.
+  const word = head.querySelector('.menu'), all = document.getElementById('menu'); let rests = [];
+  const menu = on => {
+    if (on === !all.hidden) return; all.hidden = !on; word.textContent = on ? 'Close' : 'Menu'; word.setAttribute('aria-expanded', on); root.classList.toggle('still', on); if (on) all.scrollTop = 0;
+    if (on) rests = [...document.body.children].filter(e => e !== head && e !== all && !e.inert && !/SCRIPT|STYLE/.test(e.tagName)); for (const e of rests) e.inert = on; head.classList.toggle('open', on);
+  };
+  word.addEventListener('click', () => menu(all.hidden)); all.addEventListener('click', e => { if (e.target.closest('a')) menu(false); }); addEventListener('keydown', e => { if (e.key === 'Escape' && !all.hidden) { menu(false); word.focus(); } }); matchMedia('(min-width:720px)').addEventListener('change', () => menu(false)); addEventListener('pagehide', () => menu(false));
 
   // Photographs that are wider than a phone's screen. A phone gets the small file first, which is there in half the time, and the sharp one takes its place once the page stands and the picture is in view.
   // On a slow connection, or where data is to be saved, the small one stays. `fitted` writes both sizes into a picture that a script makes, `sharpen` looks after the ones in a part of the page.
@@ -54,11 +54,11 @@
   if (parts.length) { const here = () => { for (const e of parts) if (location.hash.split('/')[0] === `#${e.id}`) fetchFor(e); }, soon = new IntersectionObserver(l => { for (const e of l) if (e.isIntersecting) { soon.unobserve(e.target); fetchFor(e.target); } }, { rootMargin: '1400px 0px' }); for (const e of parts) { e.classList.add('live'); e.addEventListener('click', keep); soon.observe(e); } here(); addEventListener('hashchange', here); }
 
   // What someone presses stays under their finger: where an answer above it grows or shrinks, the page moves by as much.
-  self.hold = (e, change) => { const was = e.getBoundingClientRect().top; change(); const by = e.isConnected ? e.getBoundingClientRect().top - was : 0; if (Math.abs(by) < 1) return; if (dock) dock.led = performance.now() + 200; scrollBy({ top: by, behavior: 'instant' }); };
+  self.hold = (e, change) => { const was = e.getBoundingClientRect().top; change(); const by = e.isConnected ? e.getBoundingClientRect().top - was : 0; if (Math.abs(by) < 1) return; scrollBy({ top: by, behavior: 'instant' }); };
 
   // A page that opens at one of its parts brings it to the top of the screen. What stands above it can still grow while scripts and pictures come, so it is brought there again each time, until someone moves the page.
   let landed = null; self.landOn = e => {
-    landed?.(); const on = new AbortController(), o = new ResizeObserver(() => go()), top = () => e.getBoundingClientRect().top, end = () => { on.abort(); o.disconnect(); landed = null; }, go = () => { if (dock) dock.led = performance.now() + 200; e.scrollIntoView({ behavior: 'instant' }); at = top(); tall = document.body.offsetHeight; }; let at, tall; landed = end; go(); o.observe(document.body);
+    landed?.(); const on = new AbortController(), o = new ResizeObserver(() => go()), top = () => e.getBoundingClientRect().top, end = () => { on.abort(); o.disconnect(); landed = null; }, go = () => { e.scrollIntoView({ behavior: 'instant' }); at = top(); tall = document.body.offsetHeight; }; let at, tall; landed = end; go(); o.observe(document.body);
     for (const k of ['wheel', 'touchmove', 'keydown', 'pointerdown']) addEventListener(k, end, { passive: true, signal: on.signal }); addEventListener('scroll', () => { if (Math.abs(top() - at) > 3 && document.body.offsetHeight === tall) end(); }, { passive: true, signal: on.signal });
   };
 
@@ -70,7 +70,7 @@
   for (const i of document.images) if (i.loading === 'lazy' && !i.complete) i.addEventListener('load', () => { const r = i.getBoundingClientRect(); if (r.bottom > 0 && r.top < innerHeight) i.animate?.([{ opacity: 0 }, { opacity: getComputedStyle(i).opacity }], { duration: 260, easing: 'ease-out' }); }, { once: true });
 
   // The car you press goes along: its picture glides to its place on the next page while the rest fades. Pages without that car, and every other way of leaving, just fade.
-  let went = false; const file = i => [i.currentSrc, i.srcset, i.dataset.set, i.src].find(s => s && !s.startsWith('data:')) || '', car = i => file(i).match(/(?:cars\/(?:big\/)?|turn\/)([a-z0-9-]+?)(?:-back)?\.webp/)?.[1], cars = () => [...document.images].filter(car), glide = (i, v) => { (i.closest('.c-turn') || i).style.viewTransitionName = v; }, free = v => { for (const i of cars()) glide(i, v); };
+  let went = false; const file = i => [i.currentSrc, i.srcset, i.dataset.set, i.dataset.file, i.src].find(s => s && !s.startsWith('data:')) || '', car = i => file(i).match(/(?:cars\/(?:big\/)?|turn\/)([a-z0-9-]+?)(?:-back)?\.webp/)?.[1], cars = () => [...document.images].filter(car), glide = (i, v) => { (i.closest('.c-turn') || i).style.viewTransitionName = v; }, free = v => { for (const i of cars()) glide(i, v); };
   addEventListener('click', e => {
     const a = e.target.closest?.('a[href]'); if (calm || !a || e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey || a.target || a.origin !== location.origin || a.pathname === location.pathname) return;
     const to = a.pathname + a.hash, own = a.dataset.car, ids = (to.match(/compare\/([a-z0-9-]+)-vs-([a-z0-9-]+)/) || to.match(/(?:\/cars\/|showroom\.html#)([a-z0-9-]+)(?:\/|$)/) || [, own]).slice(1), far = i => { const r = i.getBoundingClientRect(); return Math.hypot(r.left + r.width / 2 - innerWidth / 2, r.top + r.height / 2 - innerHeight / 2); };
