@@ -20,24 +20,24 @@ globalThis.Pick = (() => {
   }
   const list = (l, n) => `<ul>${l.slice(0, n).map(s => `<li>${say(s)}</li>`).join('')}</ul>${l.length > n ? `<details><summary>${l.length - n} more</summary><ul>${l.slice(n).map(s => `<li>${say(s)}</li>`).join('')}</ul></details>` : ''}`;
 
-  // pay: what a trim costs a month. root: the way to the site's other pages.
-  function view(D, want, id, pay, root) {
+  // month: what a trim costs a month, in words (Facts.months). root: the way to the site's other pages.
+  function view(D, want, id, month, root) {
     const r = find(D, want), t = D.trims.find(t => t.i === id) || D.trims[0], first = D.trims[0], lines = k => t[k].map(i => D.says[i]), get = lines('get'), lose = lines('lose'), more = lines('more'), fold = (key, title, l, n) => l.length ? `<div data-fold="${key}"><h4 data-head>${say(title)}</h4><div class="rest">${list(l, n)}</div></div>` : '', on = `${root}showroom.html#${D.id}/features/${esc(t.i)}${want.length ? `/${want.join('.')}` : ''}`;
     const state = o => !want.length || o.got.every(s => s === 's') ? '' : o.got.includes('n') ? 'n' : o.got.includes('?') ? '?' : 'o', states = r.all.map(state);
     return {
       t, states: Object.fromEntries(r.all.map((o, i) => [o.t.i, states[i]])), key: [states.includes('o') && '+ Some of it costs extra.', states.includes('?') && '? Not all of it is confirmed.'].filter(Boolean).join(' '),
-      say: `<p>${say(answer(D, r, t, want))}</p><h3>${say(t.n)}</h3><p class="y-cash"><b>${usd(t.p)}</b> before delivery, about ${usd(pay(t))} a month</p>${t.cab ? `<p class="y-soft">${say(`The rest of this page is about the ${t.cab[0]}, for ${usd(t.cab[1])}.`)}</p>` : ''}<p class="acts"><a class="btn main" href="${on}">See it on the car</a><a class="btn" href="#cost">What it costs to own</a></p>`,
+      say: `<p>${say(answer(D, r, t, want))}</p><h3>${say(t.n)}</h3><p class="y-cash"><b>${usd(t.p)}</b> before delivery, monthly cost ${month(t)}</p>${t.cab ? `<p class="y-soft">${say(`The rest of this page is about the ${t.cab[0]}, for ${usd(t.cab[1])}.`)}</p>` : ''}<p class="acts"><a class="btn main" href="${on}">See it on the car</a><a class="btn" href="#cost">What it costs to own</a></p>`,
       more: `${t === first ? fold('get', `In every ${D.short}`, lines('get'), 6) : fold('get', `You get, over the ${first.n}`, get, 6) + fold('lose', 'You give up', lose, 3)}${more.length ? `<p class="y-soft">Costs extra on this one: ${say(and(more.map(low)))}.</p>` : ''}`,
-      go: `About ${usd(pay(t))} a month. <a href="${on}">See it on the car</a> <a href="#cost">What it costs</a>`,
+      go: `Monthly cost ${month(t)}. <a href="${on}">See it on the car</a> <a href="#cost">What it costs</a>`,
     };
   }
 
-  // In the browser: the list of trims, the ticks and the answer beside them. The numbers of the monthly payment are the visitor's own (js/sums.js).
+  // In the browser: the list of trims, the ticks and the answer beside them. The monthly cost counts the visitor's own numbers (js/sums.js).
   function open(D, root) {
-    const $ = i => document.getElementById(i), box = $('which'), cost = $('cost'), car = t => ({ ...D.car, ...t.c, own: D.owns[t.c.own ?? 0] }), pay = t => F.cost({ ...car(t), price: t.p }, sums ? sums.numbers : F.mine()).pay; let want = [], id = D.at, was = '', sums = null;
+    const $ = i => document.getElementById(i), box = $('which'), cost = $('cost'), car = t => ({ ...D.car, ...t.c, own: D.owns[t.c.own ?? 0] }), month = t => { const c = { ...car(t), price: t.p }; return F.months(F.month(c, F.forCar(sums ? sums.numbers : F.mine(), c))); }; let want = [], id = D.at, was = '', sums = null;
     const now = () => D.trims.find(t => t.i === id) || D.trims[0];
     function draw() {
-      if (!box) return; const v = view(D, want, id, pay, root), fresh = (el, html) => { if (el.dataset.v === html) return; const old = el.dataset.v; el.dataset.v = html; el.innerHTML = html; if (old && was !== v.t.i) { el.classList.remove('fresh'); void el.offsetWidth; el.classList.add('fresh'); } };
+      if (!box) return; const v = view(D, want, id, month, root), fresh = (el, html) => { if (el.dataset.v === html) return; const old = el.dataset.v; el.dataset.v = html; el.innerHTML = html; if (old && was !== v.t.i) { el.classList.remove('fresh'); void el.offsetWidth; el.classList.add('fresh'); } };
       for (const b of box.querySelectorAll('[data-want]')) b.setAttribute('aria-pressed', want.includes(b.dataset.want));
       fresh($('ySay'), v.say); fresh($('yMore'), v.more); $('yKey').textContent = v.key; was = v.t.i;
       for (const row of $('trimL').tBodies[0].rows) {

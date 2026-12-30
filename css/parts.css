@@ -1,4 +1,4 @@
-/* Pieces that several pages share: headings made of menus, two cars next to each other, numbers that open their source, sliders, check boxes, folded lists and the small windows. */
+/* Pieces that several pages share: headings made of menus, two cars next to each other, numbers that open their source, check boxes, folded lists and the small windows. */
 .vs{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px .34em}.vs select{appearance:none;font:inherit;letter-spacing:inherit;border:0;border-bottom:2px solid;border-radius:0;padding:0 .72em .06em 0;max-width:100%;text-overflow:ellipsis;cursor:pointer;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230e1112' stroke-width='1.7'%3E%3Cpath d='M5 9l7 7 7-7'/%3E%3C/svg%3E") right 52%/.56em no-repeat;field-sizing:content}.vs option{font-size:17px;letter-spacing:0}@media(pointer:coarse){.vs select{padding-top:.3em;margin-top:-.3em}}
 /* A car that was just picked comes in softly; the other one stays as it is. */
 .pair img.in{animation:appear .28s var(--ease)}
@@ -14,9 +14,6 @@
 
 /* A number that opens its source */
 .num{font-weight:inherit;text-align:left;text-decoration:underline 1px color-mix(in srgb,currentColor 32%,#0000);text-underline-offset:.3em}@media(hover:hover){.num:hover{text-decoration-color:currentColor}}.none{font-weight:400;color:var(--soft)}
-
-/* Sliders */
-input[type=range]{--p:50%;display:block;width:100%;height:48px;margin:0;appearance:none;-webkit-appearance:none;background:none;cursor:pointer}input[type=range]:focus-visible{outline:0}input::-webkit-slider-runnable-track{height:2px;background:linear-gradient(90deg,var(--ink) var(--p),color-mix(in srgb,var(--ink) 32%,var(--paper)) var(--p))}input::-moz-range-track{height:2px;background:linear-gradient(90deg,var(--ink) var(--p),color-mix(in srgb,var(--ink) 32%,var(--paper)) var(--p))}input::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-14px;border:0;border-radius:50%;background:var(--ink);box-shadow:0 0 0 7px var(--on,var(--paper));transition:transform .2s var(--ease)}input::-moz-range-thumb{width:30px;height:30px;border:0;border-radius:50%;background:var(--ink);box-shadow:0 0 0 7px var(--on,var(--paper))}input:active::-webkit-slider-thumb{transform:scale(1.14)}input:focus-visible::-webkit-slider-thumb{outline:2px solid var(--ink);outline-offset:4px}input:focus-visible::-moz-range-thumb{outline:2px solid var(--ink);outline-offset:4px}
 
 /* Things to tick: a small box and plain words */
 /* Things to tick, each with its icon and what it costs: in the showroom (js/gets.js) and on a car's page (js/pick.js). */

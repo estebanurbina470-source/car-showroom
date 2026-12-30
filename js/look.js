@@ -62,8 +62,8 @@
     for (const k of ['wheel', 'touchmove', 'keydown', 'pointerdown']) addEventListener(k, end, { passive: true, signal: on.signal }); addEventListener('scroll', () => { if (Math.abs(top() - at) > 3 && document.body.offsetHeight === tall) end(); }, { passive: true, signal: on.signal });
   };
 
-  // A link to a closed row, or to something in it, opens it.
-  const reveal = hash => { if (!phone.matches || hash.length < 2) return; for (let f = document.getElementById(decodeURIComponent(hash.slice(1)))?.closest('.fold'); f; f = f.parentNode.closest('.fold')) if (!f.classList.contains('open')) f.querySelector('[data-head] button').click(); };
+  // A link to a closed row or a closed line, or to something in it, opens it.
+  const reveal = hash => { const e = hash.length > 1 && document.getElementById(decodeURIComponent(hash.slice(1))); if (!e) return; if (e.localName === 'details') e.open = true; if (phone.matches) for (let f = e.closest('.fold'); f; f = f.parentNode.closest('.fold')) if (!f.classList.contains('open')) f.querySelector('[data-head] button').click(); };
   reveal(location.hash); addEventListener('hashchange', () => reveal(location.hash)); document.addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (a) reveal(a.hash); });
 
   // A picture that arrives while you look at its place fades in instead of popping up.

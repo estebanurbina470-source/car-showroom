@@ -27,7 +27,8 @@ import { soonPage, coming, aged } from './soon-page.mjs';
 import { helpPage } from './help-page.mjs';
 import { keptPage } from './kept-page.mjs';
 import { companyPages, COMPANY } from './company-pages.mjs';
-import { homePage, ASKS } from './home-page.mjs';
+import { homePage, ASKS, TALL } from './home-page.mjs';
+import { groupPages } from './group-page.mjs';
 import { drawn, learnPage, lesson } from './learn-page.mjs';
 import { terms } from './words.mjs';
 import { fitPage, band, loader, trunkData } from './fit-page.mjs';
@@ -74,7 +75,7 @@ const scene = (id, c, root, sizes, { alt = '', narrow = 899, lazy = true, more =
 // One header and one footer for every page. The logo is icons/logo-on-dark.svg; its lettering is drawn, so a new company name needs a new file.
 const brand = (root, both) => `<a class="brand" href="${root || './'}"><img${both ? ' class="d"' : ''} src="${root}icons/logo-on-dark.svg" width="838" height="84" alt="${esc(SITE.name)}">${both ? `<img class="l" src="${root}icons/logo-on-light.svg" width="838" height="84" alt="">` : ''}</a>`;
 // Four words lead to everything, and on a phone one more, Menu, opens them with the smaller places below (js/look.js). js/list.js counts the saved cars at "My plan".
-const MONEY = 'cars/ford-explorer/#cost'; // the monthly cost of one car, until the page that asks for any car is there
+const MONEY = 'cars/ford-explorer/#month'; // the monthly cost of one car, until the page that asks for any car is there
 const MENU = [['Cars', 'cars/', /^(cars|best|coming)\/|^showroom/], ['Compare', 'compare/', /^compare\//], ['Monthly cost', MONEY], ['My plan', 'shortlist/', /^shortlist\//]], LESS = [['Help me choose', 'help/', /^help\//], ['How cars work', 'learn/', /^learn\//], ['Coming soon', 'coming/', /^coming\//], [`About ${SITE.name}`, 'about/', /^about\//]], { HEART, button: heart } = globalThis.Shortlist;
 const links = (root, at, l, more = '') => l.map(([t, to, re]) => `<a${to === 'shortlist/' ? ' class="kept"' : more} href="${root}${to}"${at === to ? ' aria-current="page"' : re?.test(at) ? ' aria-current="true"' : ''}>${t}${to === 'shortlist/' ? '<b hidden></b>' : ''}</a>`).join('');
 // "Find my car" is one place with three ways to go about it. Each of their pages names all three above its heading, and so does the footer.
@@ -144,7 +145,8 @@ for (const c of CARS) {
 }
 for (const c of CARS) for (const p of [c, ...(c.also || [])].flatMap(c => c.pulls)) delete p.by;
 // The pairs with a page of their own, as cars and as addresses. A hybrid is named with `-hybrid` after its model.
-const ALSO = CARS.flatMap(c => c.also || []), PAIRS = load('data/pairs.json').map(p => p.map(k => [...CARS, ...ALSO].find(c => F.key(c) === k))).filter(p => p.every(Boolean)), ADDR = PAIRS.map(p => p.map(F.key));
+// OPEN: hybrids whose insurance and upkeep nobody has published. The list of hybrids shows them with their price and mileage and leaves their monthly cost open.
+const ALSO = CARS.flatMap(c => c.also || []), OPEN = CARS.filter(c => !c.also && c.fuel === 'Gas' && DEEP[c.id]).flatMap(c => { const t = V.sale(DEEP[c.id]).find(t => t.powertrain === 'hybrid'); return t ? [Object.assign(globalThis.Explore.variant(c.base || c, DEEP[c.id], t.id), { kin: c.model, model: `${c.model} Hybrid`, trim: bare$(t), cell: c.cell, ends: c.ends, high: c.high, own: null })] : []; }), PAIRS = load('data/pairs.json').map(p => p.map(k => [...CARS, ...ALSO].find(c => F.key(c) === k))).filter(p => p.every(Boolean)), ADDR = PAIRS.map(p => p.map(F.key));
 const TOPS = {}; for (const g of BEST.GUIDES) BEST.run(g, CARS).picks.slice(0, 3).forEach((p, i) => (TOPS[p.c.id] ??= []).push([i, g, p.c]));
 
 // Whether a car suits a kind of buyer: its place in that ranking, or the first rule it misses.
@@ -169,7 +171,7 @@ const WORDS = load('data/words.json'), spoken = c => { const v = VERDICTS[c.id];
 const TOP = load('data/top.json'), VERDICTS = has('data/verdicts.json') ? load('data/verdicts.json') : {}, above = Object.fromEntries(CARS.map(c => { const t = MEDIA[c.id]?.top; return [c.id, t ? { size: [c.len * .0254 / (t.fill || 1), t.size[1]], src: Object.values(t.paints)[0] } : TOP[c.id]]; }));
 // What a buyer in Canada has to know before reading the prices: trims without one, and prices that may have moved since.
 const open$ = d => (d.gaps || []).flatMap(g => /^Canadian prices of/.test(g) ? [` We haven’t found ${esc(g)}`] : g.split(/(?<=\.) /).filter(s => /may have gone up/.test(s)).map(s => ` ${esc(s)}`)).join('');
-const KIT = { F, V, T, day: F.day, or: a => a.join(', ').replace(/, ([^,]*)$/, ' or $1'), MEDIA, trimPhotos: TRIMS, open$, S: globalThis.Steps, Signs: globalThis.Signs, U, M, CARS, ALSO, OWN, SITE, PAIRS, ADDR, esc, usd, name, short, list, cap, and, src, link, finds, still, scene, SCENES, scenic: LIT && AI, tapped: LIT && ['who', 'use'].every(n => has(`pictures/scenes/${n}.webp`)) && AI, // the two sheets with the answers of Help me choose
+const KIT = { F, V, T, day: F.day, or: a => a.join(', ').replace(/, ([^,]*)$/, ' or $1'), MEDIA, trimPhotos: TRIMS, open$, S: globalThis.Steps, Signs: globalThis.Signs, U, M, CARS, ALSO, OPEN, OWN, SITE, PAIRS, ADDR, esc, usd, name, short, list, cap, and, src, link, finds, still, scene, SCENES, scenic: LIT && AI, tapped: LIT && ['who', 'use'].every(n => has(`pictures/scenes/${n}.webp`)) && AI, // the two sheets with the answers of Help me choose
   heart, credit, notes, photo, sky, skies, solid, versus, pairPath, crash, about, page, picture, top: above, tall: SMALL.tall, backs: SMALL.back || {}, verdicts: VERDICTS, spoken, deep: DEEP, places: TOPS, recallData: RECALLS, crashData: CRASH, owners: OWNERS, parts: load('data/parts.json'), works: has('data/works.json') ? load('data/works.json') : {}, crashView: has('data/crash-view.json') ? load('data/crash-view.json') : {}, idle: load('data/stop-start.json') };
 const TRUNKS = load('data/trunks.json');
 writeFileSync(new URL('cars/sizes.json', top), JSON.stringify(sizes(KIT))); // for the showroom (js/size.js)
@@ -197,7 +199,9 @@ const some = PHOTOS.length ? `${PHOTOS.length < CARS.length ? 'Photos and drawin
 const SALES = load('data/sales.json'), FRONT = 'manifest.webmanifest', LOAN = { down: F.BASE.down, months: F.BASE.months, apr: F.BASE.apr }, loan = `${usd(LOAN.down)} down, ${LOAN.months} months at ${LOAN.apr}%`, rav = byId('toyota-rav4');
 // All-wheel drive: 1 when it is standard, or the cheapest version that has it, where we know the versions.
 // The figures on a car's card for the home page. `aw` is 1 where all its wheels are driven, otherwise what changes with the cheapest version that drives them all.
-const figures = c => ({ p: c.price, d: c.dest ?? 0, mpg: c.mpg ?? null, mi: c.fuel === 'Electric' ? c.range ?? null : null, hp: c.hp, s: c.seats, c: c.cargo ?? null, l: c.legR ?? null, tow: c.tow ?? null, cl: c.clear ?? null, o: Math.round(F.perMile(c)?.all || 0) || null, ins: c.own?.insurance ?? null, k: Math.round(c.own?.left?.[5] || 0) || null });
+// Of the monthly cost (Facts.month) what stays the same for every version, the insurance and upkeep (`io`), and what charging costs (`fu`). js/answer.js adds the loan and the gas of the version it shows.
+const bill = c => { const m = F.month(c), of = k => m.parts.find(p => p[0] === k)?.[2]; return { ...(of('insurance') != null && of('upkeep') != null && { io: of('insurance') + of('upkeep') }), ...(c.kwh && { fu: of('fuel') }) }; };
+const figures = c => ({ p: c.price, d: c.dest ?? 0, mpg: c.mpg ?? null, mi: c.fuel === 'Electric' ? c.range ?? null : null, hp: c.hp, s: c.seats, c: c.cargo ?? null, l: c.legR ?? null, tow: c.tow ?? null, cl: c.clear ?? null, o: Math.round(F.perMile(c)?.all || 0) || null, ins: c.own?.insurance ?? null, ...bill(c), k: Math.round(c.own?.left?.[5] || 0) || null });
 const driven = c => {
   if (/All|Four/.test(c.drive)) return 1; const d = DEEP[c.id], a = c.awd; if (!a) return 0;
   const own = figures(c), it = a.id && figures(globalThis.Explore.variant(c.base || c, d, a.id)); return { ...(it && Object.fromEntries(Object.entries(it).filter(([k, x]) => x !== own[k]))), p: a.price, v: a.name, ...(c.kin && { u: a.id }) };
@@ -210,7 +214,7 @@ const icons = root => `<link rel="manifest" href="${root}${FRONT}"><link rel="ap
 const WALLS = wall({ ...KIT, has }, '../'); // every cabin and every glass car at once, on cars/
 // The home page, and what its question box needs to know about every car (js/answer.js). `stands` says where each car stands in its picture.
 writeFileSync(new URL('index.html', top), homePage({ ...KIT, SALES, BRANDS: load('data/brands.json'), LOGOS, some, loan, icons }));
-writeFileSync(new URL('cars/ask.json', top), JSON.stringify({ brands: load('data/brands.json'), cars: CARS.map(card), also: ALSO.map(card), loan: LOAN, terms: loan, asks: ASKS, pairs: ADDR, stands: Object.fromEntries(CARS.map(c => [c.id, [...SMALL.cars[c.id], ...SMALL.tall[c.id]]])), walls: Object.keys(WALLS).map(k => ({ seat: 'inside', glass: 'x-ray' })[k]), who: Object.fromEntries(BEST.GUIDES.map(g => { const r = BEST.run(g, CARS); return [g.id, { h: g.h, win: g.win, ...(!g.rank.sure && { unit: g.rank.unit }), l: r.picks.map(p => [F.key(p.c), Math.round(p.v), ...(g.ver ? [g.ver(p.c, r.x)] : [])]) }]; })) }));
+writeFileSync(new URL('cars/ask.json', top), JSON.stringify({ brands: load('data/brands.json'), cars: CARS.map(card), also: ALSO.map(card), loan: { ...LOAN, run: F.BASE.miles * F.BASE.gas / 12 }, terms: loan, alike: load('data/alike.json').groups.map(g => [g.ours, g.for]), asks: ASKS, pairs: ADDR, stands: Object.fromEntries(CARS.map(c => [c.id, [...SMALL.cars[c.id], ...SMALL.tall[c.id]]])), walls: Object.keys(WALLS).map(k => ({ seat: 'inside', glass: 'x-ray' })[k]), who: Object.fromEntries(BEST.GUIDES.map(g => { const r = BEST.run(g, CARS); return [g.id, { h: g.h, win: g.win, ...(!g.rank.sure && { unit: g.rank.unit }), l: r.picks.map(p => [F.key(p.c), Math.round(p.v), ...(g.ver ? [g.ver(p.c, r.x)] : [])]) }]; })) }));
 
 out('help/', helpPage({ ...KIT, some, brands: load('data/brands.json').map(b => ({ name: b.name, ...(b.soon && { soon: b.soon }) })) }));
 out('fit/', fitPage({ ...KIT, DATA: TRUNKS, CRASH })); writeFileSync(new URL('fit/data.json', top), JSON.stringify(trunkData(KIT, TRUNKS, CRASH)));
@@ -223,6 +227,8 @@ out('compare/', comparePage({ ...KIT, some }));
 // What the story about any two cars needs (js/both.js)
 writeFileSync(new URL('compare/two.json', top), JSON.stringify(pairData(KIT)));
 out('cars/', listPage({ ...KIT, SALES, some, loan, walls: WALLS }));
+// A page for each brand and each body type, such as cars/toyota/ and cars/suvs/
+for (const [to, html] of groupPages({ ...KIT, SALES, BRANDS: load('data/brands.json'), LOGOS, TALL, BEST, some, loan })) out(`cars/${to}/`, html);
 
 // The road from the driver's seat, with and without a feature (js/seat.js), stands over the car from above where its pictures are there.
 const SEATS = has('pictures/seat') ? readdirSync(new URL('pictures/seat/', top)).filter(f => f.endsWith('-low.webp')).map(f => f.slice(0, -9)) : [], SEAT = SEATS.length ? `<div id="getsSeat" data-has="${SEATS.join(' ')}" hidden></div><button type="button" id="getsEye" hidden></button>` : '';

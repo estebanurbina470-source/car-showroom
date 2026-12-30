@@ -15,7 +15,7 @@ export function answers(c, { cars, recalls, deep, said }) {
 
   const cab = /^Cheapest ([^.]+)\. (An? [^;.]+ starts at \$[\d,]+)/.exec(c.note || '');
   add('price', `${usd(c.price)} before delivery.`, say(cab ? `For the cheapest ${cab[1]}, the ${v}. ${cab[2]}.` : `For the ${v}.`, note(/^Two-door starts/), c.dest != null && `Delivery adds ${usd(c.dest)}.`, all.length > 1 && `The most expensive one is the ${at(all.at(-1))}.`), 'cost');
-  add('month', `About ${usd(k.pay)} a month.`, `The ${v} with delivery, ${usd(BASE.down)} down, for ${BASE.months} months at ${BASE.apr}%. Tax and insurance not included.`, 'cost');
+  const m = F.month(c); add('month', `About ${usd(m.all)} a month${m.missing.length ? `, plus ${list(m.missing)}` : ''}.`, `The loan is ${list(m.parts.map(([key, t, n], i) => `${i ? `${t.toLowerCase()} ` : ''}${usd(n)}`))}. That’s the ${v} with delivery, ${usd(BASE.down)} down and ${BASE.months} months at ${BASE.apr}%. Sales tax isn’t in it.`, 'month');
   if (own) { const [big, ...rest] = [...own.parts].sort((a, b) => b[2] - a[2]), called = p => ({ dest: 'delivery', upkeep: 'upkeep' })[p[0]] || p[1]; add('own', `About ${usd(own.all)} over ${own.years === 5 ? 'five' : own.years} years.`, `The biggest part is ${called(big)}, about ${usd(big[2])}. Also in it: ${list(rest.map(called))}. Some of it is estimated.`, 'cost'); }
   else add('own', 'We can’t work that out yet.', `Its ${c.dest == null ? 'delivery charge' : 'gas mileage'} isn’t published.`, 'cost');
   const left = c.own?.left?.[5];

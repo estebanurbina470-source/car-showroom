@@ -5,7 +5,7 @@
   const plain = s => s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, ' ').trim(), tight = s => plain(s).replace(/ /g, ''), slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-'), ENGINE = ['js/load.js', 'js/carry.js', 'js/ask.js', 'js/answer.js'];
 
   // What the field can lead to: its name, the page, the small word beside it, and what else people call it
-  const PLACES = [...brands.filter(b => b[1]).map(([n, l]) => ({ n, to: `cars/#${slug(n)}`, s: l > 1 ? `${l} cars` : '1 car', also: [n] })), ...types.map(([n, to, also]) => ({ n, to: `cars/#${to}`, s: 'Body type', also: [n, ...also.filter(t => !/ cars?$/.test(t))], all: also })), ...cars.map(([id, make, model, price]) => ({ n: `${make} ${model}`, to: `cars/${id}/`, s: `from ${price}`, also: [`${make} ${model}`, model] }))];
+  const PLACES = [...brands.filter(b => b[1]).map(([n, l]) => ({ n, to: `cars/${slug(n)}/`, s: l > 1 ? `${l} cars` : '1 car', also: [n] })), ...types.map(([n, to, also]) => ({ n, to: `cars/${to}/`, s: 'Body type', also: [n, ...also.filter(t => !/ cars?$/.test(t))], all: also })), ...cars.map(([id, make, model, price]) => ({ n: `${make} ${model}`, to: `cars/${id}/`, s: `from ${price}`, also: [`${make} ${model}`, model] }))];
   // A place fits when every word typed begins a word of its name. "crv" and "f150" are read without their hyphens.
   const fits = text => {
     const t = plain(text), l = t.split(' '), one = tight(text); if (!t) return [];
@@ -50,7 +50,7 @@
   }); $('all').setAttribute('role', 'button'); $('all').setAttribute('aria-expanded', false); $('all').setAttribute('aria-controls', 'rest');
   async function fill(l) {
     const { pack } = l.dataset; if (pack) await self.script(pack).catch(() => {}); const img = (b, em) => { const i = document.createElement('img'); i.alt = ''; i.src = globalThis.LOGOS?.[slug(b)] || `pictures/brands/${slug(b)}.svg`; i.style.height = `${em}em`; const box = document.createElement('i'); box.append(i); return box; };
-    l.replaceChildren(...brands.filter(b => !first.includes(b[0])).sort((a, b) => !!b[1] - !!a[1]).map(([n, some, em]) => { const li = document.createElement('li'), a = document.createElement(some ? 'a' : 'span'), t = document.createElement(logos ? 'span' : 'b'); if (some) a.href = `cars/#${slug(n)}`; else a.className = 'off'; t.textContent = n; if (!some) t.append(Object.assign(document.createElement('small'), { textContent: 'Coming soon' })); a.append(...(logos ? [img(n, em)] : []), t); li.append(a); return li; }));
+    l.replaceChildren(...brands.filter(b => !first.includes(b[0])).sort((a, b) => !!b[1] - !!a[1]).map(([n, some, em]) => { const li = document.createElement('li'), a = document.createElement(some ? 'a' : 'span'), t = document.createElement(logos ? 'span' : 'b'); if (some) a.href = `cars/${slug(n)}/`; else a.className = 'off'; t.textContent = n; if (!some) t.append(Object.assign(document.createElement('small'), { textContent: 'Coming soon' })); a.append(...(logos ? [img(n, em)] : []), t); li.append(a); return li; }));
   }
 
   // index.html#q opens with the field in use, #q-suv-under-30000 with that question, #ask/cvt with that word explained. Parts that used to stand here lead to where they are now.

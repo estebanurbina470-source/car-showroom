@@ -29,6 +29,17 @@ globalThis.Facts = (() => {
     return { skip, price: c.price, dest, tax, drive, interest, fuel, months: n, pay, monthly: pay + (year == null ? 0 : year / 12), total: drive + interest + (fuel || 0), missing };
   }
 
+  // What the car takes each month: the loan, the insurance, the gas or the charging, and the upkeep, in whole dollars, so that the parts on a page add up to its total. On every page this is the "monthly cost". The loan alone is the "payment".
+  // What nobody has a figure for is left out of the total and named in `missing`, never guessed.
+  function month(c, a = BASE) {
+    const year = fuelCost(c, a), insurance = a.insurance ?? c.own?.insurance ?? null, upkeep = c.own?.upkeep ?? null, fuel = hasFuel(c) === 'charging' ? 'Charging' : 'Gas';
+    const all = [['loan', 'Loan payment', cost(c, a).pay], ['insurance', 'Insurance', insurance == null ? null : insurance / 12], ['fuel', fuel, year == null ? null : year / 12], ['upkeep', 'Upkeep', upkeep == null ? null : a.miles * upkeep / 1200]], parts = all.filter(p => p[2] != null).map(([k, t, n]) => [k, t, Math.round(n)]);
+    return { parts, all: parts.reduce((s, p) => s + p[2], 0), missing: all.filter(p => p[2] == null).map(p => p[1].toLowerCase()) };
+  }
+
+  // In a line of text: "about $1,039", "about $1,007 + gas" where a part isn't known yet, and nothing at all without its insurance or upkeep.
+  const months = m => m.missing.some(k => k === 'insurance' || k === 'upkeep') ? 'not known yet' : `about ${usd(m.all)}${m.missing.map(k => ` +\u00a0${k}`).join('')}`;
+
   const cents1 = v => { const c = Math.round(v * 100); return c < 100 ? c + '¢' : '$' + (c / 100).toFixed(2); };
   // Everything the car costs while you keep it, minus what it is still worth, shared over every mile driven.
   // `c.own` comes from data/ownership.json, and a hybrid version of a gas model has figures of its own there (js/explore.js takes those over). Null when a part has no figure, because the answer would look better than it is.
@@ -172,5 +183,5 @@ globalThis.Facts = (() => {
   const beside = (a, b, pairs) => { const l = [a, b].map(key), p = pairs.find(p => l.every(k => p.includes(k))); return p ? `compare/${p.join('-vs-')}/` : `compare/#${l.join('--')}`; };
   // The same two in the showroom, each in the version meant where the model has a hybrid too.
   const hall = (a, b) => `showroom.html#${[a, b].map(c => c.id + (c.version && (c.kin || c.also) ? `.${c.version}` : '')).join('--')}`;
-  return { usd, name, short, DRIVE, KINDS, BASE, SPAN, mine, keep, forCar, changed, held, km, far, pump, units, cost, costs, perMile, apart, KEEP, why, GUESSED, cents: cents1, absent, tows, fuelCost, cargoKind, cargoRow, hasFuel, mates, middle, LEAD, gaps, rivals, MIRRORS, GARAGES, fit, TESTS, UNSAID, asHybrid, grade, graded, weak, but, bars, crashed, owned, key, line, beside, hall, shows, whole, recallLine, day, shipping };
+  return { usd, name, short, DRIVE, KINDS, BASE, SPAN, mine, keep, forCar, changed, held, km, far, pump, units, cost, costs, month, months, perMile, apart, KEEP, why, GUESSED, cents: cents1, absent, tows, fuelCost, cargoKind, cargoRow, hasFuel, mates, middle, LEAD, gaps, rivals, MIRRORS, GARAGES, fit, TESTS, UNSAID, asHybrid, grade, graded, weak, but, bars, crashed, owned, key, line, beside, hall, shows, whole, recallLine, day, shipping };
 })();

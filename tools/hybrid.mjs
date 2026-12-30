@@ -7,15 +7,17 @@ import { slim } from './cost.mjs';
 // tools/car-page.mjs puts it on the page of every model whose hybrid has costs of its own in data/ownership.json. js/even.js moves it.
 const { Even } = globalThis, { MILES, SURE } = Even;
 
+const at = (f, t) => f.trims[t.id] ?? f.trims.all;
+// The gas version closest to a hybrid. One with the same name comes first, then the one with the fewest differences, where an open question counts half. Another cab or body would be another car.
+export function twin({ V }, d, mine) {
+  const plain = t => t.name.replace(/\s*\bHybrid\b/, '').trim(), body = t => /Hatchback/.test(t.name), gap = (a, b) => (d.features || []).reduce((n, f) => n + (at(f, a) !== 'standard' || at(f, b) === 'standard' ? 0 : at(f, b) ? 1 : .5), 0), far = t => (plain(t) === plain(mine) ? 0 : 100) + gap(mine, t) + gap(t, mine) + (t.drive === mine.drive ? 0 : 2);
+  return V.sale(d).filter(t => t.powertrain === 'gas' && V.cab(t) === V.cab(mine) && body(t) === body(mine)).sort((x, y) => far(x) - far(y) || y.price - x.price)[0];
+}
 // The two versions and the sums between them. Nothing when the model has no such hybrid.
-export function engines({ F, V }, c, d) {
-  const h = c.also?.[0]; if (!h) return null;
-  const at = (f, t) => f.trims[t.id] ?? f.trims.all, l = V.sale(d), mine = l.find(t => t.id === h.version), plain = t => t.name.replace(/\s*\bHybrid\b/, '').trim(), body = t => /Hatchback/.test(t.name);
+export function engines(kit, c, d) {
+  const h = c.also?.[0], mine = h && kit.V.sale(d).find(t => t.id === h.version), near = h && twin(kit, d, mine); if (!near) return null;
   // What only one of two versions has. A feature nobody has confirmed for the other one doesn't count.
   const only = (a, b) => (d.features || []).filter(f => at(f, a) === 'standard' && ['none', 'option'].includes(at(f, b)));
-  // The gas version with the same name comes first, then the one with the fewest differences, where an open question counts half. Another cab or body would be another car.
-  const gap = (a, b) => (d.features || []).reduce((n, f) => n + (at(f, a) !== 'standard' || at(f, b) === 'standard' ? 0 : at(f, b) ? 1 : .5), 0), far = t => (plain(t) === plain(mine) ? 0 : 100) + gap(mine, t) + gap(t, mine) + (t.drive === mine.drive ? 0 : 2);
-  const near = l.filter(t => t.powertrain === 'gas' && V.cab(t) === V.cab(mine) && body(t) === body(mine)).sort((x, y) => far(x) - far(y) || y.price - x.price)[0]; if (!near) return null;
   const g = globalThis.Explore.variant(c.base || c, d, near.id), sums = Even.sums(g, h); return sums && { ...sums, g, h, near, mine, extra: [only(near, mine), only(mine, near)] };
 }
 

@@ -36,7 +36,11 @@ export function coming(kit, D) {
   const next = c => D.launches.find(l => l.carId === c.id && (l.model !== c.model || (l.year || 9999) > c.year));
   const says = l => { const s = l.arrival.us?.state, p = or(l.power.map(x => POWER[x] || x)); return s === 'on sale' || s === 'arriving' ? `The ${l.model} is ${s === 'arriving' ? 'arriving now' : 'on sale now'}` : l.kind === 'new version' ? `A new ${p} version is on its way` : `${l.kind === 'redesign' ? 'A redesigned' : l.kind === 'refresh' ? 'An updated' : 'The'} ${l.model} is on its way`; };
   const order = land => [...D.launches].sort((a, b) => (when(a, land)[0] + (a.arrival[land]?.sort || '')).localeCompare(when(b, land)[0] + (b.arrival[land]?.sort || '')) || a.make.localeCompare(b.make));
-  return { when, cash, what, shape, seen, today, next, says, order, cover: s => `pictures/cars/cover-${s}.webp`, types: l => [l.body.includes('SUV') && 'SUV', l.body, l.power.some(p => /hybrid|range/.test(p)) && 'hybrid', l.power.includes('electric') && 'electric'].filter(Boolean).join(' ') };
+  // For a brand's own page: what comes from it, and when, in a few words.
+  const brand = make => order('us').filter(l => l.make === make && when(l, 'us')[0] !== '9'), soon = l => { const s = l.arrival.us?.state; return s === 'on sale' ? 'on sale now' : s === 'arriving' ? 'arriving now' : when(l, 'us')[2].replace(/^(?:Early|Later|During|No)\b/, w => w.toLowerCase()); };
+  // Whether it belongs on the page of a body type: v is what tools/wall.mjs calls it, "SUV", "3" for three rows, "Electric".
+  const types = l => [l.body.includes('SUV') && 'SUV', l.body, l.power.some(p => /hybrid|range/.test(p)) && 'hybrid', l.power.includes('electric') && 'electric'].filter(Boolean).join(' '), is = (l, v) => v === '3' ? shape(l) === 'large' : types(l).split(' ').includes(/^[HE]/.test(v) ? v.toLowerCase() : v);
+  return { brand, soon, is, when, cash, what, shape, seen, today, next, says, order, cover: s => `pictures/cars/cover-${s}.webp`, types };
 }
 export function soonPage(kit, D) {
   const { esc, usd, day, link, page } = kit, { text } = pieces(kit), C = coming(kit, D), root = '../', L = C.order('us'), n = L.length;

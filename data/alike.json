@@ -1,0 +1,17 @@
+{
+  "note": "Cars people look for that the site doesn't have yet, and which of ours come closest in kind and size. Used by the search field (js/answer.js). Chosen by class and rough length; no figure from here is shown anywhere.",
+  "groups": [
+    { "ours": ["honda-hr-v", "subaru-crosstrek", "chevrolet-trax"], "for": ["Kona", "Venue", "Kicks", "Seltos", "Trailblazer", "CX-30", "Niro", "Taos", "Encore GX", "Envista", "X1", "Q3", "Compass"] },
+    { "ours": ["toyota-rav4", "honda-cr-v", "kia-sportage"], "for": ["Escape", "Terrain", "CX-50", "Venza", "Tiguan", "NX", "X3", "GLC", "RDX", "XC60", "Q5", "Corsair", "Outlander", "GV70", "Macan"] },
+    { "ours": ["tesla-model-y", "hyundai-ioniq-5"], "for": ["bZ4X", "Solterra", "EV6", "ID.4", "Prologue", "Lyriq", "Model X"] },
+    { "ours": ["jeep-grand-cherokee", "ford-explorer", "subaru-outback"], "for": ["X5", "GLE", "RX", "XT5", "Murano", "Blazer", "Nautilus", "Passport"] },
+    { "ours": ["ford-explorer", "kia-telluride", "toyota-grand-highlander"], "for": ["Highlander", "Pilot", "Pathfinder", "Palisade", "Sorento", "Santa Fe", "Ascent", "CX-90", "Acadia", "Atlas", "TX", "Enclave", "MDX", "XC90", "QX60", "Durango", "EV9"] },
+    { "ours": ["chevrolet-traverse", "toyota-grand-highlander", "kia-telluride"], "for": ["Tahoe", "Suburban", "Expedition", "Sequoia", "Yukon", "Armada", "Wagoneer", "Escalade", "Sienna", "Odyssey", "Carnival", "Pacifica"] },
+    { "ours": ["jeep-wrangler", "jeep-grand-cherokee"], "for": ["Bronco", "4Runner"] },
+    { "ours": ["toyota-tacoma", "ford-maverick"], "for": ["Ranger", "Colorado", "Canyon", "Frontier", "Ridgeline", "Gladiator", "Santa Cruz"] },
+    { "ours": ["ford-f-150", "chevrolet-silverado-1500", "ram-1500"], "for": ["Cybertruck"] },
+    { "ours": ["honda-civic", "toyota-corolla", "hyundai-elantra"], "for": ["Mazda3", "Jetta", "Impreza", "Golf", "Integra", "Prius", "WRX"] },
+    { "ours": ["toyota-camry", "honda-accord"], "for": ["Altima", "Malibu", "Sonata", "K5", "C-Class"] },
+    { "ours": ["tesla-model-3"], "for": ["Model S"] }
+  ]
+}
