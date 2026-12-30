@@ -92,7 +92,7 @@ input[type=range]{--p:50%;display:block;width:100%;height:48px;margin:0;appearan
 @media(max-width:899px){.open:not(:has(>.along)){display:block}.open .tabs{margin:18px calc(var(--g)*-1) 0;padding-inline:var(--g)}.two{grid-template-columns:minmax(0,1fr)}.stick{position:static}}@media(max-width:760px){.site-foot nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 24px}.site-foot nav a{min-height:44px}.site-foot nav p{margin-bottom:0}}
 @media(max-width:760px){:root{--hat:60px}.site-head .brand img{width:176px}.toast{bottom:14px}}
 /* A page with a bar of its own has no room for two. Where the header comes back above it, as someone scrolls up on a small screen (js/look.js), the bar makes room. */
-@media(max-width:899px){.over{--over:var(--hat)}:is(.jump,.e-bar,.b-dial){transition:top .28s var(--ease)}.over :is(.jump,.b-dial){top:var(--hat)}}
+@media(max-width:899px){.over{--over:var(--hat)}:is(.jump,.e-bar,.b-dial,.mo-keep){transition:top .28s var(--ease)}.over :is(.jump,.b-dial,.mo-keep){top:var(--hat)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-property:opacity,color,background-color,visibility!important}}
 @media print{.site-head nav,.menu,.site-menu,.save,.toast,.site-foot{display:none}.site-head{position:static;color:#000}}
 /* What answers a mouse: a link in small print gets darker, a row that opens nods, and a car that leads somewhere rolls forward a little (to the right where its photo faces right, --fwd -1: tools/build-pages.mjs). A finger gets a light shade where it lands. */

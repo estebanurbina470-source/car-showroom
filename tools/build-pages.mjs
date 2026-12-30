@@ -26,6 +26,7 @@ import { bestPage } from './best-page.mjs';
 import { soonPage, coming, aged } from './soon-page.mjs';
 import { helpPage } from './help-page.mjs';
 import { keptPage } from './kept-page.mjs';
+import { monthlyPage } from './monthly-page.mjs';
 import { companyPages, COMPANY } from './company-pages.mjs';
 import { homePage, ASKS, TALL } from './home-page.mjs';
 import { groupPages } from './group-page.mjs';
@@ -75,8 +76,7 @@ const scene = (id, c, root, sizes, { alt = '', narrow = 899, lazy = true, more =
 // One header and one footer for every page. The logo is icons/logo-on-dark.svg; its lettering is drawn, so a new company name needs a new file.
 const brand = (root, both) => `<a class="brand" href="${root || './'}"><img${both ? ' class="d"' : ''} src="${root}icons/logo-on-dark.svg" width="838" height="84" alt="${esc(SITE.name)}">${both ? `<img class="l" src="${root}icons/logo-on-light.svg" width="838" height="84" alt="">` : ''}</a>`;
 // Four words lead to everything, and on a phone one more, Menu, opens them with the smaller places below (js/look.js). js/list.js counts the saved cars at "My plan".
-const MONEY = 'cars/ford-explorer/#month'; // the monthly cost of one car, until the page that asks for any car is there
-const MENU = [['Cars', 'cars/', /^(cars|best|coming)\/|^showroom/], ['Compare', 'compare/', /^compare\//], ['Monthly cost', MONEY], ['My plan', 'shortlist/', /^shortlist\//]], LESS = [['Help me choose', 'help/', /^help\//], ['How cars work', 'learn/', /^learn\//], ['Coming soon', 'coming/', /^coming\//], [`About ${SITE.name}`, 'about/', /^about\//]], { HEART, button: heart } = globalThis.Shortlist;
+const MENU = [['Cars', 'cars/', /^(cars|best|coming)\/|^showroom/], ['Compare', 'compare/', /^compare\//], ['Monthly cost', 'monthly/', /^monthly\//], ['My plan', 'shortlist/', /^shortlist\//]], LESS = [['Help me choose', 'help/', /^help\//], ['How cars work', 'learn/', /^learn\//], ['Coming soon', 'coming/', /^coming\//], [`About ${SITE.name}`, 'about/', /^about\//]], { HEART, button: heart } = globalThis.Shortlist;
 const links = (root, at, l, more = '') => l.map(([t, to, re]) => `<a${to === 'shortlist/' ? ' class="kept"' : more} href="${root}${to}"${at === to ? ' aria-current="page"' : re?.test(at) ? ' aria-current="true"' : ''}>${t}${to === 'shortlist/' ? '<b hidden></b>' : ''}</a>`).join('');
 // "Find my car" is one place with three ways to go about it. Each of their pages names all three above its heading, and so does the footer.
 const FINDS = [['Help me choose', 'help/'], ['Best for you', 'best/', /^best\/./], ['Will it fit?', 'fit/']], finds = (root, at) => `<nav class="tabs finds" aria-label="Ways to find a car">${links(root, at, FINDS)}</nav>\n`;
@@ -84,7 +84,7 @@ const head = (root, at, day) => `<header class="site-head${day ? ' day white' : 
 <nav class="site-menu" id="menu" aria-label="Menu" hidden>${links(root, at, MENU)}${links(root, at, LESS, ' class="s"')}</nav>`;
 
 // The footer names every place, in four columns, and says what we are not.
-const LOGOS = has('pictures/brands/toyota.svg'), FOOT = [['Cars', [['Every car', 'cars/'], ['All brands', './#brands'], ['The showroom', 'showroom.html'], ['Coming soon', 'coming/']]], ['Tools', [['Help me choose', 'help/'], ['Best for you', 'best/'], ['Compare', 'compare/'], ['Monthly cost', MONEY], ['Will it fit?', 'fit/']]], ['Learn', [['How cars work', 'learn/'], ['What the words mean', 'learn/#words']]], [SITE.name, [...COMPANY, ...(PHOTOS.length || LIT ? [['Photo credits', 'credits/']] : [])]]];
+const LOGOS = has('pictures/brands/toyota.svg'), FOOT = [['Cars', [['Every car', 'cars/'], ['All brands', './#brands'], ['The showroom', 'showroom.html'], ['Coming soon', 'coming/']]], ['Tools', [['Help me choose', 'help/'], ['Best for you', 'best/'], ['Compare', 'compare/'], ['Monthly cost', 'monthly/'], ['Will it fit?', 'fit/']]], ['Learn', [['How cars work', 'learn/'], ['What the words mean', 'learn/#words']]], [SITE.name, [...COMPANY, ...(PHOTOS.length || LIT ? [['Photo credits', 'credits/']] : [])]]];
 const end = (root, at) => `<footer class="site-foot"><nav aria-label="Footer">${FOOT.map(([t, l]) => `<div><p>${esc(t)}</p>${links(root, at, l)}</div>`).join('')}</nav><p>${esc(SITE.name)} is a car research site. It is not a lender, insurer, broker or dealer, and it does not offer loans, insurance or cars for sale. Those are planned, each only with the right licenses and partners in place. Costs shown are estimates, not offers.</p><p>Car and brand names${LOGOS ? ' and logos' : ''} belong to their owners, who do not sponsor ${esc(SITE.name)}.</p></footer>`;
 
 // In every sentence of a page, what belongs together stays on one line (F.whole). Labels of a word or two are left alone: they stand in narrow places.
@@ -114,7 +114,7 @@ const about = c => ({ '@type': 'Car', name: `${c.year} ${name(c)}`, brand: { '@t
 const versus = (a, b, root) => root + F.beside(a, b, ADDR);
 
 const V = globalThis.Versions, T = globalThis.Trims, DEEP = Object.fromEntries((has('data/deep/index.json') ? load('data/deep/index.json') : []).map(id => [id, load(`data/deep/${id}.json`)]));
-for (const d of ['learn', 'help', 'fit', 'cars', 'compare', 'best', 'shortlist', 'coming']) rmSync(new URL(d + '/', top), { recursive: true, force: true });
+for (const d of ['learn', 'help', 'fit', 'cars', 'compare', 'best', 'shortlist', 'coming', 'monthly']) rmSync(new URL(d + '/', top), { recursive: true, force: true });
 const out = (path, html) => { mkdirSync(new URL(path, top), { recursive: true }); writeFileSync(new URL(path + 'index.html', top), html); };
 
 // Best cars by type of buyer, ranked by js/best.js: the figures it needs beyond those of the car's row, and where each car comes in the first three.
@@ -228,6 +228,8 @@ out('compare/', comparePage({ ...KIT, some }));
 writeFileSync(new URL('compare/two.json', top), JSON.stringify(pairData(KIT)));
 out('cars/', listPage({ ...KIT, SALES, BRANDS: load('data/brands.json'), BEST, some, loan, walls: WALLS }));
 // A page for each brand and each body type, such as cars/toyota/ and cars/suvs/
+// What a car costs each month, for the person asking (js/monthly.js). data/states.json comes from tools/import-states.mjs.
+out('monthly/', monthlyPage({ ...KIT, SALES, MEDIA, states: load('data/states.json') }));
 for (const [to, html] of groupPages({ ...KIT, SALES, BRANDS: load('data/brands.json'), LOGOS, TALL, BEST, some, loan })) out(`cars/${to}/`, html);
 
 // The road from the driver's seat, with and without a feature (js/seat.js), stands over the car from above where its pictures are there.

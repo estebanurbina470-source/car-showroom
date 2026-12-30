@@ -1,6 +1,6 @@
 // Shared by every page in the new look: the header's color over dark and light parts, the phone's menu, and headings that come up softly.
 {
-  const head = document.querySelector('.site-head'), bar = document.querySelector('.jump,.e-bar,.b-dial'), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const head = document.querySelector('.site-head'), bar = document.querySelector('.jump,.e-bar,.b-dial,.mo-keep'), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
   // The header is white with ink letters over light parts, and clear with white letters over a part marked .night. Over a night that is as bright as day (.dawn) it stays clear with ink letters. It gets a ground once something scrolls under it, and leaves a page's own bar, the head of a long table and whatever needs the whole screen (.alone) to themselves.
   // Over a picture that stays in place while the page scrolls (data-clear="all") it needs none, until that picture starts to leave.
   // On a small screen a page's own bar takes the header's place only while you read on. Scrolling up by hand brings the header back above it (.over).

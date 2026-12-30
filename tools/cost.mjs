@@ -7,14 +7,14 @@ import { pieces } from './pieces.mjs';
 // As much of a car as the sums need. With `why` also what explains and sources each part.
 const OWN = ['left', 'worn', 'insurance', 'upkeep'], TOLD = ['leftSrc', 'leftHow', 'leftGuess', 'wornAs', 'insuranceHow', 'insuranceSrc', 'upkeepRead', 'upkeepHow', 'upkeepSrc'], some = (o, keys) => Object.fromEntries(keys.filter(k => o?.[k] != null).map(k => [k, o[k]]));
 export const slimOwn = (o, why) => o && some(o, why ? [...OWN, ...TOLD] : OWN);
-export const slim = (c, why) => ({ ...some(c, ['id', 'kin', 'make', 'model', 'fuel', 'price', 'dest', 'mpg', 'kwh', ...(why ? ['trim', 'version', 'evOnly', 'destSrc'] : [])]), ...(why && c.src && { src: c.src.slice(0, 1) }), own: slimOwn(c.own, why) });
+export const slim = (c, why) => ({ ...some(c, ['id', 'kin', 'make', 'model', 'fuel', 'price', 'dest', 'mpg', 'kwh', 'diesel', ...(why ? ['trim', 'version', 'evOnly', 'destSrc'] : [])]), ...(why && c.src && { src: c.src.slice(0, 1) }), own: slimOwn(c.own, why) });
 
 // The pictures of a car for it: the car itself, where its roof, its front wheel, its nose and its tail are in that picture (data/small.json), and the car from above.
 const look = (kit, c, root) => ({ img: kit.still(c, root, '(max-width:760px) 290px, 600px', true).replace(/alt="[^"]*"/, 'alt=""'), tall: kit.tall[c.id], ends: c.ends, top: root + (kit.top[c.id].src || `pictures/top/${c.id}.webp`) });
 
 // trims: [address, name] of each trim someone can pick. tint: the part stands on the darker ground.
 export function costPart(kit, cars, root, { tint, trims } = {}) {
-  const { F, OWN } = kit, { text } = pieces(kit), { Sums } = globalThis, a = F.mine(), v = Sums.view(cars, a, OWN), pics = cars.map(c => look(kit, c, root)), off = v.ok ? '' : ' hidden';
+  const { F, OWN } = kit, { text } = pieces(kit), { Sums } = globalThis, a = F.mine(), v = Sums.view(cars, a, OWN, `${root}monthly/`), pics = cars.map(c => look(kit, c, root)), off = v.ok ? '' : ' hidden';
   return `<section class="sec${tint ? ' tint' : ''}" id="cost"><div class="m-two${cars.length > 1 ? ' duo' : ''}">
 <div class="m-say"><h2 data-rise id="ownH">${text(v.h)}</h2><p class="sub" id="ownP">${text(v.p)}</p><div class="m-drive" id="ownD"${off}><label for="ownK">You drive <output id="ownO" for="ownK">${F.far(a.miles)}</output> a year</label>${Sums.road(a, pics.map(p => p.top))}<p id="ownG">${text(v.drive)}</p></div></div>
 <div class="m-fig" id="ownL"${off}>${v.ok ? Sums.picture(v, pics) : ''}</div>
